@@ -1808,7 +1808,29 @@ var GUS_MELODIC_PRESETS = {
           "start": 21000,
           "end": 16000
         },
-        "highpass": 150,
+        "formants": [
+          {
+            "freq": 105,
+            "q": 1.1,
+            "gain": 2.2
+          },
+          {
+            "freq": 205,
+            "q": 1.4,
+            "gain": 1.6
+          },
+          {
+            "freq": 330,
+            "q": 1.8,
+            "gain": 0.8
+          },
+          {
+            "freq": 450,
+            "q": 2,
+            "gain": 0.4
+          }
+        ],
+        "highpass": 70,
         "antiAlias": true
       }
     },
@@ -1937,17 +1959,22 @@ var GUS_MELODIC_PRESETS = {
           {
             "freq": 115,
             "q": 1.2,
-            "gain": 0
+            "gain": 2.4
           },
           {
-            "freq": 230,
+            "freq": 205,
+            "q": 1.4,
+            "gain": 1.8
+          },
+          {
+            "freq": 360,
             "q": 1.8,
-            "gain": 0.5
+            "gain": 0.9
           },
           {
             "freq": 520,
             "q": 2.2,
-            "gain": 1
+            "gain": 0.7
           },
           {
             "freq": 1150,
@@ -1975,7 +2002,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1
           }
         ],
-        "highpass": 330,
+        "highpass": 70,
         "antiAlias": true
       }
     },
@@ -2367,7 +2394,7 @@ var GUS_MELODIC_PRESETS = {
         ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 5.8,
+        "gain": 1.26,
         "freq": 441,
         "length": 44100,
         "loop": true,
@@ -2389,7 +2416,6 @@ var GUS_MELODIC_PRESETS = {
           "rates": [63, 195, 63, 71, 63, 63],
           "offsets": [246, 234, 234, 0, 0, 0]
         },
-        // One shared harmonic recipe, tuned to the reference sample's midrange.
         "harm": [
           1,
           0.7,
@@ -2414,7 +2440,17 @@ var GUS_MELODIC_PRESETS = {
           0.01,
           0.008,
           0.006,
-          0.004
+          0.004,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.097, 0.094,
+          0.091, 0.088, 0.085, 0.082,
+          0.079, 0.076, 0.073, 0.07,
+          0.06375, 0.0575, 0.05125, 0.045,
+          0.03875, 0.0325, 0.02625, 0.02,
+          0.0185, 0.017, 0.0155, 0.014
         ],
         "noise": 0.004,
         "guitarAmp": {

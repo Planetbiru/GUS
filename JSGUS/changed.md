@@ -71,4 +71,4 @@ Noise kontinu program 30 diturunkan dari **0,02** menjadi **0,01**. Parameter dr
 
 Program 30 tetap memakai satu preset harmonik untuk seluruh rentang pitch. Harmonik ke-2 hingga ke-4 dan saturasi amp diperkuat, lalu midrange dibentuk dengan filter/formant; envelope GUS mengikuti sampel acuan. Tidak ada profil harmonik per pitch.
 
-Pada render 12 pitch acuan, galat rata-rata spektrum empat pita turun dari **0,860** menjadi **0,425**. RMS render juga naik dari **0,097** menjadi **0,469**, mendekati sampel (**0,559**). Penguatan membuat file PAT yang dihasilkan memakai level lebih tinggi; angka spektrum/RMS adalah pengukuran, bukan penilaian subjektif saat didengar.
+Deret harmonik global diperpanjang hingga partial ke-64 untuk menambah kilau pada nada rendah. Pada MIDI 44–56, energi 2,5–6 kHz naik rata-rata dari **1,2%** menjadi **2,6%**, mendekati sampel (**2,2%**); pitch tinggi tidak berubah dalam pemeriksaan spektrum. Ini satu resep global, bukan profil per pitch.
