@@ -66,3 +66,9 @@ Perubahan pada tabel ini telah di-rollback dan tidak aktif pada preset saat ini.
 ## Penyesuaian noise Distortion Gtr setelah rollback
 
 Noise kontinu program 30 diturunkan dari **0,02** menjadi **0,01**. Parameter drive, mix, clipping, dan filter dibiarkan pada nilai awal agar pengurangan noise tidak menurunkan level maupun mengubah karakter gitar secara berlebihan.
+
+## Pencocokan karakter Distortion Gtr
+
+Program 30 tetap memakai satu preset harmonik untuk seluruh rentang pitch. Harmonik ke-2 hingga ke-4 dan saturasi amp diperkuat, lalu midrange dibentuk dengan filter/formant; envelope GUS mengikuti sampel acuan. Tidak ada profil harmonik per pitch.
+
+Pada render 12 pitch acuan, galat rata-rata spektrum empat pita turun dari **0,860** menjadi **0,425**. RMS render juga naik dari **0,097** menjadi **0,469**, mendekati sampel (**0,559**). Penguatan membuat file PAT yang dihasilkan memakai level lebih tinggi; angka spektrum/RMS adalah pengukuran, bukan penilaian subjektif saat didengar.

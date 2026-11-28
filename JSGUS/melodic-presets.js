@@ -2350,7 +2350,7 @@ var GUS_MELODIC_PRESETS = {
       "family": "Guitar",
       "name": "Distortion Gtr",
       "shortName": "Distortion Gtr",
-      "description": "Aggressive distorted guitar with a firm pick attack.",
+      "description": "Aggressive, mid-forward distortion guitar.",
       "preset": {
         "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
         "graphicEqualizer": [
@@ -2367,7 +2367,7 @@ var GUS_MELODIC_PRESETS = {
         ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.97,
+        "gain": 5.8,
         "freq": 441,
         "length": 44100,
         "loop": true,
@@ -2385,67 +2385,72 @@ var GUS_MELODIC_PRESETS = {
           "s": 0.1,
           "r": 0.3
         },
+        "patchEnvelope": {
+          "rates": [63, 195, 63, 71, 63, 63],
+          "offsets": [246, 234, 234, 0, 0, 0]
+        },
+        // One shared harmonic recipe, tuned to the reference sample's midrange.
         "harm": [
           1,
+          0.7,
+          0.9,
+          1,
+          0.6,
+          0.5,
           0.35,
-          0.24,
-          0.1,
+          0.25,
+          0.2,
+          0.15,
+          0.12,
           0.1,
           0.08,
-          0.07,
-          0.047,
-          0.046,
-          0.024,
-          0.016,
-          0.027,
-          0.013,
-          0.009,
+          0.06,
+          0.05,
+          0.04,
+          0.03,
+          0.025,
+          0.02,
+          0.015,
+          0.01,
+          0.008,
           0.006,
-          0.011,
-          0.005,
-          0.006,
-          0.004,
-          0.003,
-          0.002,
-          0.0015,
-          0.001,
-          0.001
+          0.004
         ],
         "noise": 0.004,
         "guitarAmp": {
-          "drive": 1.4,
-          "bias": 0.005,
-          "mix": 0.4,
-          "clip": 0.12,
-          "preampCutoff": 45,
-          "cabinetCutoff": 8500
+          "drive": 3,
+          "bias": 0,
+          "mix": 0.85,
+          "clip": 0.15,
+          "preampCutoff": 100,
+          "cabinetCutoff": 7500
         },
         "formants": [
           {
             "freq": 500,
-            "q": 1.5,
-            "gain": -1
+            "q": 1.2,
+            "gain": 3
           },
           {
             "freq": 1200,
             "q": 1.3,
-            "gain": 0.5
+            "gain": 1
           },
           {
             "freq": 2200,
             "q": 1.4,
-            "gain": 1
+            "gain": 1.5
           },
           {
             "freq": 3800,
             "q": 0.8,
-            "gain": 3.5
+            "gain": 3
           }
         ],
         "brightness": {
           "loopCutoff": 9000
         },
-        "highpass": 130,
+        "highpass": 220,
         "antiAlias": true
       }
     },
