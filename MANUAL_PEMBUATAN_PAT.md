@@ -275,7 +275,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `tones[].fPeak`, `riseTime`, `fallTime` | Opsional; membentuk perubahan pitch terarah dari frekuensi awal ke puncak lalu ke frekuensi akhir. |
 | `membrane` | Suara membran dengan frekuensi dasar `freq`, `pitchDecay`, `decay`, serta `modes` opsional. |
 | `membrane.modes[]` | Tiap mode memiliki `ratio` frekuensi, `amp` relatif, `startRatio` opsional (bawaan `1,2`), dan pengali `decay`. |
-| `metallic` | Dengung inharmonis dengan `baseFreq`, pengali frekuensi parsial pada `partials`, `amp`, dan `decay`. `randomPhase: true` mengacak fase awal parsial. |
+| `metallic` | Dengung inharmonis dengan `baseFreq`. Gunakan `partials` bersama `amp` dan `decay` untuk mode dengan level/peluruhan otomatis, atau `modes[]` untuk menentukan tiap mode (`ratio`, `amp`, `decay`) secara terpisah. `randomPhase: true` mengacak fase awal mode. |
 | `noise` | Satu lapisan noise dengan `amp`, `decay` dalam detik, `type` (`white`, `pink`, atau `brown`), dan `bandpass: { center, q }` opsional. Tanpa `bandpass`, noise tidak difilter. |
 | `noiseLayers` | Array lapisan noise; tiap elemen mendukung properti yang sama dengan `noise`. |
 | `noise.attack` | Lama attack noise dalam detik pada lapisan `noise` atau `noiseLayers`; jika tidak ada, attack langsung penuh. |

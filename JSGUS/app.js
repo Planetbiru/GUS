@@ -563,6 +563,16 @@ class GusPatchApp {
             this.liveWaveformResizeObserver.observe(liveWaveCanvas);
         }
         window.addEventListener('resize', () => this.drawLiveWaveform());
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (this.liveWaveformFrame !== null) {
+                    cancelAnimationFrame(this.liveWaveformFrame);
+                }
+                this.liveWaveformFrame = null;
+                return;
+            }
+            this.drawLiveWaveform();
+        });
         this.drawLiveWaveform();
         this.log('Application ready. Choose an instrument from the list.', 'ok');
         this.log('Shortcuts: F2 = search instruments, Up/Down = navigate, Space = preview', 'info');
@@ -2934,13 +2944,13 @@ class GusPatchApp {
             this.liveWaveformData = null;
         }
         this.liveWaveformPaused = false;
-        if (this.liveWaveformFrame) cancelAnimationFrame(this.liveWaveformFrame);
+        if (this.liveWaveformFrame !== null) cancelAnimationFrame(this.liveWaveformFrame);
         this.liveWaveformFrame = null;
         this.drawLiveWaveform();
     }
 
     freezeLiveWaveform() {
-        if (this.liveWaveformFrame) cancelAnimationFrame(this.liveWaveformFrame);
+        if (this.liveWaveformFrame !== null) cancelAnimationFrame(this.liveWaveformFrame);
         this.liveWaveformFrame = null;
         this.liveWaveformPaused = true;
         this.drawLiveWaveform();
@@ -2969,6 +2979,11 @@ class GusPatchApp {
     }
 
     drawLiveWaveform() {
+        if (this.liveWaveformFrame !== null) {
+            cancelAnimationFrame(this.liveWaveformFrame);
+            this.liveWaveformFrame = null;
+        }
+        if (document.hidden) return;
         const canvas = this.$('liveWaveCanvas');
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
@@ -3048,7 +3063,10 @@ class GusPatchApp {
             if (this.liveWaveformPaused) {
                 this.liveWaveformFrame = null;
             } else {
-                this.liveWaveformFrame = requestAnimationFrame(() => this.drawLiveWaveform());
+                this.liveWaveformFrame = requestAnimationFrame(() => {
+                    this.liveWaveformFrame = null;
+                    this.drawLiveWaveform();
+                });
             }
         } else {
             this.liveWaveformFrame = null;

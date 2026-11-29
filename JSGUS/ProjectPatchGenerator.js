@@ -1607,11 +1607,16 @@ class DrumRenderer {
         const ratios = cfg.partials || [1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68];
         const decay = cfg.decay || 0.3;
         const amp   = cfg.amp   || 0.5;
-        return ratios.map((r, i) => ({
-            freq: base * r,
+        const modes = cfg.modes || ratios.map((ratio, index) => ({
+            ratio,
+            amp: amp / (1 + index * 0.35),
+            decay: decay / (1 + index * 0.25),
+        }));
+        return modes.map(mode => ({
+            freq: base * mode.ratio,
             phase: cfg.randomPhase ? Math.random() : 0,
-            amp: amp / (1 + i * 0.35),
-            decay: decay / (1 + i * 0.25),
+            amp: mode.amp,
+            decay: mode.decay,
         }));
     }
 

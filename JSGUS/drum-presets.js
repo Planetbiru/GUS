@@ -1325,7 +1325,7 @@ var GUS_DRUM_PRESETS = {
           7
         ],
         "mute": false,
-        "gain": 0.07,
+        "gain": 0.117,
         "duration": 0.9,
         "fadeOut": 0.18,
         "noiseLayers": [
@@ -1636,7 +1636,7 @@ var GUS_DRUM_PRESETS = {
       "note": 51,
       "name": "Ride Cymbal 1",
       "shortName": "Ride Cymbal 1",
-      "description": "Bright ride strike with a clear, ringing.",
+      "description": "Short ride strike with a metallic bell and bright shimmer.",
       "preset": {
         "graphicEqualizer": [
           0,
@@ -1648,52 +1648,151 @@ var GUS_DRUM_PRESETS = {
           0,
           0,
           8.5,
-          7
+          -8
         ],
         "mute": false,
         "gain": 0.19,
-        "duration": 1.5,
-        "fadeOut": 0.3,
+        "sampleRate": 48000,
+        "duration": 0.49,
+        "fadeOut": 0.08,
+        "metallic": {
+          "baseFreq": 1000,
+          "modes": [
+            {
+              "ratio": 0.58,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 0.662,
+              "amp": 0.04,
+              "decay": 0.12
+            },
+            {
+              "ratio": 0.703,
+              "amp": 0.075,
+              "decay": 0.26
+            },
+            {
+              "ratio": 1.342,
+              "amp": 0.015,
+              "decay": 0.15
+            },
+            {
+              "ratio": 5.859,
+              "amp": 0.045,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.195,
+              "amp": 0.03,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.81,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 8.701,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.258,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.99,
+              "amp": 0.0375,
+              "decay": 0.15
+            },
+            {
+              "ratio": 10.219,
+              "amp": 0.027,
+              "decay": 0.14
+            },
+            {
+              "ratio": 10.582,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 11.01,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 11.742,
+              "amp": 0.0375,
+              "decay": 0.14
+            }
+          ],
+          "randomPhase": true
+        },
         "noiseLayers": [
           {
-            "amp": 0.7,
+            "amp": 2,
+            "decay": 0.014,
+            "type": "white",
+            "bandpass": {
+              "center": 9800,
+              "q": 5
+            }
+          },
+          {
+            "amp": 0.75,
             "decay": 0.025,
             "type": "white",
             "bandpass": {
-              "center": 8200,
-              "q": 0.5
+              "center": 6200,
+              "q": 1
             }
           },
           {
-            "amp": 0.52,
-            "decay": 0.25,
+            "amp": 0.05,
+            "decay": 0.04,
+            "type": "pink",
+            "bandpass": {
+              "center": 4500,
+              "q": 2
+            }
+          },
+          {
+            "amp": 0.02,
+            "decay": 0.05,
+            "type": "pink",
+            "bandpass": {
+              "center": 3000,
+              "q": 2
+            }
+          },
+          {
+            "amp": 0.8,
+            "decay": 0.035,
             "type": "white",
             "bandpass": {
-              "center": 6000,
-              "q": 0.55
+              "center": 10900,
+              "q": 5
             }
           },
           {
-            "amp": 0.45,
-            "decay": 0.3,
-            "type": "pink",
+            "amp": 0.05,
+            "decay": 0.055,
+            "type": "white",
             "bandpass": {
-              "center": 3800,
-              "q": 0.65
-            }
-          },
-          {
-            "amp": 0.3,
-            "decay": 0.32,
-            "type": "pink",
-            "bandpass": {
-              "center": 2800,
-              "q": 0.8
+              "center": 680,
+              "q": 1.1
             }
           }
         ],
+        "click": {
+          "duration": 0.002,
+          "amp": 0.45
+        },
         "highpass": 120,
-        "lowpass": 10000
+        "lowpass": 16000
       }
     },
     {
@@ -2157,7 +2256,7 @@ var GUS_DRUM_PRESETS = {
       "note": 59,
       "name": "Ride Cymbal 2",
       "shortName": "Ride Cymbal 2",
-      "description": "Bright ride strike with a clear, ringing.",
+      "description": "Bright ride with a distinct metallic ring and shimmer.",
       "preset": {
         "graphicEqualizer": [
           0,
@@ -2168,16 +2267,133 @@ var GUS_DRUM_PRESETS = {
           0,
           0,
           0,
-          8.5,
-          7
+          4.5,
+          0
         ],
         "mute": false,
-        "gain": 0.28,
-        "duration": 1.4,
+        "gain": 0.21,
+        "sampleRate": 44100,
+        "duration": 1.728,
         "fadeOut": 0.28,
+        "metallic": {
+          "baseFreq": 1000,
+          "modes": [
+            {
+              "ratio": 1.394,
+              "amp": 0.006,
+              "decay": 0.55
+            },
+            {
+              "ratio": 2.051,
+              "amp": 0.006,
+              "decay": 0.55
+            },
+            {
+              "ratio": 2.067,
+              "amp": 0.004,
+              "decay": 0.5
+            },
+            {
+              "ratio": 3.434,
+              "amp": 0.022,
+              "decay": 0.14
+            },
+            {
+              "ratio": 3.451,
+              "amp": 0.022,
+              "decay": 0.18
+            },
+            {
+              "ratio": 3.456,
+              "amp": 0.022,
+              "decay": 0.14
+            },
+            {
+              "ratio": 4.016,
+              "amp": 0.065,
+              "decay": 0.11
+            },
+            {
+              "ratio": 4.737,
+              "amp": 0.03,
+              "decay": 0.13
+            },
+            {
+              "ratio": 4.802,
+              "amp": 0.025,
+              "decay": 0.12
+            },
+            {
+              "ratio": 4.91,
+              "amp": 0.03,
+              "decay": 0.1
+            },
+            {
+              "ratio": 5.243,
+              "amp": 0.03,
+              "decay": 0.06
+            },
+            {
+              "ratio": 6.115,
+              "amp": 0.02,
+              "decay": 0.1
+            },
+            {
+              "ratio": 6.288,
+              "amp": 0.02,
+              "decay": 0.1
+            },
+            {
+              "ratio": 7.58,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 8.958,
+              "amp": 0.014,
+              "decay": 0.1
+            },
+            {
+              "ratio": 9.97,
+              "amp": 0.05,
+              "decay": 0.11
+            },
+            {
+              "ratio": 10.013,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 10.384,
+              "amp": 0.035,
+              "decay": 0.12
+            },
+            {
+              "ratio": 10.605,
+              "amp": 0.025,
+              "decay": 0.11
+            },
+            {
+              "ratio": 11.295,
+              "amp": 0.02,
+              "decay": 0.09
+            },
+            {
+              "ratio": 11.445,
+              "amp": 0.04,
+              "decay": 0.11
+            },
+            {
+              "ratio": 12.129,
+              "amp": 0.015,
+              "decay": 0.07
+            }
+          ],
+          "randomPhase": true
+        },
         "noiseLayers": [
           {
-            "amp": 0.7,
+            "amp": 0.035,
             "decay": 0.025,
             "type": "white",
             "bandpass": {
@@ -2186,7 +2402,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.5,
+            "amp": 0.025,
             "decay": 0.22,
             "type": "white",
             "bandpass": {
@@ -2195,7 +2411,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.42,
+            "amp": 0.021,
             "decay": 0.27,
             "type": "pink",
             "bandpass": {
@@ -2204,7 +2420,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.28,
+            "amp": 0.014,
             "decay": 0.3,
             "type": "pink",
             "bandpass": {
@@ -2213,8 +2429,18 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
+        "impact": {
+          "amp": 0.05,
+          "duration": 0.05,
+          "decay": 0.01,
+          "type": "white",
+          "bandpass": {
+            "center": 7000,
+            "q": 0.55
+          }
+        },
         "highpass": 120,
-        "lowpass": 10000
+        "lowpass": 13000
       }
     },
     {
