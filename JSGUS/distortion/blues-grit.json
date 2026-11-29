@@ -1,0 +1,41 @@
+{
+  "program": 27,
+  "family": "Guitar",
+  "name": "Blues Grit",
+  "shortName": "Blues Grit",
+  "description": "Mid-focused gritty overdrive for blues-rock leads.",
+  "preset": {
+    "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+    "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mute": false,
+    "gain": 0.72,
+    "freq": 441,
+    "length": 44100,
+    "loop": true,
+    "loopFadeIn": false,
+    "loopStartSeconds": 0.55,
+    "loopEndSeconds": 0.58,
+    "tailCycles": 4,
+    "loopAttackNoise": { "amp": 0.10, "duration": 0.013 },
+    "env": { "a": 0.004, "d": 0.75, "s": 0.08, "r": 0.3 },
+    "patchEnvelope": { "rates": [63, 195, 63, 71, 63, 63], "offsets": [248, 240, 234, 0, 0, 0] },
+    "harm": [
+      1, 0.38, 0.58, 0.20, 0.35, 0.14, 0.22, 0.10, 0.15, 0.07, 0.10, 0.05,
+      0.07, 0.04, 0.05, 0.03, 0.038, 0.022, 0.028, 0.016, 0.02, 0.012, 0.015, 0.008
+    ],
+    "noise": 0.003,
+    "guitarAmp": {
+      "drive": 2.2, "bias": 0.08, "mix": 0.45, "clip": 0.05,
+      "preampCutoff": 140, "cabinetCutoff": 6500
+    },
+    "formants": [
+      { "freq": 520,  "q": 1.5, "gain": 2.5 },
+      { "freq": 1150, "q": 1.4, "gain": 2.0 },
+      { "freq": 2100, "q": 1.5, "gain": 1.5 },
+      { "freq": 3900, "q": 0.9, "gain": 1.5 }
+    ],
+    "brightness": { "loopCutoff": 7000 },
+    "highpass": 140,
+    "antiAlias": true
+  }
+}

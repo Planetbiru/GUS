@@ -78,10 +78,14 @@ class TimidityPlayer {
         this.graphicEqualizerExternalOutput = null;
         this.reverbLevel = 0;
         this.chorusLevel = 0;
-        this.channelEffects = Array.from({ length: 16 }, () => ({ reverb: 0, chorus: 0, brightness: 0, bass: 0 }));
+        this.channelEffects = Array.from({ length: 16 }, () => ({ reverb: 0, chorus: 0, brightness: 0, bass: 0, resonance: 0 }));
         this.audioBufferPtr = 0;
         this.audioBufferCapacity = 0;
         this.songPtr = 0; // Pointer to the C MidSong object
+        this.realtimeSongPtr = 0;
+        this.eventCallbackPtr = 0;
+        this.resetEngineBeforeNextLoad = false;
+        this.isShuttingDown = false;
         this.loadedPatches = new Map(); // Map of filename -> Promise
         this.loadedPatchFiles = new Set();
         this.eventListeners = {}; // Event listeners for player events
@@ -119,6 +123,7 @@ class TimidityPlayer {
         this.ME_CHORUS              = 19;
         this.ME_BRIGHTNESS          = 20;
         this.ME_BASS                = 21;
+        this.ME_RESONANCE           = 22;
 
         // If the WebAssembly module has already finished initializing, set up the C bindings immediately.
         if (this.Module.timidityReady) {
@@ -235,6 +240,9 @@ class TimidityPlayer {
                 : null,
             setChannelBass: typeof this.Module._mid_song_set_channel_bass === 'function'
                 ? cwrap('mid_song_set_channel_bass', 'number', ['number', 'number', 'number'])
+                : null,
+            setChannelResonance: typeof this.Module._mid_song_set_channel_resonance === 'function'
+                ? cwrap('mid_song_set_channel_resonance', 'number', ['number', 'number', 'number'])
                 : null,
         };
 
@@ -497,6 +505,7 @@ class TimidityPlayer {
      *   tracksCount: number,
      *   trackNames: string[],
      *   trackHasNotes: boolean[],
+     *   trackLastEventTicks: number[],
      *   channelsUsed: number[],
      *   maxTick: number,
      *   totalSeconds: number,
@@ -508,6 +517,7 @@ class TimidityPlayer {
      *   chorusMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   brightnessMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bassMap: Array<Array<{tick: number, channel: number, value: number}>>,
+     *   resonanceMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bankMsbMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bankLsbMap: Array<Array<{tick: number, channel: number, value: number}>>
      * }} Parsed timing, meter, track, and instrumentation metadata for the song.
@@ -517,6 +527,7 @@ class TimidityPlayer {
      *   - `tracksCount` — number of MTrk chunks found in the file.
      *   - `trackNames` — best-effort track names (falls back to `Track N`).
      *   - `trackHasNotes` — whether each track contains any channel (0x8–0xE) events.
+     *   - `trackLastEventTicks` — last event tick in each track, excluding End-of-Track markers.
      *   - `maxTick` — highest absolute tick encountered across all tracks.
      *   - `totalSeconds` — computed song duration in seconds from tempo map + `maxTick`.
      *   - `programMap[ch]` — Program Change events for channel `ch`, sorted by tick.
@@ -525,6 +536,9 @@ class TimidityPlayer {
      *   - `expressionMap[ch]` — Expression (CC 11) events for channel `ch`, sorted by tick.
      *   - `reverbMap[ch]` — Reverb send (CC 91) events for channel `ch`, sorted by tick.
      *   - `chorusMap[ch]` — Chorus send (CC 93) events for channel `ch`, sorted by tick.
+     *   - `brightnessMap[ch]` — Brightness (CC 74) events for channel `ch`, sorted by tick.
+     *   - `bassMap[ch]` — Bass (CC 31) events for channel `ch`, sorted by tick.
+     *   - `resonanceMap[ch]` — Resonance (CC 71) events for channel `ch`, sorted by tick.
      *   - `bankMsbMap[ch]` — Bank Select MSB (CC 0) events for channel `ch`, sorted by tick.
      *   - `bankLsbMap[ch]` — Bank Select LSB (CC 32) events for channel `ch`, sorted by tick.
      * @throws {Error} If the data does not begin with a valid `MThd` header chunk.
@@ -552,6 +566,7 @@ class TimidityPlayer {
         const timeSigEvents = [];
         const trackNames = [];
         const trackHasNotes = [];
+        const trackLastEventTicks = [];
         const channelsUsed = new Set();
         const programEvents = [];
         const volumeEvents = [];
@@ -561,6 +576,7 @@ class TimidityPlayer {
         const chorusEvents = [];
         const brightnessEvents = [];
         const bassEvents = [];
+        const resonanceEvents = [];
         const bankMsbEvents = [];
         const bankLsbEvents = [];
         let maxTick = 0;
@@ -574,6 +590,7 @@ class TimidityPlayer {
             let runningStatus = 0;
             let currentTrackName = null;
             let hasChannelEvents = false;
+            let lastEventTick = 0;
 
             while (offset < trackEnd) {
                 absTick += readVLQ();
@@ -583,6 +600,7 @@ class TimidityPlayer {
                 if (status === 0xFF) {
                     const type = midiData[offset++];
                     const len = readVLQ();
+                    if (type !== 0x2F) lastEventTick = absTick;
                     if (type === 0x51 && len === 3) {
                         const mpqn = (midiData[offset] << 16) | (midiData[offset + 1] << 8) | midiData[offset + 2];
                         tempoEvents.push({ tick: absTick, mpqn });
@@ -599,9 +617,11 @@ class TimidityPlayer {
                     }
                     offset += len;
                 } else if (status === 0xF0 || status === 0xF7) {
+                    lastEventTick = absTick;
                     const len = readVLQ();
                     offset += len;
                 } else {
+                    lastEventTick = absTick;
                     // Channel event — perlu membaca data bytes untuk program/bank
                     const cmd = status >> 4;
                     const ch = status & 0xF;
@@ -637,6 +657,8 @@ class TimidityPlayer {
                                 brightnessEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 31) {
                                 bassEvents.push({ tick: absTick, channel: ch, value: d2 });
+                            } else if (d1 === 71) {
+                                resonanceEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 0) {
                                 bankMsbEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 32) {
@@ -649,6 +671,7 @@ class TimidityPlayer {
             if (absTick > maxTick) maxTick = absTick;
             trackNames.push(currentTrackName || `Track ${t}`);
             trackHasNotes.push(hasChannelEvents);
+            trackLastEventTicks.push(lastEventTick);
         }
 
         tempoEvents.sort((a, b) => a.tick - b.tick);
@@ -671,6 +694,7 @@ class TimidityPlayer {
         const chorusMap = buildChannelMap(chorusEvents);
         const brightnessMap = buildChannelMap(brightnessEvents);
         const bassMap = buildChannelMap(bassEvents);
+        const resonanceMap = buildChannelMap(resonanceEvents);
         const bankMsbMap = buildChannelMap(bankMsbEvents);
         const bankLsbMap = buildChannelMap(bankLsbEvents);
 
@@ -732,8 +756,8 @@ class TimidityPlayer {
             totalSeconds = lastMap.timeSec + deltaSec;
         }
 
-        return { division, timeMap, measureMap, tracksCount, trackNames, trackHasNotes, channelsUsed: Array.from(channelsUsed).sort((a, b) => a - b), maxTick, totalSeconds,
-            programMap, volumeMap, panMap, expressionMap, reverbMap, chorusMap, brightnessMap, bassMap, bankMsbMap, bankLsbMap
+        return { division, timeMap, measureMap, tracksCount, trackNames, trackHasNotes, trackLastEventTicks, channelsUsed: Array.from(channelsUsed).sort((a, b) => a - b), maxTick, totalSeconds,
+            programMap, volumeMap, panMap, expressionMap, reverbMap, chorusMap, brightnessMap, bassMap, resonanceMap, bankMsbMap, bankLsbMap
         };
     }
 
@@ -866,7 +890,7 @@ class TimidityPlayer {
                                     outR[i] = pcmSamples[sampleOffset + (i * 2) + 1] / 32768.0;
                                 }
                             } else {
-                                this.stop();
+                                this.stop(true);
                                 this.emit('onEnded');
                             }
                         }
@@ -891,8 +915,10 @@ class TimidityPlayer {
                 // Preload the default instrument (Acoustic Grand Piano) for the real-time player.
                 // This ensures that the debug buttons and initial MIDI controller input work immediately.
                 return this.setRealtimeInstrument(0, 0, 0).then(() => {
-                    const callbackPtr = this.Module.addFunction((...args) => this._handleMidiEvent(...args), 'viiiiiiii');
-                    this.c.setEventCallback(0, callbackPtr);
+                    if (!this.eventCallbackPtr) {
+                        this.eventCallbackPtr = this.Module.addFunction((...args) => this._handleMidiEvent(...args), 'viiiiiiii');
+                    }
+                    this.c.setEventCallback(0, this.eventCallbackPtr);
                     this.emit('onInit');
                     return true;
                 });
@@ -1057,6 +1083,9 @@ class TimidityPlayer {
             this.emit('onError', "Player not initialized. Call init() first.");
             if (callback) callback(false);
             return Promise.resolve(false);
+        }
+        if (this.resetEngineBeforeNextLoad) {
+            await this._resetEngineForReplay();
         }
         if (this.songPtr !== 0) {
             this.stop();
@@ -1615,7 +1644,8 @@ class TimidityPlayer {
             reverb: nextReverb,
             chorus: nextChorus,
             brightness: this.channelEffects[channel].brightness ?? 0,
-            bass: this.channelEffects[channel].bass ?? 0
+            bass: this.channelEffects[channel].bass ?? 0,
+            resonance: this.channelEffects[channel].resonance ?? 0
         };
         return { ...this.channelEffects[channel] };
     }
@@ -1739,10 +1769,42 @@ class TimidityPlayer {
     }
 
     /**
-     * Gets the last explicitly configured reverb and chorus sends for a channel.
+     * Sets the resonant peak for one MIDI channel.
+     * @param {number} channel - MIDI channel from 0 to 15.
+     * @param {number} resonance - 0-127; 0 bypasses the filter and 127 applies the maximum peak.
+     * @returns {number} The normalized resonance value.
+     */
+    setChannelResonance(channel, resonance) {
+        if (!Number.isInteger(channel) || channel < 0 || channel > 15) {
+            throw new RangeError('MIDI channel must be an integer from 0 to 15.');
+        }
+        if (!Number.isFinite(resonance)) {
+            throw new TypeError('Resonance must be a finite number.');
+        }
+        const normalizedResonance = Math.max(0, Math.min(127, Math.round(resonance)));
+        const songPointers = [this.songPtr, this.realtimeSongPtr].filter(Boolean);
+        if (this.c && !this.c.setChannelResonance) {
+            throw new Error('The loaded libTiMidity WASM build does not support per-channel resonance. Rebuild it with mid_song_set_channel_resonance.');
+        }
+        if (this.c && this.c.setChannelResonance) {
+            for (const songPtr of songPointers) {
+                if (!this.c.setChannelResonance(songPtr, channel, normalizedResonance)) {
+                    throw new Error(`Unable to configure resonance for MIDI channel ${channel + 1}.`);
+                }
+            }
+        }
+        this.channelEffects[channel] = {
+            ...this.channelEffects[channel],
+            resonance: normalizedResonance
+        };
+        return normalizedResonance;
+    }
+
+    /**
+     * Gets the last explicitly configured channel effects and tone controls.
      * MIDI-file automation is processed natively and does not change this saved configuration.
      * @param {number} channel - MIDI channel from 0 to 15.
-     * @returns {{reverb: number, chorus: number}}
+     * @returns {{reverb: number, chorus: number, brightness: number, bass: number, resonance: number}}
      */
     getChannelEffects(channel) {
         if (!Number.isInteger(channel) || channel < 0 || channel > 15) {
@@ -1799,13 +1861,20 @@ class TimidityPlayer {
         return Boolean(this.c && this.c.setChannelBrightness && this.c.setChannelBass);
     }
 
+    /**
+     * Checks whether this runtime includes native per-channel resonance control.
+     * @returns {boolean}
+     */
+    supportsNativeResonance() {
+        return Boolean(this.c && this.c.setChannelResonance);
+    }
+
     _applyChannelEffectsToSong(songPtr) {
         if (!songPtr) return true;
         const configuredChannels = this.channelEffects
             .map((effects, channel) => ({ ...effects, channel }))
             .filter(effects => effects.reverb || effects.chorus);
-        if (!configuredChannels.length) return true;
-        if (!this.c || !this.c.setChannelEffects) {
+        if (configuredChannels.length && (!this.c || !this.c.setChannelEffects)) {
             throw new Error('The loaded libTiMidity WASM build does not support per-channel reverb and chorus. Rebuild it with mid_song_set_channel_effects.');
         }
         for (const effects of configuredChannels) {
@@ -1813,15 +1882,22 @@ class TimidityPlayer {
                 throw new Error(`Unable to configure effects for MIDI channel ${effects.channel + 1}.`);
             }
         }
-        for (const effects of this.channelEffects) {
-            const channel = this.channelEffects.indexOf(effects);
-            if (this.c.setChannelBrightness &&
+        for (let channel = 0; channel < this.channelEffects.length; channel++) {
+            const effects = this.channelEffects[channel];
+            if (this.c && this.c.setChannelBrightness &&
                 !this.c.setChannelBrightness(songPtr, channel, effects.brightness)) {
                 throw new Error(`Unable to configure brightness for MIDI channel ${channel + 1}.`);
             }
-            if (this.c.setChannelBass &&
+            if (this.c && this.c.setChannelBass &&
                 !this.c.setChannelBass(songPtr, channel, effects.bass)) {
                 throw new Error(`Unable to configure bass for MIDI channel ${channel + 1}.`);
+            }
+            if (effects.resonance && (!this.c || !this.c.setChannelResonance)) {
+                throw new Error('The loaded libTiMidity WASM build does not support per-channel resonance. Rebuild it with mid_song_set_channel_resonance.');
+            }
+            if (this.c && this.c.setChannelResonance &&
+                !this.c.setChannelResonance(songPtr, channel, effects.resonance)) {
+                throw new Error(`Unable to configure resonance for MIDI channel ${channel + 1}.`);
             }
         }
         return true;
@@ -1949,6 +2025,7 @@ class TimidityPlayer {
      * @param {boolean} [options.isSpatialInterpolation=false] - If true, interpolates spatial coordinates smoothly.
      * @param {boolean} [options.monoToStereo=false] - If true, applies stereo widening (Spectral Panning / EQ) to the final output.
      * @param {number} [options.monoToStereoWeight=5] - The intensity of the stereo widening effect (gain in dB).
+     * @param {boolean} [options.trim=false] - If true, stops after the last non-EOT event plus the audio tail. With soloTrack, uses that track's last event.
      * @returns {Promise<Blob>} The generated WAV file as a Blob.
      */
     renderOffline(options = {}) {
@@ -1959,6 +2036,16 @@ class TimidityPlayer {
                 channelEvents.some(event => event.value > 0)
             )
         );
+        const hasConfiguredResonance = this.channelEffects.some(effects => effects.resonance > 0);
+        const hasMidiResonanceAutomation = this.tempoMap?.resonanceMap?.some(channelEvents =>
+            channelEvents.some(event => event.value > 0)
+        );
+        if ((hasConfiguredResonance || hasMidiResonanceAutomation) &&
+            !this.supportsNativeResonance()) {
+            const error = new Error('This libTiMidity WASM build does not support per-channel resonance. Rebuild it with mid_song_set_channel_resonance.');
+            this.emit('onError', error.message);
+            return Promise.reject(error);
+        }
         if ((hasConfiguredEffects || hasMidiEffectAutomation) && !this.supportsNativeEffects()) {
             const error = new Error('This libTiMidity WASM build does not support per-channel reverb and chorus. Rebuild it with mid_song_set_channel_effects.');
             this.emit('onError', error.message);
@@ -1971,9 +2058,39 @@ class TimidityPlayer {
             this.pause();
         }
 
-        let { sampleRate = 44100, isMono = false, isSpatial = false, isSpatialInterpolation = false, monoToStereo = false, monoToStereoWeight = 5, soloTrack = -1 } = options;
+        let { sampleRate = 44100, isMono = false, isSpatial = false, isSpatialInterpolation = false, monoToStereo = false, monoToStereoWeight = 5, soloTrack = -1, trim = false } = options;
+        trim = trim === true;
         if (isSpatial || monoToStereo) {
             isMono = false; // Force stereo if spatial or stereo widening is requested
+        }
+
+        let trimDurationSeconds = null;
+        if (trim) {
+            const renderTempoMap = this._buildTempoMap(this.lastMidiData);
+            const trackTicks = renderTempoMap.trackLastEventTicks;
+            const lastEventTick = Number.isInteger(soloTrack) && soloTrack >= 0 && soloTrack < trackTicks.length
+                ? trackTicks[soloTrack]
+                : trackTicks.reduce((maximum, tick) => Math.max(maximum, tick), 0);
+            if (renderTempoMap.division & 0x8000) {
+                const frameCode = renderTempoMap.division >> 8;
+                const signedFrameCode = frameCode > 127 ? frameCode - 256 : frameCode;
+                const framesPerSecond = signedFrameCode === -29
+                    ? 30000 / 1001
+                    : Math.abs(signedFrameCode);
+                const ticksPerFrame = renderTempoMap.division & 0xFF;
+                trimDurationSeconds = framesPerSecond > 0 && ticksPerFrame > 0
+                    ? lastEventTick / (framesPerSecond * ticksPerFrame)
+                    : 0;
+            } else {
+                let lastTempoEvent = renderTempoMap.timeMap[0];
+                for (const event of renderTempoMap.timeMap) {
+                    if (event.tick > lastEventTick) break;
+                    lastTempoEvent = event;
+                }
+                trimDurationSeconds = lastTempoEvent.timeSec
+                    + ((lastEventTick - lastTempoEvent.tick) / renderTempoMap.division)
+                        * (lastTempoEvent.mpqn / 1000000);
+            }
         }
 
         // Initialize offline processing parameters
@@ -2038,10 +2155,14 @@ class TimidityPlayer {
 
         const totalTime = this.c.getTotalTime(renderSongPtr);
         const durationSeconds = totalTime / 1000.0;
+        const renderDurationSeconds = trim
+            ? Math.min(durationSeconds, trimDurationSeconds)
+            : durationSeconds;
         const hasReverbSend = this.channelEffects.some(effects => effects.reverb) ||
             this.tempoMap?.reverbMap?.some(channelEvents => channelEvents.some(event => event.value > 0));
         const tailSeconds = hasReverbSend ? 2.5 : 1;
-        const renderBufferLength = Math.ceil(sampleRate * (durationSeconds + tailSeconds));
+        const renderBufferLength = Math.ceil(sampleRate * (renderDurationSeconds + tailSeconds));
+        const trimSampleLimit = trim ? renderBufferLength * channels : Infinity;
         let currentTime = 0;
 
         const pcmBytes = this.bufferSize * channels * 2; // bytes per sample = 2
@@ -2102,14 +2223,19 @@ class TimidityPlayer {
             const processChunk = () => {
                 let iterations = 0;
                 while (iterations < 20) { // Render 20 chunks per frame
-                    let bytesReadMain = this.c.readWave(renderSongPtr, pcmBufferPtr, pcmBytes, 1);
+                    const bytesAvailable = trim
+                        ? Math.min(pcmBytes, (trimSampleLimit - totalLength) * 2)
+                        : pcmBytes;
+                    let bytesReadMain = this.c.readWave(renderSongPtr, pcmBufferPtr, bytesAvailable, 1);
                     if (bytesReadMain > 0) {
                         const samples = bytesReadMain / 2;
                         const chunk = new Int16Array(samples);
                         chunk.set(new Int16Array(this.Module.HEAP16.buffer, pcmBufferPtr, samples));
                         chunks.push(chunk);
                         totalLength += chunk.length;
-                    } else if (bytesReadMain <= 0) {
+                    }
+                    if (bytesReadMain <= 0 || (trim && totalLength >= trimSampleLimit)) {
+                        if (trim) this.emit('onRenderProgress', 100);
                         this.Module._free(pcmBufferPtr);
                         if (renderCallbackPtr !== 0) {
                             // Do not call removeFunction because it's not exported by default and crashes Emscripten.
@@ -2254,12 +2380,15 @@ class TimidityPlayer {
                             resolve(wavBlob);
                         }
                         return;
+                    } else {
+                        iterations++;
                     }
-                    iterations++;
                 }
 
                 currentTime = this.c.getTime(renderSongPtr);
-                const progress = totalTime > 0 ? Math.min(100, Math.max(0, (currentTime / totalTime) * 100)) : 0;
+                const progress = trim
+                    ? Math.min(100, Math.max(0, totalLength / trimSampleLimit * 100))
+                    : totalTime > 0 ? Math.min(100, Math.max(0, (currentTime / totalTime) * 100)) : 0;
                 this.emit('onRenderProgress', progress);
 
                 setTimeout(processChunk, 0); // Yield to main thread
@@ -2305,9 +2434,14 @@ class TimidityPlayer {
     }
 
     /**
-     * Stops the playback, frees the loaded song from memory, and resets the player state.
+     * Stops the playback, frees the loaded song, and optionally schedules a full engine
+     * reset before the next load.
+     * @param {boolean} [resetBeforeNextLoad=false] - Reinitialize the engine before loading again.
      */
-    stop() {
+    stop(resetBeforeNextLoad = false) {
+        if (resetBeforeNextLoad) {
+            this.resetEngineBeforeNextLoad = true;
+        }
         if (this.songPtr !== 0) {
             if (this.playingInterval) {
                 cancelAnimationFrame(this.playingInterval);
@@ -2335,25 +2469,56 @@ class TimidityPlayer {
             // After stopping a song, the real-time synth might also be affected if it shares resources.
             // We re-initialize it to ensure it's ready for the next input, which is crucial
             // for keeping a MIDI controller responsive.
-            this.initRealtimeSong();
+            if (!this.isShuttingDown) {
+                this.initRealtimeSong();
+            }
         }
     }
 
     /**
      * Completely shuts down the player, stops playback, and releases the WebAudio context.
-     * @returns {void}
+     * @returns {Promise<void>}
      */
-    shutdown() {
-        this.stop();
+    async shutdown() {
+        this.isShuttingDown = true;
+        try {
+            this.stop();
+        } finally {
+            this.isShuttingDown = false;
+        }
+        this.resetEngineBeforeNextLoad = false;
+        if (this.realtimeSongPtr) {
+            this.c.freeSong(this.realtimeSongPtr);
+            this.realtimeSongPtr = 0;
+        }
         if (this.audioBufferPtr) {
             this.Module._free(this.audioBufferPtr);
             this.audioBufferPtr = 0;
             this.audioBufferCapacity = 0;
         }
+        if (this.scriptNode) {
+            this.scriptNode.disconnect();
+            this.scriptNode = null;
+        }
         this.c.exit(); // Shutdown libTiMidity
         if (this.audioContext) {
-            this.audioContext.close();
+            const audioContext = this.audioContext;
             this.audioContext = null;
+            await audioContext.close();
+        }
+        this.gainNode = null;
+        this.graphicEqualizerFilters = [];
+        this.graphicEqualizerInput = null;
+        this.graphicEqualizerOutput = null;
+    }
+
+    async _resetEngineForReplay() {
+        this.resetEngineBeforeNextLoad = false;
+        await this.shutdown();
+        const initialized = await this.init();
+        if (!initialized) {
+            this.resetEngineBeforeNextLoad = true;
+            throw new Error('Unable to reinitialize the player before replay.');
         }
     }
 
@@ -2365,7 +2530,8 @@ class TimidityPlayer {
         if (this.songPtr !== 0) {
             this.emit('onSeek', this.c.getCurrentTick(this.songPtr), timeInSeconds);
             this.c.seekSong(this.songPtr, timeInSeconds * 1000);
-            if (this.channelEffects.some(effects => effects.reverb || effects.chorus)) {
+            if (this.channelEffects.some(effects =>
+                effects.reverb || effects.chorus || effects.brightness || effects.bass || effects.resonance)) {
                 const targetTick = this.timeToTick(timeInSeconds);
                 for (let channel = 0; channel < 16; channel++) {
                     const configured = this.channelEffects[channel];
@@ -2373,11 +2539,26 @@ class TimidityPlayer {
                         ?.some(event => event.tick < targetTick);
                     const chorusAutomated = this.tempoMap?.chorusMap?.[channel]
                         ?.some(event => event.tick < targetTick);
+                    const brightnessAutomated = this.tempoMap?.brightnessMap?.[channel]
+                        ?.some(event => event.tick < targetTick);
+                    const bassAutomated = this.tempoMap?.bassMap?.[channel]
+                        ?.some(event => event.tick < targetTick);
+                    const resonanceAutomated = this.tempoMap?.resonanceMap?.[channel]
+                        ?.some(event => event.tick < targetTick);
                     if (configured.reverb && !reverbAutomated) {
                         this.setChannelReverbLevel(channel, configured.reverb);
                     }
                     if (configured.chorus && !chorusAutomated) {
                         this.setChannelChorusLevel(channel, configured.chorus);
+                    }
+                    if (configured.brightness && !brightnessAutomated) {
+                        this.setChannelBrightness(channel, configured.brightness);
+                    }
+                    if (configured.bass && !bassAutomated) {
+                        this.setChannelBass(channel, configured.bass);
+                    }
+                    if (configured.resonance && !resonanceAutomated) {
+                        this.setChannelResonance(channel, configured.resonance);
                     }
                 }
             }
@@ -2599,6 +2780,9 @@ class TimidityPlayer {
         if (eventType === this.ME_BASS) {
             return this.setChannelBass(channel, a);
         }
+        if (eventType === this.ME_RESONANCE) {
+            return this.setChannelResonance(channel, a);
+        }
 
         if (eventType === this.ME_TONE_BANK && channel === 9) {
             const previousLoad = this.pendingDrumKitLoad || Promise.resolve();
@@ -2686,6 +2870,8 @@ class TimidityPlayer {
                     player.sendEvent(player.ME_BRIGHTNESS, channel, val);
                 } else if (cc === 31) { // Bass boost
                     player.sendEvent(player.ME_BASS, channel, val);
+                } else if (cc === 71) { // Resonance
+                    player.sendEvent(player.ME_RESONANCE, channel, val);
                 }
                 break;
         }

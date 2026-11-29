@@ -102,7 +102,10 @@ class FileDownloader {
 const PATCH_CACHE_PREFIX = 'pig:';
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
+const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
 const MIDI_FILE_DB_NAME = 'gus-patch-generator-midi-file';
+const PATCH_CACHE_DB_NAME = 'gus-patch-generator-patch-cache';
+const PATCH_CACHE_DB_STORE = 'patches';
 const MIDI_FILE_DB_STORE = 'files';
 const LAST_MIDI_FILE_KEY = 'last-selected';
 
@@ -114,14 +117,21 @@ class GusPatchApp {
         this.timidityPlayerReady = null;
         this.midiData = null;
         this.midiFileName = '';
+        this.midiFileLoadPromises = new Set();
+        this.midiFileClearGeneration = 0;
         this.midiFileDb = null;
         this.midiFileDbReady = null;
+        this.midiFileClearing = false;
+        this.patchCacheDb = null;
+        this.patchCacheDbReady = null;
         this.midiDuration = 0;
         this.midiPosition = 0;
         this.midiTick = 0;
         this.midiSeeking = false;
         this.midiRenderInProgress = false;
         this.midiRenderOperation = '';
+        this.midiRenderProgressRange = null;
+        this.exportProgressValue = 0;
         this.midiInstrumentList = new Map();
         this.midiInstrumentElements = new Map();
         this.midiInstrumentFiles = new Map();
@@ -134,6 +144,7 @@ class GusPatchApp {
         this.activeMidiChannelNotes = new Map();
         this.collectingMidiInstruments = false;
         this.generatorState = {selected: null, instruments: {}, presets: {}};
+        this.instrumentPresetFilter = 'all';
         this.projects = [];
         this.currentProjectId = null;
         this.projectDb = null;
@@ -262,17 +273,7 @@ class GusPatchApp {
         return `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:${type}:${program}`;
     }
 
-    encodePatchCacheValue(patchData) {
-        const bytes = new Uint8Array(patchData);
-        const chunkSize = 8192;
-        let binary = '';
-        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-            binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
-        }
-        return binary;
-    }
-
-    decodePatchCacheValue(binary) {
+    decodeLegacyPatchCacheValue(binary) {
         const bytes = new Uint8Array(binary.length);
         for (let index = 0; index < binary.length; index++) {
             bytes[index] = binary.charCodeAt(index);
@@ -280,7 +281,76 @@ class GusPatchApp {
         return bytes;
     }
 
-    getCachedOrBuildMidiPatch(isDrum, program) {
+    async readPatchCacheValue(cacheKey) {
+        const db = await this.openPatchCacheDb();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction(PATCH_CACHE_DB_STORE, 'readonly');
+            const request = transaction.objectStore(PATCH_CACHE_DB_STORE).get(cacheKey);
+            let patchData = null;
+            request.onsuccess = () => {
+                if (request.result == null) return;
+                if (!(request.result instanceof ArrayBuffer)) {
+                    reject(new Error('Cached patch data is invalid.'));
+                    return;
+                }
+                patchData = new Uint8Array(request.result);
+            };
+            request.onerror = () => reject(request.error || new Error('Could not read cached patch.'));
+            transaction.oncomplete = () => resolve(patchData);
+            transaction.onerror = () => reject(transaction.error || new Error('Patch cache read failed.'));
+            transaction.onabort = () => reject(transaction.error || new Error('Patch cache read was aborted.'));
+        });
+    }
+
+    async writePatchCacheValue(cacheKey, patchData) {
+        const db = await this.openPatchCacheDb();
+        const bytes = new Uint8Array(patchData).slice();
+        await new Promise((resolve, reject) => {
+            const transaction = db.transaction(PATCH_CACHE_DB_STORE, 'readwrite');
+            transaction.objectStore(PATCH_CACHE_DB_STORE).put(bytes.buffer, cacheKey);
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error || new Error('Could not write cached patch.'));
+            transaction.onabort = () => reject(transaction.error || new Error('Patch cache write was aborted.'));
+        });
+    }
+
+    async deletePatchCacheValue(cacheKey) {
+        const db = await this.openPatchCacheDb();
+        await new Promise((resolve, reject) => {
+            const transaction = db.transaction(PATCH_CACHE_DB_STORE, 'readwrite');
+            transaction.objectStore(PATCH_CACHE_DB_STORE).delete(cacheKey);
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error || new Error('Could not remove cached patch.'));
+            transaction.onabort = () => reject(transaction.error || new Error('Patch cache removal was aborted.'));
+        });
+    }
+
+    async migrateLegacyPatchCacheValue(cacheKey) {
+        let legacyValue;
+        try {
+            legacyValue = localStorage.getItem(cacheKey);
+        } catch (error) {
+            this.reportPatchCacheError('legacy cache read', error);
+            return null;
+        }
+        if (legacyValue === null) return null;
+
+        const patchData = this.decodeLegacyPatchCacheValue(legacyValue);
+        try {
+            await this.writePatchCacheValue(cacheKey, patchData);
+        } catch (error) {
+            this.reportPatchCacheError('legacy cache migration', error);
+            return patchData;
+        }
+        try {
+            localStorage.removeItem(cacheKey);
+        } catch (error) {
+            this.reportPatchCacheError('legacy cache removal', error);
+        }
+        return patchData;
+    }
+
+    async getCachedOrBuildMidiPatch(isDrum, program) {
         const type = isDrum ? 'drum' : 'melodic';
         const cacheKey = this.getPatchCacheKey(this.currentProjectId, type, program);
         const generatedKey = cacheKey || `${type}:${program}`;
@@ -288,19 +358,26 @@ class GusPatchApp {
         if (generatedPatch) return generatedPatch;
         if (!this.patchCacheEnabled || !cacheKey) return this.buildMidiPatch(isDrum, program);
 
+        let cachedPatch;
         try {
-            const cachedPatch = localStorage.getItem(cacheKey);
-            if (cachedPatch !== null) return this.decodePatchCacheValue(cachedPatch);
+            cachedPatch = await this.readPatchCacheValue(cacheKey);
         } catch (error) {
             this.reportPatchCacheError('read', error);
             return this.buildMidiPatch(isDrum, program);
         }
+        if (!this.patchCacheEnabled) return this.buildMidiPatch(isDrum, program);
+        if (cachedPatch) return cachedPatch;
+
+        const legacyPatch = await this.migrateLegacyPatchCacheValue(cacheKey);
+        if (legacyPatch) return legacyPatch;
 
         const patchData = this.buildMidiPatch(isDrum, program);
-        try {
-            localStorage.setItem(cacheKey, this.encodePatchCacheValue(patchData));
-        } catch (error) {
-            this.reportPatchCacheError('write', error);
+        if (this.patchCacheEnabled) {
+            try {
+                await this.writePatchCacheValue(cacheKey, patchData);
+            } catch (error) {
+                this.reportPatchCacheError('write', error);
+            }
         }
         return patchData;
     }
@@ -313,35 +390,43 @@ class GusPatchApp {
         this.pendingPatchCacheWrites.set(cacheKey, {generatedKey, patchData});
         if (this.patchCacheWriteTimer !== null) return;
 
-        const flush = () => {
+        const flush = async () => {
             this.patchCacheWriteTimer = null;
             const midiIsPlaying = this.timidityPlayer?.isPlaying && !this.timidityPlayer.isPaused;
             const controllerHasNotes = this.midiMode === 'controller'
                 && this.midiControllerActiveNotes.size > 0;
             if (midiIsPlaying || controllerHasNotes) {
-                this.patchCacheWriteTimer = setTimeout(flush, 250);
+                this.patchCacheWriteTimer = setTimeout(() => {
+                    flush().catch(error => this.reportPatchCacheError('write', error));
+                }, 250);
                 return;
             }
-            if (this.patchCacheEnabled) {
-                for (const [key, pending] of this.pendingPatchCacheWrites) {
-                    try {
-                        localStorage.setItem(key, this.encodePatchCacheValue(pending.patchData));
-                    } catch (error) {
-                        this.reportPatchCacheError('write', error);
-                    }
+
+            for (const [key, pending] of [...this.pendingPatchCacheWrites]) {
+                if (this.pendingPatchCacheWrites.get(key) !== pending) continue;
+                if (!this.patchCacheEnabled) {
+                    this.pendingPatchCacheWrites.delete(key);
                     this.prebuiltMidiPatchBuffers.delete(pending.generatedKey);
+                    continue;
                 }
-            } else {
-                for (const {generatedKey} of this.pendingPatchCacheWrites.values()) {
-                    this.prebuiltMidiPatchBuffers.delete(generatedKey);
+                try {
+                    await this.writePatchCacheValue(key, pending.patchData);
+                } catch (error) {
+                    this.reportPatchCacheError('write', error);
+                } finally {
+                    if (this.pendingPatchCacheWrites.get(key) === pending) {
+                        this.pendingPatchCacheWrites.delete(key);
+                        this.prebuiltMidiPatchBuffers.delete(pending.generatedKey);
+                    }
                 }
             }
-            this.pendingPatchCacheWrites.clear();
         };
-        this.patchCacheWriteTimer = setTimeout(flush, 0);
+        this.patchCacheWriteTimer = setTimeout(() => {
+            flush().catch(error => this.reportPatchCacheError('write', error));
+        }, 0);
     }
 
-    removePatchCacheEntry(projectId, type, program) {
+    async removePatchCacheEntry(projectId, type, program) {
         const cacheKey = this.getPatchCacheKey(projectId, type, program);
         const generatedKey = cacheKey || `${type}:${program}`;
         this.prebuiltMidiPatchBuffers.delete(generatedKey);
@@ -352,9 +437,24 @@ class GusPatchApp {
         } catch (error) {
             this.reportPatchCacheError('entry removal', error);
         }
+        try {
+            await this.deletePatchCacheValue(cacheKey);
+        } catch (error) {
+            this.reportPatchCacheError('entry removal', error);
+        }
     }
 
-    clearPatchCacheForProject(projectId) {
+    removeLegacyPatchCacheEntries(prefix) {
+        const cacheKeys = [];
+        for (let index = 0; index < localStorage.length; index++) {
+            const key = localStorage.key(index);
+            if (key && key.startsWith(prefix)) cacheKeys.push(key);
+        }
+        for (const key of cacheKeys) localStorage.removeItem(key);
+        return cacheKeys.length;
+    }
+
+    async clearPatchCacheForProject(projectId) {
         if (typeof projectId !== 'string' || !projectId) return;
         const projectPrefix = `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:`;
         for (const key of this.prebuiltMidiPatchBuffers.keys()) {
@@ -364,31 +464,70 @@ class GusPatchApp {
             if (key.startsWith(projectPrefix)) this.pendingPatchCacheWrites.delete(key);
         }
         try {
-            const cacheKeys = [];
-            for (let index = 0; index < localStorage.length; index++) {
-                const key = localStorage.key(index);
-                if (key && key.startsWith(projectPrefix)) cacheKeys.push(key);
-            }
-            for (const key of cacheKeys) localStorage.removeItem(key);
+            this.removeLegacyPatchCacheEntries(projectPrefix);
+        } catch (error) {
+            this.reportPatchCacheError('legacy project clear', error);
+        }
+        try {
+            const db = await this.openPatchCacheDb();
+            await new Promise((resolve, reject) => {
+                const transaction = db.transaction(PATCH_CACHE_DB_STORE, 'readwrite');
+                const store = transaction.objectStore(PATCH_CACHE_DB_STORE);
+                const request = store.getAllKeys();
+                request.onsuccess = () => {
+                    for (const key of request.result) {
+                        if (typeof key === 'string' && key.startsWith(projectPrefix)) {
+                            store.delete(key);
+                        }
+                    }
+                };
+                request.onerror = () => reject(request.error || new Error('Could not list cached patches.'));
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error || new Error('Project patch cache clear failed.'));
+                transaction.onabort = () => reject(transaction.error || new Error('Project patch cache clear was aborted.'));
+            });
         } catch (error) {
             this.reportPatchCacheError('project clear', error);
         }
     }
 
-    clearAllPatchCache() {
+    async clearAllPatchCache() {
         this.prebuiltMidiPatchBuffers.clear();
         this.pendingPatchCacheWrites.clear();
+        if (this.patchCacheWriteTimer !== null) {
+            clearTimeout(this.patchCacheWriteTimer);
+            this.patchCacheWriteTimer = null;
+        }
+
+        let patchCount = null;
+        let legacyCount = null;
         try {
-            const cacheKeys = [];
-            for (let index = 0; index < localStorage.length; index++) {
-                const key = localStorage.key(index);
-                if (key && key.startsWith(PATCH_CACHE_PREFIX)) cacheKeys.push(key);
-            }
-            for (const key of cacheKeys) localStorage.removeItem(key);
-            this.log(`Cleared ${cacheKeys.length} cached patch${cacheKeys.length === 1 ? '' : 'es'} across all projects.`, 'ok');
+            const db = await this.openPatchCacheDb();
+            patchCount = await new Promise((resolve, reject) => {
+                const transaction = db.transaction(PATCH_CACHE_DB_STORE, 'readwrite');
+                const store = transaction.objectStore(PATCH_CACHE_DB_STORE);
+                let count = 0;
+                const countRequest = store.count();
+                countRequest.onsuccess = () => { count = countRequest.result; };
+                countRequest.onerror = () => reject(countRequest.error || new Error('Could not count cached patches.'));
+                store.clear();
+                transaction.oncomplete = () => resolve(count);
+                transaction.onerror = () => reject(transaction.error || new Error('Patch cache clear failed.'));
+                transaction.onabort = () => reject(transaction.error || new Error('Patch cache clear was aborted.'));
+            });
         } catch (error) {
             this.reportPatchCacheError('clear', error);
         }
+        try {
+            legacyCount = this.removeLegacyPatchCacheEntries(PATCH_CACHE_PREFIX);
+        } catch (error) {
+            this.reportPatchCacheError('legacy clear', error);
+        }
+        if (patchCount === null || legacyCount === null) {
+            this.log('Patch cache clear was incomplete; see the error log.', 'err');
+            return;
+        }
+        this.log(`Cleared ${patchCount + legacyCount} cached patches across all projects.`, 'ok');
     }
 
     // ---- Inisialisasi ----
@@ -424,6 +563,16 @@ class GusPatchApp {
             this.liveWaveformResizeObserver.observe(liveWaveCanvas);
         }
         window.addEventListener('resize', () => this.drawLiveWaveform());
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (this.liveWaveformFrame !== null) {
+                    cancelAnimationFrame(this.liveWaveformFrame);
+                }
+                this.liveWaveformFrame = null;
+                return;
+            }
+            this.drawLiveWaveform();
+        });
         this.drawLiveWaveform();
         this.log('Application ready. Choose an instrument from the list.', 'ok');
         this.log('Shortcuts: F2 = search instruments, Up/Down = navigate, Space = preview', 'info');
@@ -624,7 +773,15 @@ class GusPatchApp {
     }
 
     filterInstrumentList() {
-        const query = this.$('instrumentSearch').value.trim().toLocaleLowerCase();
+        const searchInput = this.$('instrumentSearch');
+        const melodicPanel = this.$('melodicInstrumentList');
+        const drumPanel = this.$('drumInstrumentList');
+        if (!searchInput || !melodicPanel || !drumPanel) return;
+
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        const presetFilter = this.instrumentPresetFilter;
+        const hasFilters = query !== '' || presetFilter !== 'all';
+        const isNumericQuery = /^\d+$/.test(query);
         const panels = ['melodic', 'drum'].map(type => ({
             type,
             panel: this.$(`${type}InstrumentList`),
@@ -637,17 +794,23 @@ class GusPatchApp {
             for (let i = children.length - 1; i >= 0; i--) {
                 const item = children[i];
                 if (item.classList.contains('family')) {
-                    item.hidden = query !== '' && !familyHasMatch;
+                    item.hidden = hasFilters && !familyHasMatch;
                     familyHasMatch = false;
                     continue;
                 }
                 if (!item.classList.contains('inst')) continue;
                 const name = item.querySelector('.instrument-name')?.textContent || '';
                 const midiCode = String(item.dataset.midi).padStart(3, '0');
-                const isNumericQuery = /^\d+$/.test(query);
-                const matches = !query || (isNumericQuery
+                const matchesSearch = !query || (isNumericQuery
                     ? midiCode === query.padStart(3, '0')
                     : name.toLocaleLowerCase().includes(query));
+                const isOverridden = Object.prototype.hasOwnProperty.call(
+                    this.generatorState.presets,
+                    `${item.dataset.type}:${item.dataset.midi}`
+                );
+                const matchesPresetFilter = presetFilter === 'all'
+                    || (presetFilter === 'modified' ? isOverridden : !isOverridden);
+                const matches = matchesSearch && matchesPresetFilter;
                 item.hidden = !matches;
                 if (matches) {
                     familyHasMatch = true;
@@ -656,22 +819,28 @@ class GusPatchApp {
             }
         }
 
-        if (query && totalMatches > 0) {
+        if (hasFilters && totalMatches > 0) {
             const activePanel = panels.find(({type}) => type === this.activeInstrumentList);
             if (activePanel.panel.querySelector('.inst:not([hidden])') === null) {
                 const matchingPanel = panels.find(({panel}) => panel.querySelector('.inst:not([hidden])'));
                 if (matchingPanel) this.setActiveInstrumentList(matchingPanel.type);
             }
         }
-        this.$('instrumentFilterEmpty').hidden = !query || totalMatches > 0;
+        this.$('instrumentFilterEmpty').hidden = !hasFilters || totalMatches > 0;
     }
 
     restoreInstrumentSearch() {
         try {
             this.$('instrumentSearch').value = localStorage.getItem('gus-patch-generator-instrument-search-v1') || '';
+            const storedFilter = localStorage.getItem(INSTRUMENT_PRESET_FILTER_STORAGE_KEY);
+            this.instrumentPresetFilter = ['all', 'modified', 'original'].includes(storedFilter)
+                ? storedFilter
+                : 'all';
         } catch (error) {
             this.$('instrumentSearch').value = '';
+            this.instrumentPresetFilter = 'all';
         }
+        this.updateInstrumentPresetFilterButton();
         this.filterInstrumentList();
     }
 
@@ -679,6 +848,42 @@ class GusPatchApp {
         try {
             localStorage.setItem('gus-patch-generator-instrument-search-v1', this.$('instrumentSearch').value);
         } catch (error) { }
+    }
+
+    updateInstrumentPresetFilterButton() {
+        const button = this.$('btnInstrumentPresetFilter');
+        if (!button) return;
+        const states = {
+            all: {
+                label: 'All',
+                description: 'Show all instruments',
+            },
+            modified: {
+                label: 'Modified',
+                description: 'Show only instruments with modified presets',
+            },
+            original: {
+                label: 'Original',
+                description: 'Show only instruments with original presets',
+            },
+        };
+        const state = states[this.instrumentPresetFilter] || states.all;
+        button.textContent = state.label;
+        button.title = `${state.description}. Click to cycle filters.`;
+        button.setAttribute('aria-label', `Preset filter: ${state.label}. ${state.description}.`);
+    }
+
+    cycleInstrumentPresetFilter() {
+        const states = ['all', 'modified', 'original'];
+        const currentIndex = states.indexOf(this.instrumentPresetFilter);
+        this.instrumentPresetFilter = states[(currentIndex + 1) % states.length];
+        this.updateInstrumentPresetFilterButton();
+        this.filterInstrumentList();
+        try {
+            localStorage.setItem(INSTRUMENT_PRESET_FILTER_STORAGE_KEY, this.instrumentPresetFilter);
+        } catch (error) {
+            this.log(`Could not save instrument preset filter: ${error.message}`, 'err');
+        }
     }
 
     _makeItem({ type, midi, name, num }) {
@@ -736,6 +941,7 @@ class GusPatchApp {
         this.$('instrumentList').querySelectorAll('.inst').forEach(item => {
             this.updatePresetOverrideMarker(item.dataset.type, item.dataset.midi, item);
         });
+        this.filterInstrumentList();
     }
 
     enhanceNumberInputs() {
@@ -755,6 +961,7 @@ class GusPatchApp {
         this.$('btnGraphicEqualizer').onclick = () => this.openGraphicEqualizer();
         this.$('btnCloseGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnCancelGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
+        this.$('btnTestGraphicEqualizer').onclick = () => this.testGraphicEqualizer();
         this.$('btnResetGraphicEqualizer').onclick = () => this.requestResetGraphicEqualizer();
         this.$('btnCloseResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
         this.$('btnCancelResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
@@ -786,7 +993,6 @@ class GusPatchApp {
                 this.$('graphicEqualizerDialog').close();
             }
         });
-        this.$('btnStop').onclick = () => this.audio.stop();
         this.$('btnWaveZoomIn').onclick = () => this.setWaveformVerticalZoom(this.waveformVerticalZoom * 2);
         this.$('btnWaveZoomOut').onclick = () => this.setWaveformVerticalZoom(this.waveformVerticalZoom / 2);
         this.$('btnWaveZoomReset').onclick = () => this.setWaveformVerticalZoom(1);
@@ -821,6 +1027,7 @@ class GusPatchApp {
             this.persistInstrumentSearch();
             this.filterInstrumentList();
         });
+        this.$('btnInstrumentPresetFilter').onclick = () => this.cycleInstrumentPresetFilter();
         this.$('btnApplyPreset').onclick = () => {
             this.cancelAutoApplyPreset();
             this.applyPresetJson();
@@ -842,8 +1049,14 @@ class GusPatchApp {
             this.cancelRemovePresetArrayItem();
         });
         this.$('presetJson').addEventListener('input', () => this.handlePresetJsonInput());
+        this.$('btnCopyPresetJson').onclick = () => this.copyPresetJson();
+        this.$('btnPastePresetJson').onclick = () => this.pastePresetJson();
+        this.$('btnExportPresetJson').onclick = () => this.exportPresetJson();
+        this.$('btnImportPresetJson').onclick = () => this.$('presetJsonFile').click();
+        this.$('presetJsonFile').addEventListener('change', event => this.importPresetJson(event));
         this.$('btnChooseMidi').onclick = () => this.$('midiFile').click();
-        this.$('midiFile').addEventListener('change', event => this.loadMidiFile(event));
+        this.$('btnClearMidi').onclick = () => this.clearMidiFile();
+        this.$('midiFile').addEventListener('change', event => this.startMidiFileLoad(event));
         this.$('btnMidiPlay').onclick = () => this.toggleMidiPlayback();
         this.$('btnMidiStop').onclick = () => this.stopMidiPlayback();
         this.$('btnMidiMixer').onclick = () => this.openMidiMixer();
@@ -1396,12 +1609,75 @@ class GusPatchApp {
         handlePresetJsonInput() {
             this.presetApplyGeneration++;
             const preset = this.validatePresetJson();
-            if (!this.autoApplyPreset) return;
+            if (!this.autoApplyPreset) return preset;
             if (!preset) {
                 this.cancelAutoApplyPreset();
-                return;
+                return null;
             }
             this.scheduleAutoApplyPreset();
+            return preset;
+        }
+
+        async copyPresetJson() {
+            try {
+                await navigator.clipboard.writeText(this.$('presetJson').value);
+                this.setPresetEditorStatus('Preset JSON copied to clipboard.');
+            } catch (error) {
+                this.setPresetEditorStatus(`Could not copy preset JSON: ${error.message}`, true);
+                this.log(`Preset JSON copy failed: ${error.message}`, 'err');
+            }
+        }
+
+        async pastePresetJson() {
+            const editor = this.$('presetJson');
+            editor.focus();
+            try {
+                editor.value = await navigator.clipboard.readText();
+                this.handlePresetJsonInput();
+            } catch (error) {
+                this.setPresetEditorStatus(
+                    `Could not paste preset JSON: ${error.message}. Use Ctrl+V in the JSON editor if clipboard access is denied.`,
+                    true
+                );
+                this.log(`Preset JSON paste failed: ${error.message}`, 'err');
+            }
+        }
+
+        exportPresetJson() {
+            const filename = this.currentType == null || this.currentMidi == null
+                ? 'preset.json'
+                : `${this.currentType}-${this.currentMidi}-preset.json`;
+            try {
+                FileDownloader.download(
+                    new Blob([this.$('presetJson').value], {type: 'application/json'}),
+                    filename
+                );
+                this.setPresetEditorStatus(`Preset JSON exported: ${filename}.`);
+            } catch (error) {
+                this.setPresetEditorStatus(`Preset JSON export failed: ${error.message}`, true);
+                this.log(`Preset JSON export failed: ${error.message}`, 'err');
+            }
+        }
+
+        async importPresetJson(event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            try {
+                const editor = this.$('presetJson');
+                editor.value = await file.text();
+                editor.focus();
+                const preset = this.handlePresetJsonInput();
+                if (preset) {
+                    this.updateGraphicEqualizerButton(preset);
+                    if (!this.$('presetFormPanel').hidden) this.buildPresetForm(preset);
+                }
+            } catch (error) {
+                this.setPresetEditorStatus(`Preset JSON import failed: ${error.message}`, true);
+                this.log(`Preset JSON import failed: ${error.message}`, 'err');
+            } finally {
+                input.value = '';
+            }
         }
 
         cancelAutoApplyPreset() {
@@ -1468,6 +1744,7 @@ class GusPatchApp {
         updatePresetEditor() {
             const preset = this.getInstrumentPreset(this.currentType, this.currentMidi);
             this.updatePresetOverrideMarker(this.currentType, this.currentMidi);
+            this.filterInstrumentList();
             this.$('presetJson').value = JSON.stringify(preset, null, 2);
             this.updateGraphicEqualizerButton(preset);
             // Rebuild form hanya jika isi preset berbeda dari yang tampil di form.
@@ -1591,6 +1868,62 @@ class GusPatchApp {
             this.syncGraphicEqualizerDraft();
         }
 
+        testGraphicEqualizer() {
+            if (!this.graphicEqualizerDraft) return;
+
+            try {
+                const type = this.currentType;
+                const midi = Number(this.currentMidi);
+                const isDrum = type === 'drum';
+                const state = this.getInstrumentGeneratorState(type, midi);
+                let previewZoneIndex = null;
+                let previewRootNote = null;
+
+                if (!isDrum) {
+                    const ranges = ProjectPatchGenerator.getPitchRanges(
+                        false,
+                        midi,
+                        this.graphicEqualizerDraft
+                    );
+                    previewZoneIndex = ranges.findIndex(
+                        range => range.pitchFrom <= 60 && range.pitchTo >= 60
+                    );
+                    if (previewZoneIndex < 0) {
+                        throw new Error('No melodic sample zone contains MIDI note 60.');
+                    }
+                    const range = ranges[previewZoneIndex];
+                    previewRootNote = Math.round((range.pitchFrom + range.pitchTo) / 2);
+                }
+
+                const patchData = this.buildMidiPatchData(
+                    isDrum,
+                    midi,
+                    this.graphicEqualizerDraft,
+                    previewZoneIndex,
+                    state
+                );
+                const preview = patchData.preview;
+                if (!preview) throw new Error('The test sample could not be generated.');
+
+                const naturalFrequency = preview.naturalFreq || state.root;
+                const rate = isDrum
+                    ? 1
+                    : ProjectPatchGenerator.midiPitchToFrequency(60) / naturalFrequency;
+                if (!Number.isFinite(rate) || rate <= 0) {
+                    throw new Error('The test sample has an invalid playback frequency.');
+                }
+
+                this.audio.play(preview.pcm, preview.SR, rate);
+                const label = isDrum
+                    ? `drum note ${midi}`
+                    : `${this.lib.melodic[midi].name}, MIDI note 60 (zone root ${previewRootNote})`;
+                this.log(`Graphic equalizer test: ${label}.`);
+            } catch (error) {
+                this.setPresetEditorStatus(`Graphic equalizer test failed: ${error.message}`, true);
+                this.log(`Graphic equalizer test failed: ${error.message}`, 'err');
+            }
+        }
+
         async applyPresetJson() {
             const type = this.currentType;
             const midi = this.currentMidi;
@@ -1636,7 +1969,7 @@ class GusPatchApp {
                 return false;
             }
 
-            this.removePatchCacheEntry(projectId, type, midi);
+            await this.removePatchCacheEntry(projectId, type, midi);
             this.generatorState.presets[key] = parsedPreset;
             this.generatorState.instruments[key] = generatorState;
             this.refreshGeneratorDuration(type, midi);
@@ -2050,7 +2383,7 @@ class GusPatchApp {
                 return;
             }
 
-            this.removePatchCacheEntry(this.currentProjectId, type, midi);
+            await this.removePatchCacheEntry(this.currentProjectId, type, midi);
             delete this.generatorState.presets[key];
             this.refreshGeneratorDuration(type, midi);
             this.persistGeneratorState();
@@ -2128,9 +2461,9 @@ class GusPatchApp {
                 const activePreset = imported.get(currentKey);
                 if (activePreset) this.buildMidiPatch(isDrum, Number(this.currentMidi), activePreset);
 
-                for (const key of imported.keys()) {
-                    this.removePatchCacheEntry(this.currentProjectId, type, Number(key.slice(key.indexOf(':') + 1)));
-                }
+                await Promise.all([...imported.keys()].map(key =>
+                    this.removePatchCacheEntry(this.currentProjectId, type, Number(key.slice(key.indexOf(':') + 1)))
+                ));
                 this.generatorState.presets = {
                     ...this.generatorState.presets,
                     ...Object.fromEntries(imported),
@@ -2198,9 +2531,9 @@ class GusPatchApp {
                 this.generatorState.instruments[key] = state;
             }
             this.saveCurrentGeneratorState();
-            this.removePatchCacheEntry(this.currentProjectId, this.currentType, this.currentMidi);
             this.drawPreview();
-            this.scheduleMidiInstrumentReload();
+            this.removePatchCacheEntry(this.currentProjectId, this.currentType, this.currentMidi)
+                .then(() => this.scheduleMidiInstrumentReload());
         }
 
         scheduleMidiInstrumentReload() {
@@ -2287,10 +2620,10 @@ class GusPatchApp {
             }
         }
 
-        resetGeneratorState() {
+        async resetGeneratorState() {
             if (this.midiPatchReloadTimer) clearTimeout(this.midiPatchReloadTimer);
             this.midiPatchReloadTimer = null;
-            this.clearPatchCacheForProject(this.currentProjectId);
+            const cacheClear = this.clearPatchCacheForProject(this.currentProjectId);
             const type = this.currentType || 'melodic';
             const midi = this.currentMidi == null ? 0 : this.currentMidi;
             this.generatorState = {selected: null, instruments: {}, presets: {}};
@@ -2299,7 +2632,8 @@ class GusPatchApp {
             this.currentMidi = null;
             this.selectInstrument(type, midi);
             this.persistGeneratorState();
-            this.reloadAllLoadedMidiPatches();
+            await cacheClear;
+            await this.reloadAllLoadedMidiPatches();
             this.log('Saved generator state reset to defaults.', 'ok');
         }
 
@@ -2540,8 +2874,16 @@ class GusPatchApp {
         // Called when TimidityPlayer render progress update
         player.onRenderProgress(progress => {
             if (this.midiRenderInProgress) {
-                const operation = this.midiRenderOperation || 'WAV';
-                this.$('midiStatus').textContent = `Rendering ${operation}: ${Math.round(progress)}%`;
+                const range = this.midiRenderProgressRange || {
+                    start: 0,
+                    span: 95,
+                    label: `Rendering ${this.midiRenderOperation || 'WAV'}`,
+                };
+                const percent = Math.max(0, Math.min(100, Number(progress) || 0));
+                this.updateExportProgress(
+                    range.start + range.span * percent / 100,
+                    `${range.label}: ${Math.round(percent)}%`
+                );
             }
         });
 
@@ -2602,13 +2944,13 @@ class GusPatchApp {
             this.liveWaveformData = null;
         }
         this.liveWaveformPaused = false;
-        if (this.liveWaveformFrame) cancelAnimationFrame(this.liveWaveformFrame);
+        if (this.liveWaveformFrame !== null) cancelAnimationFrame(this.liveWaveformFrame);
         this.liveWaveformFrame = null;
         this.drawLiveWaveform();
     }
 
     freezeLiveWaveform() {
-        if (this.liveWaveformFrame) cancelAnimationFrame(this.liveWaveformFrame);
+        if (this.liveWaveformFrame !== null) cancelAnimationFrame(this.liveWaveformFrame);
         this.liveWaveformFrame = null;
         this.liveWaveformPaused = true;
         this.drawLiveWaveform();
@@ -2637,6 +2979,11 @@ class GusPatchApp {
     }
 
     drawLiveWaveform() {
+        if (this.liveWaveformFrame !== null) {
+            cancelAnimationFrame(this.liveWaveformFrame);
+            this.liveWaveformFrame = null;
+        }
+        if (document.hidden) return;
         const canvas = this.$('liveWaveCanvas');
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
@@ -2716,7 +3063,10 @@ class GusPatchApp {
             if (this.liveWaveformPaused) {
                 this.liveWaveformFrame = null;
             } else {
-                this.liveWaveformFrame = requestAnimationFrame(() => this.drawLiveWaveform());
+                this.liveWaveformFrame = requestAnimationFrame(() => {
+                    this.liveWaveformFrame = null;
+                    this.drawLiveWaveform();
+                });
             }
         } else {
             this.liveWaveformFrame = null;
@@ -3391,7 +3741,7 @@ class GusPatchApp {
                 const name = document.createElement('span');
                 name.className = 'midi-instrument-name';
                 name.textContent = type === 'drum'
-                    ? `Drum ${instrument.program} - ${instrument.name}`
+                    ? `Drum ${String(instrument.program).padStart(3, '0')} - ${instrument.name}`
                     : `${String(instrument.program).padStart(3, '0')} - ${instrument.name}`;
                 button.append(indicator, name);
                 button.addEventListener('click', () => {
@@ -3483,7 +3833,7 @@ class GusPatchApp {
         const {name} = instrument;
         const preset = this.presetWithWaveform(presetOverride, state.wave);
         const sampleName = this.slugify(name).slice(0, 5);
-        const ranges = ProjectPatchGenerator.getPitchRanges(false, program);
+        const ranges = ProjectPatchGenerator.getPitchRanges(false, program, preset);
         const indices = zoneIndex === null
             ? ranges.map((_range, index) => index)
             : [zoneIndex];
@@ -3544,7 +3894,7 @@ class GusPatchApp {
     ) {
         const ranges = isDrum
             ? [null]
-            : ProjectPatchGenerator.getPitchRanges(false, program);
+            : ProjectPatchGenerator.getPitchRanges(false, program, preset);
         const result = {name: null, zones: [], preview: null};
         for (let index = 0; index < ranges.length; index++) {
             if (shouldCancel()) throw new Error('Preset rendering was cancelled.');
@@ -3571,7 +3921,7 @@ class GusPatchApp {
         if (!window.indexedDB) throw new Error('IndexedDB is not available in this browser.');
 
         this.midiFileDbReady = new Promise((resolve, reject) => {
-            const request = indexedDB.open(MIDI_FILE_DB_NAME, 1);
+            const request = indexedDB.open(MIDI_FILE_DB_NAME);
             request.onupgradeneeded = () => {
                 if (!request.result.objectStoreNames.contains(MIDI_FILE_DB_STORE)) {
                     request.result.createObjectStore(MIDI_FILE_DB_STORE);
@@ -3587,6 +3937,35 @@ class GusPatchApp {
             };
         });
         return this.midiFileDbReady;
+    }
+
+    async openPatchCacheDb() {
+        if (this.patchCacheDb) return this.patchCacheDb;
+        if (this.patchCacheDbReady) return this.patchCacheDbReady;
+        if (!window.indexedDB) throw new Error('IndexedDB is not available in this browser.');
+
+        this.patchCacheDbReady = new Promise((resolve, reject) => {
+            const request = indexedDB.open(PATCH_CACHE_DB_NAME, 1);
+            request.onupgradeneeded = () => {
+                if (!request.result.objectStoreNames.contains(PATCH_CACHE_DB_STORE)) {
+                    request.result.createObjectStore(PATCH_CACHE_DB_STORE);
+                }
+            };
+            request.onsuccess = () => {
+                this.patchCacheDb = request.result;
+                this.patchCacheDb.onversionchange = () => {
+                    this.patchCacheDb.close();
+                    this.patchCacheDb = null;
+                    this.patchCacheDbReady = null;
+                };
+                resolve(this.patchCacheDb);
+            };
+            request.onerror = () => {
+                this.patchCacheDbReady = null;
+                reject(request.error || new Error('Could not open patch cache storage.'));
+            };
+        });
+        return this.patchCacheDbReady;
     }
 
     async saveLastMidiFile(file) {
@@ -3607,6 +3986,7 @@ class GusPatchApp {
     }
 
     async restoreLastMidiFile() {
+        const clearGeneration = this.midiFileClearGeneration;
         try {
             const db = await this.openMidiFileDb();
             const record = await new Promise((resolve, reject) => {
@@ -3615,6 +3995,7 @@ class GusPatchApp {
                 request.onsuccess = () => resolve(request.result || null);
                 request.onerror = () => reject(request.error || new Error('Could not read saved MIDI file.'));
             });
+            if (clearGeneration !== this.midiFileClearGeneration) return;
             if (!record) return;
             if (typeof record.name !== 'string' || !(record.data instanceof ArrayBuffer)) {
                 throw new Error('The saved MIDI file data is invalid.');
@@ -3624,10 +4005,93 @@ class GusPatchApp {
                 type: record.type || 'audio/midi',
                 lastModified: record.lastModified || Date.now(),
             });
-            await this.loadMidiFile({target: {files: [file], value: ''}});
+            await this.startMidiFileLoad({target: {files: [file], value: ''}});
         } catch (error) {
             this.$('midiStatus').textContent = `Saved MIDI restore failed: ${error.message}`;
             this.log(`Saved MIDI restore failed: ${error.message}`, 'err');
+        }
+    }
+
+    startMidiFileLoad(event) {
+        if (this.midiFileClearing) {
+            if (event.target) event.target.value = '';
+            return Promise.resolve();
+        }
+        const loadPromise = this.loadMidiFile(event);
+        this.midiFileLoadPromises.add(loadPromise);
+        loadPromise.then(
+            () => this.midiFileLoadPromises.delete(loadPromise),
+            () => this.midiFileLoadPromises.delete(loadPromise)
+        );
+        return loadPromise;
+    }
+
+    async deleteLastMidiFile() {
+        const db = await this.openMidiFileDb();
+        await new Promise((resolve, reject) => {
+            const transaction = db.transaction(MIDI_FILE_DB_STORE, 'readwrite');
+            transaction.objectStore(MIDI_FILE_DB_STORE).delete(LAST_MIDI_FILE_KEY);
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error || new Error('Could not clear the saved MIDI file.'));
+            transaction.onabort = () => reject(transaction.error || new Error('MIDI file removal was aborted.'));
+        });
+    }
+
+    async clearMidiFile() {
+        if (this.midiFileClearing || this.midiRenderInProgress) return;
+        this.midiFileClearGeneration++;
+        const button = this.$('btnClearMidi');
+        this.midiFileClearing = true;
+        button.disabled = true;
+        this.$('btnChooseMidi').disabled = true;
+        this.$('midiFile').disabled = true;
+
+        try {
+            this.stopMidiPlayback();
+            await Promise.all(this.midiFileLoadPromises);
+
+            this.stopMidiPlayback();
+            if (this.timidityPlayer) {
+                this.timidityPlayer.lastMidiData = null;
+                this.timidityPlayer.tempoMap = null;
+                this.timidityPlayer.midiInfo = {};
+                this.timidityPlayer.totalDuration = 0;
+            }
+            this.midiData = null;
+            this.midiFileName = '';
+            this.midiDuration = 0;
+            this.midiPosition = 0;
+            this.midiTick = 0;
+            this.midiSeeking = false;
+            this.midiChannelsUsed = [];
+            this.midiChannelStates.clear();
+            this.midiMixerControllerValues.clear();
+            this.clearMidiInstrumentList();
+            this.renderMidiChannelList();
+            this.$('midiFile').value = '';
+            this.$('midiFileName').textContent = 'No file selected';
+            this.hideMidiInstrumentProgress();
+            this.updateMidiPlaybackUI();
+
+            try {
+                await this.deleteLastMidiFile();
+                this.$('midiStatus').textContent =
+                    'Select a MIDI file to play with the generated GM bank.';
+                this.log('Loaded and saved MIDI file cleared.', 'ok');
+            } catch (error) {
+                this.$('midiStatus').textContent =
+                    `MIDI cleared for this session, but saved file removal failed: ${error.message}`;
+                this.log(`Saved MIDI file removal failed: ${error.message}`, 'err');
+            }
+        } catch (error) {
+            this.$('midiStatus').textContent = `Could not clear MIDI file: ${error.message}`;
+            this.log(`MIDI file clear failed: ${error.message}`, 'err');
+        } finally {
+            this.midiFileClearing = false;
+            this.$('btnChooseMidi').disabled = false;
+            this.$('midiFile').disabled = false;
+            button.disabled = this.midiRenderInProgress;
+            this.updateMidiPlaybackUI();
         }
     }
 
@@ -4167,6 +4631,7 @@ class GusPatchApp {
     confirmMidiRender() {
         const type = this.$('midiRenderType').value;
         const sampleRate = Number(this.$('midiRenderSampleRate').value);
+        const trim = this.$('midiRenderTrim').checked;
         const status = this.$('midiStatus');
         if (!['mixed', 'mono', 'stereo'].includes(type)) {
             const message = `Unsupported MIDI render type: ${type}.`;
@@ -4183,20 +4648,26 @@ class GusPatchApp {
 
         this.$('midiRenderDialog').close();
         if (type === 'mixed') {
-            this.renderMidiToWav(sampleRate);
+            this.renderMidiToWav(sampleRate, trim);
         } else {
-            this.renderMidiStemsToFlac(type, sampleRate);
+            this.renderMidiStemsToFlac(type, sampleRate, trim);
         }
     }
 
-    async renderMidiToWav(sampleRate = this.timidityPlayer?.sampleRate || 48000) {
+    async renderMidiToWav(sampleRate = this.timidityPlayer?.sampleRate || 48000, trim = false) {
         if (this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress) return;
         this.midiRenderInProgress = true;
-        this.midiRenderOperation = `WAV ${sampleRate} Hz`;
+        this.midiRenderOperation = `WAV ${sampleRate} Hz${trim ? ' with trim' : ''}`;
+        this.midiRenderProgressRange = {
+            start: 0,
+            span: 95,
+            label: `Rendering WAV at ${sampleRate} Hz${trim ? ' with trim' : ''}`,
+        };
+        this.beginExportProgress(`Preparing WAV render at ${sampleRate} Hz${trim ? ' with trim' : ''}...`);
         this.updateMidiPlaybackUI();
-        const status = this.$('midiStatus');
 
         try {
+            await this.yieldForExportPaint();
             const player = await this.ensureTimidityPlayer();
             if (!player.lastMidiData) {
                 const loaded = await player.load(this.midiData);
@@ -4204,21 +4675,27 @@ class GusPatchApp {
             }
 
             const resumePlayback = player.isPlaying && !player.isPaused;
-            status.textContent = `Rendering WAV at ${sampleRate} Hz...`;
-            const wav = await player.renderOffline({sampleRate});
+            this.updateExportProgress(
+                0,
+                `Rendering WAV at ${sampleRate} Hz${trim ? ' with trim' : ''}...`
+            );
+            const wav = await player.renderOffline({sampleRate, trim});
             if (!(wav instanceof Blob)) throw new Error('TimidityPlayer returned no WAV data.');
 
             const baseName = this.midiFileName.replace(/\.(mid|midi)$/i, '') || 'midi-render';
+            this.updateExportProgress(95, 'Preparing WAV download...');
             FileDownloader.download(wav, `${baseName}.wav`);
-            status.textContent = `WAV downloaded: ${baseName}.wav`;
+            this.updateExportProgress(100, `WAV downloaded: ${baseName}.wav`);
 
             if (resumePlayback) await player.resume();
         } catch (error) {
-            status.textContent = `WAV render failed: ${error.message}`;
+            this.updateExportProgress(this.exportProgressValue, `WAV render failed: ${error.message}`);
             this.log(`WAV render failed: ${error.message}`, 'err');
         } finally {
             this.midiRenderInProgress = false;
             this.midiRenderOperation = '';
+            this.midiRenderProgressRange = null;
+            this.finishExportProgress();
             this.updateMidiPlaybackUI();
         }
     }
@@ -4245,7 +4722,7 @@ class GusPatchApp {
         return flac;
     }
 
-    async encodeWavToFlac(wavBlob) {
+    async encodeWavToFlac(wavBlob, onProgress = null) {
         const flac = await this.waitForFlacEncoder();
         const buffer = await wavBlob.arrayBuffer();
         const view = new DataView(buffer);
@@ -4317,6 +4794,10 @@ class GusPatchApp {
                 }
                 if (!flac.FLAC__stream_encoder_process_interleaved(encoder, pcm, frameCount)) {
                     throw new Error('FLAC encoder failed while processing PCM samples.');
+                }
+                if (onProgress) {
+                    onProgress((frameOffset + frameCount) / totalFrames * 100);
+                    await new Promise(resolve => setTimeout(resolve, 0));
                 }
             }
 
@@ -4519,19 +5000,27 @@ class GusPatchApp {
         return output;
     }
 
-    async renderMidiStemsToFlac(stemLayout, sampleRate = this.timidityPlayer?.sampleRate || 48000) {
+    async renderMidiStemsToFlac(
+        stemLayout,
+        sampleRate = this.timidityPlayer?.sampleRate || 48000,
+        trim = false
+    ) {
         if (this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress) return;
         if (stemLayout !== 'mono' && stemLayout !== 'stereo') {
             throw new Error(`Unsupported stem output layout: ${stemLayout}.`);
         }
         this.midiRenderInProgress = true;
-        this.midiRenderOperation = `FLAC stems ${sampleRate} Hz`;
+        this.midiRenderOperation = `FLAC stems ${sampleRate} Hz${trim ? ' with trim' : ''}`;
+        this.midiRenderProgressRange = null;
+        this.beginExportProgress(
+            `Preparing ${stemLayout} FLAC stems at ${sampleRate} Hz${trim ? ' with trim' : ''}...`
+        );
         this.updateMidiPlaybackUI();
-        const status = this.$('midiStatus');
         let player = null;
         let resumePlayback = false;
 
         try {
+            await this.yieldForExportPaint();
             if (typeof JSZip === 'undefined') throw new Error('JSZip is unavailable.');
             await this.waitForFlacEncoder();
             player = await this.ensureTimidityPlayer();
@@ -4554,7 +5043,7 @@ class GusPatchApp {
             const zip = new JSZip();
             const baseName = this.midiFileName.replace(/\.(mid|midi)$/i, '') || 'midi-render';
             const safeBaseName = baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim() || 'midi-render';
-            const renderOptions = {sampleRate, isMono};
+            const renderOptions = {sampleRate, isMono, trim};
 
             for (let i = 0; i < stems.length; i++) {
                 const stem = stems[i];
@@ -4563,7 +5052,15 @@ class GusPatchApp {
                     ? `Track_${String(stem.index + 1).padStart(2, '0')}_${midi.tracks[stem.index].name || `Track_${stem.index + 1}`}`
                         .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim()
                     : `Channel_${String(stem.index + 1).padStart(2, '0')}`;
-                status.textContent = `Rendering FLAC stem ${i + 1}/${stems.length} at ${sampleRate} Hz: ${stemName}...`;
+                const stemStart = i / stems.length * 82;
+                const stemSpan = 82 / stems.length;
+                const renderLabel = `Rendering ${stemLayout} stem ${i + 1}/${stems.length}${trim ? ' with trim' : ''}: ${stemName}`;
+                this.midiRenderProgressRange = {
+                    start: stemStart,
+                    span: stemSpan * 0.8,
+                    label: renderLabel,
+                };
+                this.updateExportProgress(stemStart, `${renderLabel}...`);
                 const options = stem.type === 'track'
                     ? {...renderOptions, soloTrack: stem.index}
                     : renderOptions;
@@ -4584,28 +5081,60 @@ class GusPatchApp {
                     if (isMono && player.c) player.c.forceMonoPan = originalForceMonoPan;
                 }
                 if (!(wav instanceof Blob)) throw new Error(`Could not render ${stemName}.`);
-                zip.file(`${stemName}.flac`, await this.encodeWavToFlac(wav));
+                const encodeStart = stemStart + stemSpan * 0.8;
+                const encodeSpan = stemSpan * 0.2;
+                this.updateExportProgress(
+                    encodeStart,
+                    `Encoding ${stemLayout} stem ${i + 1}/${stems.length}: ${stemName}...`
+                );
+                const flac = await this.encodeWavToFlac(
+                    wav,
+                    percent => this.updateExportProgress(
+                        encodeStart + encodeSpan * percent / 100,
+                        `Encoding ${stemLayout} stem ${i + 1}/${stems.length}: ${stemName} — ${Math.round(percent)}%`
+                    )
+                );
+                zip.file(`${stemName}.flac`, flac);
+                this.updateExportProgress(
+                    stemStart + stemSpan,
+                    `${stemLayout} stem ${i + 1}/${stems.length} ready: ${stemName}`
+                );
             }
 
-            status.textContent = 'Packaging FLAC stems...';
-            const archive = await zip.generateAsync({type: 'blob', compression: 'STORE'});
+            this.midiRenderProgressRange = null;
+            this.updateExportProgress(82, `Packaging ${stemLayout} FLAC stems...`);
+            const archive = await zip.generateAsync(
+                {type: 'blob', compression: 'STORE'},
+                metadata => this.updateExportProgress(
+                    82 + metadata.percent * 0.17,
+                    `Packaging ${stemLayout} FLAC stems — ${Math.round(metadata.percent)}%`
+                )
+            );
             const filename = `${safeBaseName}_${stemLayout}_stems.zip`;
             FileDownloader.download(archive, filename);
-            status.textContent = `FLAC stems downloaded: ${filename}`;
+            this.updateExportProgress(100, `FLAC stems downloaded: ${filename}`);
         } catch (error) {
-            status.textContent = `FLAC stem render failed: ${error.message}`;
+            this.updateExportProgress(
+                this.exportProgressValue,
+                `FLAC stem render failed: ${error.message}`
+            );
             this.log(`FLAC stem render failed: ${error.message}`, 'err');
         } finally {
             if (resumePlayback && player && player.isPaused) {
                 try {
                     await player.resume();
                 } catch (error) {
-                    status.textContent = `FLAC stems rendered, but MIDI playback could not resume: ${error.message}`;
+                    this.updateExportProgress(
+                        this.exportProgressValue,
+                        `FLAC stems rendered, but MIDI playback could not resume: ${error.message}`
+                    );
                     this.log(`MIDI playback resume failed after FLAC stem render: ${error.message}`, 'err');
                 }
             }
             this.midiRenderInProgress = false;
             this.midiRenderOperation = '';
+            this.midiRenderProgressRange = null;
+            this.finishExportProgress();
             this.updateMidiPlaybackUI();
         }
     }
@@ -4627,6 +5156,7 @@ class GusPatchApp {
         this.$('btnMidiStop').disabled = this.midiMode !== 'file' || !this.midiData;
         this.$('btnMidiMixerStop').disabled = this.$('btnMidiStop').disabled;
         this.$('btnMidiRender').disabled = this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress;
+        this.$('btnClearMidi').disabled = this.midiRenderInProgress || this.midiFileClearing;
         seek.disabled = this.midiMode !== 'file' || !this.midiData || !this.midiDuration;
         mixerSeek.disabled = seek.disabled;
 
@@ -4767,7 +5297,7 @@ class GusPatchApp {
             this.$('wave').disabled = false;
         } else {
             const {note, name} = this.lib.findDrum(midi);
-            this.$('title').textContent = `Drum ${note} — ${name}`;
+            this.$('title').textContent = `Drum ${String(note).padStart(3, '0')} — ${name}`;
             this.$('familyLabel').textContent = 'Family: Drum Kit (GM Channel 10)';
             this.$('wave').disabled = true;
         }
@@ -4801,7 +5331,7 @@ class GusPatchApp {
 
         const basePreset = this.getInstrumentPreset('melodic', this.currentMidi);
         const p2 = this.presetWithWaveform(basePreset, settings.wave);
-        const ranges = ProjectPatchGenerator.getPitchRanges(false, this.currentMidi);
+        const ranges = ProjectPatchGenerator.getPitchRanges(false, this.currentMidi, p2);
         const previewRange = ranges.find(range => range.pitchFrom <= 60 && range.pitchTo >= 60)
             || ranges.reduce((closest, range) => {
                 const distance = range.pitchFrom > 60
@@ -4862,6 +5392,61 @@ class GusPatchApp {
         this.$('statLen').textContent = r.length;
         this.$('statLoop').textContent = r.loop ? `${r.loopStart} → ${r.loopEnd}` : 'no';
         this.$('statBytes').textContent = (129 + 63 + 47 + 96 + r.length * 2).toLocaleString();
+        this.updatePatSize();
+    }
+
+    updatePatSize() {
+        const output = this.$('statPatSize');
+        try {
+            const type = this.currentType;
+            const program = this.currentMidi;
+            const state = this.getInstrumentGeneratorState(type, program);
+            let sampleLengths;
+
+            if (type === 'drum') {
+                const basePreset = this.getInstrumentPreset(type, program);
+                const presetDuration = Number(basePreset && basePreset.duration);
+                const duration = state.durationCustomized
+                    || !Number.isFinite(presetDuration)
+                    || presetDuration <= 0
+                    ? state.duration
+                    : Math.min(3, Math.max(0.05, presetDuration));
+                sampleLengths = [new DrumRenderer(
+                    {...basePreset, duration},
+                    state.sampleRate
+                ).length];
+            } else if (type === 'melodic') {
+                const preset = this.presetWithWaveform(
+                    this.getInstrumentPreset(type, program),
+                    state.wave
+                );
+                const ranges = ProjectPatchGenerator.getPitchRanges(false, program, preset);
+                sampleLengths = ranges.map(range => {
+                    const rootNote = Math.round((range.pitchFrom + range.pitchTo) / 2);
+                    const freq = state.root * Math.pow(2, (rootNote - 60) / 12);
+                    return MelodicRenderer.estimateLength(preset, {
+                        sampleRate: state.sampleRate,
+                        freq,
+                        duration: state.duration,
+                    });
+                });
+            } else {
+                throw new Error(`Unknown instrument type: ${type}.`);
+            }
+
+            const patBytes = 129 + 63 + 47 + sampleLengths.reduce(
+                (total, length) => total + 96 + length * 2,
+                0
+            );
+            output.textContent = patBytes >= 1024 * 1024
+                ? `${(patBytes / (1024 * 1024)).toFixed(2)} MB`
+                : `${(patBytes / 1024).toFixed(2)} KB`;
+            output.title = 'Estimated without generating PCM samples.';
+        } catch (error) {
+            output.textContent = 'Unavailable';
+            output.title = error.message;
+            this.log(`PAT size estimation failed: ${error.message}`, 'err');
+        }
     }
 
     // ---- Playback ----
@@ -4919,20 +5504,35 @@ class GusPatchApp {
 
     exportZoneCount() {
         return this.lib.melodic.reduce(
-            (total, _instrument, program) =>
-                total + ProjectPatchGenerator.getPitchRanges(false, program).length,
+            (total, instrument, program) =>
+                total + ProjectPatchGenerator.getPitchRanges(false, program, instrument.preset).length,
             this.lib.drums.length
         );
     }
 
     updateExportProgress(percent, label) {
         const value = Math.max(0, Math.min(100, Math.round(percent)));
+        this.exportProgressValue = value;
         const progressBar = this.$('progressBar');
         const progressTrack = this.$('progressTrack');
         progressBar.style.width = `${value}%`;
         progressTrack.setAttribute('aria-valuenow', String(value));
         progressTrack.setAttribute('aria-valuetext', `${value}% — ${label}`);
         this.$('exportProgressLabel').textContent = label;
+        this.$('midiStatus').textContent = label;
+    }
+
+    beginExportProgress(label) {
+        this.$('progressWrap').classList.add('show');
+        this.updateExportProgress(0, label);
+        requestAnimationFrame(() => {
+            const main = document.querySelector('main');
+            if (main && main.scrollHeight > main.clientHeight) {
+                main.scrollTo({top: main.scrollHeight, behavior: 'smooth'});
+                return;
+            }
+            this.$('progressWrap').scrollIntoView({behavior: 'smooth', block: 'end'});
+        });
     }
 
     async yieldForExportPaint() {
@@ -4945,12 +5545,12 @@ class GusPatchApp {
         this.$('progressTrack').setAttribute('aria-valuenow', '0');
         this.$('progressTrack').removeAttribute('aria-valuetext');
         this.$('exportProgressLabel').textContent = '';
+        this.exportProgressValue = 0;
     }
 
     async downloadSoundFont() {
         this.saveCurrentGeneratorState();
         const button = this.$('btnSoundFont');
-        const progress = this.$('progressWrap');
         const samples = [];
         const instruments = [];
         const presets = [];
@@ -4958,8 +5558,7 @@ class GusPatchApp {
         const totalZones = this.exportZoneCount();
         let completedZones = 0;
         button.disabled = true;
-        progress.classList.add('show');
-        this.updateExportProgress(0, 'Preparing SoundFont export...');
+        this.beginExportProgress('Preparing SoundFont export...');
 
         try {
             await this.yieldForExportPaint();
@@ -5061,11 +5660,12 @@ class GusPatchApp {
                 )
             );
             const filename = `${this.getProjectZipFilename().replace(/\.zip$/i, '')}.sf2`;
-            this.updateExportProgress(100, 'Download ready.');
             FileDownloader.download(new Blob([soundFont], {type: 'application/octet-stream'}), filename);
+            this.updateExportProgress(100, `SoundFont downloaded: ${filename}`);
             this.log(`SoundFont exported: ${filename} (${(soundFont.byteLength / 1024 / 1024).toFixed(1)} MB).`, 'ok');
             await this.yieldForExportPaint();
         } catch (error) {
+            this.updateExportProgress(this.exportProgressValue, `SoundFont export failed: ${error.message}`);
             this.log(`SoundFont export failed: ${error.message}`, 'err');
         } finally {
             this.finishExportProgress();
@@ -5080,14 +5680,12 @@ class GusPatchApp {
         }
         this.saveCurrentGeneratorState();
         const button = this.$('btnZip');
-        const progress = this.$('progressWrap');
         const zip = new JSZip();
         const sampleRates = new Set();
         const totalZones = this.exportZoneCount();
         let completedZones = 0;
         button.disabled = true;
-        progress.classList.add('show');
-        this.updateExportProgress(0, 'Preparing ZIP export...');
+        this.beginExportProgress('Preparing ZIP export...');
 
         try {
             await this.yieldForExportPaint();
@@ -5165,11 +5763,12 @@ class GusPatchApp {
                 )
             );
             const filename = this.getProjectZipFilename();
-            this.updateExportProgress(100, 'Download ready.');
             FileDownloader.download(blob, filename);
+            this.updateExportProgress(100, `ZIP downloaded: ${filename}`);
             this.log(`✓ Complete: ${(blob.size / 1024).toFixed(1)} KB`, 'ok');
             await this.yieldForExportPaint();
         } catch (error) {
+            this.updateExportProgress(this.exportProgressValue, `ZIP export failed: ${error.message}`);
             this.log(`ZIP export failed: ${error.message}`, 'err');
         } finally {
             this.finishExportProgress();

@@ -143,8 +143,44 @@ class ProjectPatchGenerator {
     return this.library.melodic.map(({name}, id) => ({id, name}));
   }
 
-  static getPitchRanges(isDrum, program) {
+  static getPitchRanges(isDrum, program, preset = null) {
     if (isDrum) return this.DRUM_PITCH_RANGES;
+    let zones = preset ? preset.zones : undefined;
+    if (zones === undefined && typeof GUS_MELODIC_PRESETS !== 'undefined'
+        && Array.isArray(GUS_MELODIC_PRESETS.instruments)) {
+      const instrument = GUS_MELODIC_PRESETS.instruments.find(
+        entry => entry.program === Number(program)
+      );
+      zones = instrument && instrument.preset && instrument.preset.zones;
+    }
+    if (zones !== undefined) {
+      if (!Array.isArray(zones) || zones.length === 0) {
+        throw new Error('Preset zones must be a non-empty array.');
+      }
+      const normalizedZones = [];
+      let total = 0;
+      for (const zoneWidth of zones) {
+        const width = Number(zoneWidth);
+        if (!Number.isFinite(width) || width <= 0) continue;
+        const adjustedWidth = Math.min(width, 128 - total);
+        normalizedZones.push(adjustedWidth);
+        total += adjustedWidth;
+        if (total >= 128) break;
+      }
+      if (total < 128) {
+        if (normalizedZones.length === 0) {
+          normalizedZones.push(128);
+        } else {
+          normalizedZones[normalizedZones.length - 1] += 128 - total;
+        }
+      }
+      let pitchFrom = 0;
+      return Object.freeze(normalizedZones.map(width => {
+        const range = Object.freeze({pitchFrom, pitchTo: pitchFrom + width - 1});
+        pitchFrom += width;
+        return range;
+      }));
+    }
     if (this.MELODIC_PRECISION_PROGRAMS_BASS.includes(program)) {
       return this.MELODIC_PITCH_RANGES_BASS;
     }
@@ -1015,6 +1051,59 @@ class MelodicRenderer {
         this.isLoop = preset.loop && !override.forceNoLoop;
     }
 
+    static estimateLength(preset, override = {}) {
+        const sampleRate = override.sampleRate || preset.sampleRate || 22050;
+        if (preset.renderMode === 'drum') {
+            const duration = override.duration ?? preset.duration;
+            const length = Math.round(sampleRate * (duration || 0.5));
+            if (preset.loop !== true) return length;
+
+            const loopStart = Math.max(0, Math.min(
+                length - 1,
+                Math.round((preset.loopStartSeconds || 0) * sampleRate)
+            ));
+            const loopEnd = Math.max(loopStart + 1, Math.min(
+                length,
+                Math.round((preset.loopEndSeconds || duration) * sampleRate)
+            ));
+            const crossfadeLength = Math.min(
+                Math.round((preset.loopCrossfadeSeconds || 0) * sampleRate),
+                Math.floor((loopEnd - loopStart) / 4)
+            );
+            return crossfadeLength > 1 ? length - crossfadeLength : length;
+        }
+
+        if (preset.loop && !override.forceNoLoop) {
+            const targetFreq = override.freq || preset.freq || 441;
+            const cycleSamples = preset.cycleSamples
+                || Math.max(2, Math.round(sampleRate / targetFreq));
+            const naturalFreq = sampleRate / cycleSamples;
+            const env = preset.env || {r: 0.3};
+            const hasExplicitLoopTiming = preset.loopStartSeconds != null
+                || preset.loopEndSeconds != null;
+            if (hasExplicitLoopTiming
+                && (!Number.isFinite(preset.loopStartSeconds) || preset.loopStartSeconds < 0
+                    || !Number.isFinite(preset.loopEndSeconds)
+                    || preset.loopEndSeconds <= preset.loopStartSeconds)) {
+                throw new Error('Loop start and end times must be valid, increasing seconds values.');
+            }
+            const loopStartCycles = hasExplicitLoopTiming
+                ? Math.round(preset.loopStartSeconds * naturalFreq)
+                : (preset.loopSkip || 3);
+            const cycles = hasExplicitLoopTiming
+                ? Math.max(loopStartCycles + 1, Math.round(preset.loopEndSeconds * naturalFreq))
+                : (preset.cycles || 12);
+            const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
+            const tailCycles = preset.tailCycles
+                || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
+            return cycleSamples * (cycles + tailCycles);
+        }
+
+        return preset.length
+            ? Math.round(preset.length * sampleRate / 22050)
+            : Math.round(sampleRate * (override.duration || 0.25));
+    }
+
     /**
      * Renders the preset into PCM samples.
      * @returns {{pcm: Float32Array, length: number, loopStart: number, loopEnd: number, loop: boolean, SR: number, naturalFreq?: number}} Rendered audio and loop metadata.
@@ -1116,10 +1205,22 @@ class MelodicRenderer {
             const targetFreq = o.freq || p.freq || 441;
             cs = p.cycleSamples || Math.max(2, Math.round(SR / targetFreq));
             naturalFreq = SR / cs;
-            const cycles = p.cycles || 12;
+            const hasExplicitLoopTiming = p.loopStartSeconds != null || p.loopEndSeconds != null;
+            if (hasExplicitLoopTiming
+                && (!Number.isFinite(p.loopStartSeconds) || p.loopStartSeconds < 0
+                    || !Number.isFinite(p.loopEndSeconds)
+                    || p.loopEndSeconds <= p.loopStartSeconds)) {
+                throw new Error('Loop start and end times must be valid, increasing seconds values.');
+            }
+            const loopStartCycles = hasExplicitLoopTiming
+                ? Math.round(p.loopStartSeconds * naturalFreq)
+                : (p.loopSkip || 3);
+            const cycles = hasExplicitLoopTiming
+                ? Math.max(loopStartCycles + 1, Math.round(p.loopEndSeconds * naturalFreq))
+                : (p.cycles || 12);
             const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
             const tailCycles = p.tailCycles || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
-            loopStart = (p.loopSkip || 3) * cs;
+            loopStart = loopStartCycles * cs;
             loopEnd = cs * cycles;
             // Loop sample size is defined by cycles/tailCycles; p.length only applies to one-shots.
             length = loopEnd + cs * tailCycles;
@@ -1169,8 +1270,8 @@ class MelodicRenderer {
         const noiseBuf    = (isLoop && noiseAmt > 0 && !p.noiseOnly) ? this._buildLoopNoise(cs) : null;
         const lowNoiseAmt = isLoop && p.noiseOnly ? (p.lowNoise || 0) : 0;
         const lowNoiseBuf = lowNoiseAmt > 0 ? this._buildLoopNoise(cs, 'brown') : null;
-        const fadeSamples = isLoop ? cs : 0;
-        const loopAttackSamples = isLoop && p.loopAttack
+        const fadeSamples = isLoop && p.loopFadeIn !== false ? cs : 0;
+        const loopAttackSamples = isLoop && p.loopFadeIn !== false && p.loopAttack
             ? Math.min(loopStart, Math.max(1, Math.round(SR * p.loopAttack)))
             : 0;
 
@@ -1506,11 +1607,16 @@ class DrumRenderer {
         const ratios = cfg.partials || [1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68];
         const decay = cfg.decay || 0.3;
         const amp   = cfg.amp   || 0.5;
-        return ratios.map((r, i) => ({
-            freq: base * r,
+        const modes = cfg.modes || ratios.map((ratio, index) => ({
+            ratio,
+            amp: amp / (1 + index * 0.35),
+            decay: decay / (1 + index * 0.25),
+        }));
+        return modes.map(mode => ({
+            freq: base * mode.ratio,
             phase: cfg.randomPhase ? Math.random() : 0,
-            amp: amp / (1 + i * 0.35),
-            decay: decay / (1 + i * 0.25),
+            amp: mode.amp,
+            decay: mode.decay,
         }));
     }
 

@@ -13,6 +13,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Snare Roll",
       "description": "Rapid, evenly spaced snare-wire strokes.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.5,
         "duration": 0.52,
@@ -48,7 +60,6 @@ var GUS_DRUM_PRESETS = {
           0.44
         ],
         "highpass": 600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 9000
       }
     },
@@ -58,6 +69,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Snap",
       "description": "Dry, crisp finger snap with a brief resonant tail.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.34,
         "duration": 0.075,
@@ -117,7 +140,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.28
         },
         "highpass": 900,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8500
       }
     },
@@ -127,6 +149,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "High Q",
       "description": "Bright, articulate short percussion hit.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.16,
@@ -155,8 +189,7 @@ var GUS_DRUM_PRESETS = {
           "duration": 0.002,
           "amp": 0.18
         },
-        "highpass": 180,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 180
       }
     },
     {
@@ -165,6 +198,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Slap",
       "description": "Dry hand slap with a sharp broadband attack and a woody body",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.34,
         "duration": 0.265,
@@ -240,7 +285,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.2
         },
         "highpass": 70,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8000
       }
     },
@@ -250,6 +294,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Scratch 1",
       "description": "Rough, low turntable scrape with a descending, gritty pitch.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.34,
         "duration": 0.42,
@@ -300,7 +356,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 180,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 6200
       }
     },
@@ -310,6 +365,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Scratch 2",
       "description": "Short, brighter turntable scrape",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.3,
         "duration": 0.28,
@@ -364,7 +431,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 220,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 7600
       }
     },
@@ -374,6 +440,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Sticks",
       "description": "Dry crossed-stick click with a woody tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.25,
         "duration": 0.18,
@@ -411,7 +489,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.2
         },
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 7000
       }
     },
@@ -421,6 +498,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Square Click",
       "description": "Short, electronic metronome-like pulse.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.38,
         "duration": 0.1,
@@ -445,7 +534,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.22
         },
         "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 7000
       }
     },
@@ -455,6 +543,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Metro. Click",
       "description": "Short metallic tick.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.22,
         "duration": 0.08,
@@ -473,7 +573,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.15
         },
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 6000
       }
     },
@@ -483,6 +582,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Metro. Bell",
       "description": "Bright single timing bell.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.22,
         "duration": 0.45,
@@ -498,7 +609,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.48
         },
         "highpass": 500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 10000
       }
     },
@@ -508,8 +618,20 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Ac. Bass Drum",
       "description": "Deep kick thump with a short beater click.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.35,
+        "gain": 0.45,
         "duration": 0.55,
         "membrane": {
           "freq": 46,
@@ -561,7 +683,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 30,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 4200
       }
     },
@@ -571,8 +692,20 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Bass Drum 1",
       "description": "Punchy kick with a focused low end.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.35,
+        "gain": 0.45,
         "duration": 0.55,
         "membrane": {
           "freq": 52,
@@ -624,7 +757,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 30,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 4500
       }
     },
@@ -634,6 +766,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Side Stick",
       "description": "Dry rim click with a woody snap.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.11,
@@ -671,7 +815,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.25
         },
         "highpass": 350,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8500
       }
     },
@@ -681,6 +824,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Ac. Snare",
       "description": "Crisp snare crack with a broad noise burst.",
       "preset": {
+        "graphicEqualizer": [
+          -1.1,
+          -2,
+          -2.2,
+          0,
+          0,
+          0,
+          2,
+          3.3,
+          4.8,
+          5
+        ],
         "mute": false,
         "gain": 0.88,
         "duration": 0.28,
@@ -719,8 +874,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.65
           }
         },
-        "highpass": 600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 600
       }
     },
     {
@@ -729,6 +883,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Hand Clap",
       "description": "Layered clap with a sharp, brief transient.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          3.69,
+          4.06,
+          3.32,
+          0,
+          0,
+          5.91,
+          5.91,
+          7
+        ],
         "mute": false,
         "gain": 0.57,
         "duration": 0.3,
@@ -742,7 +908,6 @@ var GUS_DRUM_PRESETS = {
           }
         },
         "highpass": 900,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "bursts": [
           0,
           0.011,
@@ -757,6 +922,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Elec. Snare",
       "description": "Bright snare snap with a tight noisy tail.",
       "preset": {
+        "graphicEqualizer": [
+          -1.1,
+          -2,
+          -2.2,
+          0,
+          0,
+          0,
+          2,
+          3.3,
+          4.8,
+          5
+        ],
         "mute": false,
         "gain": 0.88,
         "duration": 0.28,
@@ -795,8 +972,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.7
           }
         },
-        "highpass": 600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 600
       }
     },
     {
@@ -805,53 +981,77 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Floor Tom",
       "description": "Pitched tom strike with a rounded, resonant.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.85,
-        "duration": 0.65,
-        "membrane": {
-          "freq": 78,
-          "pitchDecay": 0.025,
-          "decay": 0.26,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.3
-        },
-        "noise": {
-          "amp": 0.34,
-          "decay": 0.018,
-          "type": "pink",
-          "bandpass": {
-            "center": 2200,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 1.0281041667,
+        "tones": [
+          {
+            "fStart": 94,
+            "fPeak": 94,
+            "fEnd": 82,
+            "riseTime": 0.1,
+            "fallTime": 0.05,
+            "decay": 0.29,
+            "amp": 1
+          },
+          {
+            "fStart": 176,
+            "fPeak": 176,
+            "fEnd": 152,
+            "riseTime": 0.03,
+            "fallTime": 0.17,
+            "decay": 0.12,
+            "amp": 0.4
+          },
+          {
+            "fStart": 158,
+            "fPeak": 164,
+            "fEnd": 141,
+            "riseTime": 0.1,
+            "fallTime": 0.15,
+            "decay": 0.09,
+            "amp": 0.2
+          },
+          {
+            "fStart": 281,
+            "fPeak": 281,
+            "fEnd": 217,
+            "riseTime": 0.02,
+            "fallTime": 0.08,
+            "decay": 0.055,
+            "amp": 0.32
+          },
+          {
+            "fStart": 264,
+            "fPeak": 234,
+            "fEnd": 211,
+            "riseTime": 0.03,
+            "fallTime": 0.15,
+            "decay": 0.06,
+            "amp": 0.08
+          },
+          {
+            "fStart": 434,
+            "fPeak": 398,
+            "fEnd": 422,
+            "riseTime": 0.03,
+            "fallTime": 0.12,
+            "decay": 0.05,
+            "amp": 0.05
           }
-        },
-        "highpass": 55,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 5500,
-        "fadeOut": 0.06
+        ]
       }
     },
     {
@@ -860,8 +1060,20 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Closed Hi-Hat",
       "description": "Dry, short hiss with a crisp cymbal edge.",
       "preset": {
+        "graphicEqualizer": [
+          -0.74,
+          -4.98,
+          -1.85,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4.06,
+          2.03
+        ],
         "mute": false,
-        "gain": 0.17,
+        "gain": 0.28,
         "duration": 0.14,
         "noiseLayers": [
           {
@@ -893,7 +1105,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 4500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 12000
       }
     },
@@ -903,53 +1114,77 @@ var GUS_DRUM_PRESETS = {
       "shortName": "High Floor Tom",
       "description": "Pitched tom strike with a rounded, resonant.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.82,
-        "duration": 0.6,
-        "membrane": {
-          "freq": 90,
-          "pitchDecay": 0.035,
-          "decay": 0.32,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.26
-        },
-        "noise": {
-          "amp": 0.29,
-          "decay": 0.018,
-          "type": "pink",
-          "bandpass": {
-            "center": 1800,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 1.0281041667,
+        "tones": [
+          {
+            "fStart": 94,
+            "fPeak": 94,
+            "fEnd": 82,
+            "riseTime": 0.1,
+            "fallTime": 0.05,
+            "decay": 0.29,
+            "amp": 1
+          },
+          {
+            "fStart": 176,
+            "fPeak": 176,
+            "fEnd": 152,
+            "riseTime": 0.03,
+            "fallTime": 0.17,
+            "decay": 0.12,
+            "amp": 0.4
+          },
+          {
+            "fStart": 158,
+            "fPeak": 164,
+            "fEnd": 141,
+            "riseTime": 0.1,
+            "fallTime": 0.15,
+            "decay": 0.09,
+            "amp": 0.2
+          },
+          {
+            "fStart": 281,
+            "fPeak": 281,
+            "fEnd": 217,
+            "riseTime": 0.02,
+            "fallTime": 0.08,
+            "decay": 0.055,
+            "amp": 0.32
+          },
+          {
+            "fStart": 264,
+            "fPeak": 234,
+            "fEnd": 211,
+            "riseTime": 0.03,
+            "fallTime": 0.15,
+            "decay": 0.06,
+            "amp": 0.08
+          },
+          {
+            "fStart": 434,
+            "fPeak": 398,
+            "fEnd": 422,
+            "riseTime": 0.03,
+            "fallTime": 0.12,
+            "decay": 0.05,
+            "amp": 0.05
           }
-        },
-        "highpass": 55,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 5000,
-        "fadeOut": 0.05
+        ]
       }
     },
     {
@@ -958,6 +1193,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Pedal Hi-Hat",
       "description": "Muted metal chick with a short, dry sizzle.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.85,
+          8.5,
+          7
+        ],
         "mute": false,
         "gain": 0.2,
         "duration": 0.13,
@@ -986,7 +1233,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.12
         },
         "highpass": 2800,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 12000
       }
     },
@@ -996,53 +1242,68 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Tom",
       "description": "Pitched tom strike with a rounded, resonant decay.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.77,
-        "duration": 0.55,
-        "membrane": {
-          "freq": 120,
-          "pitchDecay": 0.025,
-          "decay": 0.25,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.3
-        },
-        "noise": {
-          "amp": 0.34,
-          "decay": 0.016,
-          "type": "pink",
-          "bandpass": {
-            "center": 2700,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 0.7460416667,
+        "tones": [
+          {
+            "fStart": 141,
+            "fPeak": 141,
+            "fEnd": 117,
+            "riseTime": 0.02,
+            "fallTime": 0.05,
+            "decay": 0.24,
+            "amp": 1
+          },
+          {
+            "fStart": 117,
+            "fPeak": 117,
+            "fEnd": 105,
+            "riseTime": 0.25,
+            "fallTime": 0.15,
+            "decay": 0.18,
+            "amp": 0.28
+          },
+          {
+            "fStart": 246,
+            "fPeak": 246,
+            "fEnd": 205,
+            "riseTime": 0.02,
+            "fallTime": 0.12,
+            "decay": 0.07,
+            "amp": 0.4
+          },
+          {
+            "fStart": 387,
+            "fPeak": 387,
+            "fEnd": 299,
+            "riseTime": 0.03,
+            "fallTime": 0.09,
+            "decay": 0.055,
+            "amp": 0.4
+          },
+          {
+            "fStart": 293,
+            "fPeak": 281,
+            "fEnd": 264,
+            "riseTime": 0.04,
+            "fallTime": 0.12,
+            "decay": 0.05,
+            "amp": 0.1
           }
-        },
-        "highpass": 100,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 6500,
-        "fadeOut": 0.05
+        ]
       }
     },
     {
@@ -1051,8 +1312,20 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Hi-Hat",
       "description": "Bright metallic shimmer with a sustained decay.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.85,
+          8.5,
+          7
+        ],
         "mute": false,
-        "gain": 0.045,
+        "gain": 0.117,
         "duration": 0.9,
         "fadeOut": 0.18,
         "noiseLayers": [
@@ -1067,7 +1340,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 4600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 12000
       }
     },
@@ -1077,53 +1349,68 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low-Mid Tom",
       "description": "Pitched tom strike with a rounded, resonant.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.77,
-        "duration": 0.55,
-        "membrane": {
-          "freq": 155,
-          "pitchDecay": 0.035,
-          "decay": 0.32,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.26
-        },
-        "noise": {
-          "amp": 0.29,
-          "decay": 0.015,
-          "type": "pink",
-          "bandpass": {
-            "center": 2200,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 0.7460416667,
+        "tones": [
+          {
+            "fStart": 141,
+            "fPeak": 141,
+            "fEnd": 117,
+            "riseTime": 0.02,
+            "fallTime": 0.05,
+            "decay": 0.24,
+            "amp": 1
+          },
+          {
+            "fStart": 117,
+            "fPeak": 117,
+            "fEnd": 105,
+            "riseTime": 0.25,
+            "fallTime": 0.15,
+            "decay": 0.18,
+            "amp": 0.28
+          },
+          {
+            "fStart": 246,
+            "fPeak": 246,
+            "fEnd": 205,
+            "riseTime": 0.02,
+            "fallTime": 0.12,
+            "decay": 0.07,
+            "amp": 0.4
+          },
+          {
+            "fStart": 387,
+            "fPeak": 387,
+            "fEnd": 299,
+            "riseTime": 0.03,
+            "fallTime": 0.09,
+            "decay": 0.055,
+            "amp": 0.4
+          },
+          {
+            "fStart": 293,
+            "fPeak": 281,
+            "fEnd": 264,
+            "riseTime": 0.04,
+            "fallTime": 0.12,
+            "decay": 0.05,
+            "amp": 0.1
           }
-        },
-        "highpass": 90,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 6000,
-        "fadeOut": 0.05
+        ]
       }
     },
     {
@@ -1132,53 +1419,66 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Hi-Mid Tom",
       "description": "Pitched tom strike with a rounded, resonant.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.77,
-        "duration": 0.55,
-        "membrane": {
-          "freq": 190,
-          "pitchDecay": 0.035,
-          "decay": 0.32,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.28
-        },
-        "noise": {
-          "amp": 0.29,
-          "decay": 0.014,
-          "type": "pink",
-          "bandpass": {
-            "center": 2400,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 0.5198125,
+        "tones": [
+          {
+            "fStart": 188,
+            "fPeak": 188,
+            "fEnd": 158,
+            "riseTime": 0.025,
+            "fallTime": 0.08,
+            "decay": 0.2,
+            "amp": 1
+          },
+          {
+            "fStart": 164,
+            "fEnd": 164,
+            "pitchDecay": 0.12,
+            "decay": 0.16,
+            "amp": 0.18
+          },
+          {
+            "fStart": 340,
+            "fPeak": 340,
+            "fEnd": 316,
+            "riseTime": 0.025,
+            "fallTime": 0.075,
+            "decay": 0.06,
+            "amp": 0.25
+          },
+          {
+            "fStart": 539,
+            "fPeak": 539,
+            "fEnd": 422,
+            "riseTime": 0.04,
+            "fallTime": 0.04,
+            "decay": 0.05,
+            "amp": 0.2
+          },
+          {
+            "fStart": 457,
+            "fPeak": 457,
+            "fEnd": 428,
+            "riseTime": 0.02,
+            "fallTime": 0.08,
+            "decay": 0.06,
+            "amp": 0.1
           }
-        },
-        "highpass": 115,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 6500,
-        "fadeOut": 0.05
+        ]
       }
     },
     {
@@ -1187,9 +1487,21 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Crash Cymbal 1",
       "description": "Bright cymbal crash with a broad metallic.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.31,
-        "duration": 2.0,
+        "duration": 2,
         "fadeOut": 1,
         "impact": {
           "amp": 0.45,
@@ -1249,7 +1561,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 2200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 12000
       }
     },
@@ -1259,106 +1570,229 @@ var GUS_DRUM_PRESETS = {
       "shortName": "High Tom",
       "description": "Pitched tom strike with a rounded, resonant decay.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.77,
-        "duration": 0.55,
-        "membrane": {
-          "freq": 240,
-          "pitchDecay": 0.035,
-          "decay": 0.32,
-          "modes": [
-            {
-              "ratio": 1,
-              "amp": 1,
-              "decay": 1
-            },
-            {
-              "ratio": 1.593,
-              "amp": 0.5,
-              "decay": 0.75
-            },
-            {
-              "ratio": 2.136,
-              "amp": 0.25,
-              "decay": 0.55
-            },
-            {
-              "ratio": 2.296,
-              "amp": 0.15,
-              "decay": 0.42
-            }
-          ]
-        },
-        "click": {
-          "duration": 0.004,
-          "amp": 0.28
-        },
-        "noise": {
-          "amp": 0.29,
-          "decay": 0.013,
-          "type": "pink",
-          "bandpass": {
-            "center": 2700,
-            "q": 0.75
+        "gain": 0.7,
+        "duration": 0.4631003,
+        "tones": [
+          {
+            "fStart": 211.023,
+            "fPeak": 211.023,
+            "fEnd": 177.349,
+            "riseTime": 0.0222725,
+            "fallTime": 0.0712719,
+            "decay": 0.1781797,
+            "amp": 1
+          },
+          {
+            "fStart": 184.084,
+            "fEnd": 184.084,
+            "pitchDecay": 0.1069078,
+            "decay": 0.1425438,
+            "amp": 0.18
+          },
+          {
+            "fStart": 381.637,
+            "fPeak": 381.637,
+            "fEnd": 354.698,
+            "riseTime": 0.0222725,
+            "fallTime": 0.0668174,
+            "decay": 0.0534539,
+            "amp": 0.25
+          },
+          {
+            "fStart": 605.007,
+            "fPeak": 605.007,
+            "fEnd": 473.679,
+            "riseTime": 0.0356359,
+            "fallTime": 0.0356359,
+            "decay": 0.0445449,
+            "amp": 0.2
+          },
+          {
+            "fStart": 512.965,
+            "fPeak": 512.965,
+            "fEnd": 480.414,
+            "riseTime": 0.017818,
+            "fallTime": 0.0712719,
+            "decay": 0.0534539,
+            "amp": 0.1
           }
-        },
-        "highpass": 145,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 7000,
-        "fadeOut": 0.05
+        ]
       }
     },
     {
       "note": 51,
       "name": "Ride Cymbal 1",
       "shortName": "Ride Cymbal 1",
-      "description": "Bright ride strike with a clear, ringing.",
+      "description": "Short ride strike with a metallic bell and bright shimmer.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8.5,
+          -8
+        ],
         "mute": false,
-        "gain": 0.19,
-        "duration": 1.5,
-        "fadeOut": 0.3,
+        "gain": 0.31,
+        "sampleRate": 48000,
+        "duration": 0.49,
+        "fadeOut": 0.08,
+        "metallic": {
+          "baseFreq": 1000,
+          "modes": [
+            {
+              "ratio": 0.58,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 0.662,
+              "amp": 0.04,
+              "decay": 0.12
+            },
+            {
+              "ratio": 0.703,
+              "amp": 0.075,
+              "decay": 0.26
+            },
+            {
+              "ratio": 1.342,
+              "amp": 0.015,
+              "decay": 0.15
+            },
+            {
+              "ratio": 5.859,
+              "amp": 0.045,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.195,
+              "amp": 0.03,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.81,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 8.701,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.258,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.99,
+              "amp": 0.0375,
+              "decay": 0.15
+            },
+            {
+              "ratio": 10.219,
+              "amp": 0.027,
+              "decay": 0.14
+            },
+            {
+              "ratio": 10.582,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 11.01,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 11.742,
+              "amp": 0.0375,
+              "decay": 0.14
+            }
+          ],
+          "randomPhase": true
+        },
         "noiseLayers": [
           {
-            "amp": 0.7,
+            "amp": 2,
+            "decay": 0.014,
+            "type": "white",
+            "bandpass": {
+              "center": 9800,
+              "q": 5
+            }
+          },
+          {
+            "amp": 0.75,
             "decay": 0.025,
             "type": "white",
             "bandpass": {
-              "center": 8200,
-              "q": 0.5
+              "center": 6200,
+              "q": 1
             }
           },
           {
-            "amp": 0.52,
-            "decay": 0.25,
+            "amp": 0.05,
+            "decay": 0.04,
+            "type": "pink",
+            "bandpass": {
+              "center": 4500,
+              "q": 2
+            }
+          },
+          {
+            "amp": 0.02,
+            "decay": 0.05,
+            "type": "pink",
+            "bandpass": {
+              "center": 3000,
+              "q": 2
+            }
+          },
+          {
+            "amp": 0.8,
+            "decay": 0.035,
             "type": "white",
             "bandpass": {
-              "center": 6000,
-              "q": 0.55
+              "center": 10900,
+              "q": 5
             }
           },
           {
-            "amp": 0.45,
-            "decay": 0.3,
-            "type": "pink",
+            "amp": 0.05,
+            "decay": 0.055,
+            "type": "white",
             "bandpass": {
-              "center": 3800,
-              "q": 0.65
-            }
-          },
-          {
-            "amp": 0.3,
-            "decay": 0.32,
-            "type": "pink",
-            "bandpass": {
-              "center": 2800,
-              "q": 0.8
+              "center": 680,
+              "q": 1.1
             }
           }
         ],
+        "click": {
+          "duration": 0.002,
+          "amp": 0.45
+        },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 10000
+        "lowpass": 16000
       }
     },
     {
@@ -1367,6 +1801,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Chinese Cymbal",
       "description": "Bright cymbal crash with a broad metallic.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8.5,
+          7
+        ],
         "mute": false,
         "gain": 0.16,
         "duration": 1.8,
@@ -1408,8 +1854,7 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
-        "highpass": 3000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3000
       }
     },
     {
@@ -1418,6 +1863,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Ride Bell",
       "description": "Bright ride strike with a clear, ringing sustain.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.23,
         "duration": 1.1,
@@ -1482,7 +1939,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 1800,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 11000
       }
     },
@@ -1492,6 +1948,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Tambourine",
       "description": "Bright tambourine jingle with a rattling tail.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.18,
         "duration": 0.3,
@@ -1554,7 +2022,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 3400,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 10500
       }
     },
@@ -1564,8 +2031,20 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Splash Cymbal",
       "description": "Bright cymbal crash with a broad metallic.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8.5,
+          7
+        ],
         "mute": false,
-        "gain": 0.18,
+        "gain": 0.31,
         "duration": 0.6,
         "noiseLayers": [
           {
@@ -1605,8 +2084,7 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
-        "highpass": 3000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3000
       }
     },
     {
@@ -1615,6 +2093,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Cowbell",
       "description": "Pitched metal strike with a hollow bell-like ring.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.55,
         "duration": 0.5,
@@ -1634,8 +2124,7 @@ var GUS_DRUM_PRESETS = {
             "amp": 0.5
           }
         ],
-        "highpass": 400,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 400
       }
     },
     {
@@ -1644,9 +2133,21 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Crash Cymbal 2",
       "description": "Bright cymbal crash with a broad metallic.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8.5,
+          7
+        ],
         "mute": false,
         "gain": 0.31,
-        "duration": 2.0,
+        "duration": 2,
         "fadeOut": 0.95,
         "impact": {
           "amp": 0.42,
@@ -1706,7 +2207,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 2200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 12000
       }
     },
@@ -1716,6 +2216,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Vibraslap",
       "description": "Springy slap with a rattling, noisy decay.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.55,
@@ -1737,23 +2249,151 @@ var GUS_DRUM_PRESETS = {
           "decay": 0.3,
           "type": "pink"
         },
-        "highpass": 800,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 800
       }
     },
     {
       "note": 59,
       "name": "Ride Cymbal 2",
       "shortName": "Ride Cymbal 2",
-      "description": "Bright ride strike with a clear, ringing.",
+      "description": "Bright ride with a distinct metallic ring and shimmer.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4.5,
+          0
+        ],
         "mute": false,
-        "gain": 0.28,
-        "duration": 1.4,
+        "gain": 0.31,
+        "sampleRate": 44100,
+        "duration": 1.728,
         "fadeOut": 0.28,
+        "metallic": {
+          "baseFreq": 1000,
+          "modes": [
+            {
+              "ratio": 1.394,
+              "amp": 0.006,
+              "decay": 0.55
+            },
+            {
+              "ratio": 2.051,
+              "amp": 0.006,
+              "decay": 0.55
+            },
+            {
+              "ratio": 2.067,
+              "amp": 0.004,
+              "decay": 0.5
+            },
+            {
+              "ratio": 3.434,
+              "amp": 0.022,
+              "decay": 0.14
+            },
+            {
+              "ratio": 3.451,
+              "amp": 0.022,
+              "decay": 0.18
+            },
+            {
+              "ratio": 3.456,
+              "amp": 0.022,
+              "decay": 0.14
+            },
+            {
+              "ratio": 4.016,
+              "amp": 0.065,
+              "decay": 0.11
+            },
+            {
+              "ratio": 4.737,
+              "amp": 0.03,
+              "decay": 0.13
+            },
+            {
+              "ratio": 4.802,
+              "amp": 0.025,
+              "decay": 0.12
+            },
+            {
+              "ratio": 4.91,
+              "amp": 0.03,
+              "decay": 0.1
+            },
+            {
+              "ratio": 5.243,
+              "amp": 0.03,
+              "decay": 0.06
+            },
+            {
+              "ratio": 6.115,
+              "amp": 0.02,
+              "decay": 0.1
+            },
+            {
+              "ratio": 6.288,
+              "amp": 0.02,
+              "decay": 0.1
+            },
+            {
+              "ratio": 7.58,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 8.958,
+              "amp": 0.014,
+              "decay": 0.1
+            },
+            {
+              "ratio": 9.97,
+              "amp": 0.05,
+              "decay": 0.11
+            },
+            {
+              "ratio": 10.013,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 10.384,
+              "amp": 0.035,
+              "decay": 0.12
+            },
+            {
+              "ratio": 10.605,
+              "amp": 0.025,
+              "decay": 0.11
+            },
+            {
+              "ratio": 11.295,
+              "amp": 0.02,
+              "decay": 0.09
+            },
+            {
+              "ratio": 11.445,
+              "amp": 0.04,
+              "decay": 0.11
+            },
+            {
+              "ratio": 12.129,
+              "amp": 0.015,
+              "decay": 0.07
+            }
+          ],
+          "randomPhase": true
+        },
         "noiseLayers": [
           {
-            "amp": 0.7,
+            "amp": 0.035,
             "decay": 0.025,
             "type": "white",
             "bandpass": {
@@ -1762,7 +2402,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.5,
+            "amp": 0.025,
             "decay": 0.22,
             "type": "white",
             "bandpass": {
@@ -1771,7 +2411,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.42,
+            "amp": 0.021,
             "decay": 0.27,
             "type": "pink",
             "bandpass": {
@@ -1780,7 +2420,7 @@ var GUS_DRUM_PRESETS = {
             }
           },
           {
-            "amp": 0.28,
+            "amp": 0.014,
             "decay": 0.3,
             "type": "pink",
             "bandpass": {
@@ -1789,9 +2429,18 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
+        "impact": {
+          "amp": 0.05,
+          "duration": 0.05,
+          "decay": 0.01,
+          "type": "white",
+          "bandpass": {
+            "center": 7000,
+            "q": 0.55
+          }
+        },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 10000
+        "lowpass": 13000
       }
     },
     {
@@ -1800,6 +2449,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Hi Bongo",
       "description": "Skin-drum strike with a crisp, woody tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.42,
         "duration": 0.27,
@@ -1833,8 +2494,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.8
           }
         },
-        "highpass": 260,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 260
       }
     },
     {
@@ -1843,6 +2503,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Bongo",
       "description": "Skin-drum strike with a crisp, woody tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.42,
         "duration": 0.27,
@@ -1876,8 +2548,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.8
           }
         },
-        "highpass": 220,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 220
       }
     },
     {
@@ -1886,6 +2557,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Mute Hi Conga",
       "description": "Short, dry high conga strike with a bright, muted skin tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.32,
         "duration": 0.12,
@@ -1924,8 +2607,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.8
           }
         },
-        "lowpass": 4600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "lowpass": 4600
       }
     },
     {
@@ -1934,6 +2616,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Hi Conga",
       "description": "Conga strike with a rounded, resonant skin.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.55,
         "duration": 0.42,
@@ -1972,8 +2666,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.8
           }
         },
-        "lowpass": 2400,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "lowpass": 2400
       }
     },
     {
@@ -1982,6 +2675,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Conga",
       "description": "Conga strike with a rounded, resonant skin tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.55,
         "duration": 0.42,
@@ -2020,8 +2725,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.8
           }
         },
-        "lowpass": 2000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "lowpass": 2000
       }
     },
     {
@@ -2030,6 +2734,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "High Timbale",
       "description": "Bright, sharp, resonant metal drum.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.28,
@@ -2098,7 +2814,6 @@ var GUS_DRUM_PRESETS = {
           }
         },
         "highpass": 110,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 4500
       }
     },
@@ -2108,6 +2823,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Timbale",
       "description": "Bright, resonant metal drum with a full tone.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.35,
@@ -2176,7 +2903,6 @@ var GUS_DRUM_PRESETS = {
           }
         },
         "highpass": 90,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 3800
       }
     },
@@ -2186,27 +2912,91 @@ var GUS_DRUM_PRESETS = {
       "shortName": "High Agogo",
       "description": "Pitched bell strike with a clear metallic ring.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.5,
-        "duration": 0.5,
+        "sampleRate": 48000,
+        "duration": 0.0750833333,
         "tones": [
           {
-            "fStart": 1200,
-            "fEnd": 1200,
-            "pitchDecay": 1,
-            "decay": 0.3,
-            "amp": 0.6
+            "fStart": 1430,
+            "fEnd": 1430,
+            "pitchDecay": 0.02,
+            "decay": 0.024,
+            "amp": 1
           },
           {
-            "fStart": 2280,
-            "fEnd": 2280,
-            "pitchDecay": 1,
-            "decay": 0.2,
-            "amp": 0.3
+            "fStart": 4218,
+            "fEnd": 4218,
+            "pitchDecay": 0.02,
+            "decay": 0.022,
+            "amp": 0.48
+          },
+          {
+            "fStart": 3160,
+            "fEnd": 3160,
+            "pitchDecay": 0.02,
+            "decay": 0.02,
+            "amp": 0.08
+          },
+          {
+            "fStart": 4594,
+            "fEnd": 4594,
+            "pitchDecay": 0.02,
+            "decay": 0.018,
+            "amp": 0.1
+          },
+          {
+            "fStart": 6118,
+            "fEnd": 6118,
+            "pitchDecay": 0.02,
+            "decay": 0.015,
+            "amp": 0.08
+          },
+          {
+            "fStart": 9679,
+            "fEnd": 9679,
+            "pitchDecay": 0.02,
+            "decay": 0.012,
+            "amp": 0.16
+          },
+          {
+            "fStart": 10031,
+            "fEnd": 10031,
+            "pitchDecay": 0.02,
+            "decay": 0.012,
+            "amp": 0.09
+          },
+          {
+            "fStart": 11062,
+            "fEnd": 11062,
+            "pitchDecay": 0.02,
+            "decay": 0.01,
+            "amp": 0.09
           }
         ],
+        "noise": {
+          "amp": 0.08,
+          "decay": 0.008,
+          "type": "white",
+          "bandpass": {
+            "center": 6000,
+            "q": 0.7
+          }
+        },
         "highpass": 500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "fadeOut": 0.004
       }
     },
     {
@@ -2215,27 +3005,98 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Agogo",
       "description": "Pitched bell strike with a clear metallic ring.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.5,
-        "duration": 0.5,
+        "sampleRate": 48000,
+        "duration": 0.1014166667,
         "tones": [
           {
-            "fStart": 800,
-            "fEnd": 800,
-            "pitchDecay": 1,
-            "decay": 0.3,
-            "amp": 0.6
+            "fStart": 1063,
+            "fEnd": 1063,
+            "pitchDecay": 0.02,
+            "decay": 0.03,
+            "amp": 1
           },
           {
-            "fStart": 1520,
-            "fEnd": 1520,
-            "pitchDecay": 1,
-            "decay": 0.2,
-            "amp": 0.3
+            "fStart": 3117,
+            "fEnd": 3117,
+            "pitchDecay": 0.02,
+            "decay": 0.026,
+            "amp": 0.52
+          },
+          {
+            "fStart": 2332,
+            "fEnd": 2332,
+            "pitchDecay": 0.02,
+            "decay": 0.018,
+            "amp": 0.1
+          },
+          {
+            "fStart": 2484,
+            "fEnd": 2484,
+            "pitchDecay": 0.02,
+            "decay": 0.018,
+            "amp": 0.1
+          },
+          {
+            "fStart": 3398,
+            "fEnd": 3398,
+            "pitchDecay": 0.02,
+            "decay": 0.021,
+            "amp": 0.11
+          },
+          {
+            "fStart": 4535,
+            "fEnd": 4535,
+            "pitchDecay": 0.02,
+            "decay": 0.017,
+            "amp": 0.08
+          },
+          {
+            "fStart": 7172,
+            "fEnd": 7172,
+            "pitchDecay": 0.02,
+            "decay": 0.014,
+            "amp": 0.16
+          },
+          {
+            "fStart": 8191,
+            "fEnd": 8191,
+            "pitchDecay": 0.02,
+            "decay": 0.012,
+            "amp": 0.09
+          },
+          {
+            "fStart": 9023,
+            "fEnd": 9023,
+            "pitchDecay": 0.02,
+            "decay": 0.01,
+            "amp": 0.07
           }
         ],
+        "noise": {
+          "amp": 0.1,
+          "decay": 0.01,
+          "type": "white",
+          "bandpass": {
+            "center": 5000,
+            "q": 0.7
+          }
+        },
         "highpass": 500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "fadeOut": 0.006
       }
     },
     {
@@ -2244,11 +3105,24 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Cabasa",
       "description": "Dry shaker rattle with a fine, gritty texture.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.35,
+        "gain": 0.31,
         "duration": 0.16,
         "noise": {
           "amp": 1,
+          "attack": 0.00018,
           "decay": 0.06,
           "type": "pink",
           "bandpass": {
@@ -2256,8 +3130,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.6
           }
         },
-        "highpass": 6000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 6000
       }
     },
     {
@@ -2266,6 +3139,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Maracas",
       "description": "Crisp shaker rattle with a short, bright tail.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.12,
         "duration": 0.13,
@@ -2278,8 +3163,7 @@ var GUS_DRUM_PRESETS = {
             "q": 0.6
           }
         },
-        "highpass": 7000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 7000
       }
     },
     {
@@ -2288,6 +3172,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Short Whistle",
       "description": "Breathy whistle tone with a clear sustained.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.75,
         "duration": 0.25,
@@ -2323,8 +3219,7 @@ var GUS_DRUM_PRESETS = {
             "q": 10
           }
         },
-        "highpass": 3200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3200
       }
     },
     {
@@ -2333,6 +3228,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Long Whistle",
       "description": "Breathy whistle tone with a clear sustained.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.7,
         "duration": 0.55,
@@ -2368,8 +3275,7 @@ var GUS_DRUM_PRESETS = {
             "q": 12
           }
         },
-        "highpass": 3200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3200
       }
     },
     {
@@ -2378,6 +3284,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Short Guiro",
       "description": "Short guiro scrape with the same bright, rattling texture.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.23,
         "duration": 0.16,
@@ -2389,7 +3307,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.03,
             "amp": 0.04,
             "type": "white",
-            "bandpass": { "center": 2900, "q": 0.8 }
+            "bandpass": {
+              "center": 2900,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.022,
@@ -2397,7 +3318,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.03,
             "amp": 0.06,
             "type": "white",
-            "bandpass": { "center": 3700, "q": 0.8 }
+            "bandpass": {
+              "center": 3700,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.045,
@@ -2405,7 +3329,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.03,
             "amp": 0.08,
             "type": "white",
-            "bandpass": { "center": 4700, "q": 0.8 }
+            "bandpass": {
+              "center": 4700,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.068,
@@ -2413,7 +3340,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.03,
             "amp": 0.1,
             "type": "white",
-            "bandpass": { "center": 5900, "q": 0.8 }
+            "bandpass": {
+              "center": 5900,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.091,
@@ -2421,11 +3351,13 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.02,
             "amp": 0.12,
             "type": "white",
-            "bandpass": { "center": 7100, "q": 0.8 }
+            "bandpass": {
+              "center": 7100,
+              "q": 0.8
+            }
           }
         ],
-        "highpass": 1700,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 1700
       }
     },
     {
@@ -2434,6 +3366,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Long Guiro",
       "description": "Raspy guiro scrape with a textured, rattling.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.21,
         "duration": 0.3,
@@ -2445,7 +3389,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.035,
             "type": "white",
-            "bandpass": { "center": 3000, "q": 0.8 }
+            "bandpass": {
+              "center": 3000,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.025,
@@ -2453,7 +3400,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.05,
             "type": "white",
-            "bandpass": { "center": 3500, "q": 0.8 }
+            "bandpass": {
+              "center": 3500,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.05,
@@ -2461,7 +3411,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.075,
             "type": "white",
-            "bandpass": { "center": 4000, "q": 0.8 }
+            "bandpass": {
+              "center": 4000,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.075,
@@ -2469,7 +3422,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.09,
             "type": "white",
-            "bandpass": { "center": 4700, "q": 0.8 }
+            "bandpass": {
+              "center": 4700,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.1,
@@ -2477,7 +3433,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.11,
             "type": "white",
-            "bandpass": { "center": 5300, "q": 0.8 }
+            "bandpass": {
+              "center": 5300,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.125,
@@ -2485,7 +3444,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.13,
             "type": "white",
-            "bandpass": { "center": 6000, "q": 0.8 }
+            "bandpass": {
+              "center": 6000,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.15,
@@ -2493,7 +3455,10 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.035,
             "amp": 0.15,
             "type": "white",
-            "bandpass": { "center": 7000, "q": 0.8 }
+            "bandpass": {
+              "center": 7000,
+              "q": 0.8
+            }
           },
           {
             "delay": 0.18,
@@ -2501,11 +3466,13 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.018,
             "amp": 0.2,
             "type": "white",
-            "bandpass": { "center": 8000, "q": 0.8 }
+            "bandpass": {
+              "center": 8000,
+              "q": 0.8
+            }
           }
         ],
-        "highpass": 1600,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 1600
       }
     },
     {
@@ -2514,6 +3481,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Claves",
       "description": "Sharp clave click with a dry, woody attack.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.16,
         "duration": 0.13,
@@ -2533,8 +3512,7 @@ var GUS_DRUM_PRESETS = {
             "amp": 0.5
           }
         ],
-        "highpass": 1500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 1500
       }
     },
     {
@@ -2543,6 +3521,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Hi Wood Block",
       "description": "Woodblock knock with a firm, hollow.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.07,
         "duration": 0.13,
@@ -2560,8 +3550,7 @@ var GUS_DRUM_PRESETS = {
           "decay": 0.006,
           "type": "pink"
         },
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 300
       }
     },
     {
@@ -2570,6 +3559,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Low Wood Block",
       "description": "Woodblock knock with a firm, hollow.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.07,
         "duration": 0.13,
@@ -2587,8 +3588,7 @@ var GUS_DRUM_PRESETS = {
           "decay": 0.006,
           "type": "pink"
         },
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 300
       }
     },
     {
@@ -2597,6 +3597,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Mute Cuica",
       "description": "Nasal cuica squeak with a sliding pitched.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.18,
@@ -2613,8 +3625,7 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 300
       }
     },
     {
@@ -2623,6 +3634,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Cuica",
       "description": "Nasal cuica squeak with a sliding pitched.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.45,
         "duration": 0.4,
@@ -2639,8 +3662,7 @@ var GUS_DRUM_PRESETS = {
             }
           }
         ],
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 300
       }
     },
     {
@@ -2649,6 +3671,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Mute Triangle",
       "description": "Short, subdued metallic tick.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.04,
         "duration": 0.12,
@@ -2669,7 +3703,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.1
         },
         "highpass": 2200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8500
       }
     },
@@ -2679,6 +3712,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Triangle",
       "description": "Metal triangle strike with a bright ringing.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.04,
         "duration": 1,
@@ -2693,8 +3738,7 @@ var GUS_DRUM_PRESETS = {
           "decay": 1,
           "amp": 0.55
         },
-        "highpass": 3000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3000
       }
     },
     {
@@ -2703,6 +3747,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Shaker",
       "description": "Soft maracas-like shaker with a gentle, airy attack.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.05,
         "duration": 0.26,
@@ -2727,7 +3783,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 6200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 11500
       }
     },
@@ -2737,6 +3792,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Cuica 2",
       "description": "Upward squeak with a breathy edge.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.15,
         "duration": 0.42,
@@ -2762,8 +3829,7 @@ var GUS_DRUM_PRESETS = {
             "q": 1.2
           }
         },
-        "highpass": 220,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 220
       }
     },
     {
@@ -2772,6 +3838,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Bell Tree",
       "description": "Cascading metallic chime with a long shimmer.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.3,
         "duration": 1.1,
@@ -2790,7 +3868,6 @@ var GUS_DRUM_PRESETS = {
           "amp": 0.42
         },
         "highpass": 650,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 10500
       }
     },
@@ -2800,6 +3877,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Castanets",
       "description": "Dry, sharp wooden clacks with a pair of bright resonances.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.22,
         "duration": 0.18,
@@ -2844,7 +3933,6 @@ var GUS_DRUM_PRESETS = {
           }
         ],
         "highpass": 900,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8500
       }
     },
@@ -2854,6 +3942,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Mute Surdo",
       "description": "Short, damped low surdo thump with a soft beater attack.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.56,
         "duration": 0.3,
@@ -2898,7 +3998,6 @@ var GUS_DRUM_PRESETS = {
           }
         },
         "highpass": 35,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 1800
       }
     },
@@ -2908,6 +4007,18 @@ var GUS_DRUM_PRESETS = {
       "shortName": "Open Surdo",
       "description": "Deep, resonant surdo note with a rounded attack and decay.",
       "preset": {
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.36,
         "duration": 1.3,
@@ -2958,7 +4069,6 @@ var GUS_DRUM_PRESETS = {
           }
         },
         "highpass": 45,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 1200
       }
     }

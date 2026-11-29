@@ -66,3 +66,9 @@ Perubahan pada tabel ini telah di-rollback dan tidak aktif pada preset saat ini.
 ## Penyesuaian noise Distortion Gtr setelah rollback
 
 Noise kontinu program 30 diturunkan dari **0,02** menjadi **0,01**. Parameter drive, mix, clipping, dan filter dibiarkan pada nilai awal agar pengurangan noise tidak menurunkan level maupun mengubah karakter gitar secara berlebihan.
+
+## Pencocokan karakter Distortion Gtr
+
+Program 30 tetap memakai satu preset harmonik untuk seluruh rentang pitch. Harmonik ke-2 hingga ke-4 dan saturasi amp diperkuat, lalu midrange dibentuk dengan filter/formant; envelope GUS mengikuti sampel acuan. Tidak ada profil harmonik per pitch.
+
+Deret harmonik global diperpanjang hingga partial ke-64 untuk menambah kilau pada nada rendah. Pada MIDI 44–56, energi 2,5–6 kHz naik rata-rata dari **1,2%** menjadi **2,6%**, mendekati sampel (**2,2%**); pitch tinggi tidak berubah dalam pemeriksaan spektrum. Ini satu resep global, bukan profil per pitch.

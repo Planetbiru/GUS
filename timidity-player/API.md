@@ -342,6 +342,7 @@ Initializes the WebAudio context and the libTiMidity engine. Must be called befo
 
 ### `shutdown()`
 Completely shuts down the player, stops playback, frees memory, and closes the WebAudio context.
+- **Returns:** `Promise<void>` - Resolves after the WebAudio context is closed.
 
 ---
 
@@ -393,8 +394,8 @@ Convenience method to sequentially call `load()` and `play()`. The `options` obj
 await player.loadAndPlay(midiFile, 0, { volume: 70 });
 ```
 
-### `pause()` / `resume()` / `stop()`
-Controls the playback state. `stop()` will also free the currently loaded song from memory.
+### `pause()` / `resume()` / `stop(resetBeforeNextLoad = false)`
+Controls the playback state. `stop()` also frees the loaded song. Pass `true` to schedule a complete engine and WebAudio reset before the next `load()`. Natural song completion schedules the same reset automatically.
 
 ### `updateMidiData(midi)`
 Updates the currently playing MIDI data on-the-fly without stopping playback. The player will seamlessly transition to the new event list from its current time.
@@ -402,8 +403,8 @@ Updates the currently playing MIDI data on-the-fly without stopping playback. Th
   - `midi` *(File | Uint8Array)*: The new MIDI file data to load.
 - **Returns:** `Promise<boolean>` - `true` if the update was successful.
 
-### `pause()` / `resume()` / `stop()`
-Controls the playback state. `stop()` will also free the currently loaded song from memory.
+### `pause()` / `resume()` / `stop(resetBeforeNextLoad = false)`
+Controls the playback state. `stop()` also frees the loaded song. Pass `true` to schedule a complete engine and WebAudio reset before the next `load()`. Natural song completion schedules the same reset automatically.
 
 ### `seek(timeInSeconds)`
 Seeks to a specific time position within the currently loaded MIDI song.
@@ -461,8 +462,8 @@ player.setGraphicEqualizerOutputNode(null); // Restore internal routing
 
 Gain is clamped to -12..+12 dB. Offline rendering uses the current equalizer configuration; disabling it preserves the existing unfiltered render path.
 
-### Per-channel reverb and chorus
-Reverb and chorus are per-channel MIDI sends, not master-bus effects. MIDI CC91 controls reverb and CC93 controls chorus. The C core applies those controller events during playback and offline rendering. Rebuild the WASM module with the exported per-channel APIs `mid_song_set_channel_effects`, `mid_song_set_channel_reverb`, and `mid_song_set_channel_chorus`.
+### Per-channel effects and tone controls
+Reverb and chorus are per-channel MIDI sends, not master-bus effects. MIDI CC91 controls reverb and CC93 controls chorus. CC71 resonance and CC74/CC31 tone controls are also processed per channel. The C core applies these controller events during playback and offline rendering. Rebuild the WASM module with the exported per-channel APIs, including `mid_song_set_channel_resonance`.
 
 ```javascript
 player.setChannelEffects(0, 48, 32); // Channel 1: reverb 48, chorus 32
@@ -470,29 +471,33 @@ player.setChannelReverbLevel(0, 64);
 player.setChannelChorusLevel(0, 48);
 player.setChannelBrightness(0, 96); // CC74: add treble
 player.setChannelBass(0, 96);       // CC31: add bass
+player.setChannelResonance(0, 96);  // CC71: add a resonant peak
 
-const effects = player.getChannelEffects(0); // { reverb: 64, chorus: 48 }
+const effects = player.getChannelEffects(0); // includes reverb, chorus, brightness, bass, resonance
 const canUseNativeEffects = player.supportsNativeEffects();
+const canUseNativeResonance = player.supportsNativeResonance();
 
 // Update a channel immediately during playback without reloading the MIDI file.
 player.sendEvent(player.ME_REVERB, 0, 96);
 player.sendEvent(player.ME_CHORUS, 0, 24);
 player.sendEvent(player.ME_BRIGHTNESS, 0, 96);
 player.sendEvent(player.ME_BASS, 0, 96); // ME_BASS is an internal event ID, not CC31
+player.sendEvent(player.ME_RESONANCE, 0, 96); // ME_RESONANCE is an internal event ID, not CC71
 ```
 
 - `setChannelEffects(channel, reverb, chorus)` updates either or both sends for one MIDI channel (0–15). An omitted level remains unchanged; provided levels are rounded and clamped to `0..127`.
 - `setChannelReverbLevel(channel, level)` and `setChannelChorusLevel(channel, level)` update one send for a channel.
 - `setChannelBrightness(channel, value)` applies per-channel treble. Value `0` adds no treble and `127` adds maximum treble. MIDI CC74 maps to brightness.
 - `setChannelBass(channel, value)` applies per-channel low-frequency boost. Value `0` adds no bass and `127` adds maximum bass. MIDI CC31 maps to the internal `ME_BASS` event (ID `21`); the controller number and internal event ID are separate values.
-- MIDI CC74/CC31 events in a file update these controls during realtime playback and offline rendering. `sendEvent(ME_BRIGHTNESS, channel, value)` and `sendEvent(ME_BASS, channel, value)` apply them immediately.
+- `setChannelResonance(channel, value)` applies per-channel resonant emphasis. Value `0` bypasses the filter; higher values increase a peak centered near 1.2 kHz (up to 9 dB). MIDI CC71 maps to resonance.
+- MIDI CC74/CC31/CC71 events in a file update these controls during realtime playback and offline rendering. `sendEvent(ME_BRIGHTNESS, channel, value)`, `sendEvent(ME_BASS, channel, value)`, and `sendEvent(ME_RESONANCE, channel, value)` apply them immediately.
 - `getChannelEffects(channel)` returns a copy of the last explicitly configured levels for that channel. MIDI-file automation is processed in the C core and does not change this saved JavaScript configuration.
 - `sendEvent(ME_REVERB, channel, value)` and `sendEvent(ME_CHORUS, channel, value)` provide immediate channel-specific updates suitable for DAW automation and live MIDI input.
-- `sendMessage()` also routes incoming MIDI CC74, CC31, CC91, and CC93 directly to the selected channel while playback continues.
+- `sendMessage()` also routes incoming MIDI CC71, CC74, CC31, CC91, and CC93 directly to the selected channel while playback continues.
 - `setEffects(reverb, chorus)` and the corresponding `setReverbLevel()` / `setChorusLevel()` methods remain as compatibility helpers that apply the same send levels to all 16 channels.
-- `supportsNativeEffects()` reports whether the loaded WASM runtime exports the per-channel C-core APIs, including the independent reverb and chorus setters.
+- `supportsNativeEffects()` reports support for the existing per-channel reverb, chorus, brightness, and bass APIs. `supportsNativeResonance()` specifically checks for CC71 support.
 
-MIDI CC74/CC31/CC91/CC93 events in a file are honored by both realtime playback and offline rendering. Per-channel DSP runs before channel signals are summed into the output mix; the native renderer includes the effect tail in its PCM output.
+MIDI CC71/CC74/CC31/CC91/CC93 events in a file are honored by both realtime playback and offline rendering. Per-channel DSP runs before channel signals are summed into the output mix; the native renderer includes the effect tail in its PCM output.
 
 ### `setTranspose(semitones)`
 Sets the global pitch transpose.
@@ -590,6 +595,7 @@ Gets the parsed tempo map of the currently loaded MIDI song. In addition to the 
       chorusMap: Array<Array<{ tick, channel, value }>>,        // CC 93
       brightnessMap: Array<Array<{ tick, channel, value }>>,     // CC 74
       bassMap: Array<Array<{ tick, channel, value }>>,           // CC 31
+      resonanceMap: Array<Array<{ tick, channel, value }>>,      // CC 71
       bankMsbMap: Array<Array<{ tick, channel, value }>>,       // CC 0  (Bank Select MSB)
       bankLsbMap: Array<Array<{ tick, channel, value }>>        // CC 32 (Bank Select LSB)
   }
@@ -597,7 +603,7 @@ Gets the parsed tempo map of the currently loaded MIDI song. In addition to the 
 - **Notes:**
   - `channelsUsed` is a sorted, duplicate-free array of MIDI channel numbers (0–15). It includes a channel if the MIDI file contains any channel voice event (status 0x8–0xE) on that channel, not only note events. For example, `[0, 9]` means the file uses channels 1 and 10; MIDI channel 10 is index `9`.
   - The map is available after MIDI parsing. For example, read `player.getTempoMap()?.channelsUsed` in an `onMidiLoaded` listener to determine which mixer strips correspond to channels present in the file.
-  - `programMap`, `volumeMap`, `panMap`, `expressionMap`, `reverbMap`, `chorusMap`, `bankMsbMap`, and `bankLsbMap` are arrays of 16 inner arrays (one per MIDI channel), each sorted by `tick` ascending.
+  - `programMap`, `volumeMap`, `panMap`, `expressionMap`, `reverbMap`, `chorusMap`, `brightnessMap`, `bassMap`, `resonanceMap`, `bankMsbMap`, and `bankLsbMap` are arrays of 16 inner arrays (one per MIDI channel), each sorted by `tick` ascending.
   - If the MIDI file does not contain events for a map on a channel, that map's corresponding inner array is empty.
 
 ### `tickToBeat(tick)`
@@ -640,7 +646,7 @@ Checks if a specific MIDI tick aligns exactly with a metronome click.
 - **Returns:** `number` - The number of currently active polyphony voices.
 
 ### `getControllerValueAtTick(channel, cc, tick)`
-- **Returns:** `number` - The controller value (0-127) at the exact tick position. CC74 (brightness), CC31 (bass), CC91 (reverb send), and CC93 (chorus send) are supported.
+- **Returns:** `number` - The controller value (0-127) at the exact tick position. CC71 (resonance), CC74 (brightness), CC31 (bass), CC91 (reverb send), and CC93 (chorus send) are supported.
 
 ### `getVolume(channel, tick)`
 Gets the channel volume (CC 7) at the given tick.
@@ -756,10 +762,17 @@ Renders the currently loaded MIDI song to a WAV file offline (without playing it
     - `options.monoToStereo` *(boolean)*: If true, applies stereo widening (Spectral Panning / EQ) to the final output.
     - `options.monoToStereoWeight` *(number)*: The intensity of the stereo widening effect (gain in dB) (default `5`).
     - `options.soloTrack` *(number)*: If set to a valid track number, mutes all other tracks during rendering (default `-1`).
+    - `options.trim` *(boolean)*: If `true`, stops rendering after the last non-End-of-Track event and the normal audio tail. With a valid `soloTrack`, the selected track's last event is used; otherwise, the last event across all tracks is used (default `false`). This avoids rendering long silent endings; the WAV can still include the audio tail.
 - **Returns:** `Promise<Blob>` - The generated WAV file as a `Blob`.
 
+To render a single track without the MIDI file's trailing silent duration:
+
+```javascript
+const wav = await player.renderOffline({ soloTrack: trackIndex, trim: true });
+```
+
 ### `exportStems(trackList, options = {}, callback)`
-Exports audio stems by iteratively rendering selected tracks offline. For each track, it solos the track, renders the full song duration, and calls the callback with the resulting WAV file. The `onRenderProgress` event will still fire repeatedly for each stem rendering cycle.
+Exports audio stems by iteratively rendering selected tracks offline. For each track, it solos the track, renders the selected duration, and calls the callback with the resulting WAV file. Pass `{ trim: true }` in `options` to trim each stem to its last non-End-of-Track event while retaining the audio tail. The `onRenderProgress` event will still fire repeatedly for each stem rendering cycle.
 - **Parameters:**
   - `trackList` *(number[])*: Array of track numbers to export. If null or an empty array is provided, it defaults to exporting all parsed tracks in the MIDI file.
   - `options` *(Object)*: Configuration options passed directly to `renderOffline` (e.g., `{ monoToStereo: true }`).

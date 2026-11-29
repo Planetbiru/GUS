@@ -12,17 +12,30 @@ var GUS_MELODIC_PRESETS = {
       "family": "Piano",
       "name": "Acoustic Grand Piano",
       "shortName": "Ac. Grand Piano",
-      "description": "Clear struck-key tone with a controlled decay.",
+      "description": "Bright hammer strike with a natural piano decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          -0.3,
+          -0.6,
+          0,
+          0.7,
+          1.3,
+          2,
+          1.2
+        ],
         "mute": false,
-        "defaultWaveform": "hammer",
-        "gain": 0.65,
-        "freq": 441,
-        "length": 37485,
+        "defaultWaveform": "pluck",
+        "gain": 0.84,
+        "freq": 415.26,
+        "length": 37044,
         "loop": false,
         "env": {
           "a": 0.001,
-          "d": 1.8,
+          "d": 1.65,
           "s": 0,
           "r": 0.22
         },
@@ -46,54 +59,54 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.42,
+          0.22,
           0.27,
-          0.18,
-          0.135,
-          0.105,
-          0.082,
-          0.066,
-          0.053,
-          0.044,
-          0.037,
-          0.031,
-          0.026,
-          0.022,
-          0.019,
-          0.016,
-          0.014,
+          0.12,
+          0.085,
+          0.16,
+          0.018,
           0.012,
-          0.01,
-          0.0085,
+          0.009,
           0.007,
-          0.006,
           0.005,
-          0.004
+          0.004,
+          0.003,
+          0.0025,
+          0.002,
+          0.0015,
+          0.0012,
+          0.001,
+          0.0008,
+          0.0006,
+          0.0005,
+          0.0004,
+          0.0003,
+          0.0002
         ],
         "partialDecay": [
-          2.4,
-          1.6,
-          1.1,
-          0.85,
+          3,
+          10,
+          3,
+          1.3,
           0.65,
-          0.5,
-          0.4,
-          0.32,
-          0.26,
-          0.21,
-          0.17,
-          0.14,
-          0.115,
-          0.095,
-          0.078,
-          0.064,
-          0.053,
-          0.044,
-          0.037,
-          0.031,
-          0.026,
-          0.022,
-          0.019,
+          0.8,
+          0.35,
+          0.28,
+          0.22,
+          0.18,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.07,
+          0.06,
+          0.05,
+          0.04,
+          0.035,
+          0.03,
+          0.025,
+          0.02,
+          0.018,
           0.016
         ],
         "phases": [
@@ -122,15 +135,15 @@ var GUS_MELODIC_PRESETS = {
           0.76,
           0.18
         ],
-        "inharmonicity": 0.00018,
+        "inharmonicity": 0.00028,
         "attackNoise": {
-          "amp": 0.12,
+          "amp": 0.1,
           "duration": 0.006
         },
         "pluckTransient": {
           "freq": 4200,
           "q": 1.1,
-          "amp": 0.1,
+          "amp": 0.09,
           "duration": 0.014,
           "decay": 0.004,
           "type": "pink"
@@ -140,16 +153,17 @@ var GUS_MELODIC_PRESETS = {
           "time": 0.006
         },
         "brightness": {
-          "start": 16500,
-          "end": 10500
+          "start": 18500,
+          "end": 12500
         },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 320, "q": 0.8, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 30,
         "antiAlias": true
       }
     },
@@ -158,13 +172,26 @@ var GUS_MELODIC_PRESETS = {
       "family": "Piano",
       "name": "Bright Piano",
       "shortName": "Bright Piano",
-      "description": "Struck-key tone with a resonant decay.",
+      "description": "Bright piano with a crisp attack and clear decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "hammer",
+        "defaultWaveform": null,
         "gain": 0.65,
-        "freq": 441,
-        "length": 44100,
+        "freq": 415.26,
+        "length": 37220,
         "loop": false,
         "cycles": 36,
         "sustainLoop": true,
@@ -183,17 +210,17 @@ var GUS_MELODIC_PRESETS = {
         },
         "patchEnvelope": {
           "rates": [
-            12,
-            132,
-            0,
-            137,
-            0,
-            0
+            63,
+            63,
+            63,
+            213,
+            63,
+            63
           ],
           "offsets": [
-            255,
-            135,
-            135,
+            246,
+            246,
+            246,
             0,
             0,
             0
@@ -201,29 +228,42 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.85,
-          0.7,
-          0.55,
-          0.42,
-          0.3,
-          0.2,
-          0.13,
-          0.08,
-          0.05
+          0.36,
+          0.21,
+          0.057,
+          0.11,
+          0.075,
+          0.057,
+          0.002,
+          0.001,
+          0.0005,
+          0.0005,
+          0.0005,
+          0.001,
+          0.0005,
+          0.005,
+          0.013,
+          0.018
         ],
         "partialDecay": [
-          4.5,
-          3,
-          2,
           1.4,
-          1,
-          0.75,
-          0.55,
-          0.4,
-          0.3,
-          0.22
+          0.21,
+          0.2,
+          0.23,
+          0.16,
+          0.16,
+          0.11,
+          0.11,
+          0.11,
+          0.11,
+          0.11,
+          0.11,
+          0.11,
+          0.11,
+          0.22,
+          0.22,
+          0.11
         ],
-        "inharmonicity": 0.00035,
         "attackNoise": {
           "amp": 0.15,
           "duration": 0.015
@@ -233,15 +273,17 @@ var GUS_MELODIC_PRESETS = {
           "time": 0.012
         },
         "brightness": {
-          "start": 8000,
-          "end": 2000
+          "start": 16000,
+          "end": 8500
         },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
-        "highpass": 140,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -250,13 +292,26 @@ var GUS_MELODIC_PRESETS = {
       "family": "Piano",
       "name": "Electric Grand",
       "shortName": "Elec. Grand",
-      "description": "Struck-key tone with a resonant decay.",
+      "description": "Full rock piano with a bold, resonant strike.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "bell",
+        "defaultWaveform": null,
         "gain": 0.65,
-        "freq": 441,
-        "length": 55125,
+        "freq": 349.19,
+        "length": 30319,
         "loop": false,
         "cycles": 36,
         "sustainLoop": true,
@@ -275,17 +330,17 @@ var GUS_MELODIC_PRESETS = {
         },
         "patchEnvelope": {
           "rates": [
-            12,
-            132,
-            0,
-            137,
-            0,
-            0
+            63,
+            63,
+            63,
+            141,
+            63,
+            63
           ],
           "offsets": [
-            255,
-            135,
-            135,
+            246,
+            246,
+            246,
             0,
             0,
             0
@@ -293,20 +348,32 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.2,
-          0.08,
-          0.03
+          0.21,
+          0.085,
+          0.113,
+          0.097,
+          0.065,
+          0.089,
+          0.012,
+          0.001,
+          0.001,
+          0.045,
+          0.001,
+          0.051,
+          0.001,
+          0.003,
+          0.013,
+          0.05,
+          0.006
         ],
-        "fm": {
-          "ratio": 3,
-          "index": 1.8
-        },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
-        "highpass": 140,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -317,6 +384,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Honky-tonk",
       "description": "Struck-key tone with a resonant decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          -0.55,
+          -1.11,
+          -1.29,
+          0,
+          0,
+          0,
+          0,
+          1.5,
+          0.5,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.65,
@@ -397,11 +477,18 @@ var GUS_MELODIC_PRESETS = {
           "end": 2000
         },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 180,
+            "q": 0.7,
+            "gain": -1.5
+          },
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
         "highpass": 140,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -410,17 +497,30 @@ var GUS_MELODIC_PRESETS = {
       "family": "Piano",
       "name": "E.Piano 1",
       "shortName": "E.Piano 1",
-      "description": "Struck-key tone with a resonant decay.",
+      "description": "Warm electric piano with a clear bell-like tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "bell",
+        "defaultWaveform": null,
         "gain": 0.65,
-        "freq": 441,
+        "freq": 415.26,
         "length": 55125,
-        "loop": false,
-        "cycles": 36,
+        "loop": true,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "sustainLoop": true,
-        "loopSkip": 16,
         "tailCycles": 180,
         "loopAttack": 0.01,
         "loopAttackNoise": {
@@ -435,17 +535,17 @@ var GUS_MELODIC_PRESETS = {
         },
         "patchEnvelope": {
           "rates": [
-            12,
-            132,
-            0,
-            137,
-            0,
-            0
+            63,
+            199,
+            63,
+            141,
+            63,
+            63
           ],
           "offsets": [
-            255,
-            135,
-            135,
+            246,
+            10,
+            10,
             0,
             0,
             0
@@ -453,20 +553,30 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.2,
-          0.08,
-          0.03
+          0.58,
+          0.145,
+          0.038,
+          0.01,
+          0.002,
+          0.0025,
+          0.004,
+          0.0015,
+          0.001,
+          0.0005,
+          0.0005,
+          0.028,
+          0.0005,
+          0.027,
+          0.0005
         ],
-        "fm": {
-          "ratio": 3,
-          "index": 1.6
-        },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
-        "highpass": 280,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -475,17 +585,30 @@ var GUS_MELODIC_PRESETS = {
       "family": "Piano",
       "name": "E.Piano 2",
       "shortName": "E.Piano 2",
-      "description": "Struck-key tone with a resonant decay.",
+      "description": "Crystal piano with a clear, chiming sustain.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "bell",
+        "defaultWaveform": null,
         "gain": 0.65,
-        "freq": 441,
+        "freq": 261.6,
         "length": 55125,
-        "loop": false,
-        "cycles": 36,
+        "loop": true,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "sustainLoop": true,
-        "loopSkip": 16,
         "tailCycles": 180,
         "loopAttack": 0.01,
         "loopAttackNoise": {
@@ -500,17 +623,17 @@ var GUS_MELODIC_PRESETS = {
         },
         "patchEnvelope": {
           "rates": [
-            12,
-            132,
-            0,
-            137,
-            0,
-            0
+            63,
+            203,
+            63,
+            141,
+            63,
+            63
           ],
           "offsets": [
-            255,
-            135,
-            135,
+            246,
+            10,
+            10,
             0,
             0,
             0
@@ -518,20 +641,30 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.2,
-          0.08,
-          0.03
+          0.101,
+          0.096,
+          0.428,
+          0.171,
+          0.059,
+          0.009,
+          0.006,
+          0.002,
+          0.001,
+          0.03,
+          0.001,
+          0.273,
+          0.001,
+          0.255,
+          0.001
         ],
-        "fm": {
-          "ratio": 2,
-          "index": 2.25
-        },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
-        "highpass": 280,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -542,6 +675,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Harpsichord",
       "description": "Struck-key tone with a resonant decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          -0.55,
+          -1.11,
+          -1.29,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.65,
@@ -590,11 +736,18 @@ var GUS_MELODIC_PRESETS = {
           "end": 2000
         },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 180,
+            "q": 0.7,
+            "gain": -1.5
+          },
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
         "highpass": 140,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -605,6 +758,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Clavinet",
       "description": "Struck-key tone with a resonant decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          -0.55,
+          -1.11,
+          -1.29,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.65,
@@ -651,11 +817,18 @@ var GUS_MELODIC_PRESETS = {
           "end": 2000
         },
         "formants": [
-          { "freq": 180, "q": 0.7, "gain": -1.5 },
-          { "freq": 4500, "q": 0.7, "gain": 0.5 }
+          {
+            "freq": 180,
+            "q": 0.7,
+            "gain": -1.5
+          },
+          {
+            "freq": 4500,
+            "q": 0.7,
+            "gain": 0.5
+          }
         ],
         "highpass": 140,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -664,40 +837,52 @@ var GUS_MELODIC_PRESETS = {
       "family": "Chromatic",
       "name": "Celesta",
       "shortName": "Celesta",
-      "description": "A bright strike with a clear ringing tone.",
+      "description": "A soft, rounded keyboard chime with a smooth decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "bell",
         "gain": 0.65,
         "freq": 441,
         "length": 55125,
         "loop": false,
         "env": {
           "a": 0.001,
-          "d": 1.5,
+          "d": 1.7,
           "s": 0,
-          "r": 0.6
+          "r": 0.7
         },
         "harm": [
           1,
           0,
-          0.5,
+          0.35,
           0,
-          0.25,
+          0.1,
           0,
-          0.12
+          0.025
         ],
         "partialDecay": [
-          3,
-          2,
-          1.4,
-          1,
-          0.7,
-          0.5
+          3.4,
+          2.6,
+          1.8,
+          1.2,
+          0.8,
+          0.55,
+          0.35
         ],
-        "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "inharmonicity": 0.001,
+        "antiAlias": true
       }
     },
     {
@@ -705,40 +890,60 @@ var GUS_MELODIC_PRESETS = {
       "family": "Chromatic",
       "name": "Glockenspiel",
       "shortName": "Glockenspiel",
-      "description": "A bright strike with a clear ringing tone.",
+      "description": "A bright metallic chime with a sharper strike.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "bell",
         "gain": 0.55,
         "freq": 441,
         "length": 55125,
         "loop": false,
         "env": {
           "a": 0.001,
-          "d": 1.5,
+          "d": 1.35,
           "s": 0,
-          "r": 0.6
+          "r": 0.45
         },
         "harm": [
           1,
-          0,
-          0.3,
-          0,
-          0.1,
-          0,
-          0.03
+          0.2,
+          0.55,
+          0.13,
+          0.35,
+          0.08,
+          0.23,
+          0.04,
+          0.14,
+          0.02,
+          0.08
         ],
         "partialDecay": [
-          3,
-          2,
-          1.4,
-          1,
-          0.7,
-          0.5
+          2.3,
+          1.8,
+          1.25,
+          0.9,
+          0.65,
+          0.48,
+          0.36,
+          0.28,
+          0.21,
+          0.16,
+          0.12
         ],
-        "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "inharmonicity": 0.02,
+        "antiAlias": true
       }
     },
     {
@@ -748,6 +953,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Music Box",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.55,
@@ -775,8 +993,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -786,6 +1003,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Vibraphone",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.42,
@@ -819,7 +1049,6 @@ var GUS_MELODIC_PRESETS = {
           "depth": 0.02
         },
         "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -830,6 +1059,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Marimba",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.55,
@@ -857,8 +1099,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -868,6 +1109,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Xylophone",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.55,
@@ -894,8 +1148,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -905,6 +1158,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tubular Bells",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.58,
@@ -934,8 +1200,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -945,6 +1210,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Dulcimer",
       "description": "A bright strike with a clear ringing tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.58,
@@ -990,8 +1268,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 8000,
           "end": 2000
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1001,11 +1278,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Drawbar Organ",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "organ",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1023,8 +1313,7 @@ var GUS_MELODIC_PRESETS = {
           0,
           0.1
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1034,11 +1323,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Percussive Organ",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pulse",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1058,8 +1360,7 @@ var GUS_MELODIC_PRESETS = {
           0,
           0.1
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1069,11 +1370,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Rock Organ",
       "description": "A full drawbar tone with a mild driven edge.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1099,8 +1413,7 @@ var GUS_MELODIC_PRESETS = {
           0.06
         ],
         "drive": 0.18,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1110,11 +1423,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Church Organ",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "organ",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1132,8 +1458,7 @@ var GUS_MELODIC_PRESETS = {
           0.12,
           0.1
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1143,6 +1468,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Reed Organ",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.38,
@@ -1188,7 +1526,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1199,9 +1536,22 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Accordion",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
-        "gain": 0.38,
+        "gain": 0.7,
         "loop": true,
         "cycles": 14,
         "env": {
@@ -1224,7 +1574,7 @@ var GUS_MELODIC_PRESETS = {
           "rate": 5.5,
           "depth": 0.006
         },
-        "drive": 1.0,
+        "drive": 1,
         "formants": [
           {
             "freq": 900,
@@ -1243,7 +1593,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1254,6 +1603,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Harmonica",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.38,
@@ -1297,8 +1659,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -1308,6 +1669,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tango Accordion",
       "description": "A steady tone with layered harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.38,
@@ -1353,7 +1727,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1364,9 +1737,22 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Ac. Nylon Gtr",
       "description": "Warm, rounded pluck with a soft decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          -0.37,
+          -0.74,
+          2.77,
+          4.6,
+          6.1,
+          8.31
+        ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.51,
+        "gain": 0.58,
         "freq": 441,
         "length": 66150,
         "loop": false,
@@ -1422,8 +1808,29 @@ var GUS_MELODIC_PRESETS = {
           "start": 21000,
           "end": 16000
         },
-        "highpass": 150,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "formants": [
+          {
+            "freq": 105,
+            "q": 1.1,
+            "gain": 2.2
+          },
+          {
+            "freq": 205,
+            "q": 1.4,
+            "gain": 1.6
+          },
+          {
+            "freq": 330,
+            "q": 1.8,
+            "gain": 0.8
+          },
+          {
+            "freq": 450,
+            "q": 2,
+            "gain": 0.4
+          }
+        ],
+        "highpass": 70,
         "antiAlias": true
       }
     },
@@ -1434,9 +1841,22 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Ac. Steel Gtr",
       "description": "Bright pluck with a smooth, controlled attack.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.51,
+        "gain": 0.58,
         "freq": 441,
         "length": 66150,
         "loop": false,
@@ -1539,17 +1959,22 @@ var GUS_MELODIC_PRESETS = {
           {
             "freq": 115,
             "q": 1.2,
-            "gain": 0
+            "gain": 2.4
           },
           {
-            "freq": 230,
+            "freq": 205,
+            "q": 1.4,
+            "gain": 1.8
+          },
+          {
+            "freq": 360,
             "q": 1.8,
-            "gain": 0.5
+            "gain": 0.9
           },
           {
             "freq": 520,
             "q": 2.2,
-            "gain": 1
+            "gain": 0.7
           },
           {
             "freq": 1150,
@@ -1577,8 +2002,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1
           }
         ],
-        "highpass": 330,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 70,
         "antiAlias": true
       }
     },
@@ -1589,6 +2013,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Jazz Gtr",
       "description": "A plucked-string attack with natural decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.465,
@@ -1652,7 +2089,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1663,6 +2099,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "E. Clean Gtr",
       "description": "A plucked-string attack with natural decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.8,
+          2.2,
+          2.8
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.76,
@@ -1729,7 +2178,6 @@ var GUS_MELODIC_PRESETS = {
           "loopCutoff": 6500
         },
         "highpass": 160,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1740,6 +2188,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Muted Gtr",
       "description": "A plucked-string attack with natural decay.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.34,
@@ -1805,7 +2266,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 1200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1814,79 +2274,33 @@ var GUS_MELODIC_PRESETS = {
       "family": "Guitar",
       "name": "Overdriven Gtr",
       "shortName": "Overdriven Gtr",
-      "description": "Driven guitar with a sustained loop.",
+      "description": "Warm overdriven guitar with a quick picked attack.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "saw",
-        "gain": 0.97,
+        "gain": 0.52,
         "freq": 441,
         "length": 44100,
         "loop": true,
-        "cycles": 32,
-        "loopSkip": 8,
-        "loopAttack": 0.006,
+        "loopFadeIn": false,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
+        "tailCycles": 4,
         "loopAttackNoise": {
-          "amp": 0.06,
-          "duration": 0.014
-        },
-        "env": {
-          "a": 0.004,
-          "d": 0.8,
-          "s": 0.1,
-          "r": 0.3
-        },
-        "harm": [
-          1.00, 0.72, 0.55, 0.42, 0.33, 0.26, 0.20, 0.155, 0.12, 0.095,
-          0.075, 0.060, 0.048, 0.038, 0.031, 0.025, 0.020, 0.017, 0.014, 0.012,
-          0.010, 0.0085, 0.0075, 0.0065, 0.0055
-        ],
-        "noise": 0.008,
-        "vibrato": {
-          "rate": 5.0,
-          "depth": 0.0035,
-          "sweep": 14
-        },
-        "guitarAmp": {
-          "drive": 1.15,
-          "bias": 0.008,
-          "mix": 0.42,
-          "clip": 0.0,
-          "preampCutoff": 70,
-          "cabinetCutoff": 7200
-        },
-        "formants": [
-          { "freq": 500,  "q": 1.5, "gain": -1.0 },
-          { "freq": 1100, "q": 1.3, "gain": 1.0 },
-          { "freq": 2000, "q": 1.4, "gain": 1.0 },
-          { "freq": 3800, "q": 0.65, "gain": 8 }
-        ],
-        "brightness": {
-          "loopCutoff": 8500
-        },
-        "highpass": 220,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "antiAlias": true
-      }
-    },
-    {
-      "program": 30,
-      "family": "Guitar",
-      "name": "Distortion Gtr",
-      "shortName": "Distortion Gtr",
-      "description": "Driven guitar with a sustained loop.",
-      "preset": {
-        "mute": false,
-        "defaultWaveform": "saw",
-        "gain": 0.97,
-        "freq": 441,
-        "length": 44100,
-        "loop": true,
-        "cycles": 32,
-        "loopSkip": 8,
-        "loopAttack": 0.006,
-        "loopAttackNoise": {
-          "amp": 0.08,
-          "duration": 0.014
+          "amp": 0.09,
+          "duration": 0.012
         },
         "env": {
           "a": 0.004,
@@ -1896,50 +2310,162 @@ var GUS_MELODIC_PRESETS = {
         },
         "harm": [
           1,
-          0.68,
-          0.52,
-          0.4,
-          0.31,
-          0.24,
-          0.185,
-          0.145,
-          0.112,
-          0.088,
+          0.21,
+          0.38,
+          0.08,
+          0.19,
+          0.06,
           0.07,
-          0.055,
-          0.044,
-          0.035,
-          0.028,
-          0.023,
-          0.019,
-          0.015,
-          0.013,
-          0.011,
+          0.04,
+          0.095,
+          0.03,
+          0.06,
+          0.04,
+          0.02,
+          0.016,
+          0.022,
           0.009,
-          0.008,
-          0.007,
           0.006,
-          0.005
+          0.018,
+          0.01,
+          0.008,
+          0.006,
+          0.004,
+          0.003,
+          0.002
         ],
-        "noise": 0.006,
-        "vibrato": {
-          "rate": 5.2,
-          "depth": 0.003,
-          "sweep": 12
-        },
+        "noise": 0.002,
         "guitarAmp": {
-          "drive": 1.65,
-          "bias": 0.005,
-          "mix": 0.7,
+          "drive": 1.05,
+          "bias": 0,
+          "mix": 0.12,
           "clip": 0,
-          "preampCutoff": 70,
-          "cabinetCutoff": 9000
+          "preampCutoff": 35,
+          "cabinetCutoff": 6200
         },
         "formants": [
           {
             "freq": 500,
             "q": 1.5,
-            "gain": -1.5
+            "gain": -0.5
+          },
+          {
+            "freq": 1100,
+            "q": 1.3,
+            "gain": 0.5
+          },
+          {
+            "freq": 2000,
+            "q": 1.4,
+            "gain": 0.5
+          },
+          {
+            "freq": 3800,
+            "q": 0.8,
+            "gain": 2
+          }
+        ],
+        "brightness": {
+          "loopCutoff": 7000
+        },
+        "highpass": 120,
+        "antiAlias": true
+      }
+    },
+    {
+      "program": 30,
+      "family": "Guitar",
+      "name": "Distortion Gtr",
+      "shortName": "Distortion Gtr",
+      "description": "Aggressive, mid-forward distortion guitar.",
+      "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mute": false,
+        "defaultWaveform": null,
+        "gain": 1.26,
+        "freq": 441,
+        "length": 44100,
+        "loop": true,
+        "loopFadeIn": false,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
+        "tailCycles": 4,
+        "loopAttackNoise": {
+          "amp": 0.11,
+          "duration": 0.014
+        },
+        "env": {
+          "a": 0.004,
+          "d": 0.8,
+          "s": 0.1,
+          "r": 0.3
+        },
+        "patchEnvelope": {
+          "rates": [63, 195, 63, 71, 63, 63],
+          "offsets": [246, 234, 234, 0, 0, 0]
+        },
+        "harm": [
+          1,
+          0.7,
+          0.9,
+          1,
+          0.6,
+          0.5,
+          0.35,
+          0.25,
+          0.2,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.06,
+          0.05,
+          0.04,
+          0.03,
+          0.025,
+          0.02,
+          0.015,
+          0.01,
+          0.008,
+          0.006,
+          0.004,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.1, 0.1,
+          0.1, 0.1, 0.097, 0.094,
+          0.091, 0.088, 0.085, 0.082,
+          0.079, 0.076, 0.073, 0.07,
+          0.06375, 0.0575, 0.05125, 0.045,
+          0.03875, 0.0325, 0.02625, 0.02,
+          0.0185, 0.017, 0.0155, 0.014
+        ],
+        "noise": 0.004,
+        "guitarAmp": {
+          "drive": 3,
+          "bias": 0,
+          "mix": 0.85,
+          "clip": 0.15,
+          "preampCutoff": 100,
+          "cabinetCutoff": 7500
+        },
+        "formants": [
+          {
+            "freq": 500,
+            "q": 1.2,
+            "gain": 3
           },
           {
             "freq": 1200,
@@ -1954,16 +2480,13 @@ var GUS_MELODIC_PRESETS = {
           {
             "freq": 3800,
             "q": 0.8,
-            "gain": 6
+            "gain": 3
           }
         ],
         "brightness": {
-          "start": 6000,
-          "end": 3500,
-          "loopCutoff": 10500
+          "loopCutoff": 9000
         },
         "highpass": 220,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -1974,6 +2497,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Harmonics Gtr",
       "description": "Sustained guitar overtone with loop.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
         "gain": 0.6,
@@ -2033,8 +2569,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 2
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2044,13 +2579,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Ac. Bass",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.58,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2075,8 +2623,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2086,9 +2633,22 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Finger Bass",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0.2,
+          0.9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6.5,
+          8.7
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
@@ -2118,7 +2678,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 900
         },
         "highpass": 80,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2129,13 +2688,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pick Bass",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2160,8 +2732,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2171,8 +2742,21 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Fretless Bass",
       "description": "A smooth, singing tone with a rounded attack.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
@@ -2201,8 +2785,7 @@ var GUS_MELODIC_PRESETS = {
         "brightness": {
           "loopCutoff": 3500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2212,13 +2795,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Slap Bass 1",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2244,8 +2840,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2255,13 +2850,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Slap Bass 2",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2287,8 +2895,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2298,13 +2905,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Synth Bass 1",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2328,8 +2948,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2339,13 +2958,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Synth Bass 2",
       "description": "A focused low end and firm fundamental.",
       "preset": {
+        "zones": [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 23, 32],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "square",
-        "gain": 0.62,
+        "gain": 0.69,
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2371,8 +3003,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 5000,
           "end": 900
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2382,11 +3013,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Violin",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.82,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "loopAttack": 0.08,
         "loopAttackNoise": {
@@ -2463,7 +3107,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 400,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2474,6 +3117,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Viola",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.82,
@@ -2554,7 +3210,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 350,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2565,11 +3220,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Cello",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.34,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.1,
@@ -2627,7 +3295,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2638,12 +3305,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Contrabass",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.34,
         "freq": 220,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.15,
@@ -2699,8 +3379,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": -2.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2710,11 +3389,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tremolo Str",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "string",
         "gain": 0.34,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.1,
@@ -2772,7 +3464,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2783,6 +3474,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pizzicato",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.34,
@@ -2852,7 +3556,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2863,6 +3566,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Harp",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.34,
@@ -2928,7 +3644,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -2939,6 +3654,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Timpani",
       "description": "A bowed or plucked tone with rich harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.34,
@@ -2958,8 +3686,7 @@ var GUS_MELODIC_PRESETS = {
           0.2
         ],
         "noise": 0.1,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -2969,75 +3696,63 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Strings 1",
       "description": "A layered orchestral blend with smooth sustain.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.27,
+        "gain": 0.31,
         "loop": true,
-        "cycles": 22,
-        "loopSkip": 8,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
+        "tailCycles": 4,
         "env": {
           "a": 0.2,
           "d": 0.2,
           "s": 0.95,
           "r": 0.4
         },
+        "patchEnvelope": {
+          "rates": [63, 63, 63, 154, 63, 63],
+          "offsets": [246, 242, 242, 0, 0, 0]
+        },
         "harm": [
           1,
-          0.4786,
-          0.2318,
-          0.1288,
-          0.1161,
-          0.0716,
-          0.0589,
-          0.025,
-          0.0111,
-          0.0079,
-          0.0075,
-          0.005,
-          0.005,
-          0.004,
-          0.0035,
-          0.003,
-          0.0026,
-          0.0023,
+          0.601,
+          0.255,
+          0.084,
+          0.086,
+          0.111,
+          0.062,
+          0.037,
+          0.034,
+          0.009,
+          0.018,
+          0.013,
+          0.006,
           0.002,
-          0.0017
+          0.002,
+          0.005,
+          0.003,
+          0.006,
+          0.003,
+          0.005
         ],
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 4.5,
-          "depth": 0.004
-        },
         "drive": 0,
-        "formants": [
-          {
-            "freq": 280,
-            "q": 1.2,
-            "gain": 1.5
-          },
-          {
-            "freq": 500,
-            "q": 1.5,
-            "gain": 1.5
-          },
-          {
-            "freq": 1200,
-            "q": 1.8,
-            "gain": 1
-          },
-          {
-            "freq": 3000,
-            "q": 2.2,
-            "gain": -1
-          },
-          {
-            "freq": 5000,
-            "q": 2.5,
-            "gain": -2
-          }
-        ],
+        "brightness": {
+          "loopCutoff": 10500
+        },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -3048,75 +3763,63 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Strings 2",
       "description": "A layered orchestral blend with smooth sustain.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.27,
+        "gain": 0.31,
         "loop": true,
-        "cycles": 22,
-        "loopSkip": 8,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
+        "tailCycles": 4,
         "env": {
           "a": 0.2,
           "d": 0.2,
           "s": 0.95,
           "r": 0.4
         },
+        "patchEnvelope": {
+          "rates": [159, 63, 63, 135, 63, 63],
+          "offsets": [246, 246, 246, 0, 0, 0]
+        },
         "harm": [
           1,
-          0.4786,
-          0.2318,
-          0.1288,
-          0.1161,
-          0.0716,
-          0.0589,
-          0.025,
-          0.0111,
-          0.0079,
-          0.0075,
-          0.005,
-          0.005,
-          0.004,
-          0.0035,
-          0.003,
-          0.0026,
-          0.0023,
+          0.601,
+          0.255,
+          0.084,
+          0.086,
+          0.111,
+          0.062,
+          0.037,
+          0.034,
+          0.009,
+          0.018,
+          0.013,
+          0.006,
           0.002,
-          0.0017
+          0.002,
+          0.005,
+          0.003,
+          0.006,
+          0.003,
+          0.005
         ],
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 4.5,
-          "depth": 0.004
-        },
         "drive": 0,
-        "formants": [
-          {
-            "freq": 220,
-            "q": 1.2,
-            "gain": 1.5
-          },
-          {
-            "freq": 400,
-            "q": 1.5,
-            "gain": 2
-          },
-          {
-            "freq": 900,
-            "q": 1.8,
-            "gain": 1
-          },
-          {
-            "freq": 2500,
-            "q": 2.2,
-            "gain": -1
-          },
-          {
-            "freq": 4000,
-            "q": 2.5,
-            "gain": -2
-          }
-        ],
+        "brightness": {
+          "loopCutoff": 10500
+        },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -3127,12 +3830,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "SynthStrings 1",
       "description": "A layered orchestral blend with smooth.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "saw",
+        "defaultWaveform": null,
         "gain": 0.5775,
         "loop": true,
-        "cycles": 34,
-        "loopSkip": 20,
+        "cycles": 328,
+        "loopSkip": 109,
+        "tailCycles": 4,
         "loopAttack": 0.025,
         "loopAttackNoise": {
           "amp": 0.018,
@@ -3144,16 +3861,35 @@ var GUS_MELODIC_PRESETS = {
           "s": 0.95,
           "r": 0.5
         },
+        "patchEnvelope": {
+          "rates": [103, 63, 63, 148, 63, 63],
+          "offsets": [246, 246, 246, 0, 0, 0]
+        },
         "harm": [
           1,
-          0.496,
-          0.336,
-          0.224,
-          0.144,
-          0.088,
-          0.052,
-          0.028,
-          0.0144
+          0.72,
+          0.03,
+          0.5,
+          0.02,
+          0.34,
+          0.02,
+          0.24,
+          0.02,
+          0.18,
+          0.02,
+          0.13,
+          0.02,
+          0.11,
+          0.015,
+          0.075,
+          0.015,
+          0.055,
+          0.015,
+          0.045,
+          0.015,
+          0.045,
+          0.015,
+          0.045
         ],
         "phases": [
           0,
@@ -3170,32 +3906,11 @@ var GUS_MELODIC_PRESETS = {
           0
         ],
         "noise": 0,
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 4.8,
-          "depth": 0.003,
-          "sweep": 24
+        "drive": 0,
+        "brightness": {
+          "loopCutoff": 18000
         },
-        "drive": 0.2,
-        "formants": [
-          {
-            "freq": 420,
-            "q": 1.1,
-            "gain": 1.5
-          },
-          {
-            "freq": 1250,
-            "q": 1.4,
-            "gain": 2
-          },
-          {
-            "freq": 3200,
-            "q": 1.8,
-            "gain": 1.5
-          }
-        ],
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -3206,12 +3921,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "SynthStrings 2",
       "description": "A layered orchestral blend with smooth.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "triangle",
+        "defaultWaveform": null,
         "gain": 0.5775,
         "loop": true,
-        "cycles": 38,
-        "loopSkip": 24,
+        "cycles": 351,
+        "loopSkip": 131,
+        "tailCycles": 4,
         "loopAttack": 0.04,
         "loopAttackNoise": {
           "amp": 0.012,
@@ -3223,17 +3952,35 @@ var GUS_MELODIC_PRESETS = {
           "s": 0.95,
           "r": 0.5
         },
+        "patchEnvelope": {
+          "rates": [160, 195, 63, 223, 63, 63],
+          "offsets": [246, 238, 238, 0, 0, 0]
+        },
         "harm": [
           1,
-          0.624,
-          0.464,
-          0.336,
-          0.24,
-          0.168,
-          0.112,
-          0.072,
-          0.044,
-          0.024
+          1.45,
+          1.17,
+          0.82,
+          0.53,
+          0.38,
+          0.29,
+          0.18,
+          0.14,
+          0.12,
+          0.087,
+          0.126,
+          0.098,
+          0.075,
+          0.059,
+          0.043,
+          0.032,
+          0.031,
+          0.028,
+          0.023,
+          0.018,
+          0.016,
+          0.014,
+          0.012
         ],
         "phases": [
           0,
@@ -3251,32 +3998,11 @@ var GUS_MELODIC_PRESETS = {
           0
         ],
         "noise": 0,
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 4.2,
-          "depth": 0.004,
-          "sweep": 30
+        "drive": 0,
+        "brightness": {
+          "loopCutoff": 18000
         },
-        "drive": 0.2,
-        "formants": [
-          {
-            "freq": 300,
-            "q": 1,
-            "gain": 2
-          },
-          {
-            "freq": 850,
-            "q": 1.3,
-            "gain": 2.5
-          },
-          {
-            "freq": 2100,
-            "q": 1.7,
-            "gain": 1.5
-          }
-        ],
-        "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -3287,30 +4013,70 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Choir Aahs",
       "description": "Airy choral 'ah' vowel with a soft, open sustain.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "breath",
+        "defaultWaveform": null,
         "gain": 0.48,
         "loop": true,
-        "cycles": 38,
-        "loopSkip": 24,
+        "loopStartSeconds": 0.63,
+        "loopEndSeconds": 1.341,
         "env": {
           "a": 0.18,
           "d": 0.3,
           "s": 0.9,
           "r": 0.4
         },
+        "patchEnvelope": {
+          "rates": [
+            63,
+            63,
+            63,
+            141,
+            63,
+            63
+          ],
+          "offsets": [
+            246,
+            246,
+            246,
+            0,
+            0,
+            0
+          ]
+        },
         "harm": [
           1,
-          0.72,
-          0.48,
-          0.3,
-          0.18,
-          0.1,
-          0.055,
-          0.03,
-          0.016,
+          2.236,
+          2.247,
+          1.761,
+          0.321,
+          0.091,
+          0.069,
+          0.052,
+          0.045,
+          0.062,
+          0.072,
+          0.066,
+          0.051,
+          0.05,
+          0.024,
+          0.014,
+          0.024,
+          0.015,
           0.008,
-          0.004
+          0.012
         ],
         "phases": [
           -0.01,
@@ -3326,14 +4092,8 @@ var GUS_MELODIC_PRESETS = {
           -1.21
         ],
         "phaseScale": 0.01,
-        "noise": 0.035,
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 4.8,
-          "depth": 0.006,
-          "sweep": 20
-        },
-        "drive": 0.15,
+        "noise": 0.01,
+        "drive": 0,
         "loopAttack": 0.05,
         "loopAttackNoise": {
           "amp": 0.012,
@@ -3343,26 +4103,25 @@ var GUS_MELODIC_PRESETS = {
           {
             "freq": 800,
             "q": 0.85,
-            "gain": 8
+            "gain": 1.5
           },
           {
             "freq": 1400,
             "q": 1,
-            "gain": 6
+            "gain": 1.5
           },
           {
             "freq": 2700,
             "q": 1.5,
-            "gain": 1
+            "gain": 0.5
           },
           {
             "freq": 3500,
             "q": 1.8,
-            "gain": 0.3
+            "gain": 0
           }
         ],
-        "highpass": 350,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -3373,34 +4132,73 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Voice Oohs",
       "description": "Rounded vowel formants with a soft vocal onset.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
-        "defaultWaveform": "string",
+        "defaultWaveform": null,
         "gain": 0.48,
         "loop": true,
-        "cycles": 14,
+        "loopStartSeconds": 1.802,
+        "loopEndSeconds": 3.454,
         "env": {
           "a": 0.12,
           "d": 0.25,
           "s": 0.9,
           "r": 0.35
         },
+        "patchEnvelope": {
+          "rates": [
+            63,
+            63,
+            63,
+            141,
+            63,
+            63
+          ],
+          "offsets": [
+            246,
+            246,
+            246,
+            0,
+            0,
+            0
+          ]
+        },
         "harm": [
           1,
-          0.72,
-          0.48,
-          0.3,
-          0.18,
-          0.1,
-          0.055,
-          0.03,
-          0.016,
+          0.34,
+          0.2,
+          0.11,
+          0.065,
+          0.042,
+          0.028,
+          0.019,
+          0.014,
+          0.01,
           0.008,
           0.006,
-          0.0045,
-          0.0034,
+          0.005,
+          0.004,
+          0.003,
           0.0025,
-          0.0019,
-          0.0014
+          0.002,
+          0.0015,
+          0.0012,
+          0.001,
+          0.0008,
+          0.0006,
+          0.0005
         ],
         "phases": [
           -0.01,
@@ -3421,25 +4219,18 @@ var GUS_MELODIC_PRESETS = {
           -2.56
         ],
         "phaseScale": 0.01,
-        "noise": 0.045,
-        "vibratoOnset": 0.2,
-        "vibrato": {
-          "rate": 5,
-          "depth": 0.007,
-          "sweep": 15
-        },
-        "drive": 0.05,
-        "loopSkip": 8,
+        "noise": 0.005,
+        "drive": 0,
         "loopAttack": 0.015,
         "loopAttackNoise": {
-          "amp": 0.045,
+          "amp": 0.015,
           "duration": 0.025
         },
         "formants": [
           {
             "freq": 320,
             "q": 1.05,
-            "gain": 3
+            "gain": 2.5
           },
           {
             "freq": 850,
@@ -3449,26 +4240,25 @@ var GUS_MELODIC_PRESETS = {
           {
             "freq": 2200,
             "q": 1.5,
-            "gain": 1.2
+            "gain": 0.5
           },
           {
             "freq": 3200,
             "q": 1.8,
-            "gain": 0.2
+            "gain": 0
           },
           {
             "freq": 3700,
             "q": 1.6,
-            "gain": 3
+            "gain": 0.2
           },
           {
             "freq": 5200,
             "q": 1.5,
-            "gain": 2
+            "gain": 0
           }
         ],
-        "highpass": 350,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "highpass": 35,
         "antiAlias": true
       }
     },
@@ -3477,32 +4267,33 @@ var GUS_MELODIC_PRESETS = {
       "family": "Ensemble",
       "name": "Synth Voice",
       "shortName": "Synth Voice",
-      "description": "A layered orchestral blend with smooth sustain.",
+      "description": "A synthetic vowel pad with breath texture and smooth sustain",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
         "mute": false,
-        "defaultWaveform": "breath",
-        "gain": 0.48,
+        "defaultWaveform": null,
+        "gain": 0.55,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
-          "a": 0.15,
-          "d": 0.3,
+          "a": 0.12,
+          "d": 0.25,
           "s": 0.9,
-          "r": 0.4
+          "r": 0.35
         },
         "harm": [
           1,
-          0.7,
-          0.46,
-          0.29,
+          0.55,
+          0.38,
+          0.26,
           0.18,
-          0.11,
-          0.065,
-          0.038,
-          0.022,
-          0.013,
-          0.008,
-          0.004
+          0.12,
+          0.08,
+          0.05,
+          0.03,
+          0.018,
+          0.012,
+          0.006
         ],
         "phases": [
           -0.01,
@@ -3519,14 +4310,19 @@ var GUS_MELODIC_PRESETS = {
           -1.44
         ],
         "phaseScale": 0.01,
-        "noise": 0.035,
+        "noise": 0.02,
+        "loopAttack": 0.02,
+        "loopAttackNoise": {
+          "amp": 0.018,
+          "duration": 0.025
+        },
         "vibratoOnset": 0.2,
         "vibrato": {
           "rate": 5,
-          "depth": 0.006,
+          "depth": 0.008,
           "sweep": 18
         },
-        "drive": 0.12,
+        "drive": 0.08,
         "formants": [
           {
             "freq": 650,
@@ -3549,7 +4345,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 0.2
           }
         ],
-        "highpass": 350,
+        "highpass": 35,
         "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
@@ -3561,6 +4357,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Orchestra Hit",
       "description": "A layered orchestral blend with smooth.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.65,
@@ -3600,8 +4409,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 7000,
           "end": 2500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -3611,6 +4419,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Trumpet",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.42,
@@ -3693,7 +4514,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 400,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -3704,11 +4524,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Trombone",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.21,
         "loop": true,
-        "cycles": 26,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.018,
         "loopAttackNoise": {
@@ -3770,7 +4603,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -3781,12 +4613,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tuba",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "square",
         "gain": 0.12,
         "freq": 220,
         "loop": true,
-        "cycles": 28,
+        "cycles": 11,
         "loopSkip": 10,
         "loopAttack": 0.025,
         "loopAttackNoise": {
@@ -3846,8 +4691,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -3857,11 +4701,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Muted Trpt",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pulse",
         "gain": 0.12,
         "loop": true,
-        "cycles": 24,
+        "cycles": 13,
         "loopSkip": 12,
         "loopAttack": 0.007,
         "loopAttackNoise": {
@@ -3922,8 +4779,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -3933,11 +4789,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "French Horn",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.12,
         "loop": true,
-        "cycles": 28,
+        "cycles": 19,
         "loopSkip": 18,
         "loopAttack": 0.022,
         "loopAttackNoise": {
@@ -3997,8 +4866,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4008,11 +4876,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Brass Section",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.34,
         "loop": true,
-        "cycles": 26,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.02,
         "loopAttackNoise": {
@@ -4107,8 +4988,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 2
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4118,6 +4998,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "SynthBrass 1",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.1,
@@ -4175,8 +5068,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4186,6 +5078,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "SynthBrass 2",
       "description": "A bold attack and bright, focused tone.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pulse",
         "gain": 0.1,
@@ -4237,8 +5142,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 2.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4248,6 +5152,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Soprano Sax",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.5425,
@@ -4310,7 +5227,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 500,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -4321,6 +5237,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Alto Sax",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.5425,
@@ -4373,7 +5302,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -4384,6 +5312,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tenor Sax",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.875,
@@ -4459,7 +5400,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 300,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -4470,6 +5410,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Bari Sax",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.5425,
@@ -4531,7 +5484,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 150,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -4542,11 +5494,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Oboe",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
-        "gain": 0.335,
+        "gain": 0.65,
         "loop": true,
-        "cycles": 18,
+        "cycles": 13,
         "loopSkip": 12,
         "loopAttack": 0.025,
         "env": {
@@ -4592,8 +5557,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 2
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4603,6 +5567,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "English Horn",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.31,
@@ -4651,8 +5628,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 4
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4662,6 +5638,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Bassoon",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "clarinet",
         "gain": 0.31,
@@ -4711,8 +5700,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 3.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4722,11 +5710,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Clarinet",
       "description": "A reedy wind tone with expressive harmonics.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "clarinet",
         "gain": 0.31,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -4763,8 +5764,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4774,12 +5774,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Piccolo",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "sine",
         "gain": 0.31,
         "freq": 880,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -4814,8 +5827,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 7000,
           "end": 2500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4825,12 +5837,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Flute",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "flute",
         "gain": 0.63,
         "freq": 880,
         "loop": true,
-        "cycles": 28,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.012,
         "loopAttackNoise": {
@@ -4871,8 +5896,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4882,12 +5906,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Recorder",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "flute",
         "gain": 0.42,
         "freq": 880,
         "loop": true,
-        "cycles": 26,
+        "cycles": 15,
         "loopSkip": 14,
         "loopAttack": 0.01,
         "loopAttackNoise": {
@@ -4928,8 +5965,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4939,12 +5975,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pan Flute",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "sine",
         "gain": 0.42,
         "freq": 880,
         "loop": true,
-        "cycles": 28,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.018,
         "loopAttackNoise": {
@@ -4985,8 +6034,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -4996,11 +6044,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Blown Bottle",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.42,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -5031,8 +6092,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5042,12 +6102,25 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Shakuhachi",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.42,
         "freq": 660,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -5082,8 +6155,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5093,6 +6165,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Whistle",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "gain": 0.42,
@@ -5130,8 +6215,7 @@ var GUS_MELODIC_PRESETS = {
             "q": 12
           }
         },
-        "highpass": 3200,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "highpass": 3200
       }
     },
     {
@@ -5141,11 +6225,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Ocarina",
       "description": "A breath-driven tone with a rounded body.",
       "preset": {
+        "zones": [16, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 8, 16],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "flute",
         "gain": 0.42,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -5176,8 +6273,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 9000,
           "end": 5200
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5187,11 +6283,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (square)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "square",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5217,7 +6326,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2500
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5228,11 +6336,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (saw)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5256,7 +6377,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2500
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5267,6 +6387,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (calliope)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
         "gain": 0.38,
@@ -5355,8 +6488,7 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "drive": 0.8,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5366,6 +6498,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (chiff)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "clarinet",
         "gain": 0.38,
@@ -5395,7 +6540,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2500
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5406,11 +6550,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (charang)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5433,7 +6590,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2500
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5444,11 +6600,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (voice)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5472,7 +6641,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2500
         },
         "highpass": 350,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5483,11 +6651,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (fifths)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5508,8 +6689,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 8000,
           "end": 2500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5519,11 +6699,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Lead (bass+ld)",
       "description": "A focused synth tone with strong harmonics.",
       "preset": {
+        "zones": [12, 12, 12, 12, 12, 12, 12, 12, 12, 20],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "square",
         "gain": 0.34,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -5545,8 +6738,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 8000,
           "end": 2500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -5556,6 +6748,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (new age)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "triangle",
         "gain": 0.55,
@@ -5631,7 +6836,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5642,6 +6846,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (warm)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "triangle",
         "gain": 0.26,
@@ -5699,7 +6916,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5710,6 +6926,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (polysynth)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.975,
@@ -5768,7 +6997,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5779,11 +7007,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (choir)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.85,
+          2.95,
+          3.69,
+          3.69
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.51,
         "loop": true,
-        "cycles": 44,
+        "cycles": 37,
         "loopSkip": 36,
         "loopAttack": 0.07,
         "env": {
@@ -5855,7 +7096,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5866,6 +7106,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (bowed)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.975,
@@ -5923,7 +7176,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -5934,6 +7186,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (metallic)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.975,
@@ -5995,7 +7260,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6006,6 +7270,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (halo)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "sine",
         "gain": 0.35,
@@ -6063,8 +7340,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6074,6 +7350,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Pad (sweep)",
       "description": "A soft sustained synth texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "saw",
         "gain": 0.65,
@@ -6136,7 +7425,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6147,6 +7435,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (rain)",
       "description": "An evolving synthetic texture with distinct.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": null,
         "gain": 0.3,
@@ -6163,11 +7464,12 @@ var GUS_MELODIC_PRESETS = {
           "s": 1,
           "r": 0.4
         },
-        "harm": [0],
+        "harm": [
+          0
+        ],
         "noise": 1,
         "noiseOnly": true,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6177,6 +7479,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (soundtrack)",
       "description": "An evolving synthetic texture with.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "string",
         "gain": 0.3,
@@ -6200,8 +7515,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 3
         },
         "noise": 0.2,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6211,6 +7525,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (crystal)",
       "description": "An evolving synthetic texture with distinct.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.3,
@@ -6234,8 +7561,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 3
         },
         "noise": 0.2,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6245,6 +7571,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (atmosphere)",
       "description": "Nylon pluck with a faint airy shimmer.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.3,
@@ -6302,7 +7641,6 @@ var GUS_MELODIC_PRESETS = {
           "end": 2600
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6313,6 +7651,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (brightness)",
       "description": "An evolving synthetic texture with.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.3,
@@ -6336,8 +7687,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 2
         },
         "noise": 0.2,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6347,6 +7697,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (goblins)",
       "description": "An evolving synthetic texture with distinct.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "square",
         "gain": 0.3,
@@ -6370,8 +7733,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 4
         },
         "noise": 0.04,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6381,13 +7743,26 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (echoes)",
       "description": "An evolving synthetic texture with distinct.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.3,
         "length": 44100,
         "loop": true,
         "sustainLoop": false,
-        "cycles": 24,
+        "cycles": 9,
         "loopSkip": 8,
         "loopAttack": 0.08,
         "env": {
@@ -6405,7 +7780,6 @@ var GUS_MELODIC_PRESETS = {
         ],
         "noise": 0.01,
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6416,6 +7790,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "FX (sci-fi)",
       "description": "An evolving synthetic texture with distinct.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "gain": 0.3,
         "defaultWaveform": "saw",
@@ -6439,8 +7826,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 3.5
         },
         "noise": 0.2,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6450,6 +7836,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Sitar",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.3,
@@ -6477,8 +7876,7 @@ var GUS_MELODIC_PRESETS = {
           "rate": 5,
           "depth": 0.01
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6488,6 +7886,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Banjo",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.3,
@@ -6551,7 +7962,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6562,6 +7972,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Shamisen",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.3,
@@ -6587,8 +8010,7 @@ var GUS_MELODIC_PRESETS = {
           "rate": 5,
           "depth": 0.01
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6598,6 +8020,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Koto",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pluck",
         "gain": 0.3,
@@ -6624,7 +8059,6 @@ var GUS_MELODIC_PRESETS = {
           "depth": 0.01
         },
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6635,6 +8069,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Kalimba",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.3,
@@ -6661,8 +8108,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6672,11 +8118,24 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Bagpipe",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.3,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -6711,8 +8170,7 @@ var GUS_MELODIC_PRESETS = {
           "start": 7000,
           "end": 2500
         },
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6722,6 +8180,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Fiddle",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bow",
         "gain": 0.3,
@@ -6781,7 +8252,6 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "highpass": 230,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -6792,6 +8262,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Shanai",
       "description": "A distinctive folk tone with a bright attack.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "reed",
         "gain": 0.3,
@@ -6836,8 +8319,7 @@ var GUS_MELODIC_PRESETS = {
             "gain": 1.5
           }
         ],
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6847,6 +8329,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Tinkle Bell",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.3,
@@ -6874,8 +8369,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6885,6 +8379,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Agogo",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "pulse",
         "gain": 0.3,
@@ -6911,8 +8418,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6922,6 +8428,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Steel Drums",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "bell",
         "gain": 0.3,
@@ -6951,8 +8470,7 @@ var GUS_MELODIC_PRESETS = {
           0.5
         ],
         "inharmonicity": 0.008,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6962,6 +8480,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Woodblock",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.3,
@@ -6980,8 +8511,7 @@ var GUS_MELODIC_PRESETS = {
           0.15
         ],
         "noise": 0.2,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -6991,6 +8521,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Taiko Drum",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.3,
@@ -7010,8 +8553,7 @@ var GUS_MELODIC_PRESETS = {
           0.15
         ],
         "noise": 0.1,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -7021,6 +8563,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Melodic Tom",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "hammer",
         "gain": 0.3,
@@ -7041,7 +8596,6 @@ var GUS_MELODIC_PRESETS = {
         ],
         "noise": 0.3,
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "antiAlias": true
       }
     },
@@ -7052,6 +8606,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Synth Drum",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "sine",
         "gain": 0.3,
@@ -7071,8 +8638,7 @@ var GUS_MELODIC_PRESETS = {
           0.1
         ],
         "noise": 0.15,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -7082,6 +8648,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Reverse Cymbal",
       "description": "A pitched strike with clear resonance.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.3,
@@ -7105,8 +8684,7 @@ var GUS_MELODIC_PRESETS = {
           "index": 3
         },
         "noise": 0.6,
-        "antiAlias": true,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "antiAlias": true
       }
     },
     {
@@ -7116,6 +8694,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Fret Noise",
       "description": "A recognizable effect with a distinct texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7152,7 +8743,6 @@ var GUS_MELODIC_PRESETS = {
           }
         },
         "highpass": 4000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 7500,
         "fadeOut": 1
       }
@@ -7164,6 +8754,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Breath Noise",
       "description": "A recognizable effect with a distinct texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7186,7 +8789,6 @@ var GUS_MELODIC_PRESETS = {
           }
         },
         "highpass": 450,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 9000,
         "fadeOut": 0.18
       }
@@ -7198,6 +8800,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Seashore",
       "description": "A recognizable effect with a distinct texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7215,7 +8830,6 @@ var GUS_MELODIC_PRESETS = {
           }
         },
         "highpass": 180,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 8000,
         "fadeOut": 0.25
       }
@@ -7227,6 +8841,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Bird Tweet",
       "description": "A recognizable effect with a distinct texture.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7256,7 +8883,6 @@ var GUS_MELODIC_PRESETS = {
           }
         },
         "highpass": 1000,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 9000,
         "fadeOut": 0.08
       }
@@ -7268,6 +8894,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Telephone",
       "description": "A classic dual-tone bell ring.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7333,8 +8972,7 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "lowpass": 6500,
-        "fadeOut": 0.18,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "fadeOut": 0.18
       }
     },
     {
@@ -7344,6 +8982,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Helicopter",
       "description": "Broadband rotor chop and airflow noise.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "defaultWaveform": "breath",
         "gain": 0.36,
@@ -7361,7 +9012,9 @@ var GUS_MELODIC_PRESETS = {
           "r": 0.3
         },
         "noiseOnly": true,
-        "harm": [0],
+        "harm": [
+          0
+        ],
         "noise": 1,
         "lowNoise": 0.08,
         "tremolo": {
@@ -7369,7 +9022,6 @@ var GUS_MELODIC_PRESETS = {
           "depth": 0.82
         },
         "highpass": 23,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 7200,
         "antiAlias": true
       }
@@ -7381,6 +9033,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Applause",
       "description": "Procedurally generated broadband handclap crowd.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "gain": 0.45,
@@ -7397,7 +9062,6 @@ var GUS_MELODIC_PRESETS = {
           "peak": 0.95
         },
         "highpass": 250,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "lowpass": 10500,
         "fadeOut": 0.025
       }
@@ -7409,6 +9073,19 @@ var GUS_MELODIC_PRESETS = {
       "shortName": "Gunshot",
       "description": "A sharp crack with a low boom and short tail.",
       "preset": {
+        "zones": [20, 20, 20, 20, 20, 28],
+        "graphicEqualizer": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
         "mute": false,
         "renderMode": "drum",
         "pitchInvariant": true,
@@ -7486,8 +9163,7 @@ var GUS_MELODIC_PRESETS = {
           }
         ],
         "lowpass": 9000,
-        "fadeOut": 0.2,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        "fadeOut": 0.2
       }
     }
   ]
