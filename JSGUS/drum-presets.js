@@ -1651,7 +1651,7 @@ var GUS_DRUM_PRESETS = {
           -8
         ],
         "mute": false,
-        "gain": 0.19,
+        "gain": 0.31,
         "sampleRate": 48000,
         "duration": 0.49,
         "fadeOut": 0.08,
@@ -2044,7 +2044,7 @@ var GUS_DRUM_PRESETS = {
           7
         ],
         "mute": false,
-        "gain": 0.18,
+        "gain": 0.31,
         "duration": 0.6,
         "noiseLayers": [
           {
@@ -2271,7 +2271,7 @@ var GUS_DRUM_PRESETS = {
           0
         ],
         "mute": false,
-        "gain": 0.21,
+        "gain": 0.31,
         "sampleRate": 44100,
         "duration": 1.728,
         "fadeOut": 0.28,
