@@ -18,8 +18,10 @@ serta pengodean keluaran.
 Ruang lingkup teknis dokumen ini meliputi komponen berikut:
 
 - `JSGUS/ProjectPatchGenerator.js`, sebagai modul pemrosesan dan pengodean;
-- `JSGUS/melodic-presets.js`, sebagai sumber data preset instrumen melodi; dan
-- `JSGUS/drum-presets.js`, sebagai sumber data preset instrumen drum.
+- `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya,
+  sebagai katalog preset untuk `instrument-generator.html`; dan
+- `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
+  kompatibilitas untuk halaman pembuat instrumen lama dan contoh mandiri.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
 perangkat lunak yang dirujuk. Dokumen ini bukan spesifikasi resmi format GUS
@@ -75,14 +77,30 @@ dengan pemutaran audio.
 
 | Berkas | Fungsi |
 | --- | --- |
-| `JSGUS/melodic-presets.js` | Menyediakan `GUS_MELODIC_PRESETS`, yang memuat master gain dan data preset melodi menurut nomor program MIDI. |
-| `JSGUS/drum-presets.js` | Menyediakan `GUS_DRUM_PRESETS`, yang memuat master gain dan data preset drum menurut nomor nada MIDI. |
-| `JSGUS/ProjectPatchGenerator.js` | Memvalidasi dan merender data preset menjadi sampel, menyusun metadata patch, serta menyediakan `GusPatchEncoder` untuk menghasilkan berkas PAT. |
+| `JSGUS/presets/preset.json` | Mendaftarkan setiap set melalui `presetId`, nama, dan path file JSON melodi/drum; katalog ini dimuat oleh generator proyek. |
+| File JSON yang dirujuk katalog | Menyediakan master gain dan daftar bank berisi instrumen untuk preset melodi atau drum. |
+| `JSGUS/app.js` | Memuat dan memvalidasi katalog, menyimpan `presetSetId` pada proyek, memilih library aktif, serta menampilkan `gmName` pada form preset. |
+| `JSGUS/ProjectPatchGenerator.js` | Memvalidasi dan merender data preset menjadi sampel, menyusun metadata patch, serta menyediakan `GusPatchEncoder` untuk menghasilkan berkas PAT. `InstrumentLibrary` menerima data preset eksplisit dan tetap mendukung sumber global lama. |
+| `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
 | `jszip/jszip.min.js` | Digunakan oleh contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
 
-Ketiga berkas JavaScript inti dimuat sebagai skrip biasa, bukan sebagai modul.
-Koleksi preset melodi dan drum harus dimuat sebelum `ProjectPatchGenerator.js`
-agar datanya tersedia pada cakupan halaman saat generator diinisialisasi.
+Untuk menambah set genre pada generator proyek, tambahkan entri dengan
+`presetId` unik, `name`, serta path relatif `melodic` dan `drum` pada array
+`presets` di `preset.json`. File melodi harus memiliki `type: "melodic"` dan
+file drum harus memiliki `type: "drum"`; keduanya mengikuti struktur koleksi
+yang dijelaskan pada bagian 4. Jika `defaultPresetId` tidak dicantumkan,
+entri pertama menjadi referensi default. Proyek baru memulai dengan referensi
+proyek yang dipilih, proyek lama tanpa `presetSetId` dimigrasikan ke referensi
+default, dan referensi proyek dapat diubah melalui dialog edit. Tombol
+`Reset to Factory Preset` menghapus override instrumen dan mengambil preset
+dari set yang sedang menjadi referensi proyek.
+
+Instrument Creator dapat membuat proyek dari proyek yang tersimpan di
+Instrument Generator, baik melalui dialog proyek baru maupun tombol `Create
+Demo`. Pemilihan sumber memakai `presetSetId` dan override preset proyek
+tersebut untuk membuat patch melodis dan drum, yang kemudian dapat diekspor
+sebagai PAT atau SoundFont. Jika belum ada proyek di Instrument Generator,
+sumber General MIDI digunakan sebagai fallback.
 
 ## 3. Identitas Instrumen
 
@@ -91,9 +109,10 @@ agar datanya tersedia pada cakupan halaman saat generator diinisialisasi.
   nomor program.
 - **Instrumen drum:** identifikasi menggunakan nomor nada MIDI pada properti
   `note`. Daftar nada drum bersifat tidak berurutan dan hanya mencakup nada
-  yang tersedia di `GUS_DRUM_PRESETS.instruments`.
+  yang tersedia pada koleksi drum dari referensi proyek aktif.
 - **Data preset:** parameter bunyi setiap instrumen disimpan pada properti
-  `preset`. Master gain ditetapkan pada properti `gain` di tingkat koleksi.
+  `preset`. Master gain ditetapkan pada properti `gain` di tingkat koleksi;
+  setiap koleksi mengelompokkan instrumennya di dalam `banks`.
 
 Preset drum dapat terdiri atas komponen nada, membran, logam, noise, impact,
 click, dan burst. Preset melodi dapat dirender sebagai sampel periodik (loop)
@@ -105,18 +124,23 @@ berbeda dari karakter suara yang dimaksud.
 
 ### 4.1 Struktur Umum
 
-`GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` masing-masing memuat properti
-`gain` pada tingkat koleksi dan array `instruments`. Nilai master gain
-dikalikan dengan `preset.gain` instrumen. Apabila gain instrumen tidak
-ditentukan, generator menggunakan nilai bawaan `1`.
+Koleksi preset melodi dan drum memuat metadata `name`, `type`, `version`,
+`lastModified`, master `gain`, dan array `banks`. Setiap bank memiliki bentuk
+`{ bank, name, description, instruments }`; nomor `bank` harus unik di dalam
+file. Master gain koleksi dikalikan dengan `preset.gain` instrumen. Apabila
+gain instrumen tidak ditentukan, generator menggunakan nilai bawaan `1`.
 
-Preset melodi memiliki bentuk
-`{ program, family, name, shortName, description, preset }`. Nomor `program`
+File preset melodi memiliki bentuk koleksi
+`{ type: "melodic", gain, banks }`, sedangkan file preset drum memiliki bentuk
+`{ type: "drum", gain, banks }`. Saat ini setiap file genre menyediakan bank
+`0`; proyek memilih set genre melalui `presetId` pada katalog, lalu loader
+mengambil instrumen dari bank `0`. Setiap entri preset melodi memiliki bentuk
+`{ program, family, name, shortName, gmName, description, preset }`. Nomor `program`
 harus unik dan mencakup program General MIDI `0–127`; nomor program ditentukan
 dari nilai `program`, bukan posisi entri di array.
 
 Setiap entri preset drum memiliki bentuk
-`{ note, name, shortName, description, preset }`. Saat ini tersedia 57 entri
+`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 63 entri
 dengan nomor nada MIDI `25–84` yang tidak berurutan; tidak seluruh nomor pada
 rentang tersebut tersedia. Nilai `note` wajib unik dan berada pada rentang
 MIDI `0–127`.
@@ -125,8 +149,11 @@ Pada kedua jenis instrumen, `name` menyimpan nama lengkap untuk tampilan.
 `shortName` menyimpan nama instrumen pada header patch dengan panjang maksimum
 16 karakter. `description` merupakan ringkasan suara berbahasa Inggris yang
 wajib diisi dan dibatasi maksimum 60 karakter karena ditulis ke header patch.
-Objek preset disimpan sebagai data JavaScript dan dimuat sebelum
-`ProjectPatchGenerator.js`.
+`gmName` menyimpan nama General MIDI yang dicocokkan dari `program` atau `note`;
+properti ini bersifat informatif, ditampilkan pada form preset, dan tidak
+mengubah suara. Player dan daftar instrumen tetap menampilkan `name`.
+Generator proyek membaca koleksi preset dari JSON melalui `PresetCatalog`;
+halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 
 ### 4.2 Properti Preset Melodi
 
@@ -193,10 +220,11 @@ properti diproses oleh lebih dari satu fungsi.
 
 | Properti | Fungsi yang menangani |
 | --- | --- |
-| `GUS_MELODIC_PRESETS.gain` | `InstrumentLibrary._buildMelodic()` memvalidasi dan menyimpan master gain; `ProjectPatchGenerator.generate()` mengalikannya dengan `preset.gain`. |
+| `gain` (koleksi melodi) | `InstrumentLibrary._buildMelodic()` memvalidasi dan menyimpan master gain; `ProjectPatchGenerator.generate()` mengalikannya dengan `preset.gain`. |
 | `program` | `InstrumentLibrary._buildMelodic()` memvalidasi dan menyusun indeks program; `InstrumentLibrary.findMelodic()` mencari instrumen; `ProjectPatchGenerator.generate()` memilih program yang dirender. |
 | `family` | `InstrumentLibrary._buildMelodic()` memvalidasi teks kategori. Properti ini tidak mengubah sintesis audio. |
 | `name`, `shortName`, `description` | `InstrumentLibrary._buildMelodic()` memvalidasi metadata; `ProjectPatchGenerator.generate()` menyalurkannya ke hasil dan objek patch. `GusPatchEncoder.encode()` menulis nama yang diberikan pemanggil, tetapi tidak menerima `description` dan menggunakan teks header tetap `Generated by Planetbiru Instrument Creator`. |
+| `gmName` | `PresetCatalog.load()` memastikan nilai tersedia; `GusPatchApp.updatePresetEditor()` menampilkannya sebagai informasi General MIDI. Properti ini tidak diteruskan ke renderer. |
 | `preset` | `InstrumentLibrary._buildMelodic()` memvalidasi objeknya; `ProjectPatchGenerator.generate()` memilih dan meneruskannya ke `MelodicRenderer.render()`. |
 | `zones` | `ProjectPatchGenerator.getPitchRanges()` memproses zona sampai mencakup MIDI 0–127, memotong zona yang melewati batas, atau memperlebar zona terakhir jika jumlahnya kurang. Jika override tidak tersedia, fungsi memakai profil berdasarkan program. |
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum PCM dikonversi ke signed 16-bit. |
@@ -326,9 +354,10 @@ Fungsi berikut juga berada di `JSGUS/ProjectPatchGenerator.js`.
 
 | Properti | Fungsi yang menangani |
 | --- | --- |
-| `GUS_DRUM_PRESETS.gain` | `InstrumentLibrary._buildDrums()` memvalidasi dan menyimpan master gain; `ProjectPatchGenerator.generate()` mengalikannya dengan `preset.gain`. |
+| `gain` (koleksi drum) | `InstrumentLibrary._buildDrums()` memvalidasi dan menyimpan master gain; `ProjectPatchGenerator.generate()` mengalikannya dengan `preset.gain`. |
 | `note` | `InstrumentLibrary._buildDrums()` memvalidasi dan memastikan keunikan; `InstrumentLibrary.findDrum()` mencari nada; `ProjectPatchGenerator.generate()` memilih drum dan menetapkan frekuensi root melalui `InstrumentLibrary.drumToFreq()`. |
 | `name`, `shortName`, `description` | `InstrumentLibrary._buildDrums()` memvalidasi metadata; `ProjectPatchGenerator.generate()` menyalurkannya ke hasil dan objek patch. `GusPatchEncoder.encode()` menulis nama yang diberikan pemanggil, tetapi tidak menerima `description` dan menggunakan teks header tetap `Generated by Planetbiru Instrument Creator`. |
+| `gmName` | `PresetCatalog.load()` memastikan nilai tersedia; `GusPatchApp.updatePresetEditor()` menampilkannya sebagai informasi General MIDI. Properti ini tidak diteruskan ke renderer. |
 | `preset` | `InstrumentLibrary._buildDrums()` memvalidasi objek; `ProjectPatchGenerator.generate()` memeriksa `sampleRate` dan meneruskan preset ke `DrumRenderer`. |
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum konversi PCM. |
 | `duration`, `sampleRate` | `ProjectPatchGenerator.generate()` memilih sample rate render; `DrumRenderer.constructor()` menghitung panjang sampel dari durasi dan sample rate. |

@@ -385,6 +385,8 @@ class ApplicationController {
     $("btnCancelDemoProject").addEventListener("click",closeDemoProjectDialog);
     $("btnConfirmDemoProject").addEventListener("click",()=>confirmDemoProject(demoButtons));
     $("demoProjectName").addEventListener("input",()=>$("demoProjectError").textContent="");
+    $("demoFactoryPresetSelect").addEventListener("change",()=>$("demoProjectError").textContent="");
+    $("demoGeneratorProjectSelect").addEventListener("change",()=>$("demoProjectError").textContent="");
     $("demoProjectName").addEventListener("keydown",event=>{
       if(event.key==="Enter"){
         event.preventDefault();
@@ -418,6 +420,8 @@ class ApplicationController {
     $("btnNewProject").addEventListener("click", () => {
       openNewProjectDialog();
     });
+    $("factoryPresetSourceSelect").addEventListener("change",()=>$("newProjectError").textContent="");
+    $("generatorSourceProjectSelect").addEventListener("change",()=>$("newProjectError").textContent="");
     $("btnCancelNewProject").addEventListener("click", () => {
       newProjectDialog.hidden = true;
     });

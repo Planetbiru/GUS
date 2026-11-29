@@ -159,6 +159,8 @@
             <div class="dialog-body">
                 <label for="newProjectName">Project Name</label>
                 <input id="newProjectName" type="text" maxlength="80" autocomplete="off">
+                <label for="newProjectPresetSet">Factory Preset Reference</label>
+                <select id="newProjectPresetSet"></select>
                 <div id="newProjectError" class="dialog-error" role="alert"></div>
             </div>
             <footer class="dialog-footer">
@@ -197,6 +199,10 @@
                     <div>
                         <label for="editProjectCreator">Creator Name</label>
                         <input id="editProjectCreator" type="text" maxlength="80" autocomplete="name">
+                    </div>
+                    <div>
+                        <label for="editProjectPresetSet">Factory Preset Reference</label>
+                        <select id="editProjectPresetSet"></select>
                     </div>
                 </div>
                 <div id="editProjectError" class="dialog-error" role="alert"></div>
@@ -252,6 +258,51 @@
                 <div class="dialog-actions">
                     <button id="btnCancelResetPreset" type="button">Cancel</button>
                     <button id="btnConfirmResetPreset" class="danger" type="button">Restore Preset</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog id="instrumentBankDialog" aria-labelledby="instrumentBankDialogTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="instrumentBankDialogTitle">Manage Instrument Banks</h2>
+                <button id="btnCloseInstrumentBankDialog" class="dialog-close" type="button" aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body instrument-bank-dialog-body">
+                <div class="field">
+                    <label for="manageInstrumentBankSelect">Bank</label>
+                    <select id="manageInstrumentBankSelect" aria-label="Bank to manage"></select>
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnCreateInstrumentBank" type="button">Create Empty Bank</button>
+                </div>
+                <div class="field">
+                    <label for="instrumentBankName">Bank name</label>
+                    <input id="instrumentBankName" type="text" maxlength="60">
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnRenameInstrumentBank" type="button">Rename Bank</button>
+                    <button id="btnDeleteEmptyInstrumentBank" class="danger" type="button">Delete Empty Bank</button>
+                </div>
+                <hr>
+                <div class="field">
+                    <label for="addInstrumentBankTarget">Add current instrument to</label>
+                    <select id="addInstrumentBankTarget" aria-label="Target bank for instrument"></select>
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnAddInstrumentToBank" type="button">Add Instrument to Bank</button>
+                    <button id="btnRemoveInstrumentFromBank" class="danger" type="button">Remove Instrument from Bank</button>
+                </div>
+                <div id="instrumentBankStatus" class="preset-json-status" role="status" aria-live="polite"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnDoneInstrumentBankDialog" type="button">Done</button>
                 </div>
             </footer>
         </div>
@@ -493,6 +544,17 @@
                     <h2 id="presetEditorTitle">Instrument Preset</h2>
                     <div class="meta">Changing Default Waveform applies immediately. Use Apply preset to apply other valid changes and update MIDI playback.</div>
 
+                    <div id="instrumentBankControls" class="instrument-bank-controls" hidden>
+                        <div class="field">
+                            <label for="instrumentBankSelect">Preset bank</label>
+                            <div class="instrument-bank-select-row">
+                                <select id="instrumentBankSelect" aria-label="Preset bank"></select>
+                                <button id="btnOpenInstrumentBankDialog" type="button"
+                                    aria-haspopup="dialog" aria-controls="instrumentBankDialog">Manage Banks</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="preset-editor-tabs" role="tablist" aria-label="Preset editor mode">
                         <button id="btnPresetFormMode" class="active" type="button" role="tab"
                             aria-selected="true" aria-controls="presetFormPanel">Form</button>
@@ -501,6 +563,7 @@
                     </div>
 
                     <div id="presetFormPanel" role="tabpanel" aria-labelledby="btnPresetFormMode">
+                        <div class="meta">GM Name: <output id="presetGmName">—</output></div>
                         <div id="presetForm" class="preset-form"></div>
                     </div>
 
@@ -719,21 +782,21 @@
     <script src="timidity-player/libtimidity.wasm.js"></script>
     <script src="jszip/jszip.min.js"></script>
     <script src="Flac/libflac.min.js"></script>
-    <script src="JSGUS/melodic-presets.js"></script>
-    <script src="JSGUS/drum-presets.js"></script>
     <script src="JSGUS/ProjectPatchGenerator.js"></script>
     <script src="JSGUS/soundfont-exporter.js"></script>
     <script src="assets/js/shared-controls.js"></script>
     <script src="JSGUS/midi-icons.js"></script>
     <script src="JSGUS/app.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const library = new InstrumentLibrary();
-            const app = new GusPatchApp(library);
-            app.init().catch(error => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const catalog = await PresetCatalog.load('JSGUS/presets/preset.json');
+                const app = new GusPatchApp(catalog);
+                await app.init();
+            } catch (error) {
                 console.error('Application initialization failed:', error);
-                document.getElementById('log').textContent = `Could not initialize project storage: ${error.message}`;
-            });
+                document.getElementById('log').textContent = `Could not initialize the generator: ${error.message}`;
+            }
         });
     </script>
 </body>
