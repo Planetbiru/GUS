@@ -313,9 +313,9 @@ Pendekatan modul `ProjectPatchGenerator` yang menghasilkan sampel secara matemat
 *   **Perekaman Konvensional:** File audio bersifat biner, sehingga sulit dilacak perubahannya menggunakan sistem kontrol versi seperti Git.
 *   **Sintesis Parametrik:** Karena preset disimpan sebagai kode/teks, perubahan pada karakter suara dapat dilacak, dibandingkan (*diff*), dan dikembalikan (*rollback*) dengan mudah oleh pengembang.
 
-#### 6. Orisinalitas dan Kebebasan Hak Cipta (Royalty-Free)
+#### 6. Mengurangi Ketergantungan pada Rekaman Pihak Ketiga
 *   **Perekaman Konvensional:** Menggunakan sampel dari instrumen komersial atau perekaman pihak ketiga berisiko melanggar hak cipta dan memerlukan lisensi royalti.
-*   **Sintesis Parametrik:** Suara dibentuk sepenuhnya dari rumus matematika (osilator sinus, algoritma peluruhan, dan filter digital) yang ditulis dari nol. Hal ini menjamin orisinalitas 100% dan bebas dari tuntutan royalti pihak ketiga.
+*   **Sintesis Parametrik:** Suara dibentuk dari rumus matematika, osilator, algoritma peluruhan, filter digital, dan komponen sintesis lainnya. Pendekatan ini mengurangi ketergantungan pada rekaman instrumen pihak ketiga, tetapi tidak dengan sendirinya menetapkan status hak cipta kode, preset, atau hasil audio. Asal-usul dan lisensi setiap komponen tetap perlu diperiksa.
 
 Melalui pendekatan sintesis parametrik ini, `ProjectPatchGenerator` tidak hanya berfungsi sebagai konverter data, tetapi juga sebagai *sound design engine* yang mampu menghasilkan *bank* instrumen berkualitas tinggi dengan jejak penyimpanan yang minimal.
 
@@ -350,6 +350,58 @@ digabungkan pada preset yang sama. Renderer menjumlahkan komponen, menerapkan
 filter dan fade pada tepi sampel, kemudian menormalisasi hasil sebelum
 pengodean patch. Properti preset drum tidak mengatur panning; balance sampel
 GUS ditetapkan di tengah (`7`).
+
+### 4.5 Manfaat Proyek dan Penerapan di Dunia Nyata
+
+Proyek ini menyediakan cara untuk membentuk dan menyesuaikan suara instrumen
+melodi maupun drum melalui preset, lalu menghasilkan berkas GUS Patch (`.pat`)
+yang dapat digunakan pada perangkat lunak atau perangkat yang kompatibel.
+Manfaat praktisnya meliputi:
+
+- **Membuat atau menyesuaikan aset instrumen:** pengembang dan perancang suara
+  dapat mengubah parameter seperti harmonik, envelope, filter, pitch, dan
+  lapisan noise, kemudian menghasilkan ulang patch tanpa merekam instrumen
+  dari awal.
+- **Mempercepat iterasi dan menjaga konsistensi:** preset disimpan sebagai
+  data teks yang dapat ditinjau dan dikelola dengan kontrol versi. Perubahan
+  parameter dapat diuji dan direproduksi, sedangkan keluaran PAT dapat
+  diperbarui per instrumen.
+- **Mendukung pembelajaran teknis:** kode dan preset dapat digunakan untuk
+  mempelajari sintesis suara, pemrosesan sinyal digital, pemetaan nada,
+  envelope, filter, loop, serta pembentukan berkas audio biner.
+
+#### Contoh Penerapan
+
+- **Pengembangan gim retro dan multimedia:** membuat patch melodi atau drum
+  untuk proyek yang memakai pemutar/synthesizer kompatibel GUS. Untuk engine
+  yang tidak membaca PAT, sampel atau pemetaannya dapat dikonversi dengan
+  perangkat yang sesuai; hasil konversi perlu diuji kembali.
+- **Produksi dan pengujian musik berbasis MIDI:** menggunakan PAT sebagai
+  patch instrumen pada sequencer atau synthesizer yang mendukung format GUS
+  untuk menyusun, menguji, atau memutar aransemen MIDI.
+- **Pembuatan pustaka suara khusus:** menghasilkan patch per instrumen untuk
+  kebutuhan karakter suara tertentu, misalnya prototipe soundbank atau
+  penggantian satu instrumen tanpa membangun ulang aset instrumen lain.
+- **Pembuatan SoundFont untuk plugin DAW:** preset dapat dirancang di proyek
+  ini, lalu PAT dikonversi dengan perangkat lunak yang sesuai ke SF2 atau SF3
+  untuk dimuat pada plugin sampler yang mendukung format tersebut. Konversi
+  bukan fungsi langsung modul ini; pemetaan nada, loop, dan envelope perlu
+  diperiksa kembali setelah konversi.
+- **Pembuatan efek suara untuk aplikasi:** komponen drum, noise, impact, dan
+  click dapat dikustomisasi untuk membuat sumber bunyi pendek. Sampel dalam
+  PAT perlu diekstrak atau dikonversi ke WAV atau format audio yang didukung
+  aplikasi. Sintesis ini dapat mengurangi ketergantungan pada sampel pihak
+  ketiga, tetapi penggunaan bebas royalti hanya dapat dinyatakan jika lisensi
+  kode, preset, dan seluruh komponen yang digunakan memang mengizinkannya.
+- **Pendidikan dan demonstrasi audio digital:** menunjukkan hubungan antara
+  parameter preset dengan hasil suara serta tahapan dari sintesis PCM hingga
+  pengodean patch.
+
+Penerapan tersebut memerlukan pemutar atau perangkat yang mendukung PAT/GUS.
+Modul ini menghasilkan patch instrumen, bukan sequencer MIDI atau engine gim;
+integrasi dan pemeriksaan hasil pemutaran dilakukan pada aplikasi tujuan.
+Contoh penggunaan juga menghasilkan satu PAT per instrumen atau identitas
+drum, sehingga penyusunan bank lengkap merupakan langkah integrasi tersendiri.
 
 ## 5. Tahapan Pembentukan Berkas
 

@@ -9,6 +9,7 @@ Built with vanilla JavaScript and no build step. Runs entirely in the browser. A
 ## Table of Contents
 
 - [Features](#features)
+- [Benefits and Real-World Applications](#benefits-and-real-world-applications)
 - [File Format Support](#file-format-support)
 - [Screenshots](#screenshots)
 - [Getting Started](#getting-started)
@@ -114,6 +115,29 @@ Built with vanilla JavaScript and no build step. Runs entirely in the browser. A
 - Full English and Indonesian UI
 - Language preference persists across sessions
 - All strings live in `assets/locales/{id,en}.json`
+
+## Benefits and Real-World Applications
+
+- **Create SoundFonts for DAW plugins** — design and edit instrument patches,
+  export a project as an SF2 SoundFont, then load it into a DAW sampler plugin
+  that supports SF2. Check the target plugin's format support and verify the
+  exported bank in the DAW.
+- **Build customizable sound effects for apps and games** — generate or refine
+  samples with the sample-generation and waveform-editing tools, then export
+  them as WAV for integration into an application. This workflow can reduce
+  reliance on third-party recordings, while letting developers tune sounds to
+  their product.
+- **Develop retro and MIDI sound libraries** — create GUS PAT patches or
+  assemble projects for compatible GUS players, MIDI synthesizers, and
+  SoundFont workflows.
+- **Prototype and teach digital audio** — use editable samples and instrument
+  parameters to explore sound design, MIDI mapping, waveforms, looping, and
+  audio processing.
+
+The project is released under the MIT License, but that does not automatically
+make every imported asset or exported sound royalty-free. Before distributing
+audio or soundbanks, check the rights and license terms for the presets,
+samples, and any third-party components used.
 
 ---
 
