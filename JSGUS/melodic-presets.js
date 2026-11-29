@@ -518,8 +518,8 @@ var GUS_MELODIC_PRESETS = {
         "freq": 415.26,
         "length": 55125,
         "loop": true,
-        "loopStartSeconds": 1,
-        "loopEndSeconds": 1.3,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "sustainLoop": true,
         "tailCycles": 180,
         "loopAttack": 0.01,
@@ -606,8 +606,8 @@ var GUS_MELODIC_PRESETS = {
         "freq": 261.6,
         "length": 55125,
         "loop": true,
-        "loopStartSeconds": 1.66,
-        "loopEndSeconds": 2.4,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "sustainLoop": true,
         "tailCycles": 180,
         "loopAttack": 0.01,
@@ -1295,7 +1295,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "organ",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1340,7 +1340,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "pulse",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1387,7 +1387,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": null,
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -1440,7 +1440,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "organ",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.02,
           "d": 0.1,
@@ -2295,8 +2295,8 @@ var GUS_MELODIC_PRESETS = {
         "length": 44100,
         "loop": true,
         "loopFadeIn": false,
-        "loopStartSeconds": 0.74,
-        "loopEndSeconds": 0.77,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "tailCycles": 4,
         "loopAttackNoise": {
           "amp": 0.09,
@@ -2399,8 +2399,8 @@ var GUS_MELODIC_PRESETS = {
         "length": 44100,
         "loop": true,
         "loopFadeIn": false,
-        "loopStartSeconds": 0.4,
-        "loopEndSeconds": 0.82,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "tailCycles": 4,
         "loopAttackNoise": {
           "amp": 0.11,
@@ -2598,7 +2598,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2707,7 +2707,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2814,7 +2814,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2869,7 +2869,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2924,7 +2924,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -2977,7 +2977,7 @@ var GUS_MELODIC_PRESETS = {
         "freq": 220,
         "length": 33075,
         "loop": true,
-        "cycles": 14,
+        "cycles": 3,
         "loopSkip": 2,
         "env": {
           "a": 0.005,
@@ -3030,7 +3030,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "bow",
         "gain": 0.82,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "loopAttack": 0.08,
         "loopAttackNoise": {
@@ -3237,7 +3237,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "bow",
         "gain": 0.34,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.1,
@@ -3323,7 +3323,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.34,
         "freq": 220,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.15,
@@ -3406,7 +3406,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "string",
         "gain": 0.34,
         "loop": true,
-        "cycles": 22,
+        "cycles": 9,
         "loopSkip": 8,
         "env": {
           "a": 0.1,
@@ -3713,8 +3713,8 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": null,
         "gain": 0.31,
         "loop": true,
-        "loopStartSeconds": 0.454,
-        "loopEndSeconds": 1.661,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "tailCycles": 4,
         "env": {
           "a": 0.2,
@@ -3780,8 +3780,8 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": null,
         "gain": 0.31,
         "loop": true,
-        "loopStartSeconds": 0.454,
-        "loopEndSeconds": 1.661,
+        "loopStartSeconds": 0.38,
+        "loopEndSeconds": 0.385,
         "tailCycles": 4,
         "env": {
           "a": 0.2,
@@ -4274,7 +4274,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": null,
         "gain": 0.55,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.12,
           "d": 0.25,
@@ -4541,7 +4541,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.21,
         "loop": true,
-        "cycles": 26,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.018,
         "loopAttackNoise": {
@@ -4631,7 +4631,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.12,
         "freq": 220,
         "loop": true,
-        "cycles": 28,
+        "cycles": 11,
         "loopSkip": 10,
         "loopAttack": 0.025,
         "loopAttackNoise": {
@@ -4718,7 +4718,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "pulse",
         "gain": 0.12,
         "loop": true,
-        "cycles": 24,
+        "cycles": 13,
         "loopSkip": 12,
         "loopAttack": 0.007,
         "loopAttackNoise": {
@@ -4806,7 +4806,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.12,
         "loop": true,
-        "cycles": 28,
+        "cycles": 19,
         "loopSkip": 18,
         "loopAttack": 0.022,
         "loopAttackNoise": {
@@ -4893,7 +4893,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.34,
         "loop": true,
-        "cycles": 26,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.02,
         "loopAttackNoise": {
@@ -5511,7 +5511,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "reed",
         "gain": 0.65,
         "loop": true,
-        "cycles": 18,
+        "cycles": 13,
         "loopSkip": 12,
         "loopAttack": 0.025,
         "env": {
@@ -5727,7 +5727,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "clarinet",
         "gain": 0.31,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -5792,7 +5792,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.31,
         "freq": 880,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -5855,7 +5855,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.63,
         "freq": 880,
         "loop": true,
-        "cycles": 28,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.012,
         "loopAttackNoise": {
@@ -5924,7 +5924,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.42,
         "freq": 880,
         "loop": true,
-        "cycles": 26,
+        "cycles": 15,
         "loopSkip": 14,
         "loopAttack": 0.01,
         "loopAttackNoise": {
@@ -5993,7 +5993,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.42,
         "freq": 880,
         "loop": true,
-        "cycles": 28,
+        "cycles": 17,
         "loopSkip": 16,
         "loopAttack": 0.018,
         "loopAttackNoise": {
@@ -6061,7 +6061,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "breath",
         "gain": 0.42,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -6120,7 +6120,7 @@ var GUS_MELODIC_PRESETS = {
         "gain": 0.42,
         "freq": 660,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -6242,7 +6242,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "flute",
         "gain": 0.42,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
@@ -6300,7 +6300,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "square",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -6353,7 +6353,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -6567,7 +6567,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -6617,7 +6617,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "breath",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -6668,7 +6668,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "saw",
         "gain": 0.38,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -6716,7 +6716,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "square",
         "gain": 0.34,
         "loop": true,
-        "cycles": 12,
+        "cycles": 4,
         "env": {
           "a": 0.01,
           "d": 0.2,
@@ -7024,7 +7024,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "breath",
         "gain": 0.51,
         "loop": true,
-        "cycles": 44,
+        "cycles": 37,
         "loopSkip": 36,
         "loopAttack": 0.07,
         "env": {
@@ -7762,7 +7762,7 @@ var GUS_MELODIC_PRESETS = {
         "length": 44100,
         "loop": true,
         "sustainLoop": false,
-        "cycles": 24,
+        "cycles": 9,
         "loopSkip": 8,
         "loopAttack": 0.08,
         "env": {
@@ -8135,7 +8135,7 @@ var GUS_MELODIC_PRESETS = {
         "defaultWaveform": "reed",
         "gain": 0.3,
         "loop": true,
-        "cycles": 14,
+        "cycles": 4,
         "env": {
           "a": 0.08,
           "d": 0.1,
