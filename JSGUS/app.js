@@ -7,14 +7,16 @@ class AudioPreview {
         this.ctx = null;
         this.source = null;
         this.analysers = null;
+        this.playRequestId = 0;
         this.onPlay = null;
         this.onStop = null;
     }
 
     getCtx() {
-        if (!this.ctx) {
+        if (!this.ctx || this.ctx.state === 'closed') {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             this.ctx = new Ctx();
+            this.analysers = null;
         }
         return this.ctx;
     }
@@ -40,10 +42,15 @@ class AudioPreview {
         return this.analysers;
     }
 
-    play(pcm, SR, rate = 1.0) {
+    async play(pcm, SR, rate = 1.0) {
+        const requestId = ++this.playRequestId;
+        this.stopSource();
         const ctx = this.getCtx();
-        if (ctx.state === 'suspended') ctx.resume();
-        this.stop();
+        if (ctx.state !== 'running') await ctx.resume();
+        if (requestId !== this.playRequestId) return false;
+        if (ctx.state !== 'running') {
+            throw new Error('Audio preview context could not be resumed.');
+        }
 
         const buf = ctx.createBuffer(2, pcm.length, SR);
         buf.getChannelData(0).set(pcm);
@@ -63,9 +70,15 @@ class AudioPreview {
         src.start();
         this.source = src;
         if (this.onPlay) this.onPlay(analysers);
+        return true;
     }
 
     stop() {
+        this.playRequestId++;
+        this.stopSource();
+    }
+
+    stopSource() {
         if (this.source) {
             const source = this.source;
             this.source = null;
@@ -1868,7 +1881,7 @@ class GusPatchApp {
             this.syncGraphicEqualizerDraft();
         }
 
-        testGraphicEqualizer() {
+        async testGraphicEqualizer() {
             if (!this.graphicEqualizerDraft) return;
 
             try {
@@ -1913,7 +1926,8 @@ class GusPatchApp {
                     throw new Error('The test sample has an invalid playback frequency.');
                 }
 
-                this.audio.play(preview.pcm, preview.SR, rate);
+                const started = await this.audio.play(preview.pcm, preview.SR, rate);
+                if (!started) return;
                 const label = isDrum
                     ? `drum note ${midi}`
                     : `${this.lib.melodic[midi].name}, MIDI note 60 (zone root ${previewRootNote})`;
@@ -5450,11 +5464,17 @@ class GusPatchApp {
     }
 
     // ---- Playback ----
-    playPreview(freqRatio = 1) {
+    async playPreview(freqRatio = 1) {
         const r = this.getCurrentPCM();
         if (!r) return;
         const rate = this.currentType === 'drum' ? 1.0 : freqRatio;
-        this.audio.play(r.pcm, r.SR, rate);
+        try {
+            const started = await this.audio.play(r.pcm, r.SR, rate);
+            if (!started) return;
+        } catch (error) {
+            this.log(`Preview playback failed: ${error.message}`, 'err');
+            return;
+        }
         const label = this.currentType === 'drum'
             ? 'Drum ' + this.currentMidi
             : this.lib.melodic[this.currentMidi].name;
