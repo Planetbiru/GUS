@@ -1316,49 +1316,178 @@ var GUS_DRUM_PRESETS = {
       "preset": {
         "mute": false,
         "gain": 0.19,
-        "duration": 1.5,
-        "fadeOut": 0.3,
+        "sampleRate": 48000,
+        "duration": 0.4903125,
+        "fadeOut": 0.08,
+        "metallic": {
+          "baseFreq": 1000,
+          "modes": [
+            {
+              "ratio": 0.58,
+              "amp": 0.018,
+              "decay": 0.1
+            },
+            {
+              "ratio": 0.662,
+              "amp": 0.055,
+              "decay": 0.12
+            },
+            {
+              "ratio": 0.703,
+              "amp": 0.075,
+              "decay": 0.26
+            },
+            {
+              "ratio": 1.342,
+              "amp": 0.035,
+              "decay": 0.22
+            },
+            {
+              "ratio": 0.41,
+              "amp": 0.012,
+              "decay": 0.15
+            },
+            {
+              "ratio": 0.867,
+              "amp": 0.014,
+              "decay": 0.14
+            },
+            {
+              "ratio": 1.482,
+              "amp": 0.009,
+              "decay": 0.12
+            },
+            {
+              "ratio": 3.604,
+              "amp": 0.018,
+              "decay": 0.09
+            },
+            {
+              "ratio": 3.732,
+              "amp": 0.014,
+              "decay": 0.08
+            },
+            {
+              "ratio": 4.74,
+              "amp": 0.015,
+              "decay": 0.1
+            },
+            {
+              "ratio": 5.859,
+              "amp": 0.045,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.195,
+              "amp": 0.03,
+              "decay": 0.13
+            },
+            {
+              "ratio": 7.81,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 8.701,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.258,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 9.99,
+              "amp": 0.0375,
+              "decay": 0.15
+            },
+            {
+              "ratio": 10.219,
+              "amp": 0.027,
+              "decay": 0.14
+            },
+            {
+              "ratio": 10.582,
+              "amp": 0.03,
+              "decay": 0.14
+            },
+            {
+              "ratio": 11.01,
+              "amp": 0.027,
+              "decay": 0.13
+            },
+            {
+              "ratio": 11.742,
+              "amp": 0.0375,
+              "decay": 0.14
+            }
+          ],
+          "randomPhase": true
+        },
         "noiseLayers": [
           {
-            "amp": 0.7,
-            "decay": 0.025,
+            "amp": 0.12,
+            "decay": 0.006,
             "type": "white",
             "bandpass": {
-              "center": 8200,
-              "q": 0.5
+              "center": 9800,
+              "q": 5
             }
           },
           {
-            "amp": 0.52,
-            "decay": 0.25,
+            "amp": 0.08,
+            "decay": 0.009,
             "type": "white",
             "bandpass": {
-              "center": 6000,
-              "q": 0.55
+              "center": 6200,
+              "q": 1
             }
           },
           {
-            "amp": 0.45,
-            "decay": 0.3,
+            "amp": 0.008,
+            "decay": 0.012,
             "type": "pink",
             "bandpass": {
-              "center": 3800,
-              "q": 0.65
+              "center": 4500,
+              "q": 2
             }
           },
           {
-            "amp": 0.3,
-            "decay": 0.32,
+            "amp": 0.004,
+            "decay": 0.015,
             "type": "pink",
             "bandpass": {
-              "center": 2800,
-              "q": 0.8
+              "center": 3000,
+              "q": 2
+            }
+          },
+          {
+            "amp": 0.05,
+            "decay": 0.01,
+            "type": "white",
+            "bandpass": {
+              "center": 10900,
+              "q": 5
+            }
+          },
+          {
+            "amp": 0.008,
+            "decay": 0.018,
+            "type": "white",
+            "bandpass": {
+              "center": 680,
+              "q": 1.1
             }
           }
         ],
         "highpass": 120,
-        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "lowpass": 10000
+        "graphicEqualizer": [0, 0, 0, 0, 0, 0, 0, 0, 8.5, -8],
+        "click": {
+          "duration": 0.002,
+          "amp": 0.018
+        },
+        "lowpass": 16000
       }
     },
     {
@@ -1757,7 +1886,7 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.025,
             "type": "white",
             "bandpass": {
-              "center": 8200,
+              "center": 7305,
               "q": 0.5
             }
           },
@@ -1766,7 +1895,7 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.22,
             "type": "white",
             "bandpass": {
-              "center": 6100,
+              "center": 5434,
               "q": 0.55
             }
           },
@@ -1775,7 +1904,7 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.27,
             "type": "pink",
             "bandpass": {
-              "center": 3900,
+              "center": 3475,
               "q": 0.65
             }
           },
@@ -1784,7 +1913,7 @@ var GUS_DRUM_PRESETS = {
             "decay": 0.3,
             "type": "pink",
             "bandpass": {
-              "center": 2900,
+              "center": 2584,
               "q": 0.8
             }
           }
