@@ -3118,10 +3118,11 @@ var GUS_DRUM_PRESETS = {
           0
         ],
         "mute": false,
-        "gain": 0.35,
+        "gain": 0.31,
         "duration": 0.16,
         "noise": {
           "amp": 1,
+          "attack": 0.00018,
           "decay": 0.06,
           "type": "pink",
           "bandpass": {

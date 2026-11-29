@@ -3752,7 +3752,7 @@ var GUS_MELODIC_PRESETS = {
         "brightness": {
           "loopCutoff": 10500
         },
-        "highpass": 35,
+        "highpass": 120,
         "antiAlias": true
       }
     },
@@ -3819,7 +3819,7 @@ var GUS_MELODIC_PRESETS = {
         "brightness": {
           "loopCutoff": 10500
         },
-        "highpass": 35,
+        "highpass": 120,
         "antiAlias": true
       }
     },
