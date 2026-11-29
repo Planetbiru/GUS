@@ -289,6 +289,37 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `fadeOut` | Panjang fade-out dalam detik. Jika tidak diatur, fade dibatasi hingga 96 sampel atau 5% panjang sampel, mana yang lebih pendek. |
 | `tremolo` | Opsional `{ rate, sweep, depth }` dengan `rate` `0–25` Hz (dipetakan ke byte GUS `0–255`), `sweep` byte GUS `0–255`, dan `depth` fraksi amplitudo `0–1` (dipetakan ke byte `0–255`). Nilai ditulis ke header PAT; tidak mengubah PCM dan tidak diaktifkan pada preset drum bawaan. |
 
+### 4.4 Keuntungan Generasi Sampel Suara (Sintesis Parametrik) Dibandingkan Perekaman Instrumen Akustik
+
+Pendekatan modul `ProjectPatchGenerator` yang menghasilkan sampel secara matematis (sintesis parametrik) dari data preset memiliki beberapa keunggulan teknis dan operasional yang signifikan dibandingkan metode konvensional yang merekam instrumen akustik (sampling). Keuntungan tersebut meliputi:
+
+#### 1. Efisiensi Ukuran Sumber Daya dan Distribusi
+*   **Perekaman Konvensional:** Membutuhkan penyimpanan file audio (WAV) berukuran sangat besar (bisa mencapai puluhan gigabita) untuk menangkap setiap *velocity layer* dan rentang nada (zona). Distribusi file sebesar ini sangat membebani *bandwidth*.
+*   **Sintesis Parametrik:** Sumber daya yang disimpan hanyalah data teks (JavaScript/JSON) berukuran sangat kecil (kilobita). File sampel `.pat` (PCM) dihasilkan secara *on-the-fly* saat pengguna menekan tombol *generate*. Ini membuat distribusi perangkat lunak menjadi sangat ringan dan portabel.
+
+#### 2. Fleksibilitas dan Kustomisasi Tingkat Lanjut
+*   **Perekaman Konvensional:** Jika ingin mengubah karakter suara (misalnya, mengganti *pickup* gitar, mengubah *decay*, atau mengganti tekstur *noise*), proses perekaman harus diulang dari awal di studio.
+*   **Sintesis Parametrik:** Pengguna atau pengembang dapat memodifikasi karakter suara hanya dengan mengubah nilai numerik pada preset (misalnya: nilai `harm`, `env`, atau `formants`). Perubahan dapat dilakukan secara instan tanpa memerlukan peralatan fisik.
+
+#### 3. Kebersihan Spektrum dan Kontrol *Noise Floor*
+*   **Perekaman Konvensional:** Selalu mengandung *noise floor* (derau ruangan, kipas komputer, atau *hiss* dari mikrofon) yang sulit dihilangkan sepenuhnya tanpa merusak transien alami instrumen.
+*   **Sintesis Parametrik:** Spektrum audio dibangkitkan secara matematis dalam ruang digital yang murni. *Noise floor* berada pada titik nol absolut, kecuali *noise* yang memang sengaja ditambahkan secara presisi (seperti `pinkNoise` atau `brownNoise`) untuk mensimulasikan tekstur instrumen.
+
+#### 4. Presisi Matematis pada *Pitch* dan Titik *Loop*
+*   **Perekaman Konvensional:** Penyetelan nada (*tuning*) bergantung pada ketelitian fisik instrumen. Pembuatan titik *loop* memerlukan proses *crossfade* manual yang rumit untuk menghindari bunyi "klik" (artefak) di sambungan loop.
+*   **Sintesis Parametrik:** Frekuensi dihitung menggunakan rumus matematika murni (seperti `midiPitchToFrequency`), sehingga tidak pernah *fals*. Titik *loop* dapat dipotong tepat pada siklus gelombang penuh (*phase-locked*), menghasilkan sambungan loop yang benar-benar mulus tanpa *clicking*.
+
+#### 5. Reproduksibilitas dan Kontrol Versi (Version Control)
+*   **Perekaman Konvensional:** File audio bersifat biner, sehingga sulit dilacak perubahannya menggunakan sistem kontrol versi seperti Git.
+*   **Sintesis Parametrik:** Karena preset disimpan sebagai kode/teks, perubahan pada karakter suara dapat dilacak, dibandingkan (*diff*), dan dikembalikan (*rollback*) dengan mudah oleh pengembang.
+
+#### 6. Orisinalitas dan Kebebasan Hak Cipta (Royalty-Free)
+*   **Perekaman Konvensional:** Menggunakan sampel dari instrumen komersial atau perekaman pihak ketiga berisiko melanggar hak cipta dan memerlukan lisensi royalti.
+*   **Sintesis Parametrik:** Suara dibentuk sepenuhnya dari rumus matematika (osilator sinus, algoritma peluruhan, dan filter digital) yang ditulis dari nol. Hal ini menjamin orisinalitas 100% dan bebas dari tuntutan royalti pihak ketiga.
+
+Melalui pendekatan sintesis parametrik ini, `ProjectPatchGenerator` tidak hanya berfungsi sebagai konverter data, tetapi juga sebagai *sound design engine* yang mampu menghasilkan *bank* instrumen berkualitas tinggi dengan jejak penyimpanan yang minimal.
+
+
 #### Fungsi Penangan Properti Drum
 
 Fungsi berikut juga berada di `JSGUS/ProjectPatchGenerator.js`.
