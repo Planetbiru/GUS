@@ -549,6 +549,47 @@ main {
     border-top: 1px solid var(--border);
 }
 
+.instrument-bank-controls {
+    margin: 12px 0;
+}
+
+.instrument-bank-controls[hidden] {
+    display: none;
+}
+
+.instrument-bank-select-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+}
+
+.instrument-bank-select-row select {
+    min-width: 0;
+}
+
+.instrument-bank-select-row button {
+    white-space: nowrap;
+}
+
+.instrument-bank-dialog-body {
+    display: grid;
+    gap: 12px;
+}
+
+.instrument-bank-dialog-body hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 4px 0;
+}
+
+.instrument-bank-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .preset-editor-section > .meta,
 .midi-card > .meta {
     margin-bottom: 8px;

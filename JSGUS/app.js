@@ -122,9 +122,84 @@ const PATCH_CACHE_DB_STORE = 'patches';
 const MIDI_FILE_DB_STORE = 'files';
 const LAST_MIDI_FILE_KEY = 'last-selected';
 
+class PresetCatalog {
+    static async load(manifestPath) {
+        const manifestUrl = new URL(manifestPath, document.baseURI);
+        const response = await fetch(manifestUrl);
+        if (!response.ok) {
+            throw new Error(`Could not load preset catalog: HTTP ${response.status}.`);
+        }
+        const manifest = await response.json();
+        if (!manifest || !Array.isArray(manifest.presets) || manifest.presets.length === 0) {
+            throw new Error('Preset catalog must contain a non-empty presets list.');
+        }
+
+        const presetIds = new Set();
+        const presetSets = await Promise.all(manifest.presets.map(async entry => {
+            const id = entry && entry.presetId;
+            const name = entry && entry.name;
+            if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(id)
+                || presetIds.has(id) || typeof name !== 'string' || !name.trim()) {
+                throw new Error('Preset catalog contains an invalid or duplicate preset entry.');
+            }
+            presetIds.add(id);
+
+            const melodicUrl = this.resolvePresetUrl(entry.melodic, manifestUrl);
+            const drumUrl = this.resolvePresetUrl(entry.drum, manifestUrl);
+            const [melodicResponse, drumResponse] = await Promise.all([
+                fetch(melodicUrl),
+                fetch(drumUrl),
+            ]);
+            if (!melodicResponse.ok || !drumResponse.ok) {
+                throw new Error(`Could not load preset data for "${name}".`);
+            }
+            const [melodic, drum] = await Promise.all([
+                melodicResponse.json(),
+                drumResponse.json(),
+            ]);
+            if (!melodic || typeof melodic !== 'object' || melodic.type !== 'melodic'
+                || !drum || typeof drum !== 'object' || drum.type !== 'drum') {
+                throw new Error(`Preset data types do not match "${name}".`);
+            }
+            const library = new InstrumentLibrary(melodic, drum);
+            const hasMissingGmName = [...library.melodic, ...library.drums].some(instrument =>
+                typeof instrument.gmName !== 'string' || !instrument.gmName.trim()
+            );
+            if (hasMissingGmName) {
+                throw new Error(`Preset data for "${name}" must define gmName for every instrument.`);
+            }
+            return {id, name: name.trim(), melodic, drum};
+        }));
+
+        const defaultPresetId = manifest.defaultPresetId === undefined
+            ? presetSets[0].id
+            : manifest.defaultPresetId;
+        if (!presetSets.some(presetSet => presetSet.id === defaultPresetId)) {
+            throw new Error(`Unknown default preset reference: ${defaultPresetId}.`);
+        }
+        return {defaultPresetId, presetSets};
+    }
+
+    static resolvePresetUrl(path, manifestUrl) {
+        if (typeof path !== 'string' || !path.trim()
+            || path.startsWith('/') || path.includes('\\')) {
+            throw new Error('Preset data paths must be relative to the preset catalog.');
+        }
+        const baseUrl = new URL('.', manifestUrl);
+        const presetUrl = new URL(path, manifestUrl);
+        if (presetUrl.origin !== baseUrl.origin || !presetUrl.pathname.startsWith(baseUrl.pathname)) {
+            throw new Error('Preset data path must stay inside the preset catalog directory.');
+        }
+        return presetUrl;
+    }
+}
+
 class GusPatchApp {
-    constructor(library) {
-        this.lib = library;
+    constructor(presetCatalog) {
+        this.presetCatalog = presetCatalog;
+        this.defaultPresetId = presetCatalog.defaultPresetId;
+        this.activePresetSetId = this.defaultPresetId;
+        this.lib = this.createInstrumentLibrary(this.activePresetSetId);
         this.audio = new AudioPreview();
         this.timidityPlayer = null;
         this.timidityPlayerReady = null;
@@ -156,7 +231,13 @@ class GusPatchApp {
         this.activeMidiInstrumentNotes = new Map();
         this.activeMidiChannelNotes = new Map();
         this.collectingMidiInstruments = false;
-        this.generatorState = {selected: null, instruments: {}, presets: {}};
+        this.generatorState = {
+            selected: null,
+            instruments: {},
+            presets: {},
+            removedBankInstruments: {},
+            bankMetadata: {},
+        };
         this.instrumentPresetFilter = 'all';
         this.projects = [];
         this.currentProjectId = null;
@@ -194,6 +275,9 @@ class GusPatchApp {
         this.patchCacheEnabled = true;
         this.currentType = null;
         this.currentMidi = null;
+        this.currentBank = 0;
+        this.managedBankNumber = 0;
+        this.managedBankNumber = 0;
         this.logEl = null;
         this._presetModel = null;
         this.dialogOpenOrder = [];
@@ -202,6 +286,201 @@ class GusPatchApp {
     }
 
     $(id) { return document.getElementById(id); }
+
+    findPresetSet(presetSetId) {
+        return this.presetCatalog.presetSets.find(presetSet => presetSet.id === presetSetId);
+    }
+
+    normalizePresetSetId(presetSetId) {
+        return this.findPresetSet(presetSetId) ? presetSetId : this.defaultPresetId;
+    }
+
+    createInstrumentLibrary(presetSetId) {
+        const presetSet = this.findPresetSet(presetSetId);
+        if (!presetSet) throw new Error(`Unknown preset reference: ${presetSetId}.`);
+        return new InstrumentLibrary(presetSet.melodic, presetSet.drum);
+    }
+
+    setActivePresetSet(presetSetId) {
+        const normalizedPresetSetId = this.normalizePresetSetId(presetSetId);
+        this.lib = this.createInstrumentLibrary(normalizedPresetSetId);
+        this.activePresetSetId = normalizedPresetSetId;
+    }
+
+    getFactoryPresetCollection(type) {
+        const presetSet = this.findPresetSet(this.activePresetSetId);
+        return presetSet && presetSet[type] ? presetSet[type] : null;
+    }
+
+    getFactoryBank(type, bankNumber) {
+        const collection = this.getFactoryPresetCollection(type);
+        if (!collection) return null;
+        if (Array.isArray(collection.banks)) {
+            return collection.banks.find(bank => bank && bank.bank === bankNumber) || null;
+        }
+        return bankNumber === 0 && Array.isArray(collection.instruments)
+            ? {bank: 0, name: 'Factory', description: 'Factory preset bank', instruments: collection.instruments}
+            : null;
+    }
+
+    getFactoryInstrument(type, midi, bankNumber = 0) {
+        const bank = this.getFactoryBank(type, bankNumber);
+        const idProperty = type === 'drum' ? 'note' : 'program';
+        return bank && Array.isArray(bank.instruments)
+            ? bank.instruments.find(instrument => Number(instrument[idProperty]) === Number(midi)) || null
+            : null;
+    }
+
+    getPresetKey(type, midi, bankNumber = 0) {
+        return bankNumber === 0
+            ? `${type}:${midi}`
+            : `${type}:${bankNumber}:${midi}`;
+    }
+
+    getRemovedBankInstrumentKey(type, midi, bankNumber) {
+        return `${type}:${bankNumber}:${midi}`;
+    }
+
+    isBankInstrumentRemoved(type, midi, bankNumber) {
+        return (this.generatorState.removedBankInstruments || {})[
+            this.getRemovedBankInstrumentKey(type, midi, bankNumber)
+        ] === true;
+    }
+
+    getAvailableBankNumbers(type, midi) {
+        const banks = new Set();
+        const collection = this.getFactoryPresetCollection(type);
+        if (collection && Array.isArray(collection.banks)) {
+            for (const bank of collection.banks) {
+                if (bank && Array.isArray(bank.instruments)
+                    && bank.instruments.some(instrument => Number(instrument[type === 'drum' ? 'note' : 'program']) === Number(midi))
+                    && !this.isBankInstrumentRemoved(type, midi, bank.bank)) {
+                    banks.add(bank.bank);
+                }
+            }
+        } else if (Number(midi) >= 0) {
+            banks.add(0);
+        }
+
+        for (const key of Object.keys(this.generatorState.presets)) {
+            const parts = key.split(':');
+            const bankNumber = parts.length === 2 ? 0 : Number(parts[1]);
+            const instrumentId = Number(parts.length === 2 ? parts[1] : parts[2]);
+            if (parts[0] === type && instrumentId === Number(midi)
+                && Number.isInteger(bankNumber) && bankNumber >= 0
+                && !this.isBankInstrumentRemoved(type, midi, bankNumber)) {
+                banks.add(bankNumber);
+            }
+        }
+        return [...banks].sort((a, b) => a - b);
+    }
+
+    getProjectBankNumbers() {
+        const banks = new Set([0]);
+        for (const type of ['melodic', 'drum']) {
+            const collection = this.getFactoryPresetCollection(type);
+            if (collection && Array.isArray(collection.banks)) {
+                for (const bank of collection.banks) {
+                    if (bank && Array.isArray(bank.instruments) && bank.instruments.length) {
+                        banks.add(bank.bank);
+                    }
+                }
+            }
+        }
+        for (const key of Object.keys(this.generatorState.presets)) {
+            const parts = key.split(':');
+            const bankNumber = parts.length === 2 ? 0 : Number(parts[1]);
+            if (Number.isInteger(bankNumber) && bankNumber >= 0) banks.add(bankNumber);
+        }
+        for (const bankNumber of Object.keys(this.generatorState.bankMetadata || {}).map(Number)) {
+            if (Number.isInteger(bankNumber) && bankNumber >= 0) banks.add(bankNumber);
+        }
+        return [...banks].sort((a, b) => a - b);
+    }
+
+    getNextProjectBankNumber() {
+        const banks = new Set(this.getProjectBankNumbers());
+        let bankNumber = 1;
+        while (banks.has(bankNumber)) bankNumber++;
+        return bankNumber;
+    }
+
+    getProjectBankName(type, bankNumber) {
+        const customName = this.generatorState.bankMetadata?.[String(bankNumber)]?.name;
+        if (typeof customName === 'string' && customName.trim()) return customName.trim();
+        const bank = this.getFactoryBank(type, bankNumber);
+        return bank && typeof bank.name === 'string' && bank.name.trim()
+            ? bank.name.trim()
+            : `Bank ${bankNumber}`;
+    }
+
+    getBankInstrumentEntries(type, bankNumber) {
+        const idProperty = type === 'drum' ? 'note' : 'program';
+        const entries = new Map();
+        const factoryBank = this.getFactoryBank(type, bankNumber);
+        for (const instrument of factoryBank?.instruments || []) {
+            const midi = Number(instrument[idProperty]);
+            if (!this.isBankInstrumentRemoved(type, midi, bankNumber)) {
+                entries.set(midi, instrument);
+            }
+        }
+        for (const [key, preset] of Object.entries(this.generatorState.presets)) {
+            const parts = key.split(':');
+            const entryType = parts[0];
+            const entryBank = parts.length === 2 ? 0 : Number(parts[1]);
+            const midi = Number(parts.length === 2 ? parts[1] : parts[2]);
+            if (entryType !== type || entryBank !== bankNumber || !Number.isInteger(midi)
+                || this.isBankInstrumentRemoved(type, midi, bankNumber)) {
+                continue;
+            }
+            const base = entries.get(midi) || this.getFactoryInstrument(type, midi, 0);
+            if (base) entries.set(midi, {...base, preset});
+        }
+        return [...entries.values()];
+    }
+
+    getBankInstrumentCount(bankNumber) {
+        return ['melodic', 'drum'].reduce(
+            (total, type) => total + this.getBankInstrumentEntries(type, bankNumber).length,
+            0
+        );
+    }
+
+    getExportBankGroups() {
+        return this.getProjectBankNumbers().map(bankNumber => ({
+            bankNumber,
+            melodic: this.getBankInstrumentEntries('melodic', bankNumber)
+                .sort((a, b) => Number(a.program) - Number(b.program)),
+            drum: this.getBankInstrumentEntries('drum', bankNumber)
+                .sort((a, b) => Number(a.note) - Number(b.note)),
+        })).filter(bank => bank.melodic.length || bank.drum.length);
+    }
+
+    getExportZoneCount(bankGroups = this.getExportBankGroups()) {
+        return bankGroups.reduce((total, bank) => {
+            const melodicZones = bank.melodic.reduce(
+                (count, instrument) => count + ProjectPatchGenerator.getPitchRanges(
+                    false,
+                    Number(instrument.program),
+                    this.getInstrumentPreset('melodic', Number(instrument.program), bank.bankNumber)
+                ).length,
+                0
+            );
+            return total + melodicZones + bank.drum.length;
+        }, 0);
+    }
+
+    populatePresetSetSelect(elementId, selectedPresetSetId) {
+        const select = this.$(elementId);
+        if (!select) return;
+        select.replaceChildren(...this.presetCatalog.presetSets.map(presetSet => {
+            const option = document.createElement('option');
+            option.value = presetSet.id;
+            option.textContent = presetSet.name;
+            return option;
+        }));
+        select.value = this.normalizePresetSetId(selectedPresetSetId);
+    }
 
     // ---- Utility ----
     slugify(s) { return s.replace(/[^A-Za-z0-9]/g, '_'); }
@@ -367,24 +646,29 @@ class GusPatchApp {
         const type = isDrum ? 'drum' : 'melodic';
         const cacheKey = this.getPatchCacheKey(this.currentProjectId, type, program);
         const generatedKey = cacheKey || `${type}:${program}`;
+        const buildFactoryBankPatch = () => this.buildMidiPatch(
+            isDrum,
+            program,
+            this.getInstrumentPreset(type, program, 0)
+        );
         const generatedPatch = this.prebuiltMidiPatchBuffers.get(generatedKey);
         if (generatedPatch) return generatedPatch;
-        if (!this.patchCacheEnabled || !cacheKey) return this.buildMidiPatch(isDrum, program);
+        if (!this.patchCacheEnabled || !cacheKey) return buildFactoryBankPatch();
 
         let cachedPatch;
         try {
             cachedPatch = await this.readPatchCacheValue(cacheKey);
         } catch (error) {
             this.reportPatchCacheError('read', error);
-            return this.buildMidiPatch(isDrum, program);
+            return buildFactoryBankPatch();
         }
-        if (!this.patchCacheEnabled) return this.buildMidiPatch(isDrum, program);
+        if (!this.patchCacheEnabled) return buildFactoryBankPatch();
         if (cachedPatch) return cachedPatch;
 
         const legacyPatch = await this.migrateLegacyPatchCacheValue(cacheKey);
         if (legacyPatch) return legacyPatch;
 
-        const patchData = this.buildMidiPatch(isDrum, program);
+        const patchData = buildFactoryBankPatch();
         if (this.patchCacheEnabled) {
             try {
                 await this.writePatchCacheValue(cacheKey, patchData);
@@ -598,7 +882,7 @@ class GusPatchApp {
         } else if (type === 'melodic' && !this.lib.melodic[midi]) {
             midi = 0;
         }
-        this.selectInstrument(type, midi);
+        this.selectInstrument(type, midi, selected && selected.bank);
 
         const btn = document.getElementById('btnFullscreen');
 
@@ -937,11 +1221,13 @@ class GusPatchApp {
         const marker = instrumentItem?.querySelector('.instrument-preset-status');
         if (!marker) return;
 
-        const isOverridden = Object.prototype.hasOwnProperty.call(
-            this.generatorState.presets,
-            `${type}:${midi}`
+        const isOverridden = this.getAvailableBankNumbers(type, midi).some(bankNumber =>
+            Object.prototype.hasOwnProperty.call(
+                this.generatorState.presets,
+                this.getPresetKey(type, midi, bankNumber)
+            )
         );
-        const status = isOverridden ? 'Preset overridden in this project' : 'Original factory preset';
+        const status = isOverridden ? 'Preset overridden or added in this project' : 'Original factory preset';
         marker.textContent = '';
         marker.setAttribute('role', 'img');
         marker.setAttribute('aria-label', status);
@@ -1047,6 +1333,30 @@ class GusPatchApp {
         };
         this.$('btnAutoApplyPreset').onclick = () => this.toggleAutoApplyPreset();
         this.$('btnResetPreset').onclick = () => this.requestResetPreset();
+        this.$('instrumentBankSelect').addEventListener('change', event => {
+            if (this.currentType == null || this.currentMidi == null) return;
+            this.selectInstrument(this.currentType, this.currentMidi, Number(event.target.value));
+        });
+        this.$('btnOpenInstrumentBankDialog').onclick = () => {
+            this.refreshBankManagementControls();
+            this.showDialogCentered(this.$('instrumentBankDialog'));
+        };
+        this.$('btnCloseInstrumentBankDialog').onclick = () => this.$('instrumentBankDialog').close();
+        this.$('btnDoneInstrumentBankDialog').onclick = () => this.$('instrumentBankDialog').close();
+        this.$('instrumentBankDialog').addEventListener('click', event => {
+            if (event.target === this.$('instrumentBankDialog')) {
+                this.$('instrumentBankDialog').close();
+            }
+        });
+        this.$('btnCreateInstrumentBank').onclick = () => this.createEmptyInstrumentBank();
+        this.$('btnAddInstrumentToBank').onclick = () => this.addCurrentInstrumentToBank();
+        this.$('btnRemoveInstrumentFromBank').onclick = () => this.removeCurrentInstrumentFromBank();
+        this.$('manageInstrumentBankSelect').addEventListener('change', event => {
+            this.managedBankNumber = Number(event.target.value);
+            this.refreshBankManagementControls();
+        });
+        this.$('btnRenameInstrumentBank').onclick = () => this.renameManagedBank();
+        this.$('btnDeleteEmptyInstrumentBank').onclick = () => this.deleteManagedEmptyBank();
         this.$('btnCancelResetPreset').onclick = () => this.cancelResetPreset();
         this.$('btnCloseResetPreset').onclick = () => this.cancelResetPreset();
         this.$('btnConfirmResetPreset').onclick = () => this.confirmResetPreset();
@@ -1181,7 +1491,13 @@ class GusPatchApp {
     }
 
     loadGeneratorState() {
-            const emptyState = {selected: null, instruments: {}, presets: {}};
+            const emptyState = {
+                selected: null,
+                instruments: {},
+                presets: {},
+                removedBankInstruments: {},
+                bankMetadata: {},
+            };
             try {
                 const stored = localStorage.getItem('gus-patch-generator-state-v1');
                 if (!stored) return emptyState;
@@ -1194,6 +1510,15 @@ class GusPatchApp {
                     presets: parsed.presets && typeof parsed.presets === 'object'
                         && !Array.isArray(parsed.presets)
                         ? parsed.presets
+                        : {},
+                    removedBankInstruments: parsed.removedBankInstruments
+                        && typeof parsed.removedBankInstruments === 'object'
+                        && !Array.isArray(parsed.removedBankInstruments)
+                        ? parsed.removedBankInstruments
+                        : {},
+                    bankMetadata: parsed.bankMetadata && typeof parsed.bankMetadata === 'object'
+                        && !Array.isArray(parsed.bankMetadata)
+                        ? parsed.bankMetadata
                         : {},
                 };
             } catch (error) {
@@ -1222,6 +1547,7 @@ class GusPatchApp {
                         description: '',
                         yearCreated: null,
                         creatorName: '',
+                        presetSetId: this.defaultPresetId,
                         active: true,
                         state: this.loadGeneratorState(),
                     };
@@ -1235,11 +1561,13 @@ class GusPatchApp {
                     description: typeof project.description === 'string' ? project.description : '',
                     yearCreated: Number.isInteger(project.yearCreated) ? project.yearCreated : null,
                     creatorName: typeof project.creatorName === 'string' ? project.creatorName : '',
+                    presetSetId: this.normalizePresetSetId(project.presetSetId),
                     state: this.normalizeProjectState(project.state),
                 }));
                 const activeProject = this.projects.find(project => project.active) || this.projects[0];
                 this.projects.forEach(project => { project.active = project.id === activeProject.id; });
                 this.currentProjectId = activeProject.id;
+                this.setActivePresetSet(activeProject.presetSetId);
                 this.generatorState = this.normalizeProjectState(activeProject.state);
                 await this.writeProjects(this.projects);
                 this.renderProjectControls();
@@ -1252,11 +1580,27 @@ class GusPatchApp {
             normalizeProjectState(value) {
                 const state = value && typeof value === 'object' ? value : {};
                 return {
-                    selected: state.selected && typeof state.selected === 'object' ? state.selected : null,
+                    selected: state.selected && typeof state.selected === 'object'
+                        ? {
+                            ...state.selected,
+                            bank: Number.isInteger(state.selected.bank) && state.selected.bank >= 0
+                                ? state.selected.bank
+                                : 0,
+                        }
+                        : null,
                     instruments: state.instruments && typeof state.instruments === 'object'
                         && !Array.isArray(state.instruments) ? state.instruments : {},
                     presets: state.presets && typeof state.presets === 'object'
                         && !Array.isArray(state.presets) ? state.presets : {},
+                    removedBankInstruments: state.removedBankInstruments
+                        && typeof state.removedBankInstruments === 'object'
+                        && !Array.isArray(state.removedBankInstruments)
+                        ? state.removedBankInstruments
+                        : {},
+                    bankMetadata: state.bankMetadata && typeof state.bankMetadata === 'object'
+                        && !Array.isArray(state.bankMetadata)
+                        ? state.bankMetadata
+                        : {},
                 };
             }
 
@@ -1286,7 +1630,10 @@ class GusPatchApp {
                 select.replaceChildren(...this.projects.map(project => {
                     const option = document.createElement('option');
                     option.value = project.id;
-                    option.textContent = project.name;
+                    const presetSet = this.findPresetSet(project.presetSetId);
+                    option.textContent = presetSet
+                        ? `${project.name} - ${presetSet.name}`
+                        : project.name;
                     option.selected = project.id === this.currentProjectId;
                     return option;
                 }));
@@ -1301,6 +1648,7 @@ class GusPatchApp {
                 this.$('editProjectDescription').value = project.description || '';
                 this.$('editProjectYear').value = project.yearCreated == null ? '' : String(project.yearCreated);
                 this.$('editProjectCreator').value = project.creatorName || '';
+                this.populatePresetSetSelect('editProjectPresetSet', project.presetSetId);
                 this.$('editProjectError').textContent = '';
                 this.showDialogCentered(this.$('editProjectDialog'));
                 this.$('editProjectName').focus();
@@ -1314,6 +1662,7 @@ class GusPatchApp {
                 const description = this.$('editProjectDescription').value.trim();
                 const yearValue = this.$('editProjectYear').value.trim();
                 const creatorName = this.$('editProjectCreator').value.trim();
+                const presetSetId = this.$('editProjectPresetSet').value;
                 const error = this.$('editProjectError');
                 if (!name) {
                     error.textContent = 'Enter a project name.';
@@ -1326,16 +1675,49 @@ class GusPatchApp {
                     this.$('editProjectYear').focus();
                     return;
                 }
+                if (!this.findPresetSet(presetSetId)) {
+                    error.textContent = 'Select a valid factory preset reference.';
+                    this.$('editProjectPresetSet').focus();
+                    return;
+                }
 
                 const button = this.$('btnConfirmEditProject');
                 button.disabled = true;
                 error.textContent = '';
                 try {
-                    const updatedProject = {...project, name, description, yearCreated, creatorName};
+                    const presetSetChanged = presetSetId !== project.presetSetId;
+                    if (presetSetChanged) {
+                        this.saveCurrentGeneratorState(false);
+                        await this.persistGeneratorState();
+                    }
+                    const updatedProject = {
+                        ...project,
+                        name,
+                        description,
+                        yearCreated,
+                        creatorName,
+                        presetSetId,
+                    };
                     await this.writeProjects([updatedProject]);
                     this.projects = this.projects.map(entry =>
                         entry.id === updatedProject.id ? updatedProject : entry
                     );
+                    if (presetSetChanged) {
+                        this.setActivePresetSet(presetSetId);
+                        const selected = this.generatorState.selected;
+                        const type = this.currentType || (selected && selected.type === 'drum' ? 'drum' : 'melodic');
+                        let midi = this.currentMidi == null ? Number(selected && selected.midi) : Number(this.currentMidi);
+                        if (type === 'drum' && !this.lib.findDrum(midi)) {
+                            midi = this.lib.drums[0].note;
+                        } else if (type === 'melodic' && !this.lib.melodic[midi]) {
+                            midi = 0;
+                        }
+                        this.currentType = null;
+                        this.currentMidi = null;
+                        this.selectInstrument(type, midi, selected && selected.bank);
+                        this.updatePresetOverrideMarkers();
+                        await this.reloadAllLoadedMidiPatches();
+                    }
                     this.renderProjectControls();
                     this.$('editProjectDialog').close();
                     this.log(`Project details saved: ${name}.`, 'ok');
@@ -1347,6 +1729,9 @@ class GusPatchApp {
             }
 
             openNewProjectDialog() {
+                const currentProject = this.projects.find(project => project.id === this.currentProjectId);
+                this.populatePresetSetSelect('newProjectPresetSet',
+                    currentProject ? currentProject.presetSetId : this.defaultPresetId);
                 this.$('newProjectName').value = '';
                 this.$('newProjectError').textContent = '';
                 this.showDialogCentered(this.$('newProjectDialog'));
@@ -1355,9 +1740,15 @@ class GusPatchApp {
 
             async createProjectFromDialog() {
                 const name = this.$('newProjectName').value.trim();
+                const presetSetId = this.$('newProjectPresetSet').value;
                 if (!name) {
                     this.$('newProjectError').textContent = 'Enter a project name.';
                     this.$('newProjectName').focus();
+                    return;
+                }
+                if (!this.findPresetSet(presetSetId)) {
+                    this.$('newProjectError').textContent = 'Select a valid factory preset reference.';
+                    this.$('newProjectPresetSet').focus();
                     return;
                 }
                 const button = this.$('btnConfirmNewProject');
@@ -1371,14 +1762,22 @@ class GusPatchApp {
                         description: '',
                         yearCreated: null,
                         creatorName: '',
+                        presetSetId,
                         active: true,
-                        state: {selected: null, instruments: {}, presets: {}},
+                        state: {
+                            selected: null,
+                            instruments: {},
+                            presets: {},
+                            removedBankInstruments: {},
+                            bankMetadata: {},
+                        },
                     };
                     this.projects.forEach(entry => { entry.active = false; });
                     this.projects.push(project);
                     await this.writeProjects(this.projects);
                     this.currentProjectId = project.id;
                     this.generatorState = project.state;
+                    this.setActivePresetSet(presetSetId);
                     this.currentType = null;
                     this.currentMidi = null;
                     this.renderProjectControls();
@@ -1404,6 +1803,7 @@ class GusPatchApp {
                     await this.writeProjects(this.projects);
                     this.currentProjectId = projectId;
                     this.generatorState = this.normalizeProjectState(nextProject.state);
+                    this.setActivePresetSet(nextProject.presetSetId);
                     this.updatePresetOverrideMarkers();
                     this.currentType = null;
                     this.currentMidi = null;
@@ -1415,7 +1815,7 @@ class GusPatchApp {
                     } else if (type === 'melodic' && !this.lib.melodic[midi]) {
                         midi = 0;
                     }
-                    this.selectInstrument(type, midi);
+                    this.selectInstrument(type, midi, selected && selected.bank);
                     this.renderProjectControls();
                     await this.reloadAllLoadedMidiPatches();
                     this.log(`Project opened: ${nextProject.name}.`, 'ok');
@@ -1498,6 +1898,7 @@ class GusPatchApp {
                         this.audio.stop();
                         this.currentProjectId = remaining[0].id;
                         this.generatorState = this.normalizeProjectState(remaining[0].state);
+                        this.setActivePresetSet(remaining[0].presetSetId);
                         this.updatePresetOverrideMarkers();
                         this.currentType = null;
                         this.currentMidi = null;
@@ -1505,7 +1906,7 @@ class GusPatchApp {
                         const type = selected && selected.type === 'drum' ? 'drum' : 'melodic';
                         const midi = type === 'drum' && this.lib.findDrum(Number(selected && selected.midi))
                             ? Number(selected.midi) : 0;
-                        this.selectInstrument(type, midi);
+                        this.selectInstrument(type, midi, selected && selected.bank);
                         await this.reloadAllLoadedMidiPatches();
                     }
                     this.renderProjectControls();
@@ -1530,9 +1931,9 @@ class GusPatchApp {
             }
         }
 
-        getDefaultGeneratorState(type, midi, presetOverride) {
+        getDefaultGeneratorState(type, midi, presetOverride, bankNumber = 0) {
             const preset = presetOverride === undefined
-                ? this.getInstrumentPreset(type, midi)
+                ? this.getInstrumentPreset(type, midi, bankNumber)
                 : presetOverride;
             const root = type === 'drum'
                 ? this.lib.drumToFreq(midi)
@@ -1544,8 +1945,8 @@ class GusPatchApp {
             return {sampleRate: 22050, root, duration, wave: 'preset'};
         }
 
-        normalizeGeneratorState(type, midi, value, presetOverride) {
-            const defaults = this.getDefaultGeneratorState(type, midi, presetOverride);
+        normalizeGeneratorState(type, midi, value, presetOverride, bankNumber = 0) {
+            const defaults = this.getDefaultGeneratorState(type, midi, presetOverride, bankNumber);
             const sampleRate = Number(value && value.sampleRate);
             const root = Number(value && value.root);
             const duration = Number(value && value.duration);
@@ -1566,9 +1967,20 @@ class GusPatchApp {
             };
         }
 
-        getInstrumentGeneratorState(type, midi) {
+        getInstrumentGeneratorState(type, midi, requestedBankNumber = null) {
             const key = `${type}:${midi}`;
-            const normalized = this.normalizeGeneratorState(type, midi, this.generatorState.instruments[key]);
+            const bankNumber = requestedBankNumber == null
+                ? (type === this.currentType && Number(midi) === Number(this.currentMidi)
+                    ? this.currentBank
+                    : 0)
+                : requestedBankNumber;
+            const normalized = this.normalizeGeneratorState(
+                type,
+                midi,
+                this.generatorState.instruments[key],
+                undefined,
+                bankNumber
+            );
             this.generatorState.instruments[key] = normalized;
             return normalized;
         }
@@ -1580,26 +1992,234 @@ class GusPatchApp {
             }
         }
 
-        getInstrumentPreset(type, midi) {
-            const instrument = type === 'drum'
-                ? this.lib.findDrum(midi)
-                : this.lib.melodic[midi];
-            if (!instrument) throw new Error(`Unknown ${type} instrument: ${midi}.`);
-            const preset = this.generatorState.presets[`${type}:${midi}`] || instrument.preset;
-            return preset;
+        getInstrumentPreset(type, midi, bankNumber = null) {
+            if (bankNumber == null) {
+                bankNumber = type === this.currentType && Number(midi) === Number(this.currentMidi)
+                    ? this.currentBank
+                    : 0;
+            }
+            const bankKey = this.getPresetKey(type, midi, bankNumber);
+            if (this.isBankInstrumentRemoved(type, midi, bankNumber)) {
+                throw new Error(`Unknown ${type} instrument ${midi} in bank ${bankNumber}.`);
+            }
+            const override = this.generatorState.presets[bankKey];
+            if (override) return override;
+            const instrument = this.getFactoryInstrument(type, midi, bankNumber);
+            if (!instrument) throw new Error(`Unknown ${type} instrument ${midi} in bank ${bankNumber}.`);
+            return instrument.preset;
         }
 
         getCurrentPresetKey() {
             if (this.currentType == null || this.currentMidi == null) {
                 throw new Error('Select an instrument before editing its preset.');
             }
-            return `${this.currentType}:${this.currentMidi}`;
+            return this.getPresetKey(this.currentType, this.currentMidi, this.currentBank);
+        }
+
+        refreshInstrumentBankControls() {
+            const controls = this.$('instrumentBankControls');
+            if (!controls) return;
+            if (this.currentType == null || this.currentMidi == null) {
+                controls.hidden = true;
+                return;
+            }
+
+            const availableBanks = this.getAvailableBankNumbers(this.currentType, this.currentMidi);
+            if (!availableBanks.length) {
+                controls.hidden = true;
+                throw new Error(`No preset bank is available for ${this.currentType} ${this.currentMidi}.`);
+            }
+            if (!availableBanks.includes(this.currentBank)) {
+                this.currentBank = availableBanks.includes(0) ? 0 : availableBanks[0];
+            }
+
+            const bankSelect = this.$('instrumentBankSelect');
+            bankSelect.replaceChildren(...availableBanks.map(bankNumber => {
+                const option = document.createElement('option');
+                option.value = String(bankNumber);
+                option.textContent = `Bank ${bankNumber} — ${this.getProjectBankName(this.currentType, bankNumber)}`;
+                return option;
+            }));
+            bankSelect.value = String(this.currentBank);
+
+            const availableSet = new Set(availableBanks);
+            const addTarget = this.$('addInstrumentBankTarget');
+            const existingTargets = this.getProjectBankNumbers()
+                .filter(bankNumber => bankNumber > 0 && !availableSet.has(bankNumber));
+            const options = existingTargets.map(bankNumber => {
+                const option = document.createElement('option');
+                option.value = String(bankNumber);
+                option.textContent = `Bank ${bankNumber} — ${this.getProjectBankName(this.currentType, bankNumber)}`;
+                return option;
+            });
+            addTarget.replaceChildren(...options);
+            addTarget.value = existingTargets.length ? String(existingTargets[0]) : '';
+            this.$('btnAddInstrumentToBank').disabled = existingTargets.length === 0;
+            controls.hidden = false;
+            this.$('btnRemoveInstrumentFromBank').disabled = this.currentBank === 0;
+            this.refreshBankManagementControls();
+        }
+
+        refreshBankManagementControls() {
+            const bankNumbers = this.getProjectBankNumbers();
+            if (!bankNumbers.includes(this.managedBankNumber)) {
+                this.managedBankNumber = bankNumbers.includes(this.currentBank) ? this.currentBank : 0;
+            }
+            const bankSelect = this.$('manageInstrumentBankSelect');
+            bankSelect.replaceChildren(...bankNumbers.map(bankNumber => {
+                const option = document.createElement('option');
+                option.value = String(bankNumber);
+                option.textContent = `Bank ${bankNumber} — ${this.getProjectBankName(this.currentType, bankNumber)}`;
+                return option;
+            }));
+            bankSelect.value = String(this.managedBankNumber);
+            this.$('instrumentBankName').value = this.getProjectBankName(
+                this.currentType,
+                this.managedBankNumber
+            );
+            this.$('btnDeleteEmptyInstrumentBank').disabled = this.managedBankNumber === 0
+                || this.getBankInstrumentCount(this.managedBankNumber) > 0;
+        }
+
+        async createEmptyInstrumentBank() {
+            const bankNumber = this.getNextProjectBankNumber();
+            this.generatorState.bankMetadata[String(bankNumber)] = {
+                name: `Bank ${bankNumber}`,
+                description: '',
+            };
+            this.managedBankNumber = bankNumber;
+            try {
+                await this.persistGeneratorState();
+                this.refreshInstrumentBankControls();
+                this.setPresetEditorStatus(`Created empty bank ${bankNumber}.`);
+            } catch (error) {
+                delete this.generatorState.bankMetadata[String(bankNumber)];
+                this.setPresetEditorStatus(`Could not create bank: ${error.message}`, true);
+                this.log(`Could not create bank: ${error.message}`, 'err');
+            }
+        }
+
+        async renameManagedBank() {
+            const bankNumber = this.managedBankNumber;
+            const name = this.$('instrumentBankName').value.trim();
+            if (!name) {
+                this.setPresetEditorStatus('Enter a bank name.', true);
+                return;
+            }
+            const existing = this.generatorState.bankMetadata[String(bankNumber)] || {};
+            this.generatorState.bankMetadata[String(bankNumber)] = {
+                ...existing,
+                name,
+            };
+            try {
+                await this.persistGeneratorState();
+                this.refreshInstrumentBankControls();
+                this.setPresetEditorStatus(`Renamed bank ${bankNumber} to "${name}".`);
+            } catch (error) {
+                this.setPresetEditorStatus(`Could not rename bank: ${error.message}`, true);
+                this.log(`Could not rename bank: ${error.message}`, 'err');
+            }
+        }
+
+        async deleteManagedEmptyBank() {
+            const bankNumber = this.managedBankNumber;
+            if (bankNumber === 0 || this.getBankInstrumentCount(bankNumber) > 0) {
+                this.setPresetEditorStatus('Only an empty bank other than bank 0 can be deleted.', true);
+                return;
+            }
+            const metadata = this.generatorState.bankMetadata[String(bankNumber)];
+            const presets = {...this.generatorState.presets};
+            const removed = {...this.generatorState.removedBankInstruments};
+            delete this.generatorState.bankMetadata[String(bankNumber)];
+            for (const key of Object.keys(this.generatorState.presets)) {
+                const parts = key.split(':');
+                const entryBank = parts.length === 2 ? 0 : Number(parts[1]);
+                if (entryBank === bankNumber) delete this.generatorState.presets[key];
+            }
+            for (const key of Object.keys(this.generatorState.removedBankInstruments)) {
+                const parts = key.split(':');
+                if (Number(parts[1]) === bankNumber) {
+                    delete this.generatorState.removedBankInstruments[key];
+                }
+            }
+            this.managedBankNumber = 0;
+            try {
+                await this.persistGeneratorState();
+                this.refreshInstrumentBankControls();
+                this.setPresetEditorStatus(`Deleted empty bank ${bankNumber}.`);
+            } catch (error) {
+                if (metadata) this.generatorState.bankMetadata[String(bankNumber)] = metadata;
+                this.generatorState.presets = presets;
+                this.generatorState.removedBankInstruments = removed;
+                this.managedBankNumber = bankNumber;
+                this.setPresetEditorStatus(`Could not delete bank: ${error.message}`, true);
+                this.log(`Could not delete bank: ${error.message}`, 'err');
+            }
+        }
+
+        async addCurrentInstrumentToBank() {
+            if (this.currentType == null || this.currentMidi == null) return;
+            const type = this.currentType;
+            const midi = Number(this.currentMidi);
+            const bankNumber = Number(this.$('addInstrumentBankTarget').value);
+            if (!Number.isInteger(bankNumber) || bankNumber <= 0
+                || this.getAvailableBankNumbers(type, midi).includes(bankNumber)) {
+                this.setPresetEditorStatus('Choose a bank that does not already contain this instrument.', true);
+                return;
+            }
+
+            try {
+                const preset = JSON.parse(JSON.stringify(
+                    this.getInstrumentPreset(type, midi, this.currentBank)
+                ));
+                const key = this.getPresetKey(type, midi, bankNumber);
+                this.generatorState.presets[key] = preset;
+                delete this.generatorState.removedBankInstruments[
+                    this.getRemovedBankInstrumentKey(type, midi, bankNumber)
+                ];
+                this.selectInstrument(type, midi, bankNumber);
+                this.updatePresetOverrideMarkers();
+                await this.persistGeneratorState();
+                this.$('instrumentBankDialog').close();
+                this.log(`Added ${type} ${midi} to bank ${bankNumber}.`, 'ok');
+            } catch (error) {
+                this.setPresetEditorStatus(`Could not add instrument to bank: ${error.message}`, true);
+                this.log(`Could not add instrument to bank: ${error.message}`, 'err');
+            }
+        }
+
+        async removeCurrentInstrumentFromBank() {
+            if (this.currentType == null || this.currentMidi == null || this.currentBank === 0) return;
+            const type = this.currentType;
+            const midi = Number(this.currentMidi);
+            const bankNumber = this.currentBank;
+            const key = this.getPresetKey(type, midi, bankNumber);
+            if (!Object.prototype.hasOwnProperty.call(this.generatorState.presets, key)
+                && !this.getFactoryInstrument(type, midi, bankNumber)) {
+                this.setPresetEditorStatus('This instrument is not present in the selected bank.', true);
+                return;
+            }
+
+            this.saveCurrentGeneratorState(false);
+            delete this.generatorState.presets[key];
+            this.generatorState.removedBankInstruments[
+                this.getRemovedBankInstrumentKey(type, midi, bankNumber)
+            ] = true;
+            this.currentBank = 0;
+            this.selectInstrument(type, midi, 0);
+            this.updatePresetOverrideMarkers();
+            await this.persistGeneratorState();
+            this.$('instrumentBankDialog').close();
+            this.log(`Removed ${type} ${midi} from bank ${bankNumber}.`, 'ok');
         }
 
         setPresetEditorStatus(message, isError = false) {
             const status = this.$('presetJsonStatus');
             status.textContent = message;
             status.classList.toggle('error', isError);
+            const bankStatus = this.$('instrumentBankStatus');
+            bankStatus.textContent = message;
+            bankStatus.classList.toggle('error', isError);
         }
 
         validatePresetJson() {
@@ -1719,7 +2339,7 @@ class GusPatchApp {
             const projectId = this.currentProjectId;
             const key = this.currentType == null || this.currentMidi == null
                 ? null
-                : `${this.currentType}:${this.currentMidi}`;
+                : this.getCurrentPresetKey();
             this.setPresetEditorStatus('Valid JSON. Applying automatically...');
 
             this.autoApplyPresetTimer = setTimeout(() => {
@@ -1727,7 +2347,7 @@ class GusPatchApp {
                 this.autoApplyPresetQueue = this.autoApplyPresetQueue.catch(() => {}).then(async () => {
                     const currentKey = this.currentType == null || this.currentMidi == null
                         ? null
-                        : `${this.currentType}:${this.currentMidi}`;
+                        : this.getCurrentPresetKey();
                     if (!this.autoApplyPreset || generation !== this.autoApplyPresetGeneration
                         || jsonText !== this.$('presetJson').value
                         || projectId !== this.currentProjectId || key !== currentKey) return;
@@ -1739,7 +2359,8 @@ class GusPatchApp {
         requestResetPreset() {
             if (this.currentType == null || this.currentMidi == null) return;
             this.cancelAutoApplyPreset();
-            this.$('resetPresetMessage').textContent = `Restore the factory preset for ${this.$('title').textContent}? Custom changes to this instrument will be discarded.`;
+            this.$('resetPresetMessage').textContent =
+                `Restore the factory preset for ${this.$('title').textContent} in bank ${this.currentBank}? Custom changes to this bank entry will be discarded.`;
             this.showDialogCentered(this.$('resetPresetDialog'));
             this.$('btnCancelResetPreset').focus();
         }
@@ -1755,7 +2376,13 @@ class GusPatchApp {
         }
 
         updatePresetEditor() {
-            const preset = this.getInstrumentPreset(this.currentType, this.currentMidi);
+                const preset = this.getInstrumentPreset(this.currentType, this.currentMidi, this.currentBank);
+            const instrument = this.currentType === 'drum'
+                ? this.lib.findDrum(this.currentMidi)
+                : this.lib.melodic[this.currentMidi];
+            const gmName = this.$('presetGmName');
+            if (gmName) gmName.textContent = instrument && instrument.gmName ? instrument.gmName : '—';
+            this.refreshInstrumentBankControls();
             this.updatePresetOverrideMarker(this.currentType, this.currentMidi);
             this.filterInstrumentList();
             this.$('presetJson').value = JSON.stringify(preset, null, 2);
@@ -1941,16 +2568,19 @@ class GusPatchApp {
         async applyPresetJson() {
             const type = this.currentType;
             const midi = this.currentMidi;
+            const bankNumber = this.currentBank;
             const generation = ++this.presetApplyGeneration;
             const parsedPreset = this.validatePresetJson();
             if (!parsedPreset) return false;
-            const key = this.getCurrentPresetKey();
+            const presetKey = this.getCurrentPresetKey();
+            const stateKey = `${type}:${midi}`;
             const projectId = this.currentProjectId;
             const presetText = this.$('presetJson').value;
             const isCurrentApply = () => generation === this.presetApplyGeneration
                 && this.currentProjectId === projectId
                 && this.currentType === type
                 && Number(this.currentMidi) === Number(midi)
+                && this.currentBank === bankNumber
                 && this.$('presetJson').value === presetText;
             let generatorState;
             let patchData;
@@ -1959,8 +2589,9 @@ class GusPatchApp {
                 generatorState = this.normalizeGeneratorState(
                     type,
                     midi,
-                    this.generatorState.instruments[key],
-                    parsedPreset
+                    this.generatorState.instruments[stateKey],
+                    parsedPreset,
+                    bankNumber
                 );
                 this.setPresetEditorStatus('Generating patch without interrupting playback...');
                 patchData = await this.buildMidiPatchDataInChunks(
@@ -1983,27 +2614,31 @@ class GusPatchApp {
                 return false;
             }
 
-            await this.removePatchCacheEntry(projectId, type, midi);
-            this.generatorState.presets[key] = parsedPreset;
-            this.generatorState.instruments[key] = generatorState;
+            if (bankNumber === 0) {
+                await this.removePatchCacheEntry(projectId, type, midi);
+            }
+            this.generatorState.presets[presetKey] = parsedPreset;
+            this.generatorState.instruments[stateKey] = generatorState;
             this.refreshGeneratorDuration(type, midi);
-            this.persistGeneratorState();
+            await this.persistGeneratorState();
             this.updatePresetEditor();
             this.drawPreview(patchData.preview);
-            const cacheKey = this.getPatchCacheKey(projectId, type, midi);
-            const generatedKey = cacheKey || `${type}:${midi}`;
-            this.prebuiltMidiPatchBuffers.set(generatedKey, patchBytes);
-            try {
-                await this.reloadMidiInstrumentIfUsed(type, midi);
-                await this.reloadRealtimeInstrumentIfUsed(type, midi);
-            } finally {
-                if (!this.patchCacheEnabled || !cacheKey) {
-                    this.prebuiltMidiPatchBuffers.delete(generatedKey);
+            if (bankNumber === 0) {
+                const cacheKey = this.getPatchCacheKey(projectId, type, midi);
+                const generatedKey = cacheKey || `${type}:${midi}`;
+                this.prebuiltMidiPatchBuffers.set(generatedKey, patchBytes);
+                try {
+                    await this.reloadMidiInstrumentIfUsed(type, midi);
+                    await this.reloadRealtimeInstrumentIfUsed(type, midi);
+                } finally {
+                    if (!this.patchCacheEnabled || !cacheKey) {
+                        this.prebuiltMidiPatchBuffers.delete(generatedKey);
+                    }
                 }
+                this.queuePatchCacheWrite(cacheKey, generatedKey, patchBytes);
             }
-            this.queuePatchCacheWrite(cacheKey, generatedKey, patchBytes);
             this.setPresetEditorStatus('Preset applied and patch regenerated.');
-            this.log(`Preset applied: ${type} ${midi}.`, 'ok');
+            this.log(`Preset applied: ${type} ${midi}, bank ${bankNumber}.`, 'ok');
             return true;
         }
 
@@ -2385,10 +3020,12 @@ class GusPatchApp {
             this.presetApplyGeneration++;
             const type = this.currentType;
             const midi = this.currentMidi;
+            const bankNumber = this.currentBank;
             const key = this.getCurrentPresetKey();
-            const factoryPreset = type === 'drum'
-                ? this.lib.findDrum(midi).preset
-                : this.lib.melodic[midi].preset;
+            const factoryInstrument = this.getFactoryInstrument(type, midi, bankNumber);
+            const factoryPreset = factoryInstrument
+                ? factoryInstrument.preset
+                : this.getInstrumentPreset(type, midi, 0);
             try {
                 this.buildMidiPatch(type === 'drum', midi, factoryPreset);
             } catch (error) {
@@ -2397,24 +3034,31 @@ class GusPatchApp {
                 return;
             }
 
-            await this.removePatchCacheEntry(this.currentProjectId, type, midi);
-            delete this.generatorState.presets[key];
+            if (bankNumber === 0) {
+                await this.removePatchCacheEntry(this.currentProjectId, type, midi);
+                delete this.generatorState.presets[key];
+            } else if (factoryInstrument) {
+                delete this.generatorState.presets[key];
+            } else {
+                this.generatorState.presets[key] = JSON.parse(JSON.stringify(factoryPreset));
+            }
             this.refreshGeneratorDuration(type, midi);
-            this.persistGeneratorState();
+            await this.persistGeneratorState();
             this.updatePresetEditor();
             this.drawPreview();
-            await this.reloadMidiInstrumentIfUsed(type, midi);
-            await this.reloadRealtimeInstrumentIfUsed(type, midi);
+            if (bankNumber === 0) {
+                await this.reloadMidiInstrumentIfUsed(type, midi);
+                await this.reloadRealtimeInstrumentIfUsed(type, midi);
+            }
             this.setPresetEditorStatus('Factory preset restored.');
-            this.log(`Factory preset restored: ${type} ${midi}.`, 'ok');
+            this.log(`Factory preset restored: ${type} ${midi}, bank ${bankNumber}.`, 'ok');
         }
 
         exportPresetSet(type) {
             const isDrum = type === 'drum';
-            const factoryPresets = isDrum ? GUS_DRUM_PRESETS : GUS_MELODIC_PRESETS;
             const instruments = isDrum ? this.lib.drums : this.lib.melodic;
             const presetSet = {
-                gain: factoryPresets.gain,
+                gain: isDrum ? this.lib.drumMasterGain : this.lib.melodicMasterGain,
                 instruments: instruments.map(instrument => {
                     const midi = isDrum ? instrument.note : instrument.program;
                     return {
@@ -2640,7 +3284,13 @@ class GusPatchApp {
             const cacheClear = this.clearPatchCacheForProject(this.currentProjectId);
             const type = this.currentType || 'melodic';
             const midi = this.currentMidi == null ? 0 : this.currentMidi;
-            this.generatorState = {selected: null, instruments: {}, presets: {}};
+            this.generatorState = {
+                selected: null,
+                instruments: {},
+                presets: {},
+                removedBankInstruments: {},
+                bankMetadata: {},
+            };
             this.updatePresetOverrideMarkers();
             this.currentType = null;
             this.currentMidi = null;
@@ -2712,7 +3362,7 @@ class GusPatchApp {
         // Initialize TimidityPlayer with custom loaders for configuration and instruments
         const player = new TimidityPlayer({
             sampleRate: 48000, // Sample rate
-            bufferSize: 512, // Default buffer size for non-realtime playback
+            bufferSize: 4096, // Default buffer size for non-realtime playback
             bufferSizeRealtime: 512, // Less latency for realtime instrument playback
             timidityCfgLoader: () => this.buildMidiTimidityConfig(),
             instrumentLoader: async (bank, isDrum, program) => {
@@ -5287,16 +5937,24 @@ class GusPatchApp {
     }
 
     // ---- Seleksi instrumen ----
-    selectInstrument(type, midi) {
-        const selectionChanged = type !== this.currentType || Number(midi) !== Number(this.currentMidi);
+    selectInstrument(type, midi, bankNumber = null) {
+        const availableBanks = this.getAvailableBankNumbers(type, midi);
+        const requestedBank = bankNumber == null ? this.currentBank : Number(bankNumber);
+        const selectedBank = availableBanks.includes(requestedBank)
+            ? requestedBank
+            : availableBanks.includes(0) ? 0 : availableBanks[0];
+        const selectionChanged = type !== this.currentType
+            || Number(midi) !== Number(this.currentMidi)
+            || selectedBank !== this.currentBank;
         if (selectionChanged) this.presetApplyGeneration++;
         this.saveCurrentGeneratorState();
         this.setActiveInstrumentList(type);
         this.currentType = type;
         this.currentMidi = midi;
+        this.currentBank = selectedBank;
         if (selectionChanged) this.syncMidiControllerProgramWithSelection();
         const generatorState = this.getInstrumentGeneratorState(type, midi);
-        this.generatorState.selected = {type, midi};
+        this.generatorState.selected = {type, midi, bank: selectedBank};
         this.persistGeneratorState();
 
         document.querySelectorAll('.inst').forEach(el => {
@@ -5522,12 +6180,8 @@ class GusPatchApp {
         this.log(`✓ ${fname} — ${buf.byteLength.toLocaleString()} bytes`, 'ok');
     }
 
-    exportZoneCount() {
-        return this.lib.melodic.reduce(
-            (total, instrument, program) =>
-                total + ProjectPatchGenerator.getPitchRanges(false, program, instrument.preset).length,
-            this.lib.drums.length
-        );
+    exportZoneCount(bankGroups = this.getExportBankGroups()) {
+        return this.getExportZoneCount(bankGroups);
     }
 
     updateExportProgress(percent, label) {
@@ -5574,101 +6228,123 @@ class GusPatchApp {
         const samples = [];
         const instruments = [];
         const presets = [];
-        const drumZones = [];
-        const totalZones = this.exportZoneCount();
+        let bankGroups = [];
+        let totalZones = 0;
         let completedZones = 0;
         button.disabled = true;
         this.beginExportProgress('Preparing SoundFont export...');
 
         try {
+            bankGroups = this.getExportBankGroups();
+            if (!bankGroups.length) throw new Error('No instruments are available to export.');
+            if (bankGroups.some(bank =>
+                (bank.melodic.length && bank.bankNumber > 16383)
+                || (bank.drum.length && bank.bankNumber > 16255)
+            )) {
+                throw new Error('A project bank number is too large for a SoundFont bank.');
+            }
+            totalZones = this.exportZoneCount(bankGroups);
+            if (totalZones === 0) throw new Error('No instrument zones are available to export.');
             await this.yieldForExportPaint();
-            this.log('Rendering melodic SoundFont samples...', 'info');
-            for (let program = 0; program < this.lib.melodic.length; program++) {
-                const instrument = this.lib.melodic[program];
-                const presetZones = [];
-                const state = this.getInstrumentGeneratorState('melodic', program);
-                const preset = this.getInstrumentPreset('melodic', program);
-                await this.buildMidiPatchDataInChunks(
-                    false,
-                    program,
-                    preset,
-                    state,
-                    () => false,
-                    (zoneData, zoneIndex, zoneCount) => {
-                        for (const zone of zoneData.zones) {
-                            const {sample, keyRange, rootKey} = zone;
-                            const sampleIndex = samples.length;
-                            samples.push({
-                                name: sample.name,
-                                pcm: SoundFontExporter.toInt16(sample.pcm),
-                                sampleRate: sample.sampleRate,
-                                rootKey,
-                                loop: sample.isLoop,
-                                loopStart: sample.loopStart,
-                                loopEnd: sample.loopEnd,
-                            });
-                            const instrumentIndex = instruments.length;
-                            instruments.push({
-                                name: `${instrument.name} ${zoneIndex + 1}`,
-                                sampleIndex,
-                                rootKey,
-                                loop: sample.isLoop,
-                            });
-                            presetZones.push({instrumentIndex, keyRange});
+            for (const bank of bankGroups) {
+                for (const instrument of bank.melodic) {
+                    const program = Number(instrument.program);
+                    const presetZones = [];
+                    const state = this.getInstrumentGeneratorState('melodic', program, bank.bankNumber);
+                    const preset = this.getInstrumentPreset('melodic', program, bank.bankNumber);
+                    await this.buildMidiPatchDataInChunks(
+                        false,
+                        program,
+                        preset,
+                        state,
+                        () => false,
+                        (zoneData, zoneIndex, zoneCount) => {
+                            for (const zone of zoneData.zones) {
+                                const {sample, keyRange, rootKey} = zone;
+                                const sampleIndex = samples.length;
+                                samples.push({
+                                    name: sample.name,
+                                    pcm: SoundFontExporter.toInt16(sample.pcm),
+                                    sampleRate: sample.sampleRate,
+                                    rootKey,
+                                    loop: sample.isLoop,
+                                    loopStart: sample.loopStart,
+                                    loopEnd: sample.loopEnd,
+                                });
+                                const instrumentIndex = instruments.length;
+                                instruments.push({
+                                    name: `${instrument.name} ${zoneIndex + 1}`,
+                                    sampleIndex,
+                                    rootKey,
+                                    loop: sample.isLoop,
+                                });
+                                presetZones.push({instrumentIndex, keyRange});
+                            }
+                            completedZones++;
+                            this.updateExportProgress(
+                                completedZones / totalZones * 70,
+                                `Rendering bank ${bank.bankNumber} melodic ${String(program + 1).padStart(3, '0')} — ${instrument.name}, zone ${zoneIndex + 1}/${zoneCount}`
+                            );
                         }
-                        completedZones++;
-                        this.updateExportProgress(
-                            completedZones / totalZones * 70,
-                            `Rendering melodic ${String(program + 1).padStart(3, '0')} — ${instrument.name}, zone ${zoneIndex + 1}/${zoneCount}`
-                        );
-                    }
-                );
-                presets.push({name: instrument.name, program, bank: 0, zones: presetZones});
+                    );
+                    presets.push({
+                        name: instrument.name,
+                        program,
+                        bank: bank.bankNumber,
+                        zones: presetZones,
+                    });
+                }
+
+                if (!bank.drum.length) continue;
+                const drumZones = [];
+                for (const drum of bank.drum) {
+                    const note = Number(drum.note);
+                    const drumState = this.getInstrumentGeneratorState('drum', note, bank.bankNumber);
+                    const drumPreset = this.getInstrumentPreset('drum', note, bank.bankNumber);
+                    await this.buildMidiPatchDataInChunks(
+                        true,
+                        note,
+                        drumPreset,
+                        drumState,
+                        () => false,
+                        zoneData => {
+                            for (const zone of zoneData.zones) {
+                                const {sample, keyRange, rootKey} = zone;
+                                const sampleIndex = samples.length;
+                                samples.push({
+                                    name: sample.name,
+                                    pcm: SoundFontExporter.toInt16(sample.pcm),
+                                    sampleRate: sample.sampleRate,
+                                    rootKey,
+                                    loop: sample.isLoop,
+                                    loopStart: sample.loopStart,
+                                    loopEnd: sample.loopEnd,
+                                });
+                                const instrumentIndex = instruments.length;
+                                instruments.push({
+                                    name: drum.name,
+                                    sampleIndex,
+                                    rootKey,
+                                    loop: sample.isLoop,
+                                });
+                                drumZones.push({instrumentIndex, keyRange});
+                            }
+                            completedZones++;
+                            this.updateExportProgress(
+                                completedZones / totalZones * 70,
+                                `Rendering bank ${bank.bankNumber} drum ${String(note).padStart(3, '0')} — ${drum.name}`
+                            );
+                        }
+                    );
+                }
+                presets.push({
+                    name: bank.bankNumber === 0 ? 'GM Drums' : this.getProjectBankName('drum', bank.bankNumber),
+                    program: 0,
+                    bank: 128 + bank.bankNumber,
+                    zones: drumZones,
+                });
             }
 
-            this.log(`Rendering ${this.lib.drums.length} drum SoundFont samples...`, 'info');
-            for (let index = 0; index < this.lib.drums.length; index++) {
-                const drum = this.lib.drums[index];
-                const drumState = this.getInstrumentGeneratorState('drum', drum.note);
-                const drumPreset = this.getInstrumentPreset('drum', drum.note);
-                await this.buildMidiPatchDataInChunks(
-                    true,
-                    drum.note,
-                    drumPreset,
-                    drumState,
-                    () => false,
-                    zoneData => {
-                        for (const zone of zoneData.zones) {
-                            const {sample, keyRange, rootKey} = zone;
-                            const sampleIndex = samples.length;
-                            samples.push({
-                                name: drum.name,
-                                pcm: SoundFontExporter.toInt16(sample.pcm),
-                                sampleRate: sample.sampleRate,
-                                rootKey,
-                                loop: sample.isLoop,
-                                loopStart: sample.loopStart,
-                                loopEnd: sample.loopEnd,
-                            });
-                            const instrumentIndex = instruments.length;
-                            instruments.push({
-                                name: drum.name,
-                                sampleIndex,
-                                rootKey,
-                                loop: sample.isLoop,
-                            });
-                            drumZones.push({instrumentIndex, keyRange});
-                        }
-                        completedZones++;
-                        this.updateExportProgress(
-                            completedZones / totalZones * 70,
-                            `Rendering drum ${String(drum.note).padStart(3, '0')} — ${drum.name}`
-                        );
-                    }
-                );
-            }
-
-            presets.push({name: 'GM Drums', program: 0, bank: 128, zones: drumZones});
             const projectName = this.projects.find(project => project.id === this.currentProjectId)?.name || 'GUS Project';
             this.updateExportProgress(70, 'Packing SoundFont sample data...');
             await this.yieldForExportPaint();
@@ -5702,77 +6378,77 @@ class GusPatchApp {
         const button = this.$('btnZip');
         const zip = new JSZip();
         const sampleRates = new Set();
-        const totalZones = this.exportZoneCount();
+        let bankGroups = [];
+        let totalZones = 0;
         let completedZones = 0;
         button.disabled = true;
         this.beginExportProgress('Preparing ZIP export...');
 
         try {
+            bankGroups = this.getExportBankGroups();
+            if (!bankGroups.length) throw new Error('No instruments are available to export.');
+            totalZones = this.exportZoneCount(bankGroups);
+            if (totalZones === 0) throw new Error('No instrument zones are available to export.');
             await this.yieldForExportPaint();
-            this.log('Building 128 melodic patches...', 'info');
-            const melodicNames = [];
-            for (let i = 0; i < 128; i++) {
-                const {name} = this.lib.melodic[i];
-                const state = this.getInstrumentGeneratorState('melodic', i);
-                sampleRates.add(state.sampleRate);
-                const patchData = await this.buildMidiPatchDataInChunks(
-                    false,
-                    i,
-                    this.getInstrumentPreset('melodic', i),
-                    state,
-                    () => false,
-                    (_zoneData, zoneIndex, zoneCount) => {
-                        completedZones++;
-                        this.updateExportProgress(
-                            completedZones / totalZones * 85,
-                            `Building melodic ${String(i + 1).padStart(3, '0')} — ${name}, zone ${zoneIndex + 1}/${zoneCount}`
+            const exportedPatches = [];
+            const usedPaths = new Set();
+            for (const bank of bankGroups) {
+                for (const type of ['melodic', 'drum']) {
+                    const isDrum = type === 'drum';
+                    const instruments = isDrum ? bank.drum : bank.melodic;
+                    const folderType = isDrum ? 'drum' : 'tone';
+                    this.log(`Building ${instruments.length} ${folderType} patches in bank ${bank.bankNumber}...`, 'info');
+                    for (const instrument of instruments) {
+                        const midi = Number(isDrum ? instrument.note : instrument.program);
+                        const name = instrument.name;
+                        const state = this.getInstrumentGeneratorState(type, midi, bank.bankNumber);
+                        sampleRates.add(state.sampleRate);
+                        const patchData = await this.buildMidiPatchDataInChunks(
+                            isDrum,
+                            midi,
+                            this.getInstrumentPreset(type, midi, bank.bankNumber),
+                            state,
+                            () => false,
+                            (_zoneData, zoneIndex, zoneCount) => {
+                                completedZones++;
+                                this.updateExportProgress(
+                                    completedZones / totalZones * 85,
+                                    `Building bank ${bank.bankNumber} ${folderType} ${String(midi).padStart(3, '0')} — ${name}, zone ${zoneIndex + 1}/${zoneCount}`
+                                );
+                            }
                         );
+                        const buffer = GusPatchEncoder.encode({
+                            name: patchData.name,
+                            samples: patchData.zones.map(({sample}) => sample),
+                        });
+                        const filename = `${String(midi).padStart(3, '0')}_${this.slugify(name) || 'instrument'}.pat`;
+                        const folderPath = `${bank.bankNumber}/${folderType}/`;
+                        let uniqueFilename = filename;
+                        let suffix = 1;
+                        while (usedPaths.has(folderPath + uniqueFilename)) {
+                            uniqueFilename = filename.replace(/\.pat$/i, `_${suffix++}.pat`);
+                        }
+                        usedPaths.add(folderPath + uniqueFilename);
+                        zip.folder(String(bank.bankNumber)).folder(folderType).file(uniqueFilename, buffer);
+                        exportedPatches.push({
+                            bank: bank.bankNumber,
+                            bankName: this.getProjectBankName(type, bank.bankNumber),
+                            type: folderType,
+                            instrument: midi,
+                            name,
+                            filePath: folderPath + uniqueFilename,
+                        });
                     }
-                );
-                const buffer = GusPatchEncoder.encode({
-                    name: patchData.name,
-                    samples: patchData.zones.map(({sample}) => sample),
-                });
-                const filename = `${String(i).padStart(3, '0')}_${this.slugify(name)}.pat`;
-                zip.folder('melodic').file(filename, buffer);
-                melodicNames.push(filename);
+                }
             }
 
-            this.log(`Building ${this.lib.drums.length} drum patches...`, 'info');
-            const drumNames = [];
-            for (let i = 0; i < this.lib.drums.length; i++) {
-                const {note, name} = this.lib.drums[i];
-                const state = this.getInstrumentGeneratorState('drum', note);
-                sampleRates.add(state.sampleRate);
-                const patchData = await this.buildMidiPatchDataInChunks(
-                    true,
-                    note,
-                    this.getInstrumentPreset('drum', note),
-                    state,
-                    () => false,
-                    () => {
-                        completedZones++;
-                        this.updateExportProgress(
-                            completedZones / totalZones * 85,
-                            `Building drum ${String(note).padStart(3, '0')} — ${name}`
-                        );
-                    }
-                );
-                const buffer = GusPatchEncoder.encode({
-                    name: patchData.name,
-                    samples: patchData.zones.map(({sample}) => sample),
-                });
-                const filename = `drum_${String(note).padStart(2, '0')}_${this.slugify(name)}.pat`;
-                zip.folder('drums').file(filename, buffer);
-                drumNames.push({note, fname: filename});
-            }
-
-            this.log('Creating timidity.cfg and README...', 'info');
+            this.log('Creating timidity.cfg, manifest, and README...', 'info');
             const sampleRateLabel = sampleRates.size === 1
                 ? `${sampleRates.values().next().value} Hz`
                 : 'Varies by instrument state';
-            zip.file('timidity.cfg', this._buildTimidityCfg(melodicNames, drumNames, sampleRateLabel));
-            zip.file('README.txt', this._buildReadme(sampleRateLabel));
+            zip.file('manifest.json', JSON.stringify(exportedPatches, null, 2));
+            zip.file('timidity.cfg', this._buildTimidityCfg(bankGroups, exportedPatches, sampleRateLabel));
+            zip.file('README.txt', this._buildReadme(sampleRateLabel, bankGroups, exportedPatches.length));
 
             this.log('Compressing ZIP archive...', 'info');
             const blob = await zip.generateAsync(
@@ -5796,7 +6472,7 @@ class GusPatchApp {
         }
     }
 
-    _buildTimidityCfg(melodicNames, drumNames, sampleRateLabel) {
+    _buildTimidityCfg(bankGroups, exportedPatches, sampleRateLabel) {
         const lines = [];
         lines.push('# ================================================');
         lines.push('# TiMidity++ Configuration File');
@@ -5808,46 +6484,62 @@ class GusPatchApp {
         lines.push(`# Sample rate: ${sampleRateLabel}`);
         lines.push('#');
         lines.push('# The "dir" path below is relative to the location');
-        lines.push('# of this timidity.cfg file. Make sure the melodic/');
-        lines.push('# and drums/ folders are in the same directory.');
+        lines.push('# of this timidity.cfg file. Patches are stored as');
+        lines.push('# <bank>/<tone|drum>/<instrument>.pat.');
+        lines.push('dir .');
         lines.push('# ================================================');
         lines.push('');
 
-        // ---- Melodic bank 0 (GM program 0-127) ----
-        lines.push('# ---- Bank 0 : 128 GM melodic programs ----');
-        lines.push('bank 0');
-        for (let i = 0; i < melodicNames.length; i++) {
-            // Format: <program> <filename>
-            lines.push(`${i} melodic/${melodicNames[i]}`);
-        }
-        lines.push('');
+        for (const bank of bankGroups) {
+            const melodic = exportedPatches.filter(
+                patch => patch.bank === bank.bankNumber && patch.type === 'tone'
+            );
+            if (melodic.length) {
+                lines.push(`# ---- Bank ${bank.bankNumber} melodic ----`);
+                lines.push(`bank ${bank.bankNumber}`);
+                for (const patch of melodic) {
+                    lines.push(`${patch.instrument} ${patch.filePath}`);
+                }
+                lines.push('');
+            }
 
-        // ---- Drum kit (GM Channel 10) ----
-        lines.push('# ---- Drumset 0 : GM Channel 10 drum kit ----');
-        lines.push('drumset 0');
-        for (const { note, fname } of drumNames) {
-            // Format: <note> <filename>
-            lines.push(`${note} drums/${fname}`);
+            const drums = exportedPatches.filter(
+                patch => patch.bank === bank.bankNumber && patch.type === 'drum'
+            );
+            if (drums.length) {
+                lines.push(`# ---- Drumset ${bank.bankNumber} ----`);
+                lines.push(`drumset ${bank.bankNumber}`);
+                for (const patch of drums) {
+                    lines.push(`${patch.instrument} ${patch.filePath}`);
+                }
+                lines.push('');
+            }
         }
-        lines.push('');
 
         return lines.join('\n');
     }
 
 
-    _buildReadme(sampleRateLabel) {
+    _buildReadme(sampleRateLabel, bankGroups, patchCount) {
+        const bankContents = bankGroups.flatMap(bank => [
+            `  ${bank.bankNumber}/`,
+            ...(bank.melodic.length ? [`    tone/  ${bank.melodic.length} melodic patches`] : []),
+            ...(bank.drum.length ? [`    drum/  ${bank.drum.length} drum patches`] : []),
+        ]);
         return [
             'GUS Patch Generator — Output Package',
             '=====================================',
             '',
             `Sample rate : ${sampleRateLabel}`,
             'Format      : Gravis Ultrasound Patch (.pat, 16-bit signed PCM, little-endian)',
+            `PAT files   : ${patchCount}`,
             '',
             'Package contents:',
             '  timidity.cfg   TiMidity++ configuration',
+            '  manifest.json  Bank, type, instrument, and file-path details',
             '  README.txt     This file',
-            '  melodic/       128 GM program patches (000–127)',
-            `  drums/         ${this.lib.drums.length} drum kit patches (notes ${this.lib.drums[0].note}–${this.lib.drums[this.lib.drums.length - 1].note})`,
+            '  <bank>/        Bank-specific patch folders:',
+            ...bankContents,
             '',
             '─── Usage with TiMidity++ ─────────────────',
             '  1. Extract the entire ZIP into one folder.',
@@ -5862,18 +6554,14 @@ class GusPatchApp {
             '        timidity -c timidity.cfg -Ov -o out.ogg song.mid',
             '',
             '─── Usage with WildMIDI ───────────────────',
-            '  WildMIDI automatically reads the "wildmidi/" folder:',
-            '    wildmidi/         → rename melodic/, then rename each',
-            '                        file to program number (000.pat …)',
-            '    wildmidi/perc/    → rename drums/, file name = note number',
-            '                        (35.pat … 81.pat)',
+            '  Select a bank folder, then copy its tone/ or drum/ files',
+            '  into the corresponding WildMIDI folders as required.',
             '',
             '─── Usage with DOSBox ─────────────────────',
             '  Set the ULTRASND environment variable to the patch folder:',
             '    ULTRASND=240,1,1,3,3',
-            '  Place .pat files in:',
-            '    <ULTRASND>\\MELODIC\\<program>.pat   (e.g. 0.pat, 1.pat)',
-            '    <ULTRASND>\\DRUMS\\STANDARD\\<note>.pat (e.g. 35.pat)',
+            '  Copy the selected bank’s tone/ and drum/ files into the',
+            '  matching ULTRASND melodic and drum-set directories.',
             '',
             '─── Technical notes ───────────────────────',
             '  - All patches are generated purely from JavaScript oscillators.',

@@ -2387,22 +2387,51 @@ class MidiController {
     }
   }
 
-  static requestMidiDemoProject(buttons){
+  static async requestMidiDemoProject(buttons){
     if(isDemoGenerating)return;
-    $("demoProjectError").textContent="";
-    const baseName=t("demo_project_name");
-    let projectName=baseName;
-    let suffix=2;
-    while(state.projects.some(project=>
-      String(project.name || "").trim().toLocaleLowerCase()
-        === projectName.trim().toLocaleLowerCase()
-    )){
-      projectName=`${baseName} (${suffix++})`;
+    const enabledButtons=buttons.filter(button=>!button.disabled);
+    enabledButtons.forEach(button=>button.disabled=true);
+    try{
+      $("demoProjectError").textContent="";
+      $("demoFactoryPresetSelect").disabled=true;
+      $("demoFactoryPresetHint").textContent="";
+      $("demoGeneratorProjectSelect").disabled=true;
+      $("demoGeneratorProjectHint").textContent="";
+      document.querySelectorAll('input[name="demoSourceMode"]').forEach(radio=>{
+        radio.onchange=ProjectController.updateDemoSourceMode;
+      });
+      document.querySelector('input[name="demoSourceMode"][value="factory-preset"]').checked=true;
+      ProjectController.updateDemoSourceMode();
+      const baseName=t("demo_project_name");
+      let projectName=baseName;
+      let suffix=2;
+      while(state.projects.some(project=>
+        String(project.name || "").trim().toLocaleLowerCase()
+          === projectName.trim().toLocaleLowerCase()
+      )){
+        projectName=`${baseName} (${suffix++})`;
+      }
+      $("demoProjectName").value=projectName;
+      await Promise.all([
+        ProjectController.populateFactoryPresetOptions("demoFactoryPresetSelect", "demoFactoryPresetHint")
+          .catch(error=>{
+            console.error("Load factory presets for demo failed:",error);
+            $("demoFactoryPresetHint").textContent=t("generator_source_load_failed",{message:error.message});
+            $("demoProjectError").textContent=t("generator_source_load_failed",{message:error.message});
+          }),
+        ProjectController.populateGeneratorProjectOptions("demoGeneratorProjectSelect", "demoGeneratorProjectHint")
+          .catch(error=>{
+            console.error("Load Instrument Generator projects for demo failed:",error);
+            $("demoGeneratorProjectHint").textContent=t("generator_source_load_failed",{message:error.message});
+            $("demoProjectError").textContent=t("generator_source_load_failed",{message:error.message});
+          })
+      ]);
+      $("demoProjectDialog").hidden=false;
+      $("demoProjectName").focus();
+      $("demoProjectName").select();
+    }finally{
+      enabledButtons.forEach(button=>button.disabled=false);
     }
-    $("demoProjectName").value=projectName;
-    $("demoProjectDialog").hidden=false;
-    $("demoProjectName").focus();
-    $("demoProjectName").select();
   }
 
   static closeDemoProjectDialog(){
@@ -2413,6 +2442,18 @@ class MidiController {
 
   static async confirmDemoProject(buttons){
     if($("btnConfirmDemoProject").disabled)return;
+    const sourceMode=document.querySelector('input[name="demoSourceMode"]:checked')?.value || "factory-preset";
+    const sourceSelectId=sourceMode==="factory-preset"
+      ? "demoFactoryPresetSelect"
+      : "demoGeneratorProjectSelect";
+    if($(sourceSelectId).disabled){
+      if(!$("demoProjectError").textContent){
+        $("demoProjectError").textContent=sourceMode==="factory-preset"
+          ? t("generator_source_loading")
+          : t("generator_source_projects_empty");
+      }
+      return;
+    }
     const name=$("demoProjectName").value.trim();
     if(!name){
       $("demoProjectError").textContent=t("project_name_required");
@@ -2424,51 +2465,132 @@ class MidiController {
     confirmButton.disabled=true;
     cancelButton.disabled=true;
     $("demoProjectError").textContent="";
-    $("demoProjectDialog").hidden=true;
     try{
-      await createMidiDemoProject(buttons,name);
+      const source=await ProjectController.loadGeneratorSource($(sourceSelectId).value);
+      $("demoProjectDialog").hidden=true;
+      await createMidiDemoProject(buttons,name,{},source);
+    }catch(error){
+      console.error("Create demo project from source failed:",error);
+      $("demoProjectDialog").hidden=false;
+      $("demoProjectError").textContent=t("generator_project_create_failed",{message:error.message});
     }finally{
       confirmButton.disabled=false;
       cancelButton.disabled=false;
     }
   }
 
-  static async createMidiDemoProject(buttons, projectName, metadata = {}){
+  static async createMidiDemoProject(buttons, projectName, metadata = {}, generatorSource = null){
     
     if(isDemoGenerating) return;
     isDemoGenerating = true;
     buttons.forEach(button=>button.disabled=true);
     
-    const melodicBank = 0; // Default melodic bank
-
     try{
-      if(!projectPatchGenerator)projectPatchGenerator=new ProjectPatchGenerator();
-      const melodic=projectPatchGenerator.getPrograms(false);
-      const drums=projectPatchGenerator.getPrograms(true);
-      if(melodic.length!==128 || drums.length===0){
-        throw new Error("The demo instrument library is incomplete.");
+      const tasks=[];
+      if(generatorSource){
+        const melodicBankZero=generatorSource.melodicBanks.find(bank=>bank.bank===0);
+        const drumBankZero=generatorSource.drumBanks.find(bank=>bank.bank===0);
+        if(!melodicBankZero || !drumBankZero){
+          throw new Error("The source instrument library is incomplete.");
+        }
+        const bankNumbers=[...new Set([
+          ...generatorSource.melodicBanks.map(bank=>bank.bank),
+          ...generatorSource.drumBanks.map(bank=>bank.bank)
+        ])].sort((a,b)=>a-b);
+        for(const targetBank of bankNumbers){
+          const melodicBank=generatorSource.melodicBanks.find(bank=>bank.bank===targetBank);
+          const drumBank=generatorSource.drumBanks.find(bank=>bank.bank===targetBank);
+          const melodicInstruments=new Map(
+            melodicBankZero.instruments.map(instrument=>[Number(instrument.program),instrument])
+          );
+          for(const instrument of melodicBank?.instruments || []){
+            melodicInstruments.set(Number(instrument.program),instrument);
+          }
+          const melodicPresets={
+            ...melodicBankZero,
+            ...(melodicBank || {}),
+            instruments:Array.from({length:128},(_,program)=>{
+              const instrument=melodicInstruments.get(program);
+              if(!instrument){
+                throw new Error(`Missing melodic program ${program} in the source preset.`);
+              }
+              return instrument;
+            })
+          };
+          const drumPresets={
+            ...drumBankZero,
+            ...(drumBank || {}),
+            instruments:drumBank?.instruments || []
+          };
+          const generator=new ProjectPatchGenerator({melodicPresets,drumPresets});
+          for(const instrument of melodicBank?.instruments || []){
+            tasks.push({
+              instrument:{id:Number(instrument.program),name:instrument.name},
+              isDrum:false,
+              bank:0,
+              targetBank,
+              generator
+            });
+          }
+          for(const instrument of drumBank?.instruments || []){
+            tasks.push({
+              instrument:{id:Number(instrument.note),name:instrument.name},
+              isDrum:true,
+              bank:128,
+              targetBank,
+              generator
+            });
+          }
+        }
+      }else{
+        if(!projectPatchGenerator)projectPatchGenerator=new ProjectPatchGenerator();
+        const melodic=projectPatchGenerator.getPrograms(false);
+        const drums=projectPatchGenerator.getPrograms(true);
+        if(melodic.length!==128 || drums.length===0){
+          throw new Error("The demo instrument library is incomplete.");
+        }
+        tasks.push(
+          ...melodic.map(instrument=>({
+            instrument,
+            isDrum:false,
+            bank:0,
+            targetBank:0,
+            generator:projectPatchGenerator
+          })),
+          ...drums.map(instrument=>({
+            instrument,
+            isDrum:true,
+            bank:128,
+            targetBank:0,
+            generator:projectPatchGenerator
+          }))
+        );
+      }
+      if(tasks.length===0){
+        throw new Error("The source instrument library contains no instruments.");
       }
   
       const project={
-        id:uid("demo-project"),
+        id:uid(generatorSource ? "generator-project" : "demo-project"),
         name:projectName || t("demo_project_name"),
         patchIds:[],
-        demoGenerated:true,
+        ...(generatorSource ? {
+          generatorSourceProjectId:generatorSource.project?.id || null,
+          generatorSourceProjectName:generatorSource.project?.name || generatorSource.presetSetName,
+          generatorPresetSetId:generatorSource.presetSetId,
+          generatorPresetSetName:generatorSource.presetSetName
+        } : {demoGenerated:true}),
         startDate:metadata.startDate || undefined,
         endDate:metadata.endDate || undefined,
         description:metadata.description || undefined
       };
   
       const existingPatches=getProjectPatches(project);
-      const tasks=[
-        ...melodic.map(instrument=>({instrument, isDrum:false, bank:melodicBank})),
-        ...drums.map(instrument=>({instrument, isDrum:true, bank:128}))
-      ];
       const getPitchRanges=task=>
         ProjectPatchGenerator.getPitchRanges(
           task.isDrum,
           task.instrument.id,
-          task.isDrum ? undefined : projectPatchGenerator.library.melodic[task.instrument.id].preset
+          task.isDrum ? undefined : task.generator.library.melodic[task.instrument.id].preset
         );
 
       const hasExpectedPitchCoverage=(entry, expectedRanges)=>{
@@ -2491,10 +2613,11 @@ class MidiController {
       const missingTasks=tasks.flatMap(task=>{
         const existingPatch=existingPatches.find(entry=>
           (entry.gmBank===128 ? 128 : 0)===task.bank
+          && (entry.targetBank ?? 0)===task.targetBank
           && entry.gmProgram===task.instrument.id
         );
         if(!existingPatch)return [{...task,existingPatch:null}];
-        if(existingPatch.source==="demo-generated"
+        if((existingPatch.source==="demo-generated" || existingPatch.source==="generator-generated")
           && !hasExpectedPitchCoverage(existingPatch,getPitchRanges(task))){
           return [{...task,existingPatch}];
         }
@@ -2510,43 +2633,118 @@ class MidiController {
 
       showStatus(t("demo_generation_progress",{completed,total:tasks.length}));
       for(let index=0;index<missingTasks.length;index++){
-        const {instrument,isDrum,bank}=missingTasks[index];
+        const {instrument,isDrum,bank,targetBank,generator}=missingTasks[index];
         const pitchRanges=getPitchRanges(missingTasks[index]);
+        const previousRenderSettings = {
+          sampleRate:generator.sampleRate,
+          duration:generator.duration,
+          usePresetDuration:generator.usePresetDuration
+        };
+        const instrumentKey = `${isDrum ? "drum" : "melodic"}:${instrument.id}`;
+        const savedGeneratorState = generatorSource?.state?.instruments?.[instrumentKey];
+        let renderSettings = {};
+        if(generatorSource && savedGeneratorState != null){
+          if(!savedGeneratorState || typeof savedGeneratorState!=="object" || Array.isArray(savedGeneratorState)){
+            throw new Error(`Invalid generator settings for ${instrumentKey}.`);
+          }
+          renderSettings = {};
+          if(savedGeneratorState.sampleRate != null){
+            if(![11025,22050,44100].includes(savedGeneratorState.sampleRate)){
+              throw new Error(`Invalid sample rate for ${instrumentKey}.`);
+            }
+            renderSettings.sampleRate = savedGeneratorState.sampleRate;
+          }
+          if(savedGeneratorState.durationCustomized === true){
+            if(typeof savedGeneratorState.duration!=="number"
+              || !Number.isFinite(savedGeneratorState.duration)
+              || savedGeneratorState.duration<0.05
+              || savedGeneratorState.duration>3){
+              throw new Error(`Invalid sample duration for ${instrumentKey}.`);
+            }
+            renderSettings.duration = savedGeneratorState.duration;
+            renderSettings.durationCustomized = true;
+          } else if(savedGeneratorState.durationCustomized != null
+            && typeof savedGeneratorState.durationCustomized!=="boolean"){
+            throw new Error(`Invalid duration setting for ${instrumentKey}.`);
+          }
+          if(savedGeneratorState.wave != null){
+            const supportedWaves = [
+              "preset",
+              ...ProjectPatchGenerator.WAVEFORM_TYPES.map(({value})=>value)
+            ];
+            if(!supportedWaves.includes(savedGeneratorState.wave)){
+              throw new Error(`Invalid waveform for ${instrumentKey}.`);
+            }
+            renderSettings.waveform = savedGeneratorState.wave;
+          }
+          if(savedGeneratorState.root != null){
+            if(typeof savedGeneratorState.root!=="number"
+              || !Number.isFinite(savedGeneratorState.root)
+              || savedGeneratorState.root<20
+              || savedGeneratorState.root>4000){
+              throw new Error(`Invalid root frequency for ${instrumentKey}.`);
+            }
+            renderSettings.root = savedGeneratorState.root;
+          }
+        }
+        if(renderSettings.sampleRate != null) generator.sampleRate=renderSettings.sampleRate;
+        if(renderSettings.durationCustomized){
+          generator.duration=renderSettings.duration;
+          generator.usePresetDuration=false;
+        }
         const generatedSamples=[];
         let generated;
 
-        for(const [sampleIndex,pitchRange] of pitchRanges.entries()){
-          const result=projectPatchGenerator.generate({
-            isDrum,
-            program:instrument.id,
-            ...pitchRange
-          });
-          if(!generated)generated=result;
-          const sample=result.patch.instruments[0].layers[0].samples[0];
-          if(!isDrum){
-            sample.name=`${sample.name.slice(0,5)}${String(sampleIndex+1).padStart(2,"0")}`;
+        try{
+          for(const [sampleIndex,pitchRange] of pitchRanges.entries()){
+            const rootNote = Math.round((pitchRange.pitchFrom + pitchRange.pitchTo) / 2);
+            const rootFrequency = renderSettings.root == null
+              ? undefined
+              : isDrum
+                ? renderSettings.root
+                : renderSettings.root * Math.pow(2,(rootNote-60)/12);
+            const result=generator.generate({
+              isDrum,
+              program:instrument.id,
+              waveform:renderSettings.waveform,
+              rootFrequency,
+              ...pitchRange
+            });
+            if(!generated)generated=result;
+            const sample=result.patch.instruments[0].layers[0].samples[0];
+            if(!isDrum){
+              sample.name=`${sample.name.slice(0,5)}${String(sampleIndex+1).padStart(2,"0")}`;
+            }
+            const originalSample=cleanSampleForStorage(sample);
+            sample._autoGenerated=true;
+            sample._generatorInfo={
+              isDrum:!!isDrum,
+              program:instrument.id,
+              waveform:renderSettings.waveform && renderSettings.waveform!=="preset"
+                ? renderSettings.waveform
+                : null,
+              pitchFrom:result.pitchFrom,
+              pitchTo:result.pitchTo,
+              originalSample
+            };
+            generatedSamples.push(sample);
           }
-          const originalSample=cleanSampleForStorage(sample);
-          sample._autoGenerated=true;
-          sample._generatorInfo={
-            isDrum:!!isDrum,
-            program:instrument.id,
-            waveform:null,
-            pitchFrom:result.pitchFrom,
-            pitchTo:result.pitchTo,
-            originalSample
-          };
-          generatedSamples.push(sample);
+        }finally{
+          generator.sampleRate=previousRenderSettings.sampleRate;
+          generator.duration=previousRenderSettings.duration;
+          generator.usePresetDuration=previousRenderSettings.usePresetDuration;
         }
         generated.patch.instruments[0].layers[0].samples=generatedSamples;
         entries.push({
           ...(missingTasks[index].existingPatch || {}),
           id:missingTasks[index].existingPatch?.id || uid("demo-patch"),
           name:generated.name,
-          source:"demo-generated",
+          source:generatorSource ? "generator-generated" : "demo-generated",
           gmProgram:generated.program,
           gmBank:bank,
-          ...(isDrum ? {drumSet:0} : {}),
+          originalOrder:targetBank,
+          targetBank,
+          ...(isDrum ? {drumSet:targetBank} : {}),
           patch:generated.patch
         });
         completed++;
@@ -2562,7 +2760,7 @@ class MidiController {
       const updatedProject={
         ...project,
         patchIds:[...new Set([...(project.patchIds||[]),...entries.map(entry=>entry.id)])],
-        demoGenerated:true
+        ...(generatorSource ? {demoGenerated:false} : {demoGenerated:true})
       };
       await dbSaveProjectAndPatches(updatedProject,entries);
       state.projects.push(updatedProject);
@@ -2572,9 +2770,12 @@ class MidiController {
       state.patches.push(...entries.filter(entry=>!currentPatchIds.has(entry.id)));
       selectProject(updatedProject.id);
       if(entries.length>0)selectPatch(entries[0].id);
-      showStatus(t("demo_project_ready",{count:tasks.length}),"ok");
+      showStatus(generatorSource
+        ? t("generator_project_ready",{count:tasks.length,source:generatorSource.presetSetName})
+        : t("demo_project_ready",{count:tasks.length}),"ok");
     }catch(err){
       console.error("Demo project generation failed:",err);
+      if(generatorSource)throw err;
       showStatus(t("demo_generation_failed",{message:err.message}),"bad");
     }finally{
       isDemoGenerating=false;
