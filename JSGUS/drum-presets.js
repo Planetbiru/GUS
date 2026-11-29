@@ -2301,7 +2301,7 @@ var GUS_DRUM_PRESETS = {
           -3
         ],
         "mute": false,
-        "gain": 0.27,
+        "gain": 0.19,
         "sampleRate": 44100,
         "duration": 1.72848,
         "fadeOut": 0.15,
