@@ -2261,26 +2261,44 @@
           "preset": {
             "mute": false,
             "gain": 0.45,
-            "duration": 0.55,
-            "tones": [
-              {
-                "fStart": 400,
-                "fEnd": 400,
-                "pitchDecay": 1,
-                "decay": 0.4,
-                "amp": 0.5,
-                "fm": {
-                  "ratio": 3.7,
-                  "index": 2
-                }
+            "duration": 0.9,
+            "fadeOut": 0.24,
+            "impact": {
+              "amp": 0.42,
+              "duration": 0.035,
+              "decay": 0.008,
+              "type": "white",
+              "bandpass": {
+                "center": 1100,
+                "q": 0.5
               }
-            ],
-            "noise": {
-              "amp": 0.4,
-              "decay": 0.3,
-              "type": "pink"
             },
-            "highpass": 800,
+            "noiseBursts": {
+              "density": 20,
+              "peak": 0.35,
+              "bands": [
+                {
+                  "center": 550,
+                  "q": 0.5,
+                  "amp": 0.3
+                },
+                {
+                  "center": 1050,
+                  "q": 0.55,
+                  "amp": 0.42
+                },
+                {
+                  "center": 1950,
+                  "q": 0.6,
+                  "amp": 0.18
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.0015,
+              "amp": 0.08
+            },
+            "highpass": 100,
             "graphicEqualizer": [
               0,
               0,
@@ -2292,7 +2310,8 @@
               0,
               0,
               0
-            ]
+            ],
+            "lowpass": 3200
           }
         },
         {
