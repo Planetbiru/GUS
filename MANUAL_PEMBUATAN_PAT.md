@@ -661,6 +661,635 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `fadeOut` | Panjang fade-out dalam detik. Jika tidak diatur, fade dibatasi hingga 96 sampel atau 5% panjang sampel, mana yang lebih pendek. |
 | `tremolo` | Opsional `{ rate, sweep, depth }` dengan `rate` `0–25` Hz (dipetakan ke byte GUS `0–255`), `sweep` byte GUS `0–255`, dan `depth` fraksi amplitudo `0–1` (dipetakan ke byte `0–255`). Nilai ditulis ke header PAT; tidak mengubah PCM dan tidak diaktifkan pada preset drum bawaan. |
 
+#### Cara Kerja dan Pembuatan `noiseBursts`
+
+`noiseBursts` membentuk lapisan tekstur noise acak yang muncul sebagai
+rentetan ledakan, clap, hiss, atau chatter. Lapisan ini diproses khusus oleh
+`DrumRenderer._buildNoiseBursts()` dan ditambahkan ke gabungan PCM dalam
+`DrumRenderer.render()`.
+
+Struktur dasarnya adalah:
+
+```json
+"noiseBursts": {
+  "density": 20,
+  "peak": 0.35,
+  "bands": [
+    {
+      "center": 550,
+      "q": 0.5,
+      "amp": 0.3
+    },
+    {
+      "center": 1050,
+      "q": 0.55,
+      "amp": 0.42
+    },
+    {
+      "center": 1950,
+      "q": 0.6,
+      "amp": 0.18
+    }
+  ]
+}
+```
+
+Arti setiap properti:
+
+| Properti | Nilai yang diterima | Pengaruh |
+| --- | --- | --- |
+| `density` | Bilangan positif; idealnya event per detik | Menentukan frekuensi kemunculan burst. Nilai lebih tinggi menghasilkan rentetan lebih rapat. Nilai minimum efektif adalah `1`, sedangkan bawaan adalah `155`. |
+| `peak` | Biasanya `0–1` | Menjadi target amplitudo puncak akhir seluruh lapisan noise. Jika tidak disediakan, digunakan `0.95`. |
+| `bands` | Array `{ center, q, amp }` | Membentuk karakter spektrum setiap burst dengan beberapa filter band-pass. |
+| `bands[].center` | Frekuensi dalam Hz | Menentukan pusat frekuensi noise pada band tersebut. |
+| `bands[].q` | Faktor kualitas filter | Nilai lebih kecil menghasilkan respons band yang lebih lebar; nilai lebih besar menghasilkan area frekuensi yang lebih sempit. |
+| `bands[].amp` | Rasio amplitudo | Mengatur kekuatan relatif masing-masing band. |
+
+Jika `bands` tidak disediakan, renderer menggunakan empat band bawaan:
+
+```json
+"bands": [
+  { "center": 900, "q": 0.7, "amp": 0.31 },
+  { "center": 1800, "q": 0.75, "amp": 0.69 },
+  { "center": 3400, "q": 0.8, "amp": 0.60 },
+  { "center": 6500, "q": 0.7, "amp": 0.24 }
+]
+```
+
+##### Proses pembentukan burst
+
+Saat `_buildNoiseBursts()` dijalankan, renderer lebih dahulu membuat bank
+noise berwarna putih sepanjang sekitar 80 ms untuk setiap band pada
+`bands`. Bank tersebut difilter oleh `GUSPatchGenerator.bandpassNoise()` pada
+frekuensi `center`, nilai `q`, dan sample rate yang sedang digunakan. Energi
+RMS tiap bank dinormalisasi agar perbandingan level antarband lebih
+terkendali.
+
+Renderer lalu menempatkan burst secara acak sepanjang durasi sampel. Waktu
+antarburst dipilih dengan distribusi acak eksponensial:
+
+```text
+interval burst = -ln(random()) / density
+```
+
+Kebalikan `density` merupakan perkiraan jarak rata-rata antarburst dalam
+detik. Sebagai contoh, `density: 20` menghasilkan sekitar 20 event baru per
+detik secara statistik, sedangkan `density: 155` menghasilkan rentetan yang
+jauh lebih rapat.
+
+Setiap burst utama memiliki karakter acak berikut:
+
+- Mulai dengan waktu acak sekitar `0–12 ms` pada siklus penempatan awal.
+- Durasi acak sekitar `8–53 ms`.
+- Attack acak sekitar `0,4–1,6 ms`.
+- Dua decay dipadukan, masing-masing acak sekitar `4–13 ms` dan `18–63 ms`.
+- Intensitas acak sekitar `35–125%` terhadap nilai burst.
+- Ada peluang sekitar 24% untuk menambahkan burst sekunder 6–24 ms setelah
+  burst utama. Level burst sekunder acak sekitar `18–48%` dari intensitas
+  utama.
+
+Posisi awal acak dalam setiap bank noise dipakai oleh setiap band. Saat
+burst dijalankan, sampel band dijumlahkan, dikali envelope, dan ditambahkan
+ke buffer keluaran:
+
+```text
+attack(t) = min(1, j / panjangAttack)
+
+envelope(t) =
+    attack(t) × (
+        0.72 × exp(-t / fastDecay)
+        + 0.28 × exp(-t / roomDecay)
+    )
+
+noiseBurst(t) =
+    Σ bankBand(t) × ampBand × envelope(t) × intensity
+```
+
+Setelah seluruh burst ditambahkan, `GUSPatchGenerator.normalize()` menyesuaikan
+amplitudo buffer sehingga nilai absolut terbesarnya mendekati `peak`. Lapisan
+yang dihasilkan ditambahkan pada jalur render sebelum membrane, metallic,
+impact, dan lapisan noise lainnya.
+
+Karena posisi, panjang, noise, decay, intensitas, dan kemunculan burst
+dihasilkan oleh `Math.random()`, hasil `noiseBursts` bersifat acak dan dapat
+berbeda pada setiap render. Untuk karakter yang konsisten, nilai
+`density`, `peak`, dan `bands` dapat disimpan sebagai preset; seed acak tidak
+disimpan oleh renderer saat ini.
+
+##### Contoh penggunaan
+
+Untuk tekstur clap atau snare yang tipis:
+
+```json
+"noiseBursts": {
+  "density": 35,
+  "peak": 0.45,
+  "bands": [
+    { "center": 900, "q": 0.55, "amp": 0.35 },
+    { "center": 1800, "q": 0.65, "amp": 0.60 },
+    { "center": 4200, "q": 0.75, "amp": 0.35 }
+  ]
+}
+```
+
+Untuk hiss atau chatter bernada tinggi:
+
+```json
+"noiseBursts": {
+  "density": 120,
+  "peak": 0.65,
+  "bands": [
+    { "center": 3000, "q": 0.5, "amp": 0.35 },
+    { "center": 6200, "q": 0.7, "amp": 0.75 },
+    { "center": 9000, "q": 0.8, "amp": 0.30 }
+  ]
+}
+```
+
+Untuk tekstur rotor atau broadband noise yang padat:
+
+```json
+"noiseBursts": {
+  "density": 155,
+  "peak": 0.95
+}
+```
+
+Untuk hasil yang lebih berat, gunakan lebih banyak band pada rentang bawah
+serta berikan `amp` lebih besar pada center 500–1500 Hz. Untuk hasil yang
+lebih tajam atau bersifat hiss, pindahkan bobot ke 3000–9000 Hz. Jangan
+menggunakan angka `peak` yang jauh lebih tinggi dari layer drum lain tanpa
+pengujian, karena normalisasi lapisan burst hanya mengatur lapisan itu
+sendiri sebelum seluruh lapisan drum akhirnya dikonversi ke PCM 16-bit.
+
+#### Cara Kerja dan Pembuatan `impact` dan `impacts`
+
+`impact` membentuk satu benturan noise yang dimulai pada waktu tertentu,
+berlangsung selama interval singkat, lalu meluruh secara eksponensial.
+`impacts` adalah versi array yang dapat menggabungkan beberapa benturan
+berbeda. Benturan ini dipakai untuk menambah transien pukulan, replikasi
+perkusi, atau bunyi benturan berlapis pada preset `renderMode: "drum"`.
+
+Struktur satu impact:
+
+```json
+"impact": {
+  "type": "white",
+  "amp": 0.42,
+  "duration": 0.035,
+  "decay": 0.008,
+  "delay": 0,
+  "bandpass": {
+    "center": 1100,
+    "q": 0.5
+  }
+}
+```
+
+Untuk menggabungkan beberapa impact, gunakan array:
+
+```json
+"impacts": [
+  {
+    "delay": 0,
+    "duration": 0.012,
+    "decay": 0.0025,
+    "amp": 0.92,
+    "type": "white",
+    "bandpass": {
+      "center": 950,
+      "q": 1
+    }
+  },
+  {
+    "delay": 0.003,
+    "duration": 0.018,
+    "decay": 0.004,
+    "amp": 0.36,
+    "type": "pink",
+    "bandpass": {
+      "center": 3900,
+      "q": 0.72
+    }
+  }
+]
+```
+
+Arti setiap properti:
+
+| Properti | Nilai yang diterima | Pengaruh |
+| --- | --- | --- |
+| `delay` | Detik, bawaan `0` | Memindahkan awal impact dari detik 0 sampel. |
+| `duration` | Detik, bawaan `0.06` | Membatasi lamanya impact tetap aktif. |
+| `decay` | Detik, bawaan `0.015` | Mengatur laju peluruhan eksponensial noise. Nilai lebih kecil menghasilkan suara lebih cepat padam. |
+| `amp` | Rasio amplitudo, bawaan `1` | Mengatur level impact relatif terhadap noise yang dibangkitkan. |
+| `type` | `white`, `pink`, atau `brown` | Memilih warna noise sebelum filtering. |
+| `bandpass` | `{ center, q }` opsional | Memfilter noise pada frekuensi pusat tertentu dengan faktor kualitas `q`. |
+
+Tanpa `bandpass`, noise tidak difilter. `q` yang tidak disediakan pada
+`bandpass` menggunakan nilai bawaan `1`. Jika `bandpass` aktif, `GUSPatchGenerator.bandpassNoise()`
+menggunakan nilai `type` untuk memilih white, pink, atau brown noise, lalu
+menggunakan filter band-pass pada seluruh panjang sampel.
+
+##### Perbedaan `impact` dan `impacts`
+
+Dalam `DrumRenderer.render()`, keduanya dinormalisasi menjadi satu array:
+
+```text
+impacts =
+    jika p.impacts berupa array -> p.impacts
+    jika p.impact tersedia      -> [p.impact]
+    selainnya                   -> []
+```
+
+Jadi `impact` berguna untuk satu benturan tunggal. `impacts` digunakan untuk
+benturan berlapis, misalnya:
+
+- white noise tajam untuk attack;
+- pink noise sedang untuk badan pukulan;
+- brown noise rendah untuk berat resonansi;
+- beberapa impact berurutan untuk guiro atau rattling.
+
+Jika `impact` dan `impacts` sama-sama ada, renderer menggunakan `impacts`
+karena cabang array diperiksa lebih dahulu.
+
+##### Proses rendering
+
+Untuk setiap impact, `_buildNoise()` membangkitkan buffer noise sepanjang
+sampel:
+
+- `white`: nilai acak seragam pada rentang `-1` sampai `1`;
+- `pink`: noise dengan distribusi spektrum bernada lebih rendah;
+- `brown`: noise berintegrasi yang lebih dominan pada frekuensi rendah;
+- apabila `bandpass` ada: white/pink/brown noise difilter pada
+  `center` dan `q`.
+
+Pada setiap posisi waktu `t`, `_impact()` menghitung waktu yang telah
+berlalu sejak delay:
+
+```text
+elapsed = t - delay
+```
+
+Jika `elapsed` negatif atau sudah melewati `duration`, impact mengembalikan
+sampel nol:
+
+```text
+impact(t) = 0, jika elapsed < 0 atau elapsed >= duration
+```
+
+Pada rentang aktif, renderer membaca satu sampel noise pada posisi
+`elapsed × sampleRate`, lalu menerapkan amplitudo dan decay eksponensial:
+
+```text
+idx = min(noise.length - 1, floor(elapsed × sampleRate))
+
+impact(t) =
+    noise[idx]
+    × amp
+    × exp(-elapsed / decay)
+```
+
+Rumus tersebut menghasilkan transien:
+
+- mulai setelah `delay`;
+- mencapai atau mendekati batas awal sesuai sampel noise;
+- meluruh secara eksponensial menggunakan `decay`;
+- berhenti tepat setelah `duration`, meskipun hasil decay belum benar-benar nol.
+
+Setiap impact dalam array dipanggil pada setiap sampel dan dijumlahkan ke
+gabungan drum. Jadi beberapa impact dapat berbagi waktu maupun bertumpang
+tindih. Urutan impact tidak menentukan prioritas; seluruh nilai dijumlahkan
+sebelum equalizer, fade, dan normalisasi akhir dijalankan.
+
+##### Contoh: attack kepala drum
+
+Contoh berikut menggabungkan noise putih tajam dengan brown noise rendah:
+
+```json
+"impacts": [
+  {
+    "delay": 0,
+    "duration": 0.035,
+    "decay": 0.008,
+    "amp": 0.9,
+    "type": "white",
+    "bandpass": {
+      "center": 3200,
+      "q": 0.7
+    }
+  },
+  {
+    "delay": 0.004,
+    "duration": 0.16,
+    "decay": 0.055,
+    "amp": 0.65,
+    "type": "brown",
+    "bandpass": {
+      "center": 650,
+      "q": 0.7
+    }
+  }
+]
+```
+
+##### Contoh: guiro atau rattling
+
+Impact berulang dapat dibuat dengan delay bertahap dan noise band-pass
+berfrekuensi menengah:
+
+```json
+"impacts": [
+  {
+    "delay": 0,
+    "duration": 0.045,
+    "decay": 0.03,
+    "amp": 0.04,
+    "type": "white",
+    "bandpass": {
+      "center": 2900,
+      "q": 0.8
+    }
+  },
+  {
+    "delay": 0.022,
+    "duration": 0.045,
+    "decay": 0.03,
+    "amp": 0.06,
+    "type": "white",
+    "bandpass": {
+      "center": 3700,
+      "q": 0.8
+    }
+  }
+]
+```
+
+Untuk impact yang tajam dan pendek, gunakan `duration` kecil,
+`decay` kecil, serta band-pass pada 2500–5000 Hz. Untuk body drum atau
+benturan berat, gunakan brown noise pada 500–1200 Hz dengan `duration`
+lebih panjang. Jika hasil terlalu keras, turunkan `amp` lapisan impact
+dan bandingkan kembali sebelum menaikkan `gain` preset atau gain koleksi.
+
+#### Cara Kerja dan Pembuatan `tones`
+
+`tones` adalah array lapisan sinus yang membentuk bagian nada atau
+resonansi pada preset drum. Setiap elemen menghasilkan satu gelombang
+sinus dengan frekuensi yang dapat berubah terhadap waktu, decay amplitudo,
+amplitudo relatif, dan modulasi frekuensi FM opsional.
+
+Contoh dasar:
+
+```json
+"tones": [
+  {
+    "fStart": 210,
+    "fEnd": 150,
+    "pitchDecay": 0.014,
+    "decay": 0.09,
+    "amp": 0.38
+  },
+  {
+    "fStart": 650,
+    "fEnd": 360,
+    "pitchDecay": 0.007,
+    "decay": 0.042,
+    "amp": 0.28
+  }
+]
+```
+
+Elemen pertama dapat mewakili body rendah; elemen berikutnya dapat
+mewakili resonansi tengah atau atas.
+
+##### Properti pada setiap tone
+
+| Properti | Nilai | Pengaruh |
+| --- | --- | --- |
+| `fStart` | Frekuensi awal dalam Hz | Frekuensi sinus pada awal atau sangat dekat awal tone. |
+| `fEnd` | Frekuensi akhir dalam Hz | Frekuensi tujuan untuk perubahan pitch eksponensial. |
+| `pitchDecay` | Konstanta waktu dalam detik | Mengatur seberapa cepat frekuensi bergerak dari `fStart` menuju `fEnd`. |
+| `decay` | Konstanta decay amplitudo dalam detik | Mengatur peluruhan volume sinus. |
+| `amp` | Rasio amplitudo, bawaan `1` | Mengatur level relatif tone. |
+| `fPeak` | Frekuensi puncak dalam Hz, opsional | Mengaktifkan bentuk pitch tiga tahap: naik dari `fStart`, menuju `fPeak`, lalu turun menuju `fEnd`. |
+| `riseTime` | Detik, bawaan `0.1` | Lama naik pitch menuju `fPeak`; nilai minimum efektif `0.001`. |
+| `fallTime` | Detik, bawaan `0.03` | Lama turun pitch dari `fPeak` menuju `fEnd`; nilai minimum efektif `0.001`. |
+| `fm` | `{ ratio, index }`, opsional | Menambahkan modulasi frekuensi pada sinus. |
+| `fm.ratio` | Rasio terhadap frekuensi carrier | Menentukan frekuensi osilator modulator. |
+| `fm.index` | Kedalaman modulasi | Nilai lebih besar menghasilkan spektrum dan vibrasi FM yang lebih kuat. |
+
+Pada preset drum biasa, semua `fStart`, `fPeak`, dan `fEnd` ditulis dalam
+Hz absolut. Pada cabang preset melodi yang memakai `"renderMode": "drum"`,
+frekuensi tones diskalakan menurut perbandingan pitch MIDI yang dimainkan
+jika `pitchInvariant` tidak aktif. Jika `pitchInvariant: true`, frekuensi
+tetap pada nilai preset.
+
+##### Perubahan pitch eksponensial
+
+Jika `fPeak` tidak disediakan, `_tones()` menghitung frekuensi dengan
+pendekatan exponential pitch slide:
+
+```text
+f(t) = fEnd + (fStart - fEnd) × exp(-t / pitchDecay)
+```
+
+Nilai `pitchDecay` bawaan adalah `0.02` detik. Frekuensi akan mendekati
+`fEnd` dengan cepat apabila `pitchDecay` sangat kecil.
+
+Contoh untuk nada yang turun cepat:
+
+```json
+{
+  "fStart": 1750,
+  "fEnd": 410,
+  "pitchDecay": 0.11,
+  "decay": 0.19,
+  "amp": 0.3
+}
+```
+
+Pada nilai ini, tone dimulai pada 1750 Hz dan mengendap menuju 410 Hz
+dalam kurva eksponensial. Pada saat sama, amplitudo meluruh dengan
+konstanta `0.19` detik.
+
+Untuk frekuensi yang tetap, gunakan nilai yang sama:
+
+```json
+{
+  "fStart": 1050,
+  "fEnd": 1050,
+  "decay": 0.035,
+  "amp": 0.48
+}
+```
+
+##### Pitch naik lalu turun dengan `fPeak`
+
+Jika `fPeak` ada, pitch menggunakan dua tahap. Pada tahap naik, frekuensi
+bergerak dari `fStart` ke `fPeak` menggunakan smoothstep:
+
+```text
+progress = t / riseTime
+eased = progress × progress × (3 - 2 × progress)
+f(t) = fStart + (fPeak - fStart) × eased
+```
+
+Setelah `riseTime` habis, pitch turun menuju `fEnd`:
+
+```text
+progress = min(1, (t - riseTime) / fallTime)
+f(t) = fPeak + (fEnd - fPeak) × progress × progress
+```
+
+Contoh scratch atau sweep:
+
+```json
+"tones": [
+  {
+    "fStart": 560,
+    "fPeak": 2350,
+    "fEnd": 760,
+    "riseTime": 0.009,
+    "fallTime": 0.12,
+    "decay": 0.13,
+    "amp": 0.28,
+    "fm": {
+      "ratio": 2.15,
+      "index": 1.05
+    }
+  }
+]
+```
+
+Pada contoh ini, frekuensi naik tajam dari 560 Hz ke 2350 Hz dalam
+sekitar 9 ms, lalu turun menuju 760 Hz selama sekitar 120 ms. FM
+menambahkan modulasi pada perubahan pitch tersebut.
+
+##### Modulasi frekuensi FM
+
+Untuk tone yang memiliki `fm`, renderer menghitung frekuensi modulator:
+
+```text
+modulatorFrequency = toneFrequency × fm.ratio
+
+modulation =
+    sin(2π × modulatorPhase) × fm.index
+
+toneValue =
+    sin(2π × tonePhase + modulation)
+```
+
+Nilai `fm.ratio` mengatur rasio frekuensi modulator terhadap frekuensi
+carrier. Nilai `fm.index` mengatur kedalaman modulasi:
+
+- `0.3–0.8`: vibrasi ringan atau karakter metal lembut;
+- `1.0–1.5`: nada FM lebih jelas dan spektrum lebih kasar;
+- nilai lebih tinggi: karakter dapat menjadi sangat inharmonik atau
+  noisy.
+
+Contoh tone FM:
+
+```json
+{
+  "fStart": 400,
+  "fEnd": 700,
+  "pitchDecay": 0.15,
+  "decay": 0.18,
+  "amp": 1,
+  "fm": {
+    "ratio": 2.3,
+    "index": 1
+  }
+}
+```
+
+Contoh tersebut menghasilkan suara naik secara perlahan dari 400 Hz ke
+700 Hz dengan spektrum bergeser dari gerak pitch FM.
+
+##### Pembentukan phase dan amplitude
+
+Setiap tone menyimpan `phase` dan `modPhase` internal yang mulai pada nol.
+Pada setiap sampel, renderer menambahkan frekuensi saat ini dibagi sample
+rate ke phase sinus:
+
+```text
+tone.phase = tone.phase + f(t) / sampleRate
+```
+
+Ketika phase melampaui satu siklus, nilai dibuang agar tetap berada pada
+rentang kontinu `0–1`. Dengan demikian, tone tidak memakai osilator
+diskret yang harus dimulai ulang pada setiap sampel.
+
+Amplitudo tiap tone dihitung sebagai:
+
+```text
+toneAmplitude =
+    sin(2π × tone.phase + modulation)
+    × amp
+    × exp(-t / decay)
+```
+
+Sampel semua tone dijumlahkan:
+
+```text
+tonesOutput = Σ seluruhTone
+```
+
+Nilai `decay` bawaan adalah `0.3` detik apabila tidak disediakan.
+Semua tone ditambahkan ke lapisan suara lain seperti `noiseBursts`,
+`membrane`, `metallic`, `impacts`, `noise`, dan `click` sebelum high-pass,
+low-pass, equalizer, fade, serta normalisasi akhir.
+
+##### Contoh kombinasi tones
+
+Untuk snap yang tajam dan resonan:
+
+```json
+"tones": [
+  {
+    "fStart": 4200,
+    "fEnd": 3300,
+    "pitchDecay": 0.002,
+    "decay": 0.004,
+    "amp": 0.12
+  },
+  {
+    "fStart": 5200,
+    "fEnd": 3900,
+    "pitchDecay": 0.001,
+    "decay": 0.0028,
+    "amp": 0.038
+  }
+]
+```
+
+Untuk nada berdengung yang stabil:
+
+```json
+"tones": [
+  {
+    "fStart": 800,
+    "fEnd": 800,
+    "decay": 0.35,
+    "amp": 0.55
+  },
+  {
+    "fStart": 540,
+    "fEnd": 540,
+    "decay": 0.35,
+    "amp": 0.5
+  }
+]
+```
+
+Untuk pencarian suara menggunakan `tones`, mulai dengan satu atau dua
+lapisan. Gunakan `fStart` dan `fEnd` untuk menentukan arah pitch, turunkan
+`pitchDecay` untuk slide lebih cepat, dan turunkan `decay` untuk transien
+pendek. Tambahkan FM hanya jika resonansi sinus biasa tidak cukup karena
+FM dapat memperluas spektrum secara drastis. Jika keseluruhan preset terlalu
+keras, turunkan `amp` pada setiap tone atau gabungkan amplitude tone;
+normalisasi akhir belum tentu memperbaiki keseimbangan relatif antarlapisan.
+
 ### 4.4 Keuntungan Generasi Sampel Suara (Sintesis Parametrik) Dibandingkan Perekaman Instrumen Akustik
 
 Pendekatan modul `ProjectPatchGenerator` yang menghasilkan sampel secara matematis (sintesis parametrik) dari data preset memiliki beberapa keunggulan teknis dan operasional yang signifikan dibandingkan metode konvensional yang merekam instrumen akustik (sampling). Keuntungan tersebut meliputi:
