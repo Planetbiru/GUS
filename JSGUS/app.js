@@ -3541,10 +3541,10 @@ class GusPatchApp {
         });
 
         // Called when TimidityPlayer start playing midi
-        player.onPlay(() => this.setLiveWaveformSource(player.waveformAnalysers));
+        player.onPlay(() => this.setLiveWaveformSource(this.setupMidiWaveformMonitor(player)));
 
         // Called when TimidityPlayer resume playing midi after pause
-        player.onResume(() => this.setLiveWaveformSource(player.waveformAnalysers));
+        player.onResume(() => this.setLiveWaveformSource(this.setupMidiWaveformMonitor(player)));
 
         // Called periodically while TimidityPlayer is playing midi
         player.onPlaying((tick, seconds) => {
@@ -3623,7 +3623,10 @@ class GusPatchApp {
     }
 
     setupMidiWaveformMonitor(player) {
-        if (player.waveformAnalysers) return player.waveformAnalysers;
+        if (player.waveformAnalysers?.left?.context === player.audioContext
+            && player.waveformAnalysers?.right?.context === player.audioContext) {
+            return player.waveformAnalysers;
+        }
         const splitter = player.audioContext.createChannelSplitter(2);
         const merger = player.audioContext.createChannelMerger(2);
         const left = player.audioContext.createAnalyser();
