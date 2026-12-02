@@ -1205,7 +1205,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.2,
+            "gain": 0.25,
             "duration": 0.13,
             "noiseLayers": [
               {
@@ -2321,49 +2321,6 @@
           "gmName": "Ride Cymbal 2",
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
-            "mute": false,
-            "gain": 0.19,
-            "duration": 1.4,
-            "fadeOut": 0.28,
-            "noiseLayers": [
-              {
-                "amp": 0.7,
-                "decay": 0.025,
-                "type": "white",
-                "bandpass": {
-                  "center": 7305,
-                  "q": 0.5
-                }
-              },
-              {
-                "amp": 0.5,
-                "decay": 0.22,
-                "type": "white",
-                "bandpass": {
-                  "center": 5434,
-                  "q": 0.55
-                }
-              },
-              {
-                "amp": 0.42,
-                "decay": 0.27,
-                "type": "pink",
-                "bandpass": {
-                  "center": 3475,
-                  "q": 0.65
-                }
-              },
-              {
-                "amp": 0.28,
-                "decay": 0.3,
-                "type": "pink",
-                "bandpass": {
-                  "center": 2584,
-                  "q": 0.8
-                }
-              }
-            ],
-            "highpass": 120,
             "graphicEqualizer": [
               0,
               0,
@@ -2372,11 +2329,181 @@
               0,
               0,
               0,
-              0,
-              0,
-              0
+              2,
+              -2,
+              -3
             ],
-            "lowpass": 10000
+            "mute": false,
+            "gain": 0.19,
+            "sampleRate": 44100,
+            "duration": 1.72848,
+            "fadeOut": 0.15,
+            "metallic": {
+              "baseFreq": 1000,
+              "modes": [
+                {
+                  "ratio": 1.394,
+                  "amp": 0.0065,
+                  "decay": 0.35
+                },
+                {
+                  "ratio": 2.051,
+                  "amp": 0.006,
+                  "decay": 0.35
+                },
+                {
+                  "ratio": 2.067,
+                  "amp": 0.004,
+                  "decay": 0.35
+                },
+                {
+                  "ratio": 3.434,
+                  "amp": 0.022,
+                  "decay": 0.14
+                },
+                {
+                  "ratio": 3.451,
+                  "amp": 0.022,
+                  "decay": 0.18
+                },
+                {
+                  "ratio": 3.456,
+                  "amp": 0.022,
+                  "decay": 0.14
+                },
+                {
+                  "ratio": 4.016,
+                  "amp": 0.065,
+                  "decay": 0.11
+                },
+                {
+                  "ratio": 4.737,
+                  "amp": 0.03,
+                  "decay": 0.13
+                },
+                {
+                  "ratio": 4.802,
+                  "amp": 0.025,
+                  "decay": 0.12
+                },
+                {
+                  "ratio": 4.91,
+                  "amp": 0.03,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 5.243,
+                  "amp": 0.03,
+                  "decay": 0.06
+                },
+                {
+                  "ratio": 6.115,
+                  "amp": 0.02,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 6.288,
+                  "amp": 0.02,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 7.58,
+                  "amp": 0.018,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 8.958,
+                  "amp": 0.014,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 9.97,
+                  "amp": 0.05,
+                  "decay": 0.11
+                },
+                {
+                  "ratio": 10.013,
+                  "amp": 0.018,
+                  "decay": 0.1
+                },
+                {
+                  "ratio": 10.384,
+                  "amp": 0.035,
+                  "decay": 0.12
+                },
+                {
+                  "ratio": 10.605,
+                  "amp": 0.025,
+                  "decay": 0.11
+                },
+                {
+                  "ratio": 11.295,
+                  "amp": 0.02,
+                  "decay": 0.09
+                },
+                {
+                  "ratio": 11.445,
+                  "amp": 0.04,
+                  "decay": 0.11
+                },
+                {
+                  "ratio": 12.129,
+                  "amp": 0.005,
+                  "decay": 0.07
+                }
+              ],
+              "randomPhase": true
+            },
+            "noiseLayers": [
+              {
+                "amp": 0.035,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 8200,
+                  "q": 0.5
+                }
+              },
+              {
+                "amp": 0.025,
+                "decay": 0.22,
+                "type": "white",
+                "bandpass": {
+                  "center": 6100,
+                  "q": 0.55
+                }
+              },
+              {
+                "amp": 0.021,
+                "decay": 0.27,
+                "type": "pink",
+                "bandpass": {
+                  "center": 3900,
+                  "q": 0.65
+                }
+              },
+              {
+                "amp": 0.014,
+                "decay": 0.3,
+                "type": "pink",
+                "bandpass": {
+                  "center": 2900,
+                  "q": 0.8
+                }
+              }
+            ],
+            "impact": {
+              "amp": 0.05,
+              "duration": 0.05,
+              "decay": 0.01,
+              "type": "white",
+              "bandpass": {
+                "center": 7000,
+                "q": 0.55
+              }
+            },
+            "highpass": 120,
+            "lowpass": 13000
           }
         },
         {
