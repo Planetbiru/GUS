@@ -1287,7 +1287,7 @@ lapisan. Gunakan `fStart` dan `fEnd` untuk menentukan arah pitch, turunkan
 `pitchDecay` untuk slide lebih cepat, dan turunkan `decay` untuk transien
 pendek. Tambahkan FM hanya jika resonansi sinus biasa tidak cukup karena
 FM dapat memperluas spektrum secara drastis. Jika keseluruhan preset terlalu
-keras, turunkan `amp` pada setiap tone atau gabungkan amplitude tone;
+keras, turunkan `amp` pada setiap tone atau gabungkan amplitudo tone;
 normalisasi akhir belum tentu memperbaiki keseimbangan relatif antarlapisan.
 
 ### 4.4 Keuntungan Generasi Sampel Suara (Sintesis Parametrik) Dibandingkan Perekaman Instrumen Akustik
@@ -1353,7 +1353,338 @@ filter dan fade pada tepi sampel, kemudian menormalisasi hasil sebelum
 pengodean patch. Properti preset drum tidak mengatur panning; balance sampel
 GUS ditetapkan di tengah (`7`).
 
-### 4.5 Manfaat Proyek dan Penerapan di Dunia Nyata
+### 4.5 Metode Tuning dan Pengujian Karakter Suara
+
+Pembuatan preset tidak cukup dinilai hanya dari bentuk gelombang atau
+parameter numerik. Suara harus didengar dalam konteks instrumen yang akan
+ditirukan dan dalam konteks lagu atau penyusunan MIDI yang sesungguhnya.
+Ada dua metode referensi yang saling melengkapi:
+
+1. membandingkan patch sintesis dengan instrumen akustik untuk menguji
+   karakter, pitch, transien, dan peluruhan; dan
+2. membandingkan hasil lagu MIDI populer dengan lagu aslinya untuk menguji
+   gain, balance bank, artikulasi, dan kompatibilitas mix.
+
+Kedua metode harus dilakukan pada lingkungan yang tetap. Gunakan volume
+monitor, equalizer, headphone atau speaker, dan jarak pendengar yang sama
+untuk setiap percobaan. Ubah satu grup parameter pada satu waktu agar
+perbedaan yang terdengar dapat ditelusuri kembali ke preset.
+
+#### 4.5.1 Perbandingan dengan Instrumen Akustik
+
+Metode ini menilai apakah preset mempunyai karakter yang mendekati instrumen
+target. Referensi dapat berupa rekaman instrumen yang sah atau instrumen
+akustik yang dimainkan langsung di ruangan uji.
+
+Langkah persiapan:
+
+1. Pilih satu instrumen target, misalnya kendang, gong, snare, woodblock,
+   gitar akustik, atau seruling.
+2. Tentukan titik referensi yang jelas, seperti attack awal, pitch suara,
+   rentang sustain, decay, dan karakter noise.
+3. Pastikan pitch MIDI referensi dan pitch yang dibangkitkan patch dapat
+   dibandingkan pada tingkat yang setara.
+4. Mainkan sumber akustik dan preset sintetis pada dinamika yang wajar serta
+   durasi yang serupa.
+5. Buka preset pada mode editing dan simpan perubahan secara bertahap agar
+   hasil antara versi dapat dibandingkan.
+
+Proses pencocokan dapat dimulai dari komponen paling mudah didengar:
+
+- **Pitch atau resonansi:** sesuaikan `freq`, `fStart`, `fEnd`, `pitchDecay`,
+  `baseFreq`, atau frekuensi `bandpass`.
+- **Attack:** sesuaikan `amp`, `delay`, `duration`, `decay`, noise, dan
+  transien `tones` atau `impacts`.
+- **Body:** sesuaikan `membrane`, `tones`, `harm`, atau mode resonansi
+  pada instrumen melodi.
+- **Texture atau hiss:** sesuaikan `noise`, `noiseLayers`, `noiseBursts`,
+  atau band frekuensi noise.
+- **Peluruhan:** sesuaikan `decay` pada tiap lapisan, `partialDecay`,
+  `fadeOut`, atau `env.r`.
+- **Warna spektum:** sesuaikan `harm`, `formants`, `metallic`,
+  `graphicEqualizer`, `highpass`, dan `lowpass`.
+
+Untuk patch drum, urutan tuning yang disarankan adalah:
+
+1. `tones` atau `membrane` untuk pitch dan body;
+2. `impacts` atau `noise` untuk attack;
+3. `metallic` untuk resonansi dan karakter metal;
+4. `noiseBursts` untuk texture;
+5. `highpass`, `lowpass`, dan `graphicEqualizer` untuk warna final;
+6. `fadeOut` dan `duration` untuk durasi tampilan.
+
+Gunakan pendengaran dan, apabila memungkinkan, visualisasi gelombang atau
+spektrogram. Gelombang dapat menunjukkan lama attack dan decay; spektrum
+dapat membantu membandingkan posisi nada fundamental dan harmonik tinggi.
+Jangan hanya mengandalkan metering visual karena perbedaan timbre dan gerak
+transien lebih mudah dinilai dengan pendengaran.
+
+Aturan tuning yang praktis:
+
+- Jika pitch jatuh terlalu cepat, perbesar `pitchDecay` atau cocokkan
+  `fEnd` dan frekuensi target.
+- Jika attack terlalu lembut, naikkan `amp` pada impact atau tone yang
+  pertama, bukan langsung menaikkan gain seluruh instrumen.
+- Jika ekor terlalu panjang, kurangi `decay` pada lapisan resonansi.
+- Jika ekor terlalu pendek, naikkan `decay` atau tambahkan membrane,
+  metallic, atau lapisan noise yang pelan.
+- Jika suara terlalu tajam, kurangi band atas pada equalizer atau
+  pindahkan noise ke frekuensi yang lebih rendah.
+- Jika suara terlalu gelap, tambah frekuensi menengah/tinggi atau kurangi
+  low-pass/low-frequency content yang berlebihan.
+- Jika satu lapisan mendominasi, sesuaikan `amp` lapisan itu sebelum
+  menormalisasi seluruh patch.
+
+Parameter `pitchInvariant` perlu diuji khusus. Pada preset melodi
+`renderMode: "drum"`, nilai `false` membuat frekuensi tone dan cutoff
+noise diskalakan oleh pitch MIDI. Nilai `true` mempertahankan karakter
+frekuensi preset. Gunakan `pitchInvariant: true` untuk drum yang pitch
+secara fisiknya tidak berubah per nada; gunakan scaling bila preset
+memerlukan pitch melodi atau resonansi yang ikut naik pada tiap zona.
+
+Perbandingan akustik harus dinilai pada beberapa nada atau dinamika,
+bukan satu catatan saja. Satu preset dapat terdengar cocok pada satu MIDI
+note namun terlalu sempit, terlalu terang, atau terlalu rendah pada nada
+lain. Untuk evaluasi yang baik, mainkan rentang nada minimum, tengah, dan
+maksimum yang akan dipakai.
+
+##### Pencatatan hasil tuning
+
+Setiap percobaan sebaiknya mencatat versi preset, parameter yang diubah,
+referensi suara, dan alasan perubahan. Contoh catatan:
+
+```text
+Preset: Kick-Dangdut-v2
+Target: Kendang akustik
+Perubahan: decay tone dari 0.090 menjadi 0.075
+Hasil: attack lebih tajam, body lebih ringkas
+Status: diterima
+```
+
+Catatan semacam ini membantu menghindari perubahan berulang dan memudahkan
+*rollback* jika tuning berikutnya justru memperburuk karakter.
+
+#### 4.5.2 Perbandingan dengan Lagu MIDI Populer dan Lagu Aslinya
+
+Metode kedua memakai musik lengkap sebagai pengujian gain dan balance.
+Sebuah preset dapat memiliki timbre yang baik ketika dimainkan sendiri,
+tetapi terlalu keras atau terlalu lembut pada susunan MIDI. Lagu MIDI populer
+atau lagu yang memiliki rekaman asli yang dapat diakses secara sah dapat
+digunakan sebagai referensi untuk mendengarkan seberapa alami instrumen
+tersebut tampil dalam campuran.
+
+Yang dibandingkan pada metode ini adalah:
+
+- **Gain relatif antarinstrumen**, bukan hanya amplitudo satu satuan drum;
+- balance drum melawan melodi dan bass;
+- transisi intro, verse, chorus, dan break;
+- jumlah peristiwa MIDI serta kepadatan aransemen;
+- artikulasi dan dinamika yang dihasilkan PAT atau MIDI player;
+- perbedaan pencocokan awal lagu, tempo, key, dan panjang audio.
+
+##### Menyiapkan lagu uji
+
+1. Pilih satu lagu referensi yang memiliki MIDI atau aransemen MIDI yang
+   legal dan sudah disesuaikan untuk General MIDI.
+2. Pastikan MIDI memiliki informasi tempo dan urutan part yang dapat
+   dibandingkan dengan rekaman asli.
+3. Sinkronkan durasi awal, tempo, dan volume monitor. Hindari membandingkan
+   satu versi yang sudah diproses mastering keras dengan versi MIDI mentah
+   tanpa memperhitungkan perbedaan mastering.
+4. Render lagu dengan preset GUS yang sedang diuji pada browser atau
+   aplikasi player.
+5. Bandingkan dengan rekaman asli pada potongan yang sama, idealnya 15–30
+   detik untuk intro, verse, chorus, dan akhir lagu.
+6. Dengarkan satu kali untuk keseluruhan, lalu ulangi dengan fokus pada satu
+   jenis instrumen pada setiap putaran.
+
+Untuk pengujian gain, gunakan versi hasil sintesis sebagai satu sumber
+utama lalu bandingkan dengan versi asli secara bergantian. Jangan membiarkan
+volume monitor berubah saat berpindah sumber. Jika perangkat lunak audio
+memungkinkan, lakukan loudness matching atau kurangi level referensi dengan
+sejumlah dB yang sama pada dua versi agar perbedaan timbre dan gain tetap
+adil.
+
+##### Pemetaan parameter gain
+
+Pada preset, level dihitung dari dua lapisan:
+
+```text
+master gain koleksi × gain preset
+```
+
+Untuk drum:
+
+- `gain` pada setiap drum mengatur level individual;
+- `gain` pada koleksi drum mengatur level seluruh bank drum;
+- `preset.gain` pada instrumen melodi mengalikan gain koleksi melodi;
+- `amp` pada tone, membrane, metallic, impact, dan noise mengatur
+  keseimbangan internal satu preset.
+
+Jadi masalah gain harus dibagi ke tingkatan yang tepat:
+
+- Jika satu kick terlalu keras dibanding snare, sesuaikan `gain` kick atau
+  snare pada preset drum.
+- Jika seluruh drum terlalu keras dalam lagu, sesuaikan master gain koleksi
+  drum.
+- Jika satu tipe drum terlalu tajam secara internal, sesuaikan `amp`
+  lapisan penyebabnya sebelum mengubah gain preset.
+- Jika melodi terlalu lembut terhadap bass dan drum, sesuaikan gain koleksi
+  melodi atau `gain` preset melodi yang bersangkutan.
+
+##### Sinyal yang perlu dicari
+
+Pada lagu MIDI populer, tentukan terlebih dahulu instrumen mana yang paling
+mudah terlihat, misalnya kick, snare, hi-hat, gitar, piano, atau brass.
+Lalu jawab pertanyaan berikut:
+
+- Apakah kick menjulang terlalu jauh pada chorus?
+- Apakah snare hilang saat melodi bertambah padat?
+- Apakah hi-hat terlalu nyaring dibanding cymbal yang lain?
+- Apakah bass kehilangan body saat drum masuk?
+- Apakah melodi terlalu tajam, lembut, atau tidak natural?
+- Apakah peristiwa MIDI drum terlalu padat atau terlalu jarang?
+
+Jangan membuat semua instrumen keras. Tuning yang baik adalah mencari
+keseimbangan relatif, batas puncak, dan transisi dinamis yang stabil.
+
+##### Uji gain berjenjang
+
+Tuning gain dapat dibagi menjadi tiga tahap:
+
+1. **Tuning mono**
+   - Dengarkan satu instrumen pada satu waktu.
+   - Pastikan patch tidak terlalu keras atau tidak terlalu tipis.
+   - Hindari normalisasi individual yang membuat semua sample mempunyai
+     puncak yang sama meskipun karakter aslinya berbeda.
+
+2. **Tuning pasangan**
+   - Bandingkan kick dengan bass;
+   - snare dengan hi-hat;
+   - melodi dengan chord;
+   - lead dengan backing yang berirama cepat.
+
+3. **Tuning susunan penuh**
+   - Mainkan seluruh lagu MIDI.
+   - Periksa intro, verse, chorus, break, dan ending.
+   - Catat perubahan pada potongan yang paling berat dan paling hening.
+
+Untuk parameter drum, aturan awal yang aman adalah mengubah gain dalam
+langkah kecil seperti `0.02–0.05` sebelum perubahan besar. Untuk patch
+melodi, gunakan `gain` yang sama di banyak zona bila instrumen memang
+memerlukan karakter level seragam. Jangan menetralkan gain melodi hanya
+dengan mengandalkan satu nota yang dimainkan keras.
+
+##### Masalah clipping pada pengujian awal
+
+Pengujian susunan awal dapat mengalami clipping atau pemotongan puncak
+audio apabila beberapa instrumen dibunyikan secara bersamaan. Salah satu
+masalah yang ditemukan adalah bunyi gitar akustik dan piano yang dimainkan
+pada waktu hampir bersamaan dapat menghasilkan penjumlahan amplitudo lebih
+besar daripada nilai yang dapat direpresentasikan oleh jalur pemrosesan atau
+dikodekan ke sampel PCM.
+
+Clipping terjadi ketika jumlah sampel dari dua atau lebih instrumen melampaui
+batas positif atau negatif PCM. Pada kondisi tersebut, gelombang tidak lagi
+dapat direpresentasikan secara linear dan puncaknya dipotong. Apabila
+gelombang kedua instrumen memiliki fase dan frekuensi yang sama atau hampir
+sama, interferensi konstruktif dapat memperbesar amplitudo gabungan.
+Efek ini tidak terbatas pada frekuensi rendah, tetapi kontribusi frekuensi
+rendah dapat membuat energi gabungan terasa lebih tebal, lebih besar, dan
+lebih sulit dikontrol.
+
+Gitar akustik dan piano sering memuat sebagian besar energi pada rentang
+frekuensi rendah dan menengah. Ketika kedua instrumen memiliki kontribusi
+fundamental serta harmonik yang tumpang tindih, penjumlahan suara tersebut
+dapat meningkatkan puncak campuran meskipun tidak ada instrumen yang
+berdiri terlalu keras secara individual. Oleh karena itu, clipping tidak
+selalu dapat diselesaikan dengan menurunkan satu instrumen saja.
+
+Solusi yang diterapkan adalah penggunaan high-pass pada instrumen yang
+memiliki konten frekuensi rendah berlebih. Pada instrumen melodi, properti
+`highpass` dapat mengurangi atau menghilangkan komponen di bawah frekuensi
+cutoff sebelum instrumen dicampur ke hasil akhir. Pada gitar akustik,
+misalnya, high-pass dapat menghilangkan body frekuensi rendah yang tidak
+lagi dibutuhkan, sementara harmonik menengah dan attack tetap dipertahankan.
+
+Penerapan high-pass perlu dibatasi pada frekuensi yang tepat. Penghilangan
+frekuensi rendah secara berlebihan dapat membuat instrumen terdengar tipis,
+kecil, atau kehilangan transien. Pada proses tuning, parameter dapat diuji
+bertahap sebagai berikut:
+
+1. Tinjau terlebih dahulu level masing-masing instrumen secara terpisah.
+2. Aktifkan high-pass pada gitar atau piano yang menghasilkan saling
+   tumpang tindih frekuensi rendah.
+3. Naikkan cutoff sedikit demi sedikit, misalnya mulai pada `80–120 Hz`,
+   sesuai karakter instrumen dan rentang nada yang dimainkan.
+4. Dengarkan kembali susunan penuh pada bagian chorus atau chord yang
+   menimbulkan puncak tertinggi.
+5. Turunkan gain koleksi atau gain preset jika pengurangan frekuensi rendah
+   belum menurunkan puncak secara memadai.
+6. Ulangi pengujian pada speaker dan headphone untuk memastikan body
+   instrumen tetap terjaga.
+
+Penerapan high-pass merupakan penyelesaian spektral, sedangkan pengurangan
+gain merupakan penyelesaian level. Keduanya harus digunakan sesuai akar
+masalah. High-pass diperlukan untuk mengurangi tumpang tindih spektrum,
+sedangkan gain menurunkan amplitudo keseluruhan hasil pencampuran. Normalisasi
+akhir dapat menurunkan puncak file, tetapi normalisasi tidak menghilangkan
+interferensi konstruktif dan dapat membatasi ketajaman setiap transien.
+
+##### Contoh catatan pengujian MIDI
+
+```text
+Referensi: lagu populer yang berlisensi
+Segmen: chorus, detik 62–74
+Masalah: snare tertutup melodi, kick terlalu keras, dan clipping akibat
+         interferensi konstruktif antara gitar akustik dan piano
+Perubahan: gain snare 0.34 -> 0.38
+Perubahan: gain kick 0.50 -> 0.44
+Perubahan: highpass gitar dari 0 -> 100 Hz
+Hasil: transien terasa lebih jelas, bass dan snare tetap seimbang
+Status: diterima setelah uji verse
+```
+
+Untuk tiap lagu uji, catatan juga perlu mencatat:
+
+- nama atau identitas lagu MIDI;
+- versi preset dan bank GUS;
+- tempo dan sample rate;
+- potongan yang dibandingkan;
+- loudness atau pengaturan volume referensi;
+- pemain atau output player yang dipakai;
+- hasil pengujian pada headphone dan speaker;
+- apakah perubahan memperbaiki satu segmen tetapi merusak segmen lain.
+
+#### 4.5.3 Ukuran Keberhasilan dan Titik Berhenti
+
+Sebuah patch dinyatakan cukup baik untuk dipakai jika:
+
+- pitch utamanya cocok pada rentang yang diharapkan;
+- transien dapat dikenali dan tidak menjadi klik atau noise yang tidak
+  direncanakan;
+- decay cukup panjang atau cukup pendek sesuai instrumen target;
+- gain relatif dengan instrumen lain terasa seimbang;
+- preset masih terdengar alami pada nada rendah, tengah, dan tinggi;
+- suara tidak mengalami distorsi setelah pencampuran dan normalisasi akhir;
+- hasil dapat direproduksi dari parameter yang tersimpan;
+- perubahan tidak hanya memperbaiki satu lagu tetapi juga mempertahankan
+  karakter umum instrumen.
+
+Tuning tidak harus menghasilkan kemiripan absolut dengan instrumen
+akustik. Yang lebih penting adalah konsistensi, identitas suara, dan
+stabilitas campuran MIDI. Jika dua metode evaluasi bertentangan, gunakan
+karakter akustik sebagai acuan timbre dan lagu asli sebagai acuan gain
+serta balance. Perubahan yang membuat patch akustik terlalu terang agar
+cocok satu lagu dapat merusak seluruh bank pada lagu lain.
+
+Karena lagu populer dan rekaman instrumen dapat berlisensi, salinan audio
+sebagai referensi harus diperoleh dan digunakan sesuai hak pengguna.
+Manual ini dapat membandingkan karakter suara dan menyimpan parameter
+eksperimental, tetapi tidak mewajibkan penyertaan rekaman referensi dalam
+repositori atau distribusi hasil.
+
+### 4.6 Manfaat Proyek dan Penerapan di Dunia Nyata
 
 Proyek ini menyediakan cara untuk membentuk dan menyesuaikan suara instrumen
 melodi maupun drum melalui preset, lalu menghasilkan berkas GUS Patch (`.pat`)
@@ -1384,6 +1715,20 @@ Manfaat praktisnya meliputi:
 - **Pembuatan pustaka suara khusus:** menghasilkan patch per instrumen untuk
   kebutuhan karakter suara tertentu, misalnya prototipe soundbank atau
   penggantian satu instrumen tanpa membangun ulang aset instrumen lain.
+- **Plugin parametrik pada DAW menggunakan PAT, SF2, dan SF3:** preset dapat
+  dirancang di proyek ini dan digunakan sebagai dasar pembentukan paket suara
+  untuk modul atau plugin sampler yang dijalankan dalam *Digital Audio
+  Workstation* (DAW). Plugin dapat membentuk sampel GUS Patch (`.pat`), SF2,
+  atau SF3 dari parameter preset setiap kali preset digunakan atau diekspor,
+  sehingga DAW tidak perlu menyimpan satu set sampel statis untuk setiap
+  karakter instrumen. Pengguna dapat mengubah parameter harmonik, envelope,
+  filter, pitch, gain, noise, dan lapisan resonansi untuk mendapatkan warna
+  bunyi yang unik pada setiap komposisi, sekaligus menghasilkan keluaran yang
+  dapat digunakan kembali oleh pemain MIDI atau sampler kompatibel. Untuk
+  implementasi nyata, plugin perlu menyediakan antarmuka preset, fungsi
+  generate/render, pemeriksaan zona nada, dan konverter atau ekspor ke format
+  PAT, SF2, atau SF3. Pemetaan nada, loop, dan envelope hasil konversi tetap
+  harus diuji pada engine yang menjadi target.
 - **Pembuatan SoundFont untuk plugin DAW:** preset dapat dirancang di proyek
   ini, lalu PAT dikonversi dengan perangkat lunak yang sesuai ke SF2 atau SF3
   untuk dimuat pada plugin sampler yang mendukung format tersebut. Konversi
