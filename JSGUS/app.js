@@ -839,7 +839,7 @@ class GusPatchApp {
         this.enhanceNumberInputs();
         this.bindDraggableDialogs();
         this.bindKeyboard();
-        this.audio.onPlay = analyser => this.setLiveWaveformSource(analyser);
+        this.audio.onPlay = () => this.restoreLiveWaveformSource();
         this.audio.onStop = () => this.restoreLiveWaveformSource();
         const waveCanvas = this.$('waveCanvas');
         if (typeof ResizeObserver === 'function') {
@@ -2452,6 +2452,11 @@ class GusPatchApp {
                     this.graphicEqualizerDraft.graphicEqualizer[index] = gain;
                     this.syncGraphicEqualizerDraft();
                 });
+                input.addEventListener('contextmenu', event => {
+                    event.preventDefault();
+                    input.value = '0';
+                    input.dispatchEvent(new Event('input', {bubbles: true}));
+                });
 
                 const label = document.createElement('label');
                 label.htmlFor = input.id;
@@ -3026,12 +3031,16 @@ class GusPatchApp {
             const factoryPreset = factoryInstrument
                 ? factoryInstrument.preset
                 : this.getInstrumentPreset(type, midi, 0);
-            try {
-                this.buildMidiPatch(type === 'drum', midi, factoryPreset);
-            } catch (error) {
-                this.setPresetEditorStatus(`Factory preset cannot generate a patch: ${error.message}`, true);
-                this.log(`Preset reset failed: ${error.message}`, 'err');
-                return;
+            const playerUsesInstrument = bankNumber === 0
+                && this.isInstrumentUsedByPlayer(type, midi);
+            if (playerUsesInstrument) {
+                try {
+                    this.buildMidiPatch(type === 'drum', midi, factoryPreset);
+                } catch (error) {
+                    this.setPresetEditorStatus(`Factory preset cannot generate a patch: ${error.message}`, true);
+                    this.log(`Preset reset failed: ${error.message}`, 'err');
+                    return;
+                }
             }
 
             if (bankNumber === 0) {
@@ -3046,7 +3055,7 @@ class GusPatchApp {
             await this.persistGeneratorState();
             this.updatePresetEditor();
             this.drawPreview();
-            if (bankNumber === 0) {
+            if (playerUsesInstrument) {
                 await this.reloadMidiInstrumentIfUsed(type, midi);
                 await this.reloadRealtimeInstrumentIfUsed(type, midi);
             }
@@ -3202,9 +3211,40 @@ class GusPatchApp {
             }, 250);
         }
 
+        isInstrumentUsedByPlayer(type, midi) {
+            const program = Number(midi);
+            if (!Number.isInteger(program)) return false;
+
+            if (this.midiMode === 'controller' && this.midiControllerInput
+                && this.timidityPlayer?.realtimeSongPtr) {
+                if (type === 'drum') {
+                    const noteKey = `9:${program}`;
+                    return this.midiControllerBanks[9] === 0
+                        && (this.midiControllerActiveNotes.has(noteKey)
+                            || this.midiControllerPendingNotes.has(noteKey));
+                }
+                return this.midiControllerPrograms.some(
+                    (selectedProgram, channel) => channel !== 9
+                        && this.midiControllerBanks[channel] === 0
+                        && selectedProgram === program
+                );
+            }
+
+            if (this.midiMode === 'file') {
+                return Boolean(this.midiData && this.timidityPlayer?.songPtr
+                    && this.midiInstrumentList.has(`${type}:${program}`));
+            }
+            if (this.midiMode === 'sequencer') {
+                return Boolean(this.sequencerPlaying && this.timidityPlayer?.songPtr
+                    && this.currentType === type && Number(this.currentMidi) === program);
+            }
+            return false;
+        }
+
         async reloadMidiInstrumentIfUsed(type = this.currentType, midi = this.currentMidi) {
             const player = this.timidityPlayer;
-            if (!player || !player.songPtr || type == null || midi == null) return;
+            if (!player || !player.songPtr || type == null || midi == null
+                || !this.isInstrumentUsedByPlayer(type, midi)) return;
 
             const patchFile = this.getMidiPatchFile(type, midi);
             const loadedFile = this.findLoadedMidiPatch(patchFile);
@@ -3215,18 +3255,30 @@ class GusPatchApp {
 
         async reloadRealtimeInstrumentIfUsed(type, midi) {
             const player = this.timidityPlayer;
-            if (!player?.realtimeSongPtr || type == null || midi == null) return;
-            const loadedFile = this.findLoadedMidiPatch(this.getMidiPatchFile(type, midi));
-            if (!loadedFile) return;
+            if (!player?.realtimeSongPtr || type == null || midi == null
+                || this.midiMode !== 'controller' || !this.midiControllerInput
+                || !this.isInstrumentUsedByPlayer(type, midi)) return;
 
-            player.loadedPatches.delete(loadedFile);
-            try {
-                const loaded = await player.setRealtimeInstrument(type === 'drum' ? 9 : 0, midi, 0);
-                if (!loaded) throw new Error('The instrument could not be loaded.');
-            } catch (error) {
-                const message = `Could not reload realtime instrument ${type} ${midi}: ${error.message}`;
-                this.$('midiStatus').textContent = message;
-                this.log(message, 'err');
+            const channels = type === 'drum'
+                ? [9]
+                : this.midiControllerPrograms.reduce((matching, program, channel) => {
+                    if (channel !== 9 && program === Number(midi)) matching.push(channel);
+                    return matching;
+                }, []);
+            if (!channels.length) return;
+
+            const loadedFile = this.findLoadedMidiPatch(this.getMidiPatchFile(type, midi));
+            if (loadedFile) player.loadedPatches.delete(loadedFile);
+
+            for (const channel of channels) {
+                try {
+                    const loaded = await player.setRealtimeInstrument(channel, midi, 0);
+                    if (!loaded) throw new Error('The instrument could not be loaded.');
+                } catch (error) {
+                    const message = `Could not reload realtime instrument ${type} ${midi}: ${error.message}`;
+                    this.$('midiStatus').textContent = message;
+                    this.log(message, 'err');
+                }
             }
         }
 
@@ -3630,13 +3682,13 @@ class GusPatchApp {
     }
 
     restoreLiveWaveformSource() {
-        if (this.audio.source && this.audio.analysers) {
-            this.setLiveWaveformSource(this.audio.analysers);
-            return;
-        }
         const player = this.timidityPlayer;
         if (player?.isPlaying && !player.isPaused && player.waveformAnalysers) {
             this.setLiveWaveformSource(player.waveformAnalysers);
+            return;
+        }
+        if (this.audio.source && this.audio.analysers) {
+            this.setLiveWaveformSource(this.audio.analysers);
             return;
         }
         this.setLiveWaveformSource(null);
