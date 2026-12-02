@@ -2851,7 +2851,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.52,
+            "gain": 0.85,
             "freq": 441,
             "length": 44100,
             "loop": true,
@@ -2963,16 +2963,16 @@
               16
             ],
             "graphicEqualizer": [
+              -0.55,
+              -1.66,
+              -1.48,
               0,
               0,
               0,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              6.46,
+              9.05
             ],
             "mute": false,
             "defaultWaveform": null,
