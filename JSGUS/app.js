@@ -271,6 +271,8 @@ class GusPatchApp {
         this.liveWaveformFrame = null;
         this.liveWaveformPaused = false;
         this.liveWaveformMode = 'amplitude';
+        this.liveVuPeakLeft = 0;
+        this.liveVuPeakRight = 0;
         this.waveformVerticalZoom = 1;
         this.patchCacheEnabled = true;
         this.currentType = null;
@@ -3714,6 +3716,74 @@ class GusPatchApp {
         this.setLiveWaveformSource(null);
     }
 
+    drawLiveStereoVuMeter() {
+        const canvas = this.$('liveStereoVuMeter');
+        if (!canvas) return;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+
+        const width = canvas.width;
+        const height = canvas.height;
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = '#0a0e14';
+        context.fillRect(0, 0, width, height);
+
+        const calculateLevel = values => {
+            if (!values || values.length === 0) return 0;
+            let peak = 0;
+            let sumSquares = 0;
+            for (const value of values) {
+                const sample = (value - 128) / 128;
+                peak = Math.max(peak, Math.abs(sample));
+                sumSquares += sample * sample;
+            }
+            const rms = Math.sqrt(sumSquares / values.length);
+            return Math.max(0, Math.min(1, Math.max(rms * 2.2, peak * 0.88)));
+        };
+
+        const amplitude = this.liveWaveformData
+            ? this.liveWaveformData.amplitude
+            : null;
+        const leftLevel = calculateLevel(amplitude ? amplitude.left : null);
+        const rightLevel = calculateLevel(amplitude ? amplitude.right : null);
+
+        this.liveVuPeakLeft = Math.max(leftLevel, this.liveVuPeakLeft * 0.985);
+        this.liveVuPeakRight = Math.max(rightLevel, this.liveVuPeakRight * 0.985);
+
+        const segmentCount = 18;
+        const segmentGap = 2;
+        const segmentHeight =
+            (height - segmentGap * (segmentCount + 1)) / segmentCount;
+        const channelWidth = 10;
+        const channelLeftX = 5;
+        const channelRightX = width - channelWidth - 5;
+
+        const drawChannel = (level, peak, x) => {
+            const filled = Math.round(level * segmentCount);
+            for (let i = 0; i < segmentCount; i++) {
+                const ratio = i / (segmentCount - 1);
+                let color = '#22c55e';
+                if (ratio > 0.82) color = '#ef4444';
+                else if (ratio > 0.68) color = '#eab308';
+                const y = height - segmentGap -
+                    (i + 1) * (segmentHeight + segmentGap) +
+                    segmentGap;
+                context.fillStyle = i < filled
+                    ? color
+                    : 'rgba(148, 163, 184, 0.18)';
+                context.fillRect(x, y, channelWidth, segmentHeight);
+            }
+            const peakY = height - Math.max(0, Math.min(1, peak)) * height;
+            context.fillStyle = peak >= 0.82 ? '#ef4444' : '#f8fafc';
+            context.fillRect(x - 1, peakY, channelWidth + 2, 2);
+        };
+
+        drawChannel(leftLevel, this.liveVuPeakLeft, channelLeftX);
+        drawChannel(rightLevel, this.liveVuPeakRight, channelRightX);
+        canvas.setAttribute('aria-valuetext',
+            `Left ${Math.round(leftLevel * 100)}%, Right ${Math.round(rightLevel * 100)}%`);
+    }
+
     drawLiveWaveform() {
         if (this.liveWaveformFrame !== null) {
             cancelAnimationFrame(this.liveWaveformFrame);
@@ -3748,6 +3818,7 @@ class GusPatchApp {
                 analysers.left.getByteFrequencyData(this.liveWaveformData.frequency.left);
                 analysers.right.getByteFrequencyData(this.liveWaveformData.frequency.right);
             }
+            this.drawLiveStereoVuMeter();
             const laneHeight = rect.height / 2;
             const channels = [
                 {label: 'L', data: data.left, color: '#58a6ff'},
@@ -3805,6 +3876,9 @@ class GusPatchApp {
                 });
             }
         } else {
+            this.liveVuPeakLeft = 0;
+            this.liveVuPeakRight = 0;
+            this.drawLiveStereoVuMeter();
             this.liveWaveformFrame = null;
         }
     }
