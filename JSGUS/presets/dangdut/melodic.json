@@ -6031,7 +6031,7 @@
             ],
             "mute": false,
             "defaultWaveform": "saw",
-            "gain": 0.12,
+            "gain": 0.3,
             "loop": true,
             "cycles": 19,
             "loopSkip": 18,
