@@ -332,6 +332,24 @@ aside {
     font-weight: 600;
 }
 
+.instrument-list-bank-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.instrument-list-bank-filter label {
+    flex: 0 0 38px;
+    color: var(--dim);
+    font-size: 12px;
+}
+
+.instrument-list-bank-filter select {
+    height: 31px;
+    padding: 5px 8px;
+}
+
 .instrument-list-panel[hidden] {
     display: none;
 }

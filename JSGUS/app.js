@@ -239,6 +239,7 @@ class GusPatchApp {
             bankMetadata: {},
         };
         this.instrumentPresetFilter = 'all';
+        this.instrumentListBankFilter = 'all';
         this.projects = [];
         this.currentProjectId = null;
         this.projectDb = null;
@@ -1008,6 +1009,7 @@ class GusPatchApp {
     buildSidebar() {
         const listEl = this.$('instrumentList');
         const searchWrap = this.$('instrumentSearch').closest('.instrument-search-wrap');
+        const bankFilterWrap = this.$('instrumentListBankFilter').closest('.instrument-list-bank-filter');
         const selectedType = this.generatorState.selected?.type === 'drum' ? 'drum' : 'melodic';
         const toolbar = document.createElement('div');
         toolbar.className = 'instrument-toolbar';
@@ -1036,7 +1038,7 @@ class GusPatchApp {
         drumList.id = 'drumInstrumentList';
         drumList.className = 'instrument-list-panel';
         drumList.setAttribute('role', 'tabpanel');
-        toolbar.append(tabs, searchWrap);
+        toolbar.append(tabs, bankFilterWrap, searchWrap);
         listEl.replaceChildren(toolbar, melodicList, drumList);
 
         let lastFamily = '';
@@ -1061,6 +1063,39 @@ class GusPatchApp {
             }));
         });
         this.setActiveInstrumentList(selectedType);
+        this.refreshInstrumentListBankFilter();
+        this.filterInstrumentList();
+    }
+
+    refreshInstrumentListBankFilter() {
+        const select = this.$('instrumentListBankFilter');
+        if (!select) return;
+
+        const bankNumbers = this.getProjectBankNumbers();
+        const requestedBank = String(this.instrumentListBankFilter || select.value || 'all');
+        const selectedBank = requestedBank === 'all' || !bankNumbers.includes(Number(requestedBank))
+            ? 'all'
+            : String(Number(requestedBank));
+        const options = [];
+        const allBanksOption = document.createElement('option');
+        allBanksOption.value = 'all';
+        allBanksOption.textContent = 'All banks';
+        options.push(allBanksOption);
+
+        for (const bankNumber of bankNumbers) {
+            const melodicName = this.getProjectBankName('melodic', bankNumber);
+            const bankName = melodicName === `Bank ${bankNumber}`
+                ? this.getProjectBankName('drum', bankNumber)
+                : melodicName;
+            const option = document.createElement('option');
+            option.value = String(bankNumber);
+            option.textContent = `Bank ${bankNumber} — ${bankName}`;
+            options.push(option);
+        }
+        select.replaceChildren(...options);
+        select.value = selectedBank;
+        this.instrumentListBankFilter = selectedBank;
+        return selectedBank !== requestedBank;
     }
 
     setActiveInstrumentList(type) {
@@ -1090,7 +1125,8 @@ class GusPatchApp {
 
         const query = searchInput.value.trim().toLocaleLowerCase();
         const presetFilter = this.instrumentPresetFilter;
-        const hasFilters = query !== '' || presetFilter !== 'all';
+        const bankFilter = this.instrumentListBankFilter || 'all';
+        const hasFilters = query !== '' || presetFilter !== 'all' || bankFilter !== 'all';
         const isNumericQuery = /^\d+$/.test(query);
         const panels = ['melodic', 'drum'].map(type => ({
             type,
@@ -1120,7 +1156,10 @@ class GusPatchApp {
                 );
                 const matchesPresetFilter = presetFilter === 'all'
                     || (presetFilter === 'modified' ? isOverridden : !isOverridden);
-                const matches = matchesSearch && matchesPresetFilter;
+                const matchesBank = bankFilter === 'all'
+                    || this.getAvailableBankNumbers(item.dataset.type, Number(item.dataset.midi))
+                        .includes(Number(bankFilter));
+                const matches = matchesSearch && matchesPresetFilter && matchesBank;
                 item.hidden = !matches;
                 if (matches) {
                     familyHasMatch = true;
@@ -1253,6 +1292,7 @@ class GusPatchApp {
         this.$('instrumentList').querySelectorAll('.inst').forEach(item => {
             this.updatePresetOverrideMarker(item.dataset.type, item.dataset.midi, item);
         });
+        this.refreshInstrumentListBankFilter();
         this.filterInstrumentList();
     }
 
@@ -1339,6 +1379,10 @@ class GusPatchApp {
             this.persistInstrumentSearch();
             this.filterInstrumentList();
         });
+        this.$('instrumentListBankFilter').addEventListener('change', event => {
+            this.instrumentListBankFilter = event.target.value;
+            this.filterInstrumentList();
+        });
         this.$('btnClearInstrumentSearch').onclick = () => {
             const searchInput = this.$('instrumentSearch');
             searchInput.value = '';
@@ -1368,7 +1412,21 @@ class GusPatchApp {
                 this.$('instrumentBankDialog').close();
             }
         });
-        this.$('btnCreateInstrumentBank').onclick = () => this.createEmptyInstrumentBank();
+        this.$('btnCreateInstrumentBank').onclick = () => this.openCreateInstrumentBankDialog();
+        this.$('btnCloseCreateInstrumentBank').onclick = () => this.$('createInstrumentBankDialog').close();
+        this.$('btnCancelCreateInstrumentBank').onclick = () => this.$('createInstrumentBankDialog').close();
+        this.$('createInstrumentBankDialog').addEventListener('click', event => {
+            if (event.target === this.$('createInstrumentBankDialog')) {
+                this.$('createInstrumentBankDialog').close();
+            }
+        });
+        this.$('btnConfirmCreateInstrumentBank').onclick = () => this.confirmCreateInstrumentBank();
+        this.$('createInstrumentBankName').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this.confirmCreateInstrumentBank();
+            }
+        });
         this.$('btnAddInstrumentToBank').onclick = () => this.addCurrentInstrumentToBank();
         this.$('btnRemoveInstrumentFromBank').onclick = () => this.removeCurrentInstrumentFromBank();
         this.$('manageInstrumentBankSelect').addEventListener('change', event => {
@@ -2041,6 +2099,8 @@ class GusPatchApp {
         }
 
         refreshInstrumentBankControls() {
+            const bankFilterChanged = this.refreshInstrumentListBankFilter();
+            if (bankFilterChanged) this.filterInstrumentList();
             const controls = this.$('instrumentBankControls');
             if (!controls) return;
             if (this.currentType == null || this.currentMidi == null) {
@@ -2085,9 +2145,7 @@ class GusPatchApp {
         }
 
         refreshBankManagementControls() {
-            const bankNumbers = this.currentType == null || this.currentMidi == null
-                ? this.getProjectBankNumbers()
-                : this.getAvailableBankNumbers(this.currentType, this.currentMidi);
+            const bankNumbers = this.getProjectBankNumbers();
             if (!bankNumbers.includes(this.managedBankNumber)) {
                 this.managedBankNumber = bankNumbers.includes(this.currentBank) ? this.currentBank : 0;
             }
@@ -2107,21 +2165,51 @@ class GusPatchApp {
                 || this.getBankInstrumentCount(this.managedBankNumber) > 0;
         }
 
-        async createEmptyInstrumentBank() {
+        openCreateInstrumentBankDialog() {
+            this.$('createInstrumentBankName').value = '';
+            this.$('createInstrumentBankError').textContent = '';
+            this.showDialogCentered(this.$('createInstrumentBankDialog'));
+            this.$('createInstrumentBankName').focus();
+        }
+
+        async confirmCreateInstrumentBank() {
+            const button = this.$('btnConfirmCreateInstrumentBank');
+            button.disabled = true;
+            try {
+                await this.createEmptyInstrumentBank(this.$('createInstrumentBankName').value);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async createEmptyInstrumentBank(name) {
+            const bankName = String(name || '').trim();
+            if (!bankName) {
+                this.$('createInstrumentBankError').textContent = 'Enter a bank name.';
+                this.$('createInstrumentBankName').focus();
+                return false;
+            }
+
             const bankNumber = this.getNextProjectBankNumber();
+            const previousManagedBankNumber = this.managedBankNumber;
             this.generatorState.bankMetadata[String(bankNumber)] = {
-                name: `Bank ${bankNumber}`,
+                name: bankName,
                 description: '',
             };
             this.managedBankNumber = bankNumber;
             try {
                 await this.persistGeneratorState();
                 this.refreshInstrumentBankControls();
-                this.setPresetEditorStatus(`Created empty bank ${bankNumber}.`);
+                this.$('createInstrumentBankDialog').close();
+                this.setPresetEditorStatus(`Created empty bank "${bankName}" (${bankNumber}).`);
+                return true;
             } catch (error) {
                 delete this.generatorState.bankMetadata[String(bankNumber)];
-                this.setPresetEditorStatus(`Could not create bank: ${error.message}`, true);
+                this.managedBankNumber = previousManagedBankNumber;
+                this.refreshInstrumentBankControls();
+                this.$('createInstrumentBankError').textContent = `Could not create bank: ${error.message}`;
                 this.log(`Could not create bank: ${error.message}`, 'err');
+                return false;
             }
         }
 
