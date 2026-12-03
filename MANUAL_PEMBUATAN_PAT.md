@@ -95,6 +95,16 @@ default, dan referensi proyek dapat diubah melalui dialog edit. Tombol
 `Reset to Factory Preset` menghapus override instrumen dan mengambil preset
 dari set yang sedang menjadi referensi proyek.
 
+General MIDI menjadi dasar bagi penyusunan set genre tersebut karena
+identitas nomor program dan nomor nada sudah menentukan instrumen yang
+dipesankan oleh data MIDI. Set genre baru tidak perlu membentuk ulang seluruh
+pemetaan; struktur GM dapat dipertahankan, sementara preset karakter suara
+pada instrumen yang khas genre dapat ditulis ulang. Contohnya, genre Dangdut
+mempertahankan pemetaan umum melodi dan drum, tetapi menyesuaikan kendang,
+ketipung, gong, atau perkusi lain agar sesuai karakter ritmis dan timbral
+genre itu. Instrumen yang tidak perlu dimodifikasi dapat meneruskan preset
+GM sebagai nilai fallback.
+
 Instrument Creator dapat membuat proyek dari proyek yang tersimpan di
 Instrument Generator, baik melalui dialog proyek baru maupun tombol `Create
 Demo`. Pemilihan sumber memakai `presetSetId` dan override preset proyek
@@ -149,7 +159,7 @@ harus unik dan mencakup program General MIDI `0–127`; nomor program ditentukan
 dari nilai `program`, bukan posisi entri di array.
 
 Setiap entri preset drum memiliki bentuk
-`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 63 entri
+`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 64 entri
 dengan nomor nada MIDI `25–84` yang tidak berurutan; tidak seluruh nomor pada
 rentang tersebut tersedia. Nilai `note` wajib unik dan berada pada rentang
 MIDI `0–127`.
@@ -1699,6 +1709,11 @@ Manfaat praktisnya meliputi:
   data teks yang dapat ditinjau dan dikelola dengan kontrol versi. Perubahan
   parameter dapat diuji dan direproduksi, sedangkan keluaran PAT dapat
   diperbarui per instrumen.
+- **Menjadi dasar pembuatan bank instrumen genre lain:** General MIDI
+  menyediakan kerangka identitas instrumen yang baku melalui 128 nomor
+  program melodi dan pemetaan nada drum yang dapat digunakan sebagai acuan
+  awal. Kerangka tersebut dapat dipakai untuk membangun preset genre lain
+  tanpa mengubah struktur MIDI yang sudah dikenali player dan sequencer.
 - **Mendukung pembelajaran teknis:** kode dan preset dapat digunakan untuk
   mempelajari sintesis suara, pemrosesan sinyal digital, pemetaan nada,
   envelope, filter, loop, serta pembentukan berkas audio biner.
@@ -1715,6 +1730,46 @@ Manfaat praktisnya meliputi:
 - **Pembuatan pustaka suara khusus:** menghasilkan patch per instrumen untuk
   kebutuhan karakter suara tertentu, misalnya prototipe soundbank atau
   penggantian satu instrumen tanpa membangun ulang aset instrumen lain.
+- **Pembuatan preset genre dari dasar General MIDI:** General MIDI
+  (*General MIDI*, GM) berfungsi sebagai fondasi struktural dan referensi
+  identitas instrumen. Nomor program, nama GM, dan pemetaan drum tetap dapat
+  dipakai sebagai kerangka, tetapi karakter bunyi pada preset dapat disesuaikan
+  untuk membentuk genre tertentu.
+
+  Pembuatan genre tidak selalu memerlukan perubahan pada seluruh 128
+  instrumen melodi maupun 64 nada drum yang tersedia. Sebagian besar perbedaan
+  dapat dicapai dengan mengubah instrumen yang menjadi ciri khas genre
+  tersebut. Misalnya, jenis kendang, perkusi logam, gong, suling, rebana,
+  gitar akustik, atau drum kit dapat menerima karakter baru melalui preset
+  `tones`, `membrane`, `metallic`, `noise`, `noiseBursts`, `impacts`, filter,
+  envelope, dan gain. Instrumen yang tidak mengalami perubahan dapat memakai
+  preset GM sebagai *fallback*.
+
+  Sebagai contoh, bank Dangdut dapat mempertahankan pemetaan General MIDI
+  untuk piano, gitar, brass, dan instrumen pengiring, tetapi mengubah
+  instrumen ritmis yang khas agar lebih menyerupai kendang, ketipung, dan
+  perkusi daerah. Pada genre lain, ciri khas dapat berupa drum kit yang lebih
+  keras, gitar yang lebih disaturasi, atau instrumen melodi yang bernada
+  menyerupai alat tradisional.
+
+  Metode penyusunan genre yang disarankan adalah:
+
+  1. Mulai dari bank GM sebagai struktur lengkap dan acuan pemetaan.
+  2. Identifikasi instrumen yang paling sering didengar dan paling khas pada
+     genre target.
+  3. Ubah karakter preset instrumen tersebut pada satu atau beberapa lapisan
+     sintesis, bukan langsung mengubah seluruh bank.
+  4. Sesuaikan gain relatif dan frekuensi filter agar instrumen khas tidak
+     terlalu menonjol atau tertutup instrumen lain.
+  5. Uji susunan MIDI yang mewakili genre tersebut, lalu bandingkan dengan
+     referensi asli.
+  6. Gunakan preset GM sebagai cadangan untuk instrumen yang belum dibuat
+     khusus, sehingga pemetaan MIDI tetap utuh dan kompatibel.
+
+  Pendekatan ini mempertahankan kompatibilitas General MIDI sekaligus
+  memperluas identitas sonik. Nama atau nomor MIDI tetap menjadi identitas
+  pemutar, sedangkan parameter preset menentukan warna, pitch, decay, attack,
+  texture, dan gain yang mendeskripsikan ciri genre.
 - **Plugin parametrik pada DAW menggunakan PAT, SF2, dan SF3:** preset dapat
   dirancang di proyek ini dan digunakan sebagai dasar pembentukan paket suara
   untuk modul atau plugin sampler yang dijalankan dalam *Digital Audio
