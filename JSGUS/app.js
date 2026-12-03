@@ -2783,7 +2783,8 @@ class GusPatchApp {
             } else if (typeof value === 'number') {
                 input = this.createPresetNumberInput(
                     () => parentObj[key],
-                    (n) => { parentObj[key] = n; }
+                    (n) => { parentObj[key] = n; },
+                    path
                 );
             } else if (typeof value === 'string') {
                 input = document.createElement('input');
@@ -2953,7 +2954,7 @@ class GusPatchApp {
             return Number.isFinite(n) ? n : NaN;
         }
 
-        createPresetNumberInput(get, set) {
+        createPresetNumberInput(get, set, path = []) {
             const input = document.createElement('input');
             input.type = 'number';
             input.setAttribute('inputmode', 'decimal');
@@ -2961,6 +2962,22 @@ class GusPatchApp {
             const initial = get();
             input.value = String(initial);
             input.step = String(this.computePresetStep(initial));
+
+            const keyPath = path.join('.');
+            const guitarAmpBounds = {
+                'guitarAmp.drive': [0.1, 10, 0.05],
+                'guitarAmp.bias': [-1, 1, 0.01],
+                'guitarAmp.mix': [0, 1, 0.01],
+                'guitarAmp.clip': [0, 1, 0.01],
+                'guitarAmp.preampCutoff': [0, 2000, 10],
+                'guitarAmp.cabinetCutoff': [100, 20000, 100]
+            };
+            const bounds = guitarAmpBounds[keyPath];
+            if (bounds) {
+                input.min = String(bounds[0]);
+                input.max = String(bounds[1]);
+                input.step = String(bounds[2]);
+            }
 
             const syncStep = value => {
                 input.step = String(this.computePresetStep(value));

@@ -523,18 +523,20 @@ dapat saling menambah.
 
 | Parameter | Cara kerja |
 | --- | --- |
+| `enabled` | Boolean untuk mengaktifkan atau menonaktifkan seluruh stage `guitarAmp`. Jika `false`, tahap preamp, distorsi, dan filter kabinet dilewati; nilai bawaan adalah aktif ketika objek `guitarAmp` ada. |
 | `preampCutoff` | Frekuensi cutoff high-pass dalam hertz sebelum distorsi. Nilai positif mengurangi frekuensi rendah; `0` atau tidak diisi menonaktifkannya. |
-| `drive` | Pengali sinyal sebelum distorsi; nilai lebih besar menghasilkan saturasi dan harmonik lebih kuat. Default `1`, minimum efektif `0.1`. Ini bukan kontrol volume akhir. |
-| `bias` | Menggeser sinyal sebelum saturasi. Pergeseran dasar dikoreksi setelahnya; nilai selain nol membuat bentuk distorsi lebih asimetris. Default `0`. |
+| `drive` | Pengali sinyal sebelum distorsi; nilai lebih besar menghasilkan saturasi dan harmonik lebih kuat. Default `1`, rentang editor `0,1`–`10`, dan minimum efektif renderer `0,1`. Ini bukan kontrol volume akhir. |
+| `bias` | Menggeser sinyal sebelum saturasi. Pergeseran dasar dikoreksi setelahnya; nilai selain nol membuat bentuk distorsi lebih asimetris. Default `0`, rentang editor `-1`–`1`. |
 | `clip` | Campuran soft-clipping dan hard-clipping, dibatasi `0`–`1`: `0` hanya soft-clipping, `1` hanya hard-clipping. |
 | `mix` | Campuran sinyal asli dan hasil distorsi, dibatasi `0`–`1`: `0` asli, `1` seluruhnya hasil efek. Default `1`. |
-| `cabinetCutoff` | Frekuensi cutoff low-pass dalam hertz setelah distorsi. Nilai positif meredam frekuensi tinggi; `0` atau tidak diisi menonaktifkannya. |
+| `cabinetCutoff` | Frekuensi cutoff low-pass dalam hertz setelah distorsi. Nilai positif meredam frekuensi tinggi; `0` atau tidak diisi menonaktifkannya. Rentang editor `100`–`20000` Hz. |
 
 Contoh:
 
 ```json
 {
   "guitarAmp": {
+   "enabled": true,
    "preampCutoff": 80,
    "drive": 1.8,
    "bias": 0,
@@ -560,6 +562,53 @@ Preset melodi bawaan pada katalog GM dan Dangdut yang memakai `guitarAmp`:
 | `27` | Electric Clean Guitar |
 | `29` | Overdriven Gtr |
 | `30` | Distortion Gtr |
+
+Ketiga preset memiliki stage `guitarAmp` yang dapat dikendalikan penuh dari
+objek preset. Electric Clean memakai distorsi ringan dengan `mix: 0,15`,
+Overdriven memakai gain rendah dan campuran dry/wet yang tipis, sedangkan
+Distortion memakai `drive: 3`, `mix: 0,85`, dan campuran hard-clipping kecil.
+Contoh konfigurasi preset GM saat ini:
+
+```json
+// Electric Clean Guitar, program 27
+"guitarAmp": {
+  "enabled": true,
+  "drive": 1,
+  "bias": 0,
+  "mix": 0.15,
+  "clip": 0,
+  "preampCutoff": 75,
+  "cabinetCutoff": 15000
+}
+
+// Overdriven Guitar, program 29
+"guitarAmp": {
+  "enabled": true,
+  "drive": 1.05,
+  "bias": 0,
+  "mix": 0.12,
+  "clip": 0,
+  "preampCutoff": 35,
+  "cabinetCutoff": 6200
+}
+
+// Distortion Guitar, program 30
+"guitarAmp": {
+  "enabled": true,
+  "drive": 3,
+  "bias": 0,
+  "mix": 0.85,
+  "clip": 0.15,
+  "preampCutoff": 100,
+  "cabinetCutoff": 7500
+}
+```
+
+Pada form preset, parameter `guitarAmp` ditampilkan sebagai objek numerik
+dan Boolean. `enabled: false` dapat digunakan untuk membandingkan sumber
+gitar asli dengan versi yang melewati amplifier, sedangkan `mix: 0` dapat
+digunakan untuk mengubah stage menjadi bypass tanpa menghapus konfigurasi
+lainnya.
 
 Katalog kedua mode tersebut memakai daftar instrumen yang sama untuk efek ini.
 Beberapa berkas profil pada `JSGUS/distortion/` juga menyertakan konfigurasi

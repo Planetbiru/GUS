@@ -835,6 +835,7 @@ class GUSPatchGenerator {
      * @returns {void}
      */
     static guitarAmp(buf, config, SR) {
+        if (config.enabled === false) return;
         const preampCutoff = config.preampCutoff || 0;
         if (preampCutoff > 0) this.highpass(buf, preampCutoff, SR);
 

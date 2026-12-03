@@ -2685,9 +2685,11 @@
               "decay": 0.006
             },
             "guitarAmp": {
+              "enabled": true,
               "drive": 1,
               "bias": 0,
               "mix": 0.15,
+              "clip": 0,
               "preampCutoff": 75,
               "cabinetCutoff": 15000
             },
@@ -2897,6 +2899,7 @@
             ],
             "noise": 0.002,
             "guitarAmp": {
+              "enabled": true,
               "drive": 1.05,
               "bias": 0,
               "mix": 0.12,
@@ -3080,6 +3083,7 @@
             ],
             "noise": 0.004,
             "guitarAmp": {
+              "enabled": true,
               "drive": 3,
               "bias": 0,
               "mix": 0.85,
