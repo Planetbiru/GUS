@@ -1606,11 +1606,13 @@ class GusPatchApp {
 
             async initializeProjects() {
                 if (!window.indexedDB) throw new Error('IndexedDB is not available in this browser.');
+                let createdProjectsStore = false;
                 this.projectDb = await new Promise((resolve, reject) => {
                     const request = indexedDB.open('gus-patch-generator-projects', 1);
                     request.onupgradeneeded = () => {
                         if (!request.result.objectStoreNames.contains('projects')) {
                             request.result.createObjectStore('projects', {keyPath: 'id'});
+                            createdProjectsStore = true;
                         }
                     };
                     request.onsuccess = () => resolve(request.result);
@@ -1618,7 +1620,7 @@ class GusPatchApp {
                 });
 
                 this.projects = await this.readProjects();
-                if (this.projects.length === 0) {
+                if (this.projects.length === 0 && createdProjectsStore) {
                     const project = {
                         id: this.createProjectId(),
                         name: 'Project 1',
@@ -1642,6 +1644,13 @@ class GusPatchApp {
                     presetSetId: this.normalizePresetSetId(project.presetSetId),
                     state: this.normalizeProjectState(project.state),
                 }));
+                if (this.projects.length === 0) {
+                    this.currentProjectId = null;
+                    this.setActivePresetSet(this.defaultPresetId);
+                    this.generatorState = this.normalizeProjectState(null);
+                    this.renderProjectControls();
+                    return;
+                }
                 const activeProject = this.projects.find(project => project.active) || this.projects[0];
                 this.projects.forEach(project => { project.active = project.id === activeProject.id; });
                 this.currentProjectId = activeProject.id;
@@ -1705,7 +1714,7 @@ class GusPatchApp {
 
             renderProjectControls() {
                 const select = this.$('projectSelect');
-                select.replaceChildren(...this.projects.map(project => {
+                const options = this.projects.map(project => {
                     const option = document.createElement('option');
                     option.value = project.id;
                     const presetSet = this.findPresetSet(project.presetSetId);
@@ -1714,9 +1723,19 @@ class GusPatchApp {
                         : project.name;
                     option.selected = project.id === this.currentProjectId;
                     return option;
-                }));
-                this.$('btnDeleteProject').disabled = this.projects.length <= 1;
+                });
+                if (!options.length) {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No project selected';
+                    option.selected = true;
+                    options.push(option);
+                }
+                select.replaceChildren(...options);
+                select.disabled = this.projects.length === 0;
+                this.$('btnDeleteProject').disabled = !this.currentProjectId;
                 this.$('btnEditProject').disabled = !this.currentProjectId;
+                this.$('btnResetGeneratorState').disabled = !this.currentProjectId;
             }
 
             openEditProjectDialog() {
@@ -1905,7 +1924,7 @@ class GusPatchApp {
 
             requestDeleteCurrentProject() {
                 const project = this.projects.find(entry => entry.id === this.currentProjectId);
-                if (!project || this.projects.length <= 1) return;
+                if (!project) return;
                 this.pendingResetChallenge = null;
                 const first = Math.floor(Math.random() * 10) + 1;
                 const second = Math.floor(Math.random() * 10) + 1;
@@ -1922,6 +1941,7 @@ class GusPatchApp {
             }
 
             requestResetGeneratorState() {
+                if (!this.currentProjectId) return;
                 const first = Math.floor(Math.random() * 40) + 10;
                 const second = Math.floor(Math.random() * 40) + 10;
                 this.pendingProjectDeletion = null;
@@ -1967,24 +1987,34 @@ class GusPatchApp {
                 const wasActive = deletedId === this.currentProjectId;
                 try {
                     const remaining = this.projects.filter(project => project.id !== deletedId);
-                    if (wasActive) remaining[0].active = true;
+                    if (wasActive && remaining.length) remaining[0].active = true;
                     await this.writeProjects(remaining, deletedId);
                     this.projects = remaining;
                     this.pendingProjectDeletion = null;
                     this.$('deleteProjectDialog').close();
                     if (wasActive) {
                         this.audio.stop();
-                        this.currentProjectId = remaining[0].id;
-                        this.generatorState = this.normalizeProjectState(remaining[0].state);
-                        this.setActivePresetSet(remaining[0].presetSetId);
-                        this.updatePresetOverrideMarkers();
-                        this.currentType = null;
-                        this.currentMidi = null;
-                        const selected = this.generatorState.selected;
-                        const type = selected && selected.type === 'drum' ? 'drum' : 'melodic';
-                        const midi = type === 'drum' && this.lib.findDrum(Number(selected && selected.midi))
-                            ? Number(selected.midi) : 0;
-                        this.selectInstrument(type, midi, selected && selected.bank);
+                        if (remaining.length) {
+                            this.currentProjectId = remaining[0].id;
+                            this.generatorState = this.normalizeProjectState(remaining[0].state);
+                            this.setActivePresetSet(remaining[0].presetSetId);
+                            this.updatePresetOverrideMarkers();
+                            this.currentType = null;
+                            this.currentMidi = null;
+                            const selected = this.generatorState.selected;
+                            const type = selected && selected.type === 'drum' ? 'drum' : 'melodic';
+                            const midi = type === 'drum' && this.lib.findDrum(Number(selected && selected.midi))
+                                ? Number(selected.midi) : 0;
+                            this.selectInstrument(type, midi, selected && selected.bank);
+                        } else {
+                            this.currentProjectId = null;
+                            this.generatorState = this.normalizeProjectState(null);
+                            this.setActivePresetSet(this.defaultPresetId);
+                            this.currentType = null;
+                            this.currentMidi = null;
+                            this.selectInstrument('melodic', 0);
+                            this.updatePresetOverrideMarkers();
+                        }
                         await this.reloadAllLoadedMidiPatches();
                     }
                     this.renderProjectControls();
@@ -2103,7 +2133,7 @@ class GusPatchApp {
             if (bankFilterChanged) this.filterInstrumentList();
             const controls = this.$('instrumentBankControls');
             if (!controls) return;
-            if (this.currentType == null || this.currentMidi == null) {
+            if (!this.currentProjectId || this.currentType == null || this.currentMidi == null) {
                 controls.hidden = true;
                 return;
             }
