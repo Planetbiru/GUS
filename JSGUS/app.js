@@ -2006,7 +2006,11 @@ class GusPatchApp {
             }
             const override = this.generatorState.presets[bankKey];
             if (override) return override;
-            const instrument = this.getFactoryInstrument(type, midi, bankNumber);
+            let instrument = this.getFactoryInstrument(type, midi, bankNumber);
+            if (!instrument && type === 'melodic' && bankNumber !== 0
+                && !this.isBankInstrumentRemoved(type, midi, 0)) {
+                instrument = this.getFactoryInstrument(type, midi, 0);
+            }
             if (!instrument) throw new Error(`Unknown ${type} instrument ${midi} in bank ${bankNumber}.`);
             return instrument.preset;
         }
@@ -2063,7 +2067,9 @@ class GusPatchApp {
         }
 
         refreshBankManagementControls() {
-            const bankNumbers = this.getProjectBankNumbers();
+            const bankNumbers = this.currentType == null || this.currentMidi == null
+                ? this.getProjectBankNumbers()
+                : this.getAvailableBankNumbers(this.currentType, this.currentMidi);
             if (!bankNumbers.includes(this.managedBankNumber)) {
                 this.managedBankNumber = bankNumbers.includes(this.currentBank) ? this.currentBank : 0;
             }

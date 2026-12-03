@@ -11220,7 +11220,7 @@
       "description": "Variation 1 of the General MIDI sound set, with some instruments replaced by alternate versions.",
       "instruments": [
         {
-          "program": 27,
+          "program": 30,
           "family": "Guitar",
           "name": "Blues Grit",
           "shortName": "Blues Grit",
@@ -11264,11 +11264,11 @@
     },
     {
       "bank": 2,
-      "name": "Variation 12",
+      "name": "Variation 2",
       "description": "Variation 2 of the General MIDI sound set, with some instruments replaced by alternate versions.",
       "instruments": [
         {
-          "program": 31,
+          "program": 30,
           "family": "Guitar",
           "name": "Fuzz Distortion",
           "shortName": "Fuzz Dist",
@@ -11320,7 +11320,7 @@
       "description": "Variation 3 of the General MIDI sound set, with some instruments replaced by alternate versions.",
       "instruments": [
         {
-          "program": 28,
+          "program": 30,
           "family": "Guitar",
           "name": "Hard Distortion",
           "shortName": "Hard Dist",
@@ -11372,7 +11372,7 @@
       "description": "Variation 4 of the General MIDI sound set, with some instruments replaced by alternate versions.",
       "instruments": [
         {
-          "program": 26,
+          "program": 30,
           "family": "Guitar",
           "name": "Tube Drive",
           "shortName": "Tube Drive",

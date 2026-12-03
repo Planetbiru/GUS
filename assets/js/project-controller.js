@@ -747,10 +747,12 @@ class ProjectController {
     try {
       if (creationMode === "generated") {
         dialog.hidden = true;
+        const gmSource = await ProjectController.loadGeneratorSource(GENERATOR_GM_SOURCE_ID);
         await createMidiDemoProject(
           [confirmButton, $("btnCancelNewProject"), $("btnDemo2")].filter(Boolean),
           name,
-          metadata
+          metadata,
+          gmSource
         );
       } else if (creationMode === "factory-preset" || creationMode === "generator-project") {
         const sourceSelectId = creationMode === "factory-preset"
@@ -1193,10 +1195,20 @@ class ProjectController {
     // === FITUR FILTER BANK ===
     const bankFilterSelect = $("libraryBankFilter");
     if (bankFilterSelect) {
-      const availableBanks = [...new Set(displayPatches.map(p => p.targetBank ?? 0))].sort((a, b) => a - b);
+      const project = projectId
+        ? state.projects.find(p => p.id === projectId)
+        : null;
+      const availableBankSet = new Set(project?.bankNumbers || []);
+      for (const bankNumber of Object.keys(project?.bankMetadata || {})) {
+        const number = Number(bankNumber);
+        if (Number.isInteger(number) && number >= 0) availableBankSet.add(number);
+      }
+      displayPatches.forEach(p => availableBankSet.add(p.targetBank ?? 0));
+      const availableBanks = [...availableBankSet].sort((a, b) => a - b);
       let optionsHtml = `<option value="all">${t("all_banks")}</option>`;
       availableBanks.forEach(b => {
-        optionsHtml += `<option value="${b}">Bank ${b}</option>`;
+        const metadataName = project?.bankMetadata?.[String(b)]?.name;
+        optionsHtml += `<option value="${b}">${escapeHtml(metadataName || `Bank ${b}`)}</option>`;
       });
       bankFilterSelect.innerHTML = optionsHtml;
       
