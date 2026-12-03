@@ -308,6 +308,32 @@
         </div>
     </dialog>
 
+    <dialog id="createInstrumentBankDialog" aria-labelledby="createInstrumentBankDialogTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="createInstrumentBankDialogTitle">Create Empty Bank</h2>
+                <button id="btnCloseCreateInstrumentBank" class="dialog-close" type="button" aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body">
+                <div class="field">
+                    <label for="createInstrumentBankName">Bank name</label>
+                    <input id="createInstrumentBankName" type="text" maxlength="60" autocomplete="off">
+                </div>
+                <div id="createInstrumentBankError" class="preset-json-status" role="alert" aria-live="polite"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnCancelCreateInstrumentBank" type="button">Cancel</button>
+                    <button id="btnConfirmCreateInstrumentBank" class="primary" type="button">Create Bank</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
     <dialog id="removePresetArrayItemDialog" aria-labelledby="removePresetArrayItemTitle"
         aria-describedby="removePresetArrayItemMessage">
         <div class="dialog-content">
@@ -429,6 +455,12 @@
                         <button id="btnExportDrumPresets" type="button">Export Drum</button>
                     </div>
                 </details>
+            </div>
+            <div class="instrument-list-bank-filter">
+                <label for="instrumentListBankFilter">Bank</label>
+                <select id="instrumentListBankFilter" aria-label="Filter instruments by bank">
+                    <option value="all">All banks</option>
+                </select>
             </div>
             <div id="instrumentList"></div>
             <div class="instrument-search-wrap">
