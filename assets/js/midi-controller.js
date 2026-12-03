@@ -2670,6 +2670,7 @@ class MidiController {
     if(isDemoGenerating) return;
     isDemoGenerating = true;
     buttons.forEach(button=>button.disabled=true);
+    let bankNumbers=[];
     
     try{
       const tasks=[];
@@ -2679,7 +2680,7 @@ class MidiController {
         if(!melodicBankZero || !drumBankZero){
           throw new Error("The source instrument library is incomplete.");
         }
-        const bankNumbers=[...new Set([
+        bankNumbers=[...new Set([
           ...generatorSource.melodicBanks.map(bank=>bank.bank),
           ...generatorSource.drumBanks.map(bank=>bank.bank)
         ])].sort((a,b)=>a-b);
@@ -2715,18 +2716,16 @@ class MidiController {
             instruments:Array.from(drumInstruments.values())
           };
           const generator=new ProjectPatchGenerator({melodicPresets,drumPresets});
-          for(let program=0;program<128;program++){
-            const instrument=melodicInstruments.get(program);
-            if(!instrument)continue;
+          for(const instrument of melodicBank?.instruments || []){
             tasks.push({
-              instrument:{id:program,name:instrument.name},
+              instrument:{id:Number(instrument.program),name:instrument.name},
               isDrum:false,
               bank:0,
               targetBank,
               generator
             });
           }
-          for(const instrument of drumInstruments.values()){
+          for(const instrument of drumBank?.instruments || []){
             tasks.push({
               instrument:{id:Number(instrument.note),name:instrument.name},
               isDrum:true,
