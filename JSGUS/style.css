@@ -672,13 +672,25 @@ main {
     text-transform: uppercase;
 }
 
-.live-waveform canvas {
+.live-waveform-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    gap: 5px;
+    align-items: stretch;
+}
+
+.live-waveform canvas,
+.live-stereo-vu-meter {
     width: 100%;
     height: 160px;
     display: block;
     background: #0a0e14;
     border: 1px solid var(--border);
     border-radius: 6px;
+}
+
+.live-stereo-vu-meter {
+    width: 34px;
 }
 
 .midi-mode-switch {

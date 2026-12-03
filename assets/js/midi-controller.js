@@ -6,6 +6,17 @@ class MidiController {
   static midiWaveformMode = "amplitude";
   static midiWaveformTimeData = null;
   static midiWaveformFrequencyData = null;
+  static midiWaveformLeftTimeData = null;
+  static midiWaveformRightTimeData = null;
+  static midiWaveformLeftFrequencyData = null;
+  static midiWaveformRightFrequencyData = null;
+  static midiVuPeak = 0;
+  static midiVuLeftPeak = 0;
+  static midiVuRightPeak = 0;
+  static midiVuLeftAnalyser = null;
+  static midiVuRightAnalyser = null;
+  static midiVuSplitter = null;
+  static midiVuMerger = null;
   static patchPreviewSession = null;
   static patchPreviewRunId = 0;
   static patchPreviewActiveNote = null;
@@ -2205,22 +2216,47 @@ class MidiController {
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 4096;
         analyser.smoothingTimeConstant = 0.8;
+        const splitter = audioContext.createChannelSplitter(2);
+        const left = audioContext.createAnalyser();
+        const right = audioContext.createAnalyser();
+        const merger = audioContext.createChannelMerger(2);
+        for (const channelAnalyser of [left, right]) {
+          channelAnalyser.fftSize = 1024;
+          channelAnalyser.smoothingTimeConstant = 0.15;
+        }
         const destination = audioContext.destination;
         source.disconnect(destination);
         try {
-          source.connect(analyser);
+          source.connect(splitter);
+          splitter.connect(left, 0, 0);
+          splitter.connect(right, 1, 0);
+          left.connect(merger, 0, 0);
+          right.connect(merger, 0, 1);
+          merger.connect(analyser);
           analyser.connect(destination);
         } catch (error) {
-          source.disconnect(analyser);
+          source.disconnect();
           source.connect(destination);
           throw error;
         }
         MidiController.midiWaveformAnalyser = analyser;
         MidiController.midiWaveformSource = source;
         MidiController.midiWaveformDestination = destination;
+        MidiController.midiVuSplitter = splitter;
+        MidiController.midiVuMerger = merger;
+        MidiController.midiVuLeftAnalyser = left;
+        MidiController.midiVuRightAnalyser = right;
         MidiController.midiWaveformTimeData = new Float32Array(analyser.fftSize);
         MidiController.midiWaveformFrequencyData =
           new Uint8Array(analyser.frequencyBinCount);
+        MidiController.midiWaveformLeftTimeData =
+          new Float32Array(left.fftSize);
+        MidiController.midiWaveformRightTimeData =
+          new Float32Array(right.fftSize);
+        MidiController.midiWaveformLeftFrequencyData =
+          new Uint8Array(left.frequencyBinCount);
+        MidiController.midiWaveformRightFrequencyData =
+          new Uint8Array(right.frequencyBinCount);
       }
 
       if (MidiController.midiWaveformFrame !== null) {
@@ -2245,12 +2281,82 @@ class MidiController {
       requestAnimationFrame(MidiController.updateMidiPlaybackWaveform);
   }
 
+  static drawMidiVuMeter(analyser) {
+    const canvas = $("midiVuMeter");
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const calculateChannelLevel = channelAnalyser => {
+      if (!channelAnalyser) return 0;
+      const data = new Float32Array(channelAnalyser.fftSize);
+      channelAnalyser.getFloatTimeDomainData(data);
+      let peak = 0;
+      let sumSquares = 0;
+      for (const sample of data) {
+        const amplitude = Math.abs(sample);
+        peak = Math.max(peak, amplitude);
+        sumSquares += sample * sample;
+      }
+      const rms = Math.sqrt(sumSquares / Math.max(1, data.length));
+      return Math.max(0, Math.min(1, Math.max(rms * 1.8, peak * 0.82)));
+    };
+
+    const leftLevel = calculateChannelLevel(MidiController.midiVuLeftAnalyser);
+    const rightLevel = calculateChannelLevel(MidiController.midiVuRightAnalyser);
+    MidiController.midiVuLeftPeak =
+      Math.max(leftLevel, MidiController.midiVuLeftPeak * 0.985);
+    MidiController.midiVuRightPeak =
+      Math.max(rightLevel, MidiController.midiVuRightPeak * 0.985);
+
+    const width = canvas.width;
+    const height = canvas.height;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = "#080d18";
+    context.fillRect(0, 0, width, height);
+
+    const segmentGap = 2;
+    const segmentHeight = 7;
+    const segmentCount = Math.floor(
+      (height - segmentGap * 2) / (segmentHeight + segmentGap)
+    );
+
+    const drawChannel = (level, peak, x) => {
+      const filled = Math.round(level * segmentCount);
+      for (let i = 0; i < segmentCount; i++) {
+        const ratio = i / Math.max(1, segmentCount - 1);
+        let segmentColor = "#22c55e";
+        if (ratio > 0.82) segmentColor = "#ef4444";
+        else if (ratio > 0.68) segmentColor = "#eab308";
+        const y = height - (segmentGap + segmentHeight) *
+            (i + 1) + segmentGap;
+        context.fillStyle = i < filled
+            ? segmentColor
+            : "rgba(148, 163, 184, 0.18)";
+        context.fillRect(x, y, 10, segmentHeight);
+      }
+      const peakY = height - Math.max(0, Math.min(1, peak)) * height;
+      context.fillStyle = peak >= 0.82 ? "#ef4444" : "#f8fafc";
+      context.fillRect(x - 1, peakY, 12, 2);
+    };
+
+    drawChannel(leftLevel, MidiController.midiVuLeftPeak, 5);
+    drawChannel(rightLevel, MidiController.midiVuRightPeak, 19);
+
+    canvas.setAttribute(
+      "aria-valuetext",
+      `Left ${Math.round(leftLevel * 100)}%, Right ${Math.round(rightLevel * 100)}%`
+    );
+  }
+
   static drawMidiPlaybackWaveform() {
     const canvas = $("midiPlaybackWaveform");
     const context = canvas && canvas.getContext("2d");
     const analyser = MidiController.midiWaveformAnalyser;
     const readout = $("midiWaveformReadout");
     if (!canvas || !context || !analyser) return;
+
+    MidiController.drawMidiVuMeter(analyser);
 
     const width = canvas.width;
     const height = canvas.height;
@@ -2260,35 +2366,63 @@ class MidiController {
     context.lineWidth = 1.5;
 
     if (MidiController.midiWaveformMode === "frequency") {
-      const data = MidiController.midiWaveformFrequencyData;
-      analyser.getByteFrequencyData(data);
-      const barCount = 96;
+      const leftAnalyser = MidiController.midiVuLeftAnalyser;
+      const rightAnalyser = MidiController.midiVuRightAnalyser;
+      const leftData = MidiController.midiWaveformLeftFrequencyData;
+      const rightData = MidiController.midiWaveformRightFrequencyData;
+      if (leftAnalyser && rightAnalyser && leftData && rightData) {
+        leftAnalyser.getByteFrequencyData(leftData);
+        rightAnalyser.getByteFrequencyData(rightData);
+      }
+      const barCount = 48;
       const barWidth = width / barCount;
       const nyquist = analyser.context.sampleRate / 2;
       const minFrequency = 20;
       const maxFrequency = Math.min(20000, nyquist);
       let peak = 0;
       let peakFrequency = 0;
-      for (let bin = 1; bin < data.length; bin++) {
-        const frequency = bin * nyquist / data.length;
-        if (frequency >= minFrequency && data[bin] > peak) {
-          peak = data[bin];
-          peakFrequency = frequency;
+      const laneHeight = height / 2;
+
+      const channels = [
+        {label: "L", data: leftData, color: "#38bdf8", top: 0},
+        {label: "R", data: rightData, color: "#22c55e", top: laneHeight}
+      ];
+
+      for (const channel of channels) {
+        if (!channel.data) continue;
+        context.fillStyle = "rgba(148, 163, 184, 0.55)";
+        context.font = "10px sans-serif";
+        context.fillText(channel.label, 5, channel.top + 11);
+        context.beginPath();
+        context.moveTo(0, channel.top + laneHeight / 2);
+        context.lineTo(width, channel.top + laneHeight / 2);
+        context.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        context.stroke();
+
+        for (let bar = 0; bar < barCount; bar++) {
+          const lowFrequency = minFrequency *
+            Math.pow(maxFrequency / minFrequency, bar / barCount);
+          const highFrequency = minFrequency *
+            Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
+          const lowBin = Math.max(1, Math.floor(lowFrequency * channel.data.length / nyquist));
+          const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * channel.data.length / nyquist));
+          let level = 0;
+          for (let bin = lowBin; bin < Math.min(highBin, channel.data.length); bin++) {
+            level = Math.max(level, channel.data[bin]);
+            if (channel.data[bin] > peak) {
+              peak = channel.data[bin];
+              peakFrequency = bin * nyquist / channel.data.length;
+            }
+          }
+          const barHeight = level / 255 * laneHeight * 0.78;
+          context.fillStyle = channel.color;
+          context.fillRect(
+            bar * barWidth,
+            channel.top + laneHeight - barHeight,
+            Math.max(1, barWidth - 1),
+            barHeight
+          );
         }
-      }
-      for (let bar = 0; bar < barCount; bar++) {
-        const lowFrequency = minFrequency *
-          Math.pow(maxFrequency / minFrequency, bar / barCount);
-        const highFrequency = minFrequency *
-          Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
-        const lowBin = Math.max(1, Math.floor(lowFrequency * data.length / nyquist));
-        const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * data.length / nyquist));
-        let level = 0;
-        for (let bin = lowBin; bin < Math.min(highBin, data.length); bin++) {
-          level = Math.max(level, data[bin]);
-        }
-        const barHeight = level / 255 * height;
-        context.fillRect(bar * barWidth, height - barHeight, Math.max(1, barWidth - 1), barHeight);
       }
       if (readout) {
         readout.textContent = t("midi_waveform_frequency_readout", {
@@ -2298,64 +2432,85 @@ class MidiController {
       return;
     }
 
-    const data = MidiController.midiWaveformTimeData;
-    analyser.getFloatTimeDomainData(data);
-    let peak = 0;
-    let sumSquares = 0;
-    for (const sample of data) {
-      peak = Math.max(peak, Math.abs(sample));
-      sumSquares += sample * sample;
-    }
-    const centerY = height / 2;
+    const leftAnalyser = MidiController.midiVuLeftAnalyser;
+    const rightAnalyser = MidiController.midiVuRightAnalyser;
+    const leftData = MidiController.midiWaveformLeftTimeData;
+    const rightData = MidiController.midiWaveformRightTimeData;
+    if (leftAnalyser && leftData) leftAnalyser.getFloatTimeDomainData(leftData);
+    if (rightAnalyser && rightData) rightAnalyser.getFloatTimeDomainData(rightData);
 
-    // garis tengah
-    context.beginPath();
-    context.moveTo(0, centerY);
-    context.lineTo(width, centerY);
-    context.strokeStyle = "rgba(148, 163, 184, 0.3)";
-    context.stroke();
-
-    // --- min/max per kolom piksel (anti-aliasing sub-piksel) ---
+    const laneHeight = height / 2;
     const columns = Math.max(1, Math.floor(width));
-    const samplesPerColumn = data.length / columns;
-    const topY = new Float32Array(columns);
-    const botY = new Float32Array(columns);
+    const channels = [
+      {label: "L", data: leftData, color: "#38bdf8", top: 0},
+      {label: "R", data: rightData, color: "#22c55e", top: laneHeight}
+    ];
 
-    for (let col = 0; col < columns; col++) {
-      const start = Math.floor(col * samplesPerColumn);
-      const end = Math.min(
-        data.length,
-        Math.max(start + 1, Math.floor((col + 1) * samplesPerColumn))
-      );
-      let min = 1, max = -1;
-      for (let i = start; i < end; i++) {
-        const v = data[i];
-        if (v < min) min = v;
-        if (v > max) max = v;
-      }
-      if (max < min) { min = 0; max = 0; }        // jaga-jaga bila column kosong
-      topY[col] = centerY - max * centerY;
-      botY[col] = centerY - min * centerY;
-    }
-
-    // area terisi
+    context.strokeStyle = "rgba(148, 163, 184, 0.3)";
+    context.lineWidth = 1;
     context.beginPath();
-    context.moveTo(0, topY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
-    for (let col = columns - 1; col >= 0; col--) context.lineTo(col, botY[col]);
-    context.closePath();
-    context.fillStyle = "rgba(56, 189, 248, 0.35)";
-    context.fill();
-
-    // outline atas & bawah
-    context.beginPath();
-    context.moveTo(0, topY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
-    context.moveTo(0, botY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, botY[col]);
-    context.strokeStyle = "#38bdf8";
-    context.lineWidth = 1.5;
+    context.moveTo(0, laneHeight);
+    context.lineTo(width, laneHeight);
     context.stroke();
+
+    for (const channel of channels) {
+      if (!channel.data) continue;
+      const centerY = channel.top + laneHeight / 2;
+      const amplitude = laneHeight * 0.38;
+      const samplesPerColumn = channel.data.length / columns;
+      const topY = new Float32Array(columns);
+      const botY = new Float32Array(columns);
+
+      context.fillStyle = "rgba(148, 163, 184, 0.55)";
+      context.font = "10px sans-serif";
+      context.fillText(channel.label, 5, channel.top + 11);
+
+      context.beginPath();
+      context.moveTo(0, centerY);
+      context.lineTo(width, centerY);
+      context.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      context.stroke();
+
+      for (let col = 0; col < columns; col++) {
+        const start = Math.floor(col * samplesPerColumn);
+        const end = Math.min(
+          channel.data.length,
+          Math.max(start + 1, Math.floor((col + 1) * samplesPerColumn))
+        );
+        let min = 1;
+        let max = -1;
+        for (let i = start; i < end; i++) {
+          const value = channel.data[i];
+          if (value < min) min = value;
+          if (value > max) max = value;
+        }
+        if (max < min) {
+          min = 0;
+          max = 0;
+        }
+        topY[col] = centerY - max * amplitude;
+        botY[col] = centerY - min * amplitude;
+      }
+
+      context.beginPath();
+      context.moveTo(0, topY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
+      for (let col = columns - 1; col >= 0; col--) context.lineTo(col, botY[col]);
+      context.closePath();
+      context.fillStyle = channel.label === "L"
+        ? "rgba(56, 189, 248, 0.35)"
+        : "rgba(34, 197, 94, 0.30)";
+      context.fill();
+
+      context.beginPath();
+      context.moveTo(0, topY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
+      context.moveTo(0, botY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, botY[col]);
+      context.strokeStyle = channel.color;
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
   }
 
   static stopMidiPlaybackWaveform(disconnect = false) {
@@ -2363,13 +2518,36 @@ class MidiController {
       cancelAnimationFrame(MidiController.midiWaveformFrame);
       MidiController.midiWaveformFrame = null;
     }
+    MidiController.midiVuPeak = 0;
+    MidiController.midiVuLeftPeak = 0;
+    MidiController.midiVuRightPeak = 0;
+    const vuCanvas = $("midiVuMeter");
+    if (vuCanvas) {
+      const vuContext = vuCanvas.getContext("2d");
+      if (vuContext) {
+          vuContext.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+          vuContext.fillStyle = "#080d18";
+          vuContext.fillRect(0, 0, vuCanvas.width, vuCanvas.height);
+      }
+      vuCanvas.setAttribute("aria-valuetext", "Left 0%, Right 0%");
+    }
     if (disconnect && MidiController.midiWaveformSource &&
         MidiController.midiWaveformAnalyser) {
       try {
-        MidiController.midiWaveformSource.disconnect(MidiController.midiWaveformAnalyser);
-        MidiController.midiWaveformAnalyser.disconnect(
-          MidiController.midiWaveformDestination
-        );
+        MidiController.midiWaveformSource.disconnect();
+        MidiController.midiWaveformAnalyser.disconnect();
+        if (MidiController.midiVuLeftAnalyser) {
+          MidiController.midiVuLeftAnalyser.disconnect();
+        }
+        if (MidiController.midiVuRightAnalyser) {
+          MidiController.midiVuRightAnalyser.disconnect();
+        }
+        if (MidiController.midiVuSplitter) {
+          MidiController.midiVuSplitter.disconnect();
+        }
+        if (MidiController.midiVuMerger) {
+          MidiController.midiVuMerger.disconnect();
+        }
         if (MidiController.midiWaveformSource.context.state !== "closed") {
           MidiController.midiWaveformSource.connect(
             MidiController.midiWaveformDestination
@@ -2383,6 +2561,14 @@ class MidiController {
         MidiController.midiWaveformDestination = null;
         MidiController.midiWaveformTimeData = null;
         MidiController.midiWaveformFrequencyData = null;
+        MidiController.midiWaveformLeftTimeData = null;
+        MidiController.midiWaveformRightTimeData = null;
+        MidiController.midiWaveformLeftFrequencyData = null;
+        MidiController.midiWaveformRightFrequencyData = null;
+        MidiController.midiVuSplitter = null;
+        MidiController.midiVuMerger = null;
+        MidiController.midiVuLeftAnalyser = null;
+        MidiController.midiVuRightAnalyser = null;
       }
     }
   }
