@@ -2703,22 +2703,30 @@ class MidiController {
               return instrument;
             })
           };
+          const drumInstruments=new Map(
+            drumBankZero.instruments.map(instrument=>[Number(instrument.note),instrument])
+          );
+          for(const instrument of drumBank?.instruments || []){
+            drumInstruments.set(Number(instrument.note),instrument);
+          }
           const drumPresets={
             ...drumBankZero,
             ...(drumBank || {}),
-            instruments:drumBank?.instruments || []
+            instruments:Array.from(drumInstruments.values())
           };
           const generator=new ProjectPatchGenerator({melodicPresets,drumPresets});
-          for(const instrument of melodicBank?.instruments || []){
+          for(let program=0;program<128;program++){
+            const instrument=melodicInstruments.get(program);
+            if(!instrument)continue;
             tasks.push({
-              instrument:{id:Number(instrument.program),name:instrument.name},
+              instrument:{id:program,name:instrument.name},
               isDrum:false,
               bank:0,
               targetBank,
               generator
             });
           }
-          for(const instrument of drumBank?.instruments || []){
+          for(const instrument of drumInstruments.values()){
             tasks.push({
               instrument:{id:Number(instrument.note),name:instrument.name},
               isDrum:true,
@@ -2764,7 +2772,17 @@ class MidiController {
           generatorSourceProjectId:generatorSource.project?.id || null,
           generatorSourceProjectName:generatorSource.project?.name || generatorSource.presetSetName,
           generatorPresetSetId:generatorSource.presetSetId,
-          generatorPresetSetName:generatorSource.presetSetName
+          generatorPresetSetName:generatorSource.presetSetName,
+          bankNumbers,
+          bankMetadata:Object.fromEntries(bankNumbers.map(bankNumber=>{
+            const melodicBank=generatorSource.melodicBanks.find(bank=>bank.bank===bankNumber);
+            const drumBank=generatorSource.drumBanks.find(bank=>bank.bank===bankNumber);
+            const bank=melodicBank || drumBank;
+            return [String(bankNumber),{
+              name:bank?.name || `Bank ${bankNumber}`,
+              description:bank?.description || ""
+            }];
+          }))
         } : {demoGenerated:true}),
         startDate:metadata.startDate || undefined,
         endDate:metadata.endDate || undefined,
