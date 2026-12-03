@@ -561,10 +561,12 @@ class GusPatchApp {
         this.log(`Patch cache ${this.patchCacheEnabled ? 'enabled' : 'disabled'}.`, 'info');
     }
 
-    getPatchCacheKey(projectId, type, program) {
+    getPatchCacheKey(projectId, type, program, bankNumber = 0) {
         if (typeof projectId !== 'string' || !projectId || !['drum', 'melodic'].includes(type)
-            || !Number.isInteger(program) || program < 0 || program > 127) return null;
-        return `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:${type}:${program}`;
+            || !Number.isInteger(program) || program < 0 || program > 127
+            || !Number.isInteger(bankNumber) || bankNumber < 0) return null;
+        const bankSuffix = bankNumber === 0 ? '' : `:bank:${bankNumber}`;
+        return `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:${type}:${program}${bankSuffix}`;
     }
 
     decodeLegacyPatchCacheValue(binary) {
@@ -644,33 +646,38 @@ class GusPatchApp {
         return patchData;
     }
 
-    async getCachedOrBuildMidiPatch(isDrum, program) {
+    async getCachedOrBuildMidiPatch(isDrum, program, requestedBank = 0) {
         const type = isDrum ? 'drum' : 'melodic';
-        const cacheKey = this.getPatchCacheKey(this.currentProjectId, type, program);
-        const generatedKey = cacheKey || `${type}:${program}`;
-        const buildFactoryBankPatch = () => this.buildMidiPatch(
+        const availableBanks = this.getAvailableBankNumbers(type, program);
+        const bankNumber = availableBanks.includes(requestedBank) ? requestedBank : 0;
+        const cacheKey = this.getPatchCacheKey(this.currentProjectId, type, program, bankNumber);
+        const generatedKey = cacheKey || (bankNumber === 0
+            ? `${type}:${program}`
+            : `${type}:${program}:${bankNumber}`);
+        const buildBankPatch = () => this.buildMidiPatch(
             isDrum,
             program,
-            this.getInstrumentPreset(type, program, 0)
+            this.getInstrumentPreset(type, program, bankNumber),
+            bankNumber
         );
         const generatedPatch = this.prebuiltMidiPatchBuffers.get(generatedKey);
         if (generatedPatch) return generatedPatch;
-        if (!this.patchCacheEnabled || !cacheKey) return buildFactoryBankPatch();
+        if (!this.patchCacheEnabled || !cacheKey) return buildBankPatch();
 
         let cachedPatch;
         try {
             cachedPatch = await this.readPatchCacheValue(cacheKey);
         } catch (error) {
             this.reportPatchCacheError('read', error);
-            return buildFactoryBankPatch();
+            return buildBankPatch();
         }
-        if (!this.patchCacheEnabled) return buildFactoryBankPatch();
+        if (!this.patchCacheEnabled) return buildBankPatch();
         if (cachedPatch) return cachedPatch;
 
         const legacyPatch = await this.migrateLegacyPatchCacheValue(cacheKey);
         if (legacyPatch) return legacyPatch;
 
-        const patchData = buildFactoryBankPatch();
+        const patchData = buildBankPatch();
         if (this.patchCacheEnabled) {
             try {
                 await this.writePatchCacheValue(cacheKey, patchData);
@@ -3458,7 +3465,7 @@ class GusPatchApp {
                     this.trackMidiInstrument(isDrum, program, bank);
                 }
                 await new Promise(resolve => setTimeout(resolve, 0));
-                return this.getCachedOrBuildMidiPatch(isDrum, program);
+                return this.getCachedOrBuildMidiPatch(isDrum, program, bank);
             },
         });
 
@@ -4597,8 +4604,26 @@ class GusPatchApp {
         return lines.join('\n');
     }
 
-    buildMidiPatch(isDrum, program, presetOverride = this.getInstrumentPreset(isDrum ? 'drum' : 'melodic', program)) {
-        const {name, zones} = this.buildMidiPatchData(isDrum, program, presetOverride);
+    buildMidiPatch(
+        isDrum,
+        program,
+        presetOverride = this.getInstrumentPreset(isDrum ? 'drum' : 'melodic', program),
+        bankNumber = null
+    ) {
+        const type = isDrum ? 'drum' : 'melodic';
+        const selectedBank = bankNumber == null
+            ? type === this.currentType && Number(program) === Number(this.currentMidi)
+                ? this.currentBank
+                : 0
+            : bankNumber;
+        const state = this.getInstrumentGeneratorState(type, program, selectedBank);
+        const {name, zones} = this.buildMidiPatchData(
+            isDrum,
+            program,
+            presetOverride,
+            null,
+            state
+        );
         return GusPatchEncoder.encode({
             name,
             samples: zones.map(({sample}) => sample),
