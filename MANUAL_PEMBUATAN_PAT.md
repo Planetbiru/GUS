@@ -209,7 +209,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `vibratoOnset` | Waktu dalam detik yang diperlukan vibrato one-shot untuk mencapai kedalaman penuh. |
 | `inharmonicity` | Koefisien peregangan frekuensi parsial agar harmonik tidak sepenuhnya harmonis. Diabaikan pada loop. |
 | `attackNoise` | Transient pink-noise pada awal one-shot, dengan `amp` dan `duration` dalam detik. |
-| `pluckTransient` | Transient noise band-pass one-shot: `freq` pusat filter dalam hertz, `q`, `amp`, `duration`, `decay`, dan `type` noise opsional. |
+| `pluckTransient` | Transient noise band-pass pada awal one-shot untuk meniru bunyi petikan. Properti opsionalnya: frekuensi pusat `freq` (Hz), lebar filter `q`, amplitudo linear `amp`, durasi dan konstanta waktu peluruhan (`duration` dan `decay`, dalam detik), serta warna noise `type` (`white`, `pink`, atau `brown`). Diabaikan pada loop. |
 | `pluckPosition` | Posisi petikan string sebagai fraksi `0,01–0,49`; mengubah amplitudo relatif harmonik. |
 | `pitchScoop` | Tekukan pitch pada awal one-shot, dengan `time` dalam detik dan `depth` berupa fraksi. |
 | `partialDecay` | Array waktu decay dalam detik untuk masing-masing harmonik. Diabaikan pada loop. |
@@ -382,6 +382,65 @@ diterapkan. Pastikan seluruh elemen berisi angka yang valid dan gunakan `gain`
 yang moderat. Boost yang terlalu besar dapat menonjolkan resonansi yang tidak
 diinginkan; karena `drive` diproses sesudah `formants`, boost besar juga dapat
 mendorong tahap saturasi lebih keras.
+
+#### Cara Kerja dan Pembuatan `pluckTransient`
+
+`pluckTransient` menambahkan bunyi pendek pada awal sampel one-shot untuk
+meniru sentuhan pick atau kuku pada senar. Komponen ini berupa noise yang
+difilter band-pass, bukan nada tambahan atau harmonik tetap. Renderer
+mencampurnya ke PCM bersama suara utama; setelah itu transient ikut diproses
+oleh tahap berikutnya seperti `brightness`, `guitarAmp`, `formants`,
+`graphicEqualizer`, dan `highpass`. Pada sampel loop, `pluckTransient`
+diabaikan agar bunyi petikan tidak berulang di setiap putaran.
+
+Contoh konfigurasi:
+
+```json
+{
+  "pluckTransient": {
+    "freq": 5200,
+    "q": 1,
+    "amp": 0.06,
+    "duration": 0.012,
+    "decay": 0.005,
+    "type": "pink"
+  }
+}
+```
+
+| Properti | Arti dan pengaruh |
+| --- | --- |
+| `freq` | Frekuensi pusat band-pass dalam hertz. Nilai lebih tinggi membuat transient lebih berdesis/cerah; nilai lebih rendah terdengar lebih tebal. Default renderer `2500`. |
+| `q` | Faktor kualitas filter. Nilai lebih tinggi mempersempit rentang noise di sekitar `freq`; nilai lebih rendah membuatnya lebih lebar. Default `1`; nilai efektif dibatasi minimum `0.1`. |
+| `amp` | Amplitudo linear yang ditambahkan ke suara utama, bukan desibel. Default `0.03`. Naikkan perlahan; nilai berlebihan bisa terdengar seperti klik atau desis. |
+| `duration` | Lama noise dibuat, dalam detik. Default `0.012`; jumlah sampel dibatasi agar tidak melewati panjang sampel one-shot. |
+| `decay` | Konstanta waktu envelope eksponensial, dalam detik. Nilai lebih kecil membuat transient cepat hilang. Default-nya `45%` dari `duration`. |
+| `type` | Warna noise: `"white"`, `"pink"`, atau `"brown"`. Default untuk `pluckTransient` adalah `"pink"`. |
+
+Cara menyusunnya:
+
+1. Tambahkan objek `pluckTransient` pada preset melodi one-shot; hapus
+   propertinya jika tidak memerlukan bunyi petikan tambahan.
+2. Mulai dengan `freq` sekitar `3000–6000` Hz, `q` sekitar `0.7–1.5`,
+   `amp` sekitar `0.02–0.08`, `duration` sekitar `0.006–0.02` detik, dan
+   `decay` yang lebih pendek atau mendekati durasi. Rentang ini hanya titik
+   awal untuk eksperimen.
+3. Naikkan `freq` untuk petikan yang lebih terang, atau turunkan untuk bunyi
+   petikan yang lebih bulat. Naikkan `q` jika noise terlalu menyebar; turunkan
+   `q` jika transient terlalu tipis atau terlalu terfokus.
+4. Atur `amp` untuk level transient dan `decay` untuk kecepatan hilangnya
+   bunyi. `duration` membatasi panjang noise yang dibuat, sedangkan `decay`
+   membentuk envelope-nya; keduanya bukan parameter yang sama.
+5. Dengarkan pada beberapa nada. Jika terdengar seperti klik, desis, atau
+   terlalu kasar, kurangi `amp`, pendekkan `duration`/`decay`, atau ubah
+   `freq` dan `q`.
+
+Default kode adalah `freq: 2500`, `q: 1`, `amp: 0.03`,
+`duration: 0.012` detik, dan `type: "pink"`. Jika suatu nilai numerik tidak
+ada atau bernilai `0`, renderer memakai default tersebut (untuk `decay`,
+default-nya dihitung dari `duration`). Dengan demikian, untuk menonaktifkan
+transient, hilangkan seluruh properti `pluckTransient`, bukan hanya mengatur
+`amp` ke `0`.
 
 #### Cara Kerja dan Pembuatan `patchEnvelope`
 
@@ -645,7 +704,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `noise`, `noiseOnly`, `lowNoise` | `MelodicRenderer.render()` mencampur noise dengan suara; `MelodicRenderer._buildLoopNoise()` membuat siklus pink-noise atau brown-noise untuk loop. Dalam `renderMode: "drum"`, noise diteruskan ke `DrumRenderer`. |
 | `fm`, `detune`, `vibrato`, `vibratoOnset`, `pitchScoop` | `MelodicRenderer.render()` menerapkan modulasi, detuning, vibrato, dan tekukan pitch pada PCM sesuai mode loop/one-shot. Vibrato loop juga dipetakan menjadi metadata oleh `ProjectPatchGenerator.generate()`. |
 | `tremolo` | `MelodicRenderer.render()` menerapkan tremolo loop pada PCM; `ProjectPatchGenerator.generate()` memetakan parameternya ke rentang byte GUS; `GusPatchEncoder.encode()` menulis nilai tersebut ke header sampel. |
-| `pluckTransient` | `MelodicRenderer.render()` membuat transient melalui `GUSPatchGenerator.bandpassNoise()`. |
+| `pluckTransient` | Untuk one-shot, `MelodicRenderer.render()` membuat noise band-pass dengan `GUSPatchGenerator.bandpassNoise()`, menambahkan envelope peluruhan eksponensial, lalu mencampurnya ke PCM sebelum pemrosesan filter berikutnya. Tidak digunakan pada loop. |
 | `brightness` | `MelodicRenderer.render()` memilih `GUSPatchGenerator.brightnessSweep()` untuk one-shot atau `GUSPatchGenerator.lowpass()` untuk loop. |
 | `guitarAmp`, `formants`, `drive` | Untuk sintesis melodi biasa, `MelodicRenderer.render()` memproses PCM dengan urutan `guitarAmp` → `formants` → `drive` (soft clipping). Cabang `renderMode: "drum"` tidak menjalankan tahap `guitarAmp` ini. |
 | `renderMode`, `pitchInvariant`, `tones`, `membrane`, `metallic`, `noiseLayers`, `impact`, `impacts`, `noiseBursts`, `click`, `bursts` | `MelodicRenderer.render()` menangani `renderMode: "drum"`, penskalaan pitch, dan loop khusus; komponen bunyi diteruskan ke `DrumRenderer.render()` dan fungsi komponennya (`_tones()`, `_setupMembrane()`/`_membrane()`, `_setupMetallic()`/`_metallic()`, `_buildNoiseBursts()`, `_buildNoise()`/`_noise()`, `_impact()`, `_click()`, `_bursts()`). |
