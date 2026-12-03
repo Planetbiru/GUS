@@ -1073,6 +1073,10 @@ class GusPatchApp {
 
     filterInstrumentList() {
         const searchInput = this.$('instrumentSearch');
+        const clearSearchButton = this.$('btnClearInstrumentSearch');
+        if (clearSearchButton) {
+            clearSearchButton.hidden = !searchInput || searchInput.value.length === 0;
+        }
         const melodicPanel = this.$('melodicInstrumentList');
         const drumPanel = this.$('drumInstrumentList');
         if (!searchInput || !melodicPanel || !drumPanel) return;
@@ -1328,6 +1332,13 @@ class GusPatchApp {
             this.persistInstrumentSearch();
             this.filterInstrumentList();
         });
+        this.$('btnClearInstrumentSearch').onclick = () => {
+            const searchInput = this.$('instrumentSearch');
+            searchInput.value = '';
+            this.persistInstrumentSearch();
+            this.filterInstrumentList();
+            searchInput.focus();
+        };
         this.$('btnInstrumentPresetFilter').onclick = () => this.cycleInstrumentPresetFilter();
         this.$('btnApplyPreset').onclick = () => {
             this.cancelAutoApplyPreset();

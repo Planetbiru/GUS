@@ -433,8 +433,16 @@
             <div id="instrumentList"></div>
             <div class="instrument-search-wrap">
                 <div class="instrument-search-controls">
-                    <input id="instrumentSearch" class="search" type="search"
-                        placeholder="Search by instrument name or MIDI code..." aria-label="Search by instrument name or MIDI code">
+                    <div class="instrument-search-input-wrap">
+                        <input id="instrumentSearch" class="search" type="search"
+                            placeholder="Search by instrument name or MIDI code..." aria-label="Search by instrument name or MIDI code">
+                        <button id="btnClearInstrumentSearch" class="instrument-search-clear" type="button"
+                            aria-label="Clear instrument search" title="Clear search" hidden>
+                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                <path d="M4 4l8 8M12 4l-8 8"></path>
+                            </svg>
+                        </button>
+                    </div>
                     <button id="btnInstrumentPresetFilter" class="instrument-preset-filter" type="button"
                         aria-label="Preset filter: All instruments" title="Show all instruments">All</button>
                 </div>
