@@ -555,7 +555,7 @@ Supported melodic `preset` properties:
 | `brightness` | For one-shots, a low-pass sweep from `start` to `end` cutoff frequencies in hertz. For loops, `loopCutoff` applies a static low-pass filter. |
 | `formants` | Array of peaking filters `{ freq, q, gain }`; frequency in hertz, `gain` in decibels. |
 | `drive` | Optional soft-saturation amount, applied after formants. |
-| `guitarAmp` | Optional guitar stage: `preampCutoff` and `cabinetCutoff` in hertz, `drive`, `bias`, `mix`, and `clip` (blend toward hard clipping). |
+| `guitarAmp` | Optional configurable guitar stage: `enabled` toggles the complete effect, `preampCutoff`/`cabinetCutoff` set filter cutoffs in hertz, `drive` controls saturation, `bias` adds asymmetry, `mix` blends dry and distorted signals, and `clip` blends soft and hard clipping. |
 | `renderMode` | Set to `"drum"` to render a melodic program as a pitch-scaled one-shot using drum components. |
 | `tones` | Used by `renderMode: "drum"`; see the drum `tones` row for supported tone fields. |
 | `membrane`, `metallic`, `noiseLayers`, `impact`, `impacts`, `click`, `bursts` | Additional DrumRenderer components allowed by melodic presets with `renderMode: "drum"`; their fields and behavior match the drum preset component documentation below. |
@@ -569,6 +569,63 @@ Supported melodic `preset` properties:
 | `loopStartSeconds`, `loopEndSeconds` | Start and end of the sustain loop for `renderMode: "drum"` presets, in seconds. `loopEndSeconds` defaults to `duration`. |
 | `loopCrossfadeSeconds` | Loop-seam overlap/crossfade length in seconds for `renderMode: "drum"` loops; capped at one quarter of the loop span. |
 | `noiseBursts` | Randomized noise-clap bursts for `renderMode: "drum"` presets, supporting `density`, `peak`, and optional `bands[]: { center, q, amp }`. |
+
+#### Guitar amplifier stage
+
+The optional `guitarAmp` object emulates a preamp, distortion stage, and
+cabinet filter for melodic guitar synthesis. The effect is applied to rendered
+PCM before PAT/SF2 encoding, so it becomes part of the exported sample.
+
+| Parameter | Behavior |
+| --- | --- |
+| `enabled` | Set `false` to bypass the complete guitar amplifier stage. It is enabled by default when `guitarAmp` exists. |
+| `preampCutoff` | Pre-distortion high-pass cutoff in hertz. `0` disables it. |
+| `drive` | Input gain to the saturation stage. Higher values add more saturation and upper harmonics. The preset editor range is `0.1–10`. |
+| `bias` | DC-like offset before saturation. It creates an asymmetric waveform; the preset editor range is `-1–1`. |
+| `mix` | Dry/wet blend from `0` (dry) to `1` (fully affected). |
+| `clip` | Blend between soft `tanh` clipping and hard clipping, from `0` to `1`. |
+| `cabinetCutoff` | Post-distortion low-pass cutoff in hertz. The preset editor range is `100–20000`; `0` disables it. |
+
+The GM electric guitar presets use these configurations:
+
+```json
+// Program 27: Electric Clean Guitar
+"guitarAmp": {
+  "enabled": true,
+  "drive": 1,
+  "bias": 0,
+  "mix": 0.15,
+  "clip": 0,
+  "preampCutoff": 75,
+  "cabinetCutoff": 15000
+}
+
+// Program 29: Overdriven Guitar
+"guitarAmp": {
+  "enabled": true,
+  "drive": 1.05,
+  "bias": 0,
+  "mix": 0.12,
+  "clip": 0,
+  "preampCutoff": 35,
+  "cabinetCutoff": 6200
+}
+
+// Program 30: Distortion Guitar
+"guitarAmp": {
+  "enabled": true,
+  "drive": 3,
+  "bias": 0,
+  "mix": 0.85,
+  "clip": 0.15,
+  "preampCutoff": 100,
+  "cabinetCutoff": 7500
+}
+```
+
+After `guitarAmp`, the renderer applies `formants`, then optional `drive`
+soft clipping and graphic equalization. `enabled: false` disables only
+`guitarAmp`; it does not disable these separate preset stages.
 
 When `loop` is enabled, sample length comes from the loop period, `cycles`,
 and `tailCycles`; `length` is ignored. The looped waveform disables

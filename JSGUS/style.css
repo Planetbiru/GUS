@@ -113,7 +113,7 @@ dialog.is-dragging .dialog-footer {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 5px;
 }
 
 .button-icon {
@@ -332,6 +332,24 @@ aside {
     font-weight: 600;
 }
 
+.instrument-list-bank-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.instrument-list-bank-filter label {
+    flex: 0 0 38px;
+    color: var(--dim);
+    font-size: 12px;
+}
+
+.instrument-list-bank-filter select {
+    height: 31px;
+    padding: 5px 8px;
+}
+
 .instrument-list-panel[hidden] {
     display: none;
 }
@@ -350,10 +368,64 @@ aside {
     gap: 6px;
 }
 
-.instrument-search-controls .search {
+.instrument-search-input-wrap {
+    position: relative;
     flex: 1 1 auto;
-    width: auto;
     min-width: 0;
+}
+
+.instrument-search-input-wrap .search {
+    width: 100%;
+    min-width: 0;
+    padding-right: 34px;
+}
+
+.instrument-search-input-wrap .search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.instrument-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    transform: translateY(-50%);
+    place-items: center;
+    color: var(--dim);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#btnClearInstrumentSearch:active {
+    transform: translateY(-50%);
+}
+
+.instrument-search-clear:hover {
+    color: var(--fg);
+    background: var(--panel2);
+}
+
+.instrument-search-clear:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.instrument-search-clear[hidden] {
+    display: none;
+}
+
+.instrument-search-clear svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
 }
 
 .instrument-preset-filter {
@@ -549,6 +621,47 @@ main {
     border-top: 1px solid var(--border);
 }
 
+.instrument-bank-controls {
+    margin: 12px 0;
+}
+
+.instrument-bank-controls[hidden] {
+    display: none;
+}
+
+.instrument-bank-select-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+}
+
+.instrument-bank-select-row select {
+    min-width: 0;
+}
+
+.instrument-bank-select-row button {
+    white-space: nowrap;
+}
+
+.instrument-bank-dialog-body {
+    display: grid;
+    gap: 12px;
+}
+
+.instrument-bank-dialog-body hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 4px 0;
+}
+
+.instrument-bank-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .preset-editor-section > .meta,
 .midi-card > .meta {
     margin-bottom: 8px;
@@ -631,13 +744,25 @@ main {
     text-transform: uppercase;
 }
 
-.live-waveform canvas {
+.live-waveform-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    gap: 5px;
+    align-items: stretch;
+}
+
+.live-waveform canvas,
+.live-stereo-vu-meter {
     width: 100%;
     height: 160px;
     display: block;
     background: #0a0e14;
     border: 1px solid var(--border);
     border-radius: 6px;
+}
+
+.live-stereo-vu-meter {
+    width: 34px;
 }
 
 .midi-mode-switch {
@@ -853,6 +978,212 @@ label[for="presetJson"] {
 
 .graphic-equalizer-dialog {
     width: min(820px, calc(100vw - 32px));
+}
+
+.midi-clipping-dialog {
+    width: min(920px, calc(100vw - 32px));
+}
+
+.midi-clipping-dialog .dialog-body {
+    max-height: calc(100dvh - 220px);
+    overflow-y: auto;
+}
+
+.midi-clipping-dialog .midi-clipping-footer {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.midi-clipping-transport {
+    display: grid;
+    grid-template-columns: auto minmax(140px, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-width: min(100%, 330px);
+    flex: 1;
+}
+
+.midi-clipping-playback {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+#btnMidiClippingPlay {
+    width: 85px;
+    flex: 0 0 85px;
+}
+
+.midi-clipping-seek-control {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1fr) 7ch;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#midiClippingTimeCurrent {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+#midiClippingTimeTotal {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+}
+
+.midi-clipping-seek-time {
+    width: 7ch;
+    color: var(--dim);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#midiClippingSeek {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.midi-clipping-footer .dialog-actions {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+    .midi-clipping-transport {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+.midi-clipping-status {
+    min-height: 1.4em;
+    color: var(--dim);
+}
+
+.midi-clipping-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 14px 0 10px;
+    color: var(--dim);
+    font-size: 12px;
+}
+
+.midi-clipping-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.midi-clipping-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.midi-clipping-bars-viewport {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 4px 0;
+}
+
+.midi-clipping-bars-viewport:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.midi-clipping-bars {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    width: max-content;
+    min-width: 100%;
+    height: 132px;
+}
+
+.midi-clipping-bar {
+    position: relative;
+    display: flex;
+    flex: 0 0 28px;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 100%;
+    padding: 4px 2px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--fg);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    cursor: pointer;
+    transition: box-shadow .14s ease, border-color .14s ease;
+}
+
+.midi-clipping-bar.is-current-position::before {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(13, 17, 23, .4), 0 0 7px 2px rgba(255, 255, 255, .4);
+    content: "";
+    transform: translateX(-50%);
+}
+
+.midi-clipping-bar.safe,
+.midi-clipping-swatch.safe {
+    background: var(--accent2);
+}
+
+.midi-clipping-bar.near,
+.midi-clipping-swatch.near {
+    background: var(--warn);
+}
+
+.midi-clipping-bar.clipping,
+.midi-clipping-swatch.clipping {
+    background: var(--danger);
+}
+
+#midiClippingDialog .midi-clipping-bar.safe:hover:not(:disabled) {
+    background: var(--accent2);
+    border-color: #0d1117;
+    color: var(--fg);
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
+}
+
+#midiClippingDialog .midi-clipping-bar.near:hover:not(:disabled) {
+    background: var(--warn);
+    border-color: #0d1117;
+    color: var(--fg);
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
+}
+
+#midiClippingDialog .midi-clipping-bar.clipping:hover:not(:disabled) {
+    background: var(--danger);
+    border-color: #0d1117;
+    color: var(--fg);
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
+}
+
+.midi-clipping-bar:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+
+.midi-clipping-help {
+    margin-bottom: 0;
+    color: var(--dim);
+    font-size: 12px !important;
 }
 
 .graphic-equalizer-dialog .dialog-body {

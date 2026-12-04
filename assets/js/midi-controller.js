@@ -6,6 +6,17 @@ class MidiController {
   static midiWaveformMode = "amplitude";
   static midiWaveformTimeData = null;
   static midiWaveformFrequencyData = null;
+  static midiWaveformLeftTimeData = null;
+  static midiWaveformRightTimeData = null;
+  static midiWaveformLeftFrequencyData = null;
+  static midiWaveformRightFrequencyData = null;
+  static midiVuPeak = 0;
+  static midiVuLeftPeak = 0;
+  static midiVuRightPeak = 0;
+  static midiVuLeftAnalyser = null;
+  static midiVuRightAnalyser = null;
+  static midiVuSplitter = null;
+  static midiVuMerger = null;
   static patchPreviewSession = null;
   static patchPreviewRunId = 0;
   static patchPreviewActiveNote = null;
@@ -2205,22 +2216,47 @@ class MidiController {
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 4096;
         analyser.smoothingTimeConstant = 0.8;
+        const splitter = audioContext.createChannelSplitter(2);
+        const left = audioContext.createAnalyser();
+        const right = audioContext.createAnalyser();
+        const merger = audioContext.createChannelMerger(2);
+        for (const channelAnalyser of [left, right]) {
+          channelAnalyser.fftSize = 1024;
+          channelAnalyser.smoothingTimeConstant = 0.15;
+        }
         const destination = audioContext.destination;
         source.disconnect(destination);
         try {
-          source.connect(analyser);
+          source.connect(splitter);
+          splitter.connect(left, 0, 0);
+          splitter.connect(right, 1, 0);
+          left.connect(merger, 0, 0);
+          right.connect(merger, 0, 1);
+          merger.connect(analyser);
           analyser.connect(destination);
         } catch (error) {
-          source.disconnect(analyser);
+          source.disconnect();
           source.connect(destination);
           throw error;
         }
         MidiController.midiWaveformAnalyser = analyser;
         MidiController.midiWaveformSource = source;
         MidiController.midiWaveformDestination = destination;
+        MidiController.midiVuSplitter = splitter;
+        MidiController.midiVuMerger = merger;
+        MidiController.midiVuLeftAnalyser = left;
+        MidiController.midiVuRightAnalyser = right;
         MidiController.midiWaveformTimeData = new Float32Array(analyser.fftSize);
         MidiController.midiWaveformFrequencyData =
           new Uint8Array(analyser.frequencyBinCount);
+        MidiController.midiWaveformLeftTimeData =
+          new Float32Array(left.fftSize);
+        MidiController.midiWaveformRightTimeData =
+          new Float32Array(right.fftSize);
+        MidiController.midiWaveformLeftFrequencyData =
+          new Uint8Array(left.frequencyBinCount);
+        MidiController.midiWaveformRightFrequencyData =
+          new Uint8Array(right.frequencyBinCount);
       }
 
       if (MidiController.midiWaveformFrame !== null) {
@@ -2245,12 +2281,82 @@ class MidiController {
       requestAnimationFrame(MidiController.updateMidiPlaybackWaveform);
   }
 
+  static drawMidiVuMeter(analyser) {
+    const canvas = $("midiVuMeter");
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const calculateChannelLevel = channelAnalyser => {
+      if (!channelAnalyser) return 0;
+      const data = new Float32Array(channelAnalyser.fftSize);
+      channelAnalyser.getFloatTimeDomainData(data);
+      let peak = 0;
+      let sumSquares = 0;
+      for (const sample of data) {
+        const amplitude = Math.abs(sample);
+        peak = Math.max(peak, amplitude);
+        sumSquares += sample * sample;
+      }
+      const rms = Math.sqrt(sumSquares / Math.max(1, data.length));
+      return Math.max(0, Math.min(1, Math.max(rms * 1.8, peak * 0.82)));
+    };
+
+    const leftLevel = calculateChannelLevel(MidiController.midiVuLeftAnalyser);
+    const rightLevel = calculateChannelLevel(MidiController.midiVuRightAnalyser);
+    MidiController.midiVuLeftPeak =
+      Math.max(leftLevel, MidiController.midiVuLeftPeak * 0.985);
+    MidiController.midiVuRightPeak =
+      Math.max(rightLevel, MidiController.midiVuRightPeak * 0.985);
+
+    const width = canvas.width;
+    const height = canvas.height;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = "#080d18";
+    context.fillRect(0, 0, width, height);
+
+    const segmentGap = 2;
+    const segmentHeight = 7;
+    const segmentCount = Math.floor(
+      (height - segmentGap * 2) / (segmentHeight + segmentGap)
+    );
+
+    const drawChannel = (level, peak, x) => {
+      const filled = Math.round(level * segmentCount);
+      for (let i = 0; i < segmentCount; i++) {
+        const ratio = i / Math.max(1, segmentCount - 1);
+        let segmentColor = "#22c55e";
+        if (ratio > 0.82) segmentColor = "#ef4444";
+        else if (ratio > 0.68) segmentColor = "#eab308";
+        const y = height - (segmentGap + segmentHeight) *
+            (i + 1) + segmentGap;
+        context.fillStyle = i < filled
+            ? segmentColor
+            : "rgba(148, 163, 184, 0.18)";
+        context.fillRect(x, y, 10, segmentHeight);
+      }
+      const peakY = height - Math.max(0, Math.min(1, peak)) * height;
+      context.fillStyle = peak >= 0.82 ? "#ef4444" : "#f8fafc";
+      context.fillRect(x - 1, peakY, 12, 2);
+    };
+
+    drawChannel(leftLevel, MidiController.midiVuLeftPeak, 5);
+    drawChannel(rightLevel, MidiController.midiVuRightPeak, 19);
+
+    canvas.setAttribute(
+      "aria-valuetext",
+      `Left ${Math.round(leftLevel * 100)}%, Right ${Math.round(rightLevel * 100)}%`
+    );
+  }
+
   static drawMidiPlaybackWaveform() {
     const canvas = $("midiPlaybackWaveform");
     const context = canvas && canvas.getContext("2d");
     const analyser = MidiController.midiWaveformAnalyser;
     const readout = $("midiWaveformReadout");
     if (!canvas || !context || !analyser) return;
+
+    MidiController.drawMidiVuMeter(analyser);
 
     const width = canvas.width;
     const height = canvas.height;
@@ -2260,35 +2366,63 @@ class MidiController {
     context.lineWidth = 1.5;
 
     if (MidiController.midiWaveformMode === "frequency") {
-      const data = MidiController.midiWaveformFrequencyData;
-      analyser.getByteFrequencyData(data);
-      const barCount = 96;
+      const leftAnalyser = MidiController.midiVuLeftAnalyser;
+      const rightAnalyser = MidiController.midiVuRightAnalyser;
+      const leftData = MidiController.midiWaveformLeftFrequencyData;
+      const rightData = MidiController.midiWaveformRightFrequencyData;
+      if (leftAnalyser && rightAnalyser && leftData && rightData) {
+        leftAnalyser.getByteFrequencyData(leftData);
+        rightAnalyser.getByteFrequencyData(rightData);
+      }
+      const barCount = 48;
       const barWidth = width / barCount;
       const nyquist = analyser.context.sampleRate / 2;
       const minFrequency = 20;
       const maxFrequency = Math.min(20000, nyquist);
       let peak = 0;
       let peakFrequency = 0;
-      for (let bin = 1; bin < data.length; bin++) {
-        const frequency = bin * nyquist / data.length;
-        if (frequency >= minFrequency && data[bin] > peak) {
-          peak = data[bin];
-          peakFrequency = frequency;
+      const laneHeight = height / 2;
+
+      const channels = [
+        {label: "L", data: leftData, color: "#38bdf8", top: 0},
+        {label: "R", data: rightData, color: "#22c55e", top: laneHeight}
+      ];
+
+      for (const channel of channels) {
+        if (!channel.data) continue;
+        context.fillStyle = "rgba(148, 163, 184, 0.55)";
+        context.font = "10px sans-serif";
+        context.fillText(channel.label, 5, channel.top + 11);
+        context.beginPath();
+        context.moveTo(0, channel.top + laneHeight / 2);
+        context.lineTo(width, channel.top + laneHeight / 2);
+        context.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        context.stroke();
+
+        for (let bar = 0; bar < barCount; bar++) {
+          const lowFrequency = minFrequency *
+            Math.pow(maxFrequency / minFrequency, bar / barCount);
+          const highFrequency = minFrequency *
+            Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
+          const lowBin = Math.max(1, Math.floor(lowFrequency * channel.data.length / nyquist));
+          const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * channel.data.length / nyquist));
+          let level = 0;
+          for (let bin = lowBin; bin < Math.min(highBin, channel.data.length); bin++) {
+            level = Math.max(level, channel.data[bin]);
+            if (channel.data[bin] > peak) {
+              peak = channel.data[bin];
+              peakFrequency = bin * nyquist / channel.data.length;
+            }
+          }
+          const barHeight = level / 255 * laneHeight * 0.78;
+          context.fillStyle = channel.color;
+          context.fillRect(
+            bar * barWidth,
+            channel.top + laneHeight - barHeight,
+            Math.max(1, barWidth - 1),
+            barHeight
+          );
         }
-      }
-      for (let bar = 0; bar < barCount; bar++) {
-        const lowFrequency = minFrequency *
-          Math.pow(maxFrequency / minFrequency, bar / barCount);
-        const highFrequency = minFrequency *
-          Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
-        const lowBin = Math.max(1, Math.floor(lowFrequency * data.length / nyquist));
-        const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * data.length / nyquist));
-        let level = 0;
-        for (let bin = lowBin; bin < Math.min(highBin, data.length); bin++) {
-          level = Math.max(level, data[bin]);
-        }
-        const barHeight = level / 255 * height;
-        context.fillRect(bar * barWidth, height - barHeight, Math.max(1, barWidth - 1), barHeight);
       }
       if (readout) {
         readout.textContent = t("midi_waveform_frequency_readout", {
@@ -2298,64 +2432,85 @@ class MidiController {
       return;
     }
 
-    const data = MidiController.midiWaveformTimeData;
-    analyser.getFloatTimeDomainData(data);
-    let peak = 0;
-    let sumSquares = 0;
-    for (const sample of data) {
-      peak = Math.max(peak, Math.abs(sample));
-      sumSquares += sample * sample;
-    }
-    const centerY = height / 2;
+    const leftAnalyser = MidiController.midiVuLeftAnalyser;
+    const rightAnalyser = MidiController.midiVuRightAnalyser;
+    const leftData = MidiController.midiWaveformLeftTimeData;
+    const rightData = MidiController.midiWaveformRightTimeData;
+    if (leftAnalyser && leftData) leftAnalyser.getFloatTimeDomainData(leftData);
+    if (rightAnalyser && rightData) rightAnalyser.getFloatTimeDomainData(rightData);
 
-    // garis tengah
-    context.beginPath();
-    context.moveTo(0, centerY);
-    context.lineTo(width, centerY);
-    context.strokeStyle = "rgba(148, 163, 184, 0.3)";
-    context.stroke();
-
-    // --- min/max per kolom piksel (anti-aliasing sub-piksel) ---
+    const laneHeight = height / 2;
     const columns = Math.max(1, Math.floor(width));
-    const samplesPerColumn = data.length / columns;
-    const topY = new Float32Array(columns);
-    const botY = new Float32Array(columns);
+    const channels = [
+      {label: "L", data: leftData, color: "#38bdf8", top: 0},
+      {label: "R", data: rightData, color: "#22c55e", top: laneHeight}
+    ];
 
-    for (let col = 0; col < columns; col++) {
-      const start = Math.floor(col * samplesPerColumn);
-      const end = Math.min(
-        data.length,
-        Math.max(start + 1, Math.floor((col + 1) * samplesPerColumn))
-      );
-      let min = 1, max = -1;
-      for (let i = start; i < end; i++) {
-        const v = data[i];
-        if (v < min) min = v;
-        if (v > max) max = v;
-      }
-      if (max < min) { min = 0; max = 0; }        // jaga-jaga bila column kosong
-      topY[col] = centerY - max * centerY;
-      botY[col] = centerY - min * centerY;
-    }
-
-    // area terisi
+    context.strokeStyle = "rgba(148, 163, 184, 0.3)";
+    context.lineWidth = 1;
     context.beginPath();
-    context.moveTo(0, topY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
-    for (let col = columns - 1; col >= 0; col--) context.lineTo(col, botY[col]);
-    context.closePath();
-    context.fillStyle = "rgba(56, 189, 248, 0.35)";
-    context.fill();
-
-    // outline atas & bawah
-    context.beginPath();
-    context.moveTo(0, topY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
-    context.moveTo(0, botY[0]);
-    for (let col = 1; col < columns; col++) context.lineTo(col, botY[col]);
-    context.strokeStyle = "#38bdf8";
-    context.lineWidth = 1.5;
+    context.moveTo(0, laneHeight);
+    context.lineTo(width, laneHeight);
     context.stroke();
+
+    for (const channel of channels) {
+      if (!channel.data) continue;
+      const centerY = channel.top + laneHeight / 2;
+      const amplitude = laneHeight * 0.38;
+      const samplesPerColumn = channel.data.length / columns;
+      const topY = new Float32Array(columns);
+      const botY = new Float32Array(columns);
+
+      context.fillStyle = "rgba(148, 163, 184, 0.55)";
+      context.font = "10px sans-serif";
+      context.fillText(channel.label, 5, channel.top + 11);
+
+      context.beginPath();
+      context.moveTo(0, centerY);
+      context.lineTo(width, centerY);
+      context.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      context.stroke();
+
+      for (let col = 0; col < columns; col++) {
+        const start = Math.floor(col * samplesPerColumn);
+        const end = Math.min(
+          channel.data.length,
+          Math.max(start + 1, Math.floor((col + 1) * samplesPerColumn))
+        );
+        let min = 1;
+        let max = -1;
+        for (let i = start; i < end; i++) {
+          const value = channel.data[i];
+          if (value < min) min = value;
+          if (value > max) max = value;
+        }
+        if (max < min) {
+          min = 0;
+          max = 0;
+        }
+        topY[col] = centerY - max * amplitude;
+        botY[col] = centerY - min * amplitude;
+      }
+
+      context.beginPath();
+      context.moveTo(0, topY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
+      for (let col = columns - 1; col >= 0; col--) context.lineTo(col, botY[col]);
+      context.closePath();
+      context.fillStyle = channel.label === "L"
+        ? "rgba(56, 189, 248, 0.35)"
+        : "rgba(34, 197, 94, 0.30)";
+      context.fill();
+
+      context.beginPath();
+      context.moveTo(0, topY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, topY[col]);
+      context.moveTo(0, botY[0]);
+      for (let col = 1; col < columns; col++) context.lineTo(col, botY[col]);
+      context.strokeStyle = channel.color;
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
   }
 
   static stopMidiPlaybackWaveform(disconnect = false) {
@@ -2363,13 +2518,36 @@ class MidiController {
       cancelAnimationFrame(MidiController.midiWaveformFrame);
       MidiController.midiWaveformFrame = null;
     }
+    MidiController.midiVuPeak = 0;
+    MidiController.midiVuLeftPeak = 0;
+    MidiController.midiVuRightPeak = 0;
+    const vuCanvas = $("midiVuMeter");
+    if (vuCanvas) {
+      const vuContext = vuCanvas.getContext("2d");
+      if (vuContext) {
+          vuContext.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+          vuContext.fillStyle = "#080d18";
+          vuContext.fillRect(0, 0, vuCanvas.width, vuCanvas.height);
+      }
+      vuCanvas.setAttribute("aria-valuetext", "Left 0%, Right 0%");
+    }
     if (disconnect && MidiController.midiWaveformSource &&
         MidiController.midiWaveformAnalyser) {
       try {
-        MidiController.midiWaveformSource.disconnect(MidiController.midiWaveformAnalyser);
-        MidiController.midiWaveformAnalyser.disconnect(
-          MidiController.midiWaveformDestination
-        );
+        MidiController.midiWaveformSource.disconnect();
+        MidiController.midiWaveformAnalyser.disconnect();
+        if (MidiController.midiVuLeftAnalyser) {
+          MidiController.midiVuLeftAnalyser.disconnect();
+        }
+        if (MidiController.midiVuRightAnalyser) {
+          MidiController.midiVuRightAnalyser.disconnect();
+        }
+        if (MidiController.midiVuSplitter) {
+          MidiController.midiVuSplitter.disconnect();
+        }
+        if (MidiController.midiVuMerger) {
+          MidiController.midiVuMerger.disconnect();
+        }
         if (MidiController.midiWaveformSource.context.state !== "closed") {
           MidiController.midiWaveformSource.connect(
             MidiController.midiWaveformDestination
@@ -2383,26 +2561,63 @@ class MidiController {
         MidiController.midiWaveformDestination = null;
         MidiController.midiWaveformTimeData = null;
         MidiController.midiWaveformFrequencyData = null;
+        MidiController.midiWaveformLeftTimeData = null;
+        MidiController.midiWaveformRightTimeData = null;
+        MidiController.midiWaveformLeftFrequencyData = null;
+        MidiController.midiWaveformRightFrequencyData = null;
+        MidiController.midiVuSplitter = null;
+        MidiController.midiVuMerger = null;
+        MidiController.midiVuLeftAnalyser = null;
+        MidiController.midiVuRightAnalyser = null;
       }
     }
   }
 
-  static requestMidiDemoProject(buttons){
+  static async requestMidiDemoProject(buttons){
     if(isDemoGenerating)return;
-    $("demoProjectError").textContent="";
-    const baseName=t("demo_project_name");
-    let projectName=baseName;
-    let suffix=2;
-    while(state.projects.some(project=>
-      String(project.name || "").trim().toLocaleLowerCase()
-        === projectName.trim().toLocaleLowerCase()
-    )){
-      projectName=`${baseName} (${suffix++})`;
+    const enabledButtons=buttons.filter(button=>!button.disabled);
+    enabledButtons.forEach(button=>button.disabled=true);
+    try{
+      $("demoProjectError").textContent="";
+      $("demoFactoryPresetSelect").disabled=true;
+      $("demoFactoryPresetHint").textContent="";
+      $("demoGeneratorProjectSelect").disabled=true;
+      $("demoGeneratorProjectHint").textContent="";
+      document.querySelectorAll('input[name="demoSourceMode"]').forEach(radio=>{
+        radio.onchange=ProjectController.updateDemoSourceMode;
+      });
+      document.querySelector('input[name="demoSourceMode"][value="factory-preset"]').checked=true;
+      ProjectController.updateDemoSourceMode();
+      const baseName=t("demo_project_name");
+      let projectName=baseName;
+      let suffix=2;
+      while(state.projects.some(project=>
+        String(project.name || "").trim().toLocaleLowerCase()
+          === projectName.trim().toLocaleLowerCase()
+      )){
+        projectName=`${baseName} (${suffix++})`;
+      }
+      $("demoProjectName").value=projectName;
+      await Promise.all([
+        ProjectController.populateFactoryPresetOptions("demoFactoryPresetSelect", "demoFactoryPresetHint")
+          .catch(error=>{
+            console.error("Load factory presets for demo failed:",error);
+            $("demoFactoryPresetHint").textContent=t("generator_source_load_failed",{message:error.message});
+            $("demoProjectError").textContent=t("generator_source_load_failed",{message:error.message});
+          }),
+        ProjectController.populateGeneratorProjectOptions("demoGeneratorProjectSelect", "demoGeneratorProjectHint")
+          .catch(error=>{
+            console.error("Load Instrument Generator projects for demo failed:",error);
+            $("demoGeneratorProjectHint").textContent=t("generator_source_load_failed",{message:error.message});
+            $("demoProjectError").textContent=t("generator_source_load_failed",{message:error.message});
+          })
+      ]);
+      $("demoProjectDialog").hidden=false;
+      $("demoProjectName").focus();
+      $("demoProjectName").select();
+    }finally{
+      enabledButtons.forEach(button=>button.disabled=false);
     }
-    $("demoProjectName").value=projectName;
-    $("demoProjectDialog").hidden=false;
-    $("demoProjectName").focus();
-    $("demoProjectName").select();
   }
 
   static closeDemoProjectDialog(){
@@ -2413,6 +2628,18 @@ class MidiController {
 
   static async confirmDemoProject(buttons){
     if($("btnConfirmDemoProject").disabled)return;
+    const sourceMode=document.querySelector('input[name="demoSourceMode"]:checked')?.value || "factory-preset";
+    const sourceSelectId=sourceMode==="factory-preset"
+      ? "demoFactoryPresetSelect"
+      : "demoGeneratorProjectSelect";
+    if($(sourceSelectId).disabled){
+      if(!$("demoProjectError").textContent){
+        $("demoProjectError").textContent=sourceMode==="factory-preset"
+          ? t("generator_source_loading")
+          : t("generator_source_projects_empty");
+      }
+      return;
+    }
     const name=$("demoProjectName").value.trim();
     if(!name){
       $("demoProjectError").textContent=t("project_name_required");
@@ -2424,51 +2651,149 @@ class MidiController {
     confirmButton.disabled=true;
     cancelButton.disabled=true;
     $("demoProjectError").textContent="";
-    $("demoProjectDialog").hidden=true;
     try{
-      await createMidiDemoProject(buttons,name);
+      const source=await ProjectController.loadGeneratorSource($(sourceSelectId).value);
+      $("demoProjectDialog").hidden=true;
+      await createMidiDemoProject(buttons,name,{},source);
+    }catch(error){
+      console.error("Create demo project from source failed:",error);
+      $("demoProjectDialog").hidden=false;
+      $("demoProjectError").textContent=t("generator_project_create_failed",{message:error.message});
     }finally{
       confirmButton.disabled=false;
       cancelButton.disabled=false;
     }
   }
 
-  static async createMidiDemoProject(buttons, projectName, metadata = {}){
+  static async createMidiDemoProject(buttons, projectName, metadata = {}, generatorSource = null){
     
     if(isDemoGenerating) return;
     isDemoGenerating = true;
     buttons.forEach(button=>button.disabled=true);
+    let bankNumbers=[];
     
-    const melodicBank = 0; // Default melodic bank
-
     try{
-      if(!projectPatchGenerator)projectPatchGenerator=new ProjectPatchGenerator();
-      const melodic=projectPatchGenerator.getPrograms(false);
-      const drums=projectPatchGenerator.getPrograms(true);
-      if(melodic.length!==128 || drums.length===0){
-        throw new Error("The demo instrument library is incomplete.");
+      const tasks=[];
+      if(generatorSource){
+        const melodicBankZero=generatorSource.melodicBanks.find(bank=>bank.bank===0);
+        const drumBankZero=generatorSource.drumBanks.find(bank=>bank.bank===0);
+        if(!melodicBankZero || !drumBankZero){
+          throw new Error("The source instrument library is incomplete.");
+        }
+        bankNumbers=[...new Set([
+          ...generatorSource.melodicBanks.map(bank=>bank.bank),
+          ...generatorSource.drumBanks.map(bank=>bank.bank)
+        ])].sort((a,b)=>a-b);
+        for(const targetBank of bankNumbers){
+          const melodicBank=generatorSource.melodicBanks.find(bank=>bank.bank===targetBank);
+          const drumBank=generatorSource.drumBanks.find(bank=>bank.bank===targetBank);
+          const melodicInstruments=new Map(
+            melodicBankZero.instruments.map(instrument=>[Number(instrument.program),instrument])
+          );
+          for(const instrument of melodicBank?.instruments || []){
+            melodicInstruments.set(Number(instrument.program),instrument);
+          }
+          const melodicPresets={
+            ...melodicBankZero,
+            ...(melodicBank || {}),
+            instruments:Array.from({length:128},(_,program)=>{
+              const instrument=melodicInstruments.get(program);
+              if(!instrument){
+                throw new Error(`Missing melodic program ${program} in the source preset.`);
+              }
+              return instrument;
+            })
+          };
+          const drumInstruments=new Map(
+            drumBankZero.instruments.map(instrument=>[Number(instrument.note),instrument])
+          );
+          for(const instrument of drumBank?.instruments || []){
+            drumInstruments.set(Number(instrument.note),instrument);
+          }
+          const drumPresets={
+            ...drumBankZero,
+            ...(drumBank || {}),
+            instruments:Array.from(drumInstruments.values())
+          };
+          const generator=new ProjectPatchGenerator({melodicPresets,drumPresets});
+          for(const instrument of melodicBank?.instruments || []){
+            tasks.push({
+              instrument:{id:Number(instrument.program),name:instrument.name},
+              isDrum:false,
+              bank:0,
+              targetBank,
+              generator
+            });
+          }
+          for(const instrument of drumBank?.instruments || []){
+            tasks.push({
+              instrument:{id:Number(instrument.note),name:instrument.name},
+              isDrum:true,
+              bank:128,
+              targetBank,
+              generator
+            });
+          }
+        }
+      }else{
+        if(!projectPatchGenerator)projectPatchGenerator=new ProjectPatchGenerator();
+        const melodic=projectPatchGenerator.getPrograms(false);
+        const drums=projectPatchGenerator.getPrograms(true);
+        if(melodic.length!==128 || drums.length===0){
+          throw new Error("The demo instrument library is incomplete.");
+        }
+        tasks.push(
+          ...melodic.map(instrument=>({
+            instrument,
+            isDrum:false,
+            bank:0,
+            targetBank:0,
+            generator:projectPatchGenerator
+          })),
+          ...drums.map(instrument=>({
+            instrument,
+            isDrum:true,
+            bank:128,
+            targetBank:0,
+            generator:projectPatchGenerator
+          }))
+        );
+      }
+      if(tasks.length===0){
+        throw new Error("The source instrument library contains no instruments.");
       }
   
       const project={
-        id:uid("demo-project"),
+        id:uid(generatorSource ? "generator-project" : "demo-project"),
         name:projectName || t("demo_project_name"),
         patchIds:[],
-        demoGenerated:true,
+        ...(generatorSource ? {
+          generatorSourceProjectId:generatorSource.project?.id || null,
+          generatorSourceProjectName:generatorSource.project?.name || generatorSource.presetSetName,
+          generatorPresetSetId:generatorSource.presetSetId,
+          generatorPresetSetName:generatorSource.presetSetName,
+          bankNumbers,
+          bankMetadata:Object.fromEntries(bankNumbers.map(bankNumber=>{
+            const melodicBank=generatorSource.melodicBanks.find(bank=>bank.bank===bankNumber);
+            const drumBank=generatorSource.drumBanks.find(bank=>bank.bank===bankNumber);
+            const bank=melodicBank || drumBank;
+            return [String(bankNumber),{
+              name:bank?.name || `Bank ${bankNumber}`,
+              description:bank?.description || ""
+            }];
+          }))
+        } : {demoGenerated:true}),
         startDate:metadata.startDate || undefined,
         endDate:metadata.endDate || undefined,
         description:metadata.description || undefined
       };
   
       const existingPatches=getProjectPatches(project);
-      const tasks=[
-        ...melodic.map(instrument=>({instrument, isDrum:false, bank:melodicBank})),
-        ...drums.map(instrument=>({instrument, isDrum:true, bank:128}))
-      ];
       const getPitchRanges=task=>
         ProjectPatchGenerator.getPitchRanges(
           task.isDrum,
           task.instrument.id,
-          task.isDrum ? undefined : projectPatchGenerator.library.melodic[task.instrument.id].preset
+          task.isDrum ? undefined : task.generator.library.melodic[task.instrument.id].preset
         );
 
       const hasExpectedPitchCoverage=(entry, expectedRanges)=>{
@@ -2491,10 +2816,11 @@ class MidiController {
       const missingTasks=tasks.flatMap(task=>{
         const existingPatch=existingPatches.find(entry=>
           (entry.gmBank===128 ? 128 : 0)===task.bank
+          && (entry.targetBank ?? 0)===task.targetBank
           && entry.gmProgram===task.instrument.id
         );
         if(!existingPatch)return [{...task,existingPatch:null}];
-        if(existingPatch.source==="demo-generated"
+        if((existingPatch.source==="demo-generated" || existingPatch.source==="generator-generated")
           && !hasExpectedPitchCoverage(existingPatch,getPitchRanges(task))){
           return [{...task,existingPatch}];
         }
@@ -2510,43 +2836,118 @@ class MidiController {
 
       showStatus(t("demo_generation_progress",{completed,total:tasks.length}));
       for(let index=0;index<missingTasks.length;index++){
-        const {instrument,isDrum,bank}=missingTasks[index];
+        const {instrument,isDrum,bank,targetBank,generator}=missingTasks[index];
         const pitchRanges=getPitchRanges(missingTasks[index]);
+        const previousRenderSettings = {
+          sampleRate:generator.sampleRate,
+          duration:generator.duration,
+          usePresetDuration:generator.usePresetDuration
+        };
+        const instrumentKey = `${isDrum ? "drum" : "melodic"}:${instrument.id}`;
+        const savedGeneratorState = generatorSource?.state?.instruments?.[instrumentKey];
+        let renderSettings = {};
+        if(generatorSource && savedGeneratorState != null){
+          if(!savedGeneratorState || typeof savedGeneratorState!=="object" || Array.isArray(savedGeneratorState)){
+            throw new Error(`Invalid generator settings for ${instrumentKey}.`);
+          }
+          renderSettings = {};
+          if(savedGeneratorState.sampleRate != null){
+            if(![11025,22050,44100].includes(savedGeneratorState.sampleRate)){
+              throw new Error(`Invalid sample rate for ${instrumentKey}.`);
+            }
+            renderSettings.sampleRate = savedGeneratorState.sampleRate;
+          }
+          if(savedGeneratorState.durationCustomized === true){
+            if(typeof savedGeneratorState.duration!=="number"
+              || !Number.isFinite(savedGeneratorState.duration)
+              || savedGeneratorState.duration<0.05
+              || savedGeneratorState.duration>3){
+              throw new Error(`Invalid sample duration for ${instrumentKey}.`);
+            }
+            renderSettings.duration = savedGeneratorState.duration;
+            renderSettings.durationCustomized = true;
+          } else if(savedGeneratorState.durationCustomized != null
+            && typeof savedGeneratorState.durationCustomized!=="boolean"){
+            throw new Error(`Invalid duration setting for ${instrumentKey}.`);
+          }
+          if(savedGeneratorState.wave != null){
+            const supportedWaves = [
+              "preset",
+              ...ProjectPatchGenerator.WAVEFORM_TYPES.map(({value})=>value)
+            ];
+            if(!supportedWaves.includes(savedGeneratorState.wave)){
+              throw new Error(`Invalid waveform for ${instrumentKey}.`);
+            }
+            renderSettings.waveform = savedGeneratorState.wave;
+          }
+          if(savedGeneratorState.root != null){
+            if(typeof savedGeneratorState.root!=="number"
+              || !Number.isFinite(savedGeneratorState.root)
+              || savedGeneratorState.root<20
+              || savedGeneratorState.root>4000){
+              throw new Error(`Invalid root frequency for ${instrumentKey}.`);
+            }
+            renderSettings.root = savedGeneratorState.root;
+          }
+        }
+        if(renderSettings.sampleRate != null) generator.sampleRate=renderSettings.sampleRate;
+        if(renderSettings.durationCustomized){
+          generator.duration=renderSettings.duration;
+          generator.usePresetDuration=false;
+        }
         const generatedSamples=[];
         let generated;
 
-        for(const [sampleIndex,pitchRange] of pitchRanges.entries()){
-          const result=projectPatchGenerator.generate({
-            isDrum,
-            program:instrument.id,
-            ...pitchRange
-          });
-          if(!generated)generated=result;
-          const sample=result.patch.instruments[0].layers[0].samples[0];
-          if(!isDrum){
-            sample.name=`${sample.name.slice(0,5)}${String(sampleIndex+1).padStart(2,"0")}`;
+        try{
+          for(const [sampleIndex,pitchRange] of pitchRanges.entries()){
+            const rootNote = Math.round((pitchRange.pitchFrom + pitchRange.pitchTo) / 2);
+            const rootFrequency = renderSettings.root == null
+              ? undefined
+              : isDrum
+                ? renderSettings.root
+                : renderSettings.root * Math.pow(2,(rootNote-60)/12);
+            const result=generator.generate({
+              isDrum,
+              program:instrument.id,
+              waveform:renderSettings.waveform,
+              rootFrequency,
+              ...pitchRange
+            });
+            if(!generated)generated=result;
+            const sample=result.patch.instruments[0].layers[0].samples[0];
+            if(!isDrum){
+              sample.name=`${sample.name.slice(0,5)}${String(sampleIndex+1).padStart(2,"0")}`;
+            }
+            const originalSample=cleanSampleForStorage(sample);
+            sample._autoGenerated=true;
+            sample._generatorInfo={
+              isDrum:!!isDrum,
+              program:instrument.id,
+              waveform:renderSettings.waveform && renderSettings.waveform!=="preset"
+                ? renderSettings.waveform
+                : null,
+              pitchFrom:result.pitchFrom,
+              pitchTo:result.pitchTo,
+              originalSample
+            };
+            generatedSamples.push(sample);
           }
-          const originalSample=cleanSampleForStorage(sample);
-          sample._autoGenerated=true;
-          sample._generatorInfo={
-            isDrum:!!isDrum,
-            program:instrument.id,
-            waveform:null,
-            pitchFrom:result.pitchFrom,
-            pitchTo:result.pitchTo,
-            originalSample
-          };
-          generatedSamples.push(sample);
+        }finally{
+          generator.sampleRate=previousRenderSettings.sampleRate;
+          generator.duration=previousRenderSettings.duration;
+          generator.usePresetDuration=previousRenderSettings.usePresetDuration;
         }
         generated.patch.instruments[0].layers[0].samples=generatedSamples;
         entries.push({
           ...(missingTasks[index].existingPatch || {}),
           id:missingTasks[index].existingPatch?.id || uid("demo-patch"),
           name:generated.name,
-          source:"demo-generated",
+          source:generatorSource ? "generator-generated" : "demo-generated",
           gmProgram:generated.program,
           gmBank:bank,
-          ...(isDrum ? {drumSet:0} : {}),
+          originalOrder:targetBank,
+          targetBank,
+          ...(isDrum ? {drumSet:targetBank} : {}),
           patch:generated.patch
         });
         completed++;
@@ -2562,7 +2963,7 @@ class MidiController {
       const updatedProject={
         ...project,
         patchIds:[...new Set([...(project.patchIds||[]),...entries.map(entry=>entry.id)])],
-        demoGenerated:true
+        ...(generatorSource ? {demoGenerated:false} : {demoGenerated:true})
       };
       await dbSaveProjectAndPatches(updatedProject,entries);
       state.projects.push(updatedProject);
@@ -2572,9 +2973,12 @@ class MidiController {
       state.patches.push(...entries.filter(entry=>!currentPatchIds.has(entry.id)));
       selectProject(updatedProject.id);
       if(entries.length>0)selectPatch(entries[0].id);
-      showStatus(t("demo_project_ready",{count:tasks.length}),"ok");
+      showStatus(generatorSource
+        ? t("generator_project_ready",{count:tasks.length,source:generatorSource.presetSetName})
+        : t("demo_project_ready",{count:tasks.length}),"ok");
     }catch(err){
       console.error("Demo project generation failed:",err);
+      if(generatorSource)throw err;
       showStatus(t("demo_generation_failed",{message:err.message}),"bad");
     }finally{
       isDemoGenerating=false;

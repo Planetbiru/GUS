@@ -120,15 +120,20 @@ class ProjectPatchGenerator {
 
   /**
    * Creates a patch generator.
-   * @param {Object} [options] Sample rate and default sample duration.
+   * @param {Object} [options] Render settings and optional melodic/drum preset collections.
    * @returns {ProjectPatchGenerator} The initialized generator.
    */
   constructor(options = {}) {
-    const {sampleRate = 22050, duration = 0.25} = options;
+    const {
+      sampleRate = 22050,
+      duration = 0.25,
+      melodicPresets,
+      drumPresets
+    } = options;
     this.sampleRate = sampleRate;
     this.duration = duration;
     this.usePresetDuration = !Object.prototype.hasOwnProperty.call(options, 'duration');
-    this.library = new InstrumentLibrary();
+    this.library = new InstrumentLibrary(melodicPresets, drumPresets);
   }
 
   /**
@@ -201,10 +206,14 @@ class ProjectPatchGenerator {
    * @param {Object} options Instrument, waveform, and pitch-range settings.
    * @returns {Object} The generated patch and instrument metadata.
    */
-  generate({isDrum, program, waveform, pitchFrom = 0, pitchTo = 127}) {
+  generate({isDrum, program, waveform, pitchFrom = 0, pitchTo = 127, rootFrequency}) {
     const id = Number(program);
     if (!Number.isInteger(id)) {
         throw new Error("Instrument program must be an integer.");
+    }
+    if (rootFrequency !== undefined
+        && (typeof rootFrequency !== 'number' || !Number.isFinite(rootFrequency) || rootFrequency <= 0)) {
+        throw new Error("Root frequency must be a positive finite number.");
     }
 
     ({ pitchFrom, pitchTo } = ProjectPatchGenerator.normalizePitchRange(pitchFrom, pitchTo));
@@ -232,7 +241,7 @@ class ProjectPatchGenerator {
         }
         renderSampleRate = Math.max(this.sampleRate, preset.sampleRate || this.sampleRate);
         rendered = new DrumRenderer(preset, renderSampleRate).render();
-        rootFreq = this.library.drumToFreq(note);
+        rootFreq = rootFrequency === undefined ? this.library.drumToFreq(note) : rootFrequency;
     } else {
         const instrument = this.library.melodic[id];
         if (!instrument) throw new Error(`Unknown melodic instrument: ${id}.`);
@@ -275,9 +284,11 @@ class ProjectPatchGenerator {
         name = instrumentName;
         const isFullPitchRange = pitchFrom === 0 && pitchTo === 127;
         const rootNote = Math.round((pitchFrom + pitchTo) / 2);
-        rootFreq = isFullPitchRange
-            ? (preset.freq || 441)
-            : ProjectPatchGenerator.midiPitchToFrequency(rootNote);
+        rootFreq = rootFrequency !== undefined
+            ? rootFrequency
+            : isFullPitchRange
+                ? (preset.freq || 441)
+                : ProjectPatchGenerator.midiPitchToFrequency(rootNote);
         if (preset.loop && rootFreq > renderSampleRate / 5) {
             renderSampleRate = Math.ceil(rootFreq * 5);
         }
@@ -824,6 +835,7 @@ class GUSPatchGenerator {
      * @returns {void}
      */
     static guitarAmp(buf, config, SR) {
+        if (config.enabled === false) return;
         const preampCutoff = config.preampCutoff || 0;
         if (preampCutoff > 0) this.highpass(buf, preampCutoff, SR);
 
@@ -1763,9 +1775,45 @@ class InstrumentLibrary {
      * Loads the melodic and drum preset collections.
      * @returns {InstrumentLibrary} The initialized library.
      */
-    constructor() {
-        this.melodic = this._buildMelodic();
-        this.drums = this._buildDrums();
+    constructor(melodicPresets, drumPresets) {
+        const melodicData = melodicPresets === undefined
+            ? (typeof GUS_MELODIC_PRESETS === 'undefined' ? null : GUS_MELODIC_PRESETS)
+            : melodicPresets;
+        const drumData = drumPresets === undefined
+            ? (typeof GUS_DRUM_PRESETS === 'undefined' ? null : GUS_DRUM_PRESETS)
+            : drumPresets;
+        this.melodic = this._buildMelodic(melodicData);
+        this.drums = this._buildDrums(drumData);
+    }
+
+    static resolvePresetBank(presetSet, bankNumber = 0) {
+        if (!presetSet || typeof presetSet !== 'object' || Array.isArray(presetSet)
+            || Array.isArray(presetSet.instruments)
+            || !Array.isArray(presetSet.banks)) {
+            return presetSet;
+        }
+        const bankNumbers = new Set();
+        for (const bank of presetSet.banks) {
+            if (!bank
+                || typeof bank !== 'object'
+                || Array.isArray(bank)
+                || !Number.isInteger(bank.bank)
+                || bank.bank < 0
+                || bankNumbers.has(bank.bank)
+                || typeof bank.name !== 'string'
+                || !bank.name.trim()
+                || typeof bank.description !== 'string'
+                || !bank.description.trim()
+                || !Array.isArray(bank.instruments)) {
+                throw new Error('Preset bank data is unavailable or invalid.');
+            }
+            bankNumbers.add(bank.bank);
+        }
+        const bank = presetSet.banks.find(entry => entry.bank === bankNumber);
+        if (!bank) {
+            throw new Error(`Preset bank ${bankNumber} is unavailable.`);
+        }
+        return {...presetSet, instruments: bank.instruments};
     }
 
     /**
@@ -1791,16 +1839,16 @@ class InstrumentLibrary {
         return Math.round(440 * Math.pow(2, (note - 69) / 12));
     }
 
-    _buildMelodic() {
-        if (typeof GUS_MELODIC_PRESETS === 'undefined'
-            || !GUS_MELODIC_PRESETS
-            || typeof GUS_MELODIC_PRESETS !== 'object'
-            || Array.isArray(GUS_MELODIC_PRESETS)
-            || typeof GUS_MELODIC_PRESETS.gain !== 'number'
-            || !Number.isFinite(GUS_MELODIC_PRESETS.gain)
-            || GUS_MELODIC_PRESETS.gain < 0
-            || !Array.isArray(GUS_MELODIC_PRESETS.instruments)
-            || GUS_MELODIC_PRESETS.instruments.some(instrument =>
+    _buildMelodic(presetSet) {
+        presetSet = InstrumentLibrary.resolvePresetBank(presetSet);
+        if (!presetSet
+            || typeof presetSet !== 'object'
+            || Array.isArray(presetSet)
+            || typeof presetSet.gain !== 'number'
+            || !Number.isFinite(presetSet.gain)
+            || presetSet.gain < 0
+            || !Array.isArray(presetSet.instruments)
+            || presetSet.instruments.some(instrument =>
                 !instrument
                 || typeof instrument !== 'object'
                 || Array.isArray(instrument)
@@ -1820,9 +1868,9 @@ class InstrumentLibrary {
             )) {
             throw new Error("Melodic preset data is unavailable or invalid.");
         }
-        this.melodicMasterGain = GUS_MELODIC_PRESETS.gain;
+        this.melodicMasterGain = presetSet.gain;
         const programs = new Array(128);
-        for (const instrument of GUS_MELODIC_PRESETS.instruments) {
+        for (const instrument of presetSet.instruments) {
             if (programs[instrument.program]) {
                 throw new Error(`Duplicate melodic preset program: ${instrument.program}.`);
             }
@@ -1844,16 +1892,16 @@ class InstrumentLibrary {
         };
     }
 
-    _buildDrums() {
-        if (typeof GUS_DRUM_PRESETS === 'undefined'
-            || !GUS_DRUM_PRESETS
-            || typeof GUS_DRUM_PRESETS !== 'object'
-            || Array.isArray(GUS_DRUM_PRESETS)
-            || typeof GUS_DRUM_PRESETS.gain !== 'number'
-            || !Number.isFinite(GUS_DRUM_PRESETS.gain)
-            || GUS_DRUM_PRESETS.gain < 0
-            || !Array.isArray(GUS_DRUM_PRESETS.instruments)
-            || GUS_DRUM_PRESETS.instruments.some(instrument =>
+    _buildDrums(presetSet) {
+        presetSet = InstrumentLibrary.resolvePresetBank(presetSet);
+        if (!presetSet
+            || typeof presetSet !== 'object'
+            || Array.isArray(presetSet)
+            || typeof presetSet.gain !== 'number'
+            || !Number.isFinite(presetSet.gain)
+            || presetSet.gain < 0
+            || !Array.isArray(presetSet.instruments)
+            || presetSet.instruments.some(instrument =>
                 !instrument
                 || typeof instrument !== 'object'
                 || Array.isArray(instrument)
@@ -1872,14 +1920,14 @@ class InstrumentLibrary {
             )) {
             throw new Error("Drum preset data is unavailable or invalid.");
         }
-        this.drumMasterGain = GUS_DRUM_PRESETS.gain;
+        this.drumMasterGain = presetSet.gain;
         const notes = new Set();
-        for (const instrument of GUS_DRUM_PRESETS.instruments) {
+        for (const instrument of presetSet.instruments) {
             if (notes.has(instrument.note)) {
                 throw new Error(`Duplicate drum preset note: ${instrument.note}.`);
             }
             notes.add(instrument.note);
         }
-        return GUS_DRUM_PRESETS.instruments.map(instrument => this.withDefaultGraphicEqualizer(instrument));
+        return presetSet.instruments.map(instrument => this.withDefaultGraphicEqualizer(instrument));
     }
 }

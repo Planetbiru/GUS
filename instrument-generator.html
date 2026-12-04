@@ -4,10 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Planetbiru Instrument Generator — 128 GM instruments with audio preview and .pat or SoundFont export">
-    <meta name="keywords"
-        content="GUS, Gravis Ultrasound, patch generator, GM instruments, JavaScript oscillators, preview, download, .pat">
+    <meta name="description" content="Planetbiru Instrument Generator — 128 GM instruments with audio preview and .pat or SoundFont export">
+    <meta name="keywords" content="GUS, Gravis Ultrasound, patch generator, GM instruments, JavaScript oscillators, preview, download, .pat">
     <meta name="author" content="Kamshory">
     <title>Planetbiru Instrument Generator</title>
     <link rel="stylesheet" href="assets/css/shared.css">
@@ -148,6 +146,66 @@
         </div>
     </dialog>
 
+    <dialog id="midiClippingDialog" class="midi-clipping-dialog" aria-labelledby="midiClippingTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="midiClippingTitle">MIDI Clipping Map</h2>
+                <button id="btnCloseMidiClipping" class="dialog-close" type="button" aria-label="Close clipping map">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body">
+                <p>Offline PCM render at 11,025 Hz, used only to analyze clipping; it is not played or downloaded.</p>
+                <p id="midiClippingStatus" class="midi-clipping-status" role="status" aria-live="polite">
+                    Load a MIDI file to analyze clipping.
+                </p>
+                <div class="midi-clipping-legend" aria-label="Clipping level legend">
+                    <span><i class="midi-clipping-swatch safe"></i>Safe (&lt;68%)</span>
+                    <span><i class="midi-clipping-swatch near"></i>Warning (≥68%, &lt;82%)</span>
+                    <span><i class="midi-clipping-swatch clipping"></i>Danger (≥82%)</span>
+                </div>
+                <div id="midiClippingBarsViewport" class="midi-clipping-bars-viewport" role="region"
+                    aria-label="MIDI measures; click a measure to seek to its start" tabindex="0">
+                    <div id="midiClippingBars" class="midi-clipping-bars" role="group" aria-label="MIDI measure clipping levels"></div>
+                </div>
+                <p class="midi-clipping-help">Each bar represents one measure. Select a bar to seek playback to its start.</p>
+            </div>
+            <footer class="dialog-footer midi-clipping-footer">
+                <div class="midi-clipping-transport">
+                    <div class="midi-clipping-playback">
+                        <button id="btnMidiClippingPlay" class="primary button-with-icon" type="button" disabled>
+                            <svg id="midiClippingPlayIcon" class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M8 5v14l11-7z" fill="currentColor" />
+                            </svg>
+                            <svg id="midiClippingPauseIcon" class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                                <path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" />
+                            </svg>
+                            <span id="midiClippingPlayLabel">Play</span>
+                        </button>
+                        <button id="btnMidiClippingStop" class="button-with-icon" type="button" disabled>
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M6 6h12v12H6z" fill="currentColor" />
+                            </svg>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                    <div class="midi-clipping-seek-control">
+                        <span id="midiClippingTimeCurrent" class="midi-clipping-seek-time">00:00</span>
+                        <input id="midiClippingSeek" type="range" min="0" max="1000" value="0" step="1"
+                            aria-label="MIDI playback position" disabled>
+                        <span id="midiClippingTimeTotal" class="midi-clipping-seek-time">00:00</span>
+                    </div>
+                </div>
+                <div class="dialog-actions">
+                    <button id="btnUpdateMidiClipping" type="button">Update Analysis</button>
+                    <button id="btnDoneMidiClipping" class="primary" type="button">Close</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
     <dialog id="newProjectDialog" aria-labelledby="newProjectTitle">
         <div class="dialog-content">
             <header class="dialog-header">
@@ -161,6 +219,8 @@
             <div class="dialog-body">
                 <label for="newProjectName">Project Name</label>
                 <input id="newProjectName" type="text" maxlength="80" autocomplete="off">
+                <label for="newProjectPresetSet">Factory Preset Reference</label>
+                <select id="newProjectPresetSet"></select>
                 <div id="newProjectError" class="dialog-error" role="alert"></div>
             </div>
             <footer class="dialog-footer">
@@ -199,6 +259,10 @@
                     <div>
                         <label for="editProjectCreator">Creator Name</label>
                         <input id="editProjectCreator" type="text" maxlength="80" autocomplete="name">
+                    </div>
+                    <div>
+                        <label for="editProjectPresetSet">Factory Preset Reference</label>
+                        <select id="editProjectPresetSet"></select>
                     </div>
                 </div>
                 <div id="editProjectError" class="dialog-error" role="alert"></div>
@@ -254,6 +318,77 @@
                 <div class="dialog-actions">
                     <button id="btnCancelResetPreset" type="button">Cancel</button>
                     <button id="btnConfirmResetPreset" class="danger" type="button">Restore Preset</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog id="instrumentBankDialog" aria-labelledby="instrumentBankDialogTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="instrumentBankDialogTitle">Manage Instrument Banks</h2>
+                <button id="btnCloseInstrumentBankDialog" class="dialog-close" type="button" aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body instrument-bank-dialog-body">
+                <div class="field">
+                    <label for="manageInstrumentBankSelect">Bank</label>
+                    <select id="manageInstrumentBankSelect" aria-label="Bank to manage"></select>
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnCreateInstrumentBank" type="button">Create Empty Bank</button>
+                </div>
+                <div class="field">
+                    <label for="instrumentBankName">Bank name</label>
+                    <input id="instrumentBankName" type="text" maxlength="60">
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnRenameInstrumentBank" type="button">Rename Bank</button>
+                    <button id="btnDeleteEmptyInstrumentBank" class="danger" type="button">Delete Empty Bank</button>
+                </div>
+                <hr>
+                <div class="field">
+                    <label for="addInstrumentBankTarget">Add current instrument to</label>
+                    <select id="addInstrumentBankTarget" aria-label="Target bank for instrument"></select>
+                </div>
+                <div class="instrument-bank-dialog-actions">
+                    <button id="btnAddInstrumentToBank" type="button">Add Instrument to Bank</button>
+                    <button id="btnRemoveInstrumentFromBank" class="danger" type="button">Remove Instrument from Bank</button>
+                </div>
+                <div id="instrumentBankStatus" class="preset-json-status" role="status" aria-live="polite"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnDoneInstrumentBankDialog" type="button">Done</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog id="createInstrumentBankDialog" aria-labelledby="createInstrumentBankDialogTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="createInstrumentBankDialogTitle">Create Empty Bank</h2>
+                <button id="btnCloseCreateInstrumentBank" class="dialog-close" type="button" aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body">
+                <div class="field">
+                    <label for="createInstrumentBankName">Bank name</label>
+                    <input id="createInstrumentBankName" type="text" maxlength="60" autocomplete="off">
+                </div>
+                <div id="createInstrumentBankError" class="preset-json-status" role="alert" aria-live="polite"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnCancelCreateInstrumentBank" type="button">Cancel</button>
+                    <button id="btnConfirmCreateInstrumentBank" class="primary" type="button">Create Bank</button>
                 </div>
             </footer>
         </div>
@@ -381,11 +516,25 @@
                     </div>
                 </details>
             </div>
+            <div class="instrument-list-bank-filter">
+                <label for="instrumentListBankFilter">Bank</label>
+                <select id="instrumentListBankFilter" aria-label="Filter instruments by bank">
+                    <option value="all">All banks</option>
+                </select>
+            </div>
             <div id="instrumentList"></div>
             <div class="instrument-search-wrap">
                 <div class="instrument-search-controls">
-                    <input id="instrumentSearch" class="search" type="search"
-                        placeholder="Search by instrument name or MIDI code..." aria-label="Search by instrument name or MIDI code">
+                    <div class="instrument-search-input-wrap">
+                        <input id="instrumentSearch" class="search" type="search"
+                            placeholder="Search by instrument name or MIDI code..." aria-label="Search by instrument name or MIDI code">
+                        <button id="btnClearInstrumentSearch" class="instrument-search-clear" type="button"
+                            aria-label="Clear instrument search" title="Clear search" hidden>
+                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                <path d="M4 4l8 8M12 4l-8 8"></path>
+                            </svg>
+                        </button>
+                    </div>
                     <button id="btnInstrumentPresetFilter" class="instrument-preset-filter" type="button"
                         aria-label="Preset filter: All instruments" title="Show all instruments">All</button>
                 </div>
@@ -495,6 +644,17 @@
                     <h2 id="presetEditorTitle">Instrument Preset</h2>
                     <div class="meta">Changing Default Waveform applies immediately. Use Apply preset to apply other valid changes and update MIDI playback.</div>
 
+                    <div id="instrumentBankControls" class="instrument-bank-controls" hidden>
+                        <div class="field">
+                            <label for="instrumentBankSelect">Preset bank</label>
+                            <div class="instrument-bank-select-row">
+                                <select id="instrumentBankSelect" aria-label="Preset bank"></select>
+                                <button id="btnOpenInstrumentBankDialog" type="button"
+                                    aria-haspopup="dialog" aria-controls="instrumentBankDialog">Manage Banks</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="preset-editor-tabs" role="tablist" aria-label="Preset editor mode">
                         <button id="btnPresetFormMode" class="active" type="button" role="tab"
                             aria-selected="true" aria-controls="presetFormPanel">Form</button>
@@ -503,6 +663,7 @@
                     </div>
 
                     <div id="presetFormPanel" role="tabpanel" aria-labelledby="btnPresetFormMode">
+                        <div class="meta">GM Name: <output id="presetGmName">—</output></div>
                         <div id="presetForm" class="preset-form"></div>
                     </div>
 
@@ -549,10 +710,16 @@
                 </div>
                 <section class="live-waveform" aria-labelledby="liveWaveformTitle">
                     <h3 id="liveWaveformTitle">Live Output <span id="liveWaveModeLabel">Amplitude</span></h3>
-                    <canvas id="liveWaveCanvas" width="800" height="160"
-                        aria-label="Live output left and right amplitude waveforms. Activate to view left and right frequency spectra."
-                        aria-controls="liveWaveModeLabel" aria-keyshortcuts="Enter Space"
-                        role="button" tabindex="0" title="Toggle amplitude and frequency views"></canvas>
+                    <div class="live-waveform-row">
+                        <canvas id="liveWaveCanvas" width="800" height="160"
+                            aria-label="Live output left and right amplitude waveforms. Activate to view left and right frequency spectra."
+                            aria-controls="liveWaveModeLabel" aria-keyshortcuts="Enter Space"
+                            role="button" tabindex="0" title="Toggle amplitude and frequency views"></canvas>
+                        <canvas id="liveStereoVuMeter" class="live-stereo-vu-meter" width="34" height="160"
+                            role="meter" aria-label="Stereo VU Meter"
+                            aria-valuemin="0" aria-valuemax="100"
+                            aria-valuetext="Left 0%, Right 0%"></canvas>
+                    </div>
                 </section>
                 <div id="midiFileMode" role="tabpanel" aria-labelledby="btnMidiFileMode">
                     <div class="midi-file-picker">
@@ -608,6 +775,13 @@
                                 <path d="M9 10h6m-6 4h6M9 2v4m6-4v4m-6 12v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" />
                             </svg>
                             <span>Render</span>
+                        </button>
+                        <button id="btnMidiClipping" class="button-with-icon" type="button" disabled
+                            aria-haspopup="dialog" aria-controls="midiClippingDialog">
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 20V12m5 8V7m5 13V4m5 16v-9" />
+                            </svg>
+                            <span>Clipping Map</span>
                         </button>
                     </div>
                     <div class="midi-transport-row">
@@ -721,21 +895,21 @@
     <script src="timidity-player/libtimidity.wasm.js"></script>
     <script src="jszip/jszip.min.js"></script>
     <script src="Flac/libflac.min.js"></script>
-    <script src="JSGUS/melodic-presets.js"></script>
-    <script src="JSGUS/drum-presets.js"></script>
     <script src="JSGUS/ProjectPatchGenerator.js"></script>
     <script src="JSGUS/soundfont-exporter.js"></script>
     <script src="assets/js/shared-controls.js"></script>
     <script src="JSGUS/midi-icons.js"></script>
     <script src="JSGUS/app.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const library = new InstrumentLibrary();
-            const app = new GusPatchApp(library);
-            app.init().catch(error => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const catalog = await PresetCatalog.load('JSGUS/presets/preset.json');
+                const app = new GusPatchApp(catalog);
+                await app.init();
+            } catch (error) {
                 console.error('Application initialization failed:', error);
-                document.getElementById('log').textContent = `Could not initialize project storage: ${error.message}`;
-            });
+                document.getElementById('log').textContent = `Could not initialize the generator: ${error.message}`;
+            }
         });
     </script>
 </body>

@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
     html { background-color: #060b14; }
+    #factoryPresetSourceField[hidden],
+    #generatorProjectSourceField[hidden],
+    #demoFactoryPresetSourceField[hidden],
+    #demoGeneratorProjectSourceField[hidden] { display: none; }
     #appLoadingOverlay {
       position: fixed;
       inset: 0;
@@ -288,10 +292,15 @@
           </div>
 
           <div class="midi-waveform-panel">
-            <canvas id="midiPlaybackWaveform" class="midi-waveform-canvas" width="720" height="96"
-              role="button" tabindex="0" aria-label="{{midi_waveform_toggle_hint}}"
-              title="{{midi_waveform_toggle_hint}}" data-i18n-aria-label="midi_waveform_toggle_hint"
-              data-i18n-title="midi_waveform_toggle_hint"></canvas>
+            <div class="midi-waveform-row">
+              <canvas id="midiPlaybackWaveform" class="midi-waveform-canvas" width="720" height="96"
+                role="button" tabindex="0" aria-label="{{midi_waveform_toggle_hint}}"
+                title="{{midi_waveform_toggle_hint}}" data-i18n-aria-label="midi_waveform_toggle_hint"
+                data-i18n-title="midi_waveform_toggle_hint"></canvas>
+              <canvas id="midiVuMeter" class="midi-vu-meter" width="34" height="96"
+                role="meter" aria-label="VU Meter" aria-valuemin="0" aria-valuemax="100"
+                aria-valuenow="0"></canvas>
+            </div>
             <div class="midi-waveform-caption">
               <span id="midiWaveformReadout">{{midi_waveform_waiting}}</span>
               <span>{{midi_waveform_click_hint}}</span>
@@ -725,7 +734,31 @@
                 <span class="project-creation-option-description">{{project_generated_description}}</span>
               </span>
             </label>
+            <label class="project-creation-option">
+              <input type="radio" name="projectCreationMode" value="factory-preset">
+              <span>
+                <strong>{{project_factory_source_option}}</strong>
+                <span class="project-creation-option-description">{{project_factory_source_description}}</span>
+              </span>
+            </label>
+            <label class="project-creation-option">
+              <input type="radio" name="projectCreationMode" value="generator-project">
+              <span>
+                <strong>{{project_generator_source_option}}</strong>
+                <span class="project-creation-option-description">{{project_generator_source_description}}</span>
+              </span>
+            </label>
           </fieldset>
+          <div class="field" id="factoryPresetSourceField" hidden>
+            <label for="factoryPresetSourceSelect">{{generator_source_factory}}</label>
+            <select id="factoryPresetSourceSelect"></select>
+            <p class="hint" id="factoryPresetSourceHint" aria-live="polite"></p>
+          </div>
+          <div class="field" id="generatorProjectSourceField" hidden>
+            <label for="generatorSourceProjectSelect">{{generator_source_project}}</label>
+            <select id="generatorSourceProjectSelect"></select>
+            <p class="hint" id="generatorSourceProjectHint" aria-live="polite"></p>
+          </div>
           <div class="field">
             <label for="newProjectName">{{project_name}}</label>
             <input id="newProjectName" name="name" type="text" maxlength="100" autocomplete="off" placeholder="{{project_name_placeholder}}" data-i18n-placeholder="project_name_placeholder">
@@ -764,6 +797,27 @@
         </div>
         <div class="modal-body">
           <p id="demoProjectDescription" class="modal-message">{{demo_project_prompt}}</p>
+          <fieldset class="project-creation-options">
+            <legend>{{generator_source_type}}</legend>
+            <label class="project-creation-option">
+              <input type="radio" name="demoSourceMode" value="factory-preset" checked>
+              <span><strong>{{generator_source_factory_mode}}</strong></span>
+            </label>
+            <label class="project-creation-option">
+              <input type="radio" name="demoSourceMode" value="generator-project">
+              <span><strong>{{generator_source_project_mode}}</strong></span>
+            </label>
+          </fieldset>
+          <div class="field" id="demoFactoryPresetSourceField">
+            <label for="demoFactoryPresetSelect">{{generator_source_factory}}</label>
+            <select id="demoFactoryPresetSelect" disabled></select>
+            <p class="hint" id="demoFactoryPresetHint" aria-live="polite"></p>
+          </div>
+          <div class="field" id="demoGeneratorProjectSourceField" hidden>
+            <label for="demoGeneratorProjectSelect">{{generator_source_project}}</label>
+            <select id="demoGeneratorProjectSelect" disabled></select>
+            <p class="hint" id="demoGeneratorProjectHint" aria-live="polite"></p>
+          </div>
           <div class="field modal-field-spaced">
             <label for="demoProjectName">{{project_name}}</label>
             <input id="demoProjectName" name="demo_project_name" type="text" maxlength="100" autocomplete="off" placeholder="{{project_name_placeholder}}" data-i18n-placeholder="project_name_placeholder">

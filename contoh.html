@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contoh Pembuat GUS Patch</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #141b2d;
+      --panel-2: #1a2340;
+      --text: #edf2ff;
+      --muted: #9faac1;
+      --accent: #69a8ff;
+      --border: #303955;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(105, 168, 255, .12), transparent 34rem),
+        var(--bg);
+    }
+    main {
+      width: min(980px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 38px);
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 18px;
+    }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: rgba(20, 27, 45, .96);
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    select,
+    input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    button {
+      min-height: 42px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: #07101f;
+      background: var(--accent);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.secondary {
+      color: var(--text);
+      border-color: var(--border);
+      background: transparent;
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: .55;
+    }
+    #status {
+      min-height: 22px;
+      margin: 14px 0 0;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #080d18;
+    }
+    .progress-value {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #69a8ff, #77ddc9);
+      transition: width .12s linear;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 280px;
+      border-radius: 10px;
+      background: #080d18;
+    }
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .details strong { color: var(--text); }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pembuat GUS Patch</h1>
+    <p class="subtitle">Contoh sintetis menggunakan preset General MIDI drum dan melodi.</p>
+
+    <div class="grid">
+      <aside class="panel">
+        <label for="kind">Jenis instrumen</label>
+        <select id="kind">
+          <option value="melodic">Melodi</option>
+          <option value="drum">Drum</option>
+        </select>
+
+        <label for="instrument">Instrumen</label>
+        <select id="instrument"></select>
+
+        <div id="melodicOptions">
+          <label for="pitch">Nada MIDI preview</label>
+          <input id="pitch" type="number" min="0" max="127" value="60">
+
+          <label for="duration">Durasi melodi (detik)</label>
+          <input id="duration" type="number" min="0.1" max="10" step="0.1" value="2">
+
+          <label for="waveform">Bentuk gelombang</label>
+          <select id="waveform">
+            <option value="preset">Mengikuti preset</option>
+            <option value="sine">Sine</option>
+            <option value="triangle">Triangle</option>
+            <option value="square">Square</option>
+            <option value="saw">Saw</option>
+            <option value="pulse">Pulse</option>
+            <option value="organ">Organ</option>
+            <option value="flute">Flute</option>
+            <option value="string">String</option>
+            <option value="bell">Bell</option>
+            <option value="pluck">Pluck</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button id="generate" type="button">Buat dan dengarkan</button>
+          <button id="download" class="secondary" type="button" disabled>Unduh PAT</button>
+          <button id="generateZip" type="button">Buat ZIP semua PAT</button>
+        </div>
+
+        <p id="status" role="status">Memuat preset…</p>
+        <div id="progressWrap" class="progress-wrap" aria-label="Progress pembuatan seluruh PAT">
+          <div class="progress-label">
+            <span id="progressText">Menyiapkan…</span>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressValue" class="progress-value"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <canvas id="waveformCanvas" width="900" height="280"></canvas>
+        <div id="details" class="details"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="JSGUS/ProjectPatchGenerator.js"></script>
+  <script src="jszip/jszip.js"></script>
+  <script>
+    (() => {
+      const kindInput = document.getElementById("kind");
+      const instrumentInput = document.getElementById("instrument");
+      const pitchInput = document.getElementById("pitch");
+      const durationInput = document.getElementById("duration");
+      const waveformInput = document.getElementById("waveform");
+      const melodicOptions = document.getElementById("melodicOptions");
+      const generateButton = document.getElementById("generate");
+      const downloadButton = document.getElementById("download");
+      const generateZipButton = document.getElementById("generateZip");
+      const statusElement = document.getElementById("status");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressText = document.getElementById("progressText");
+      const progressPercent = document.getElementById("progressPercent");
+      const progressValue = document.getElementById("progressValue");
+      const progressTrack = progressValue.parentElement;
+      const canvas = document.getElementById("waveformCanvas");
+      const canvasContext = canvas.getContext("2d");
+      const detailsElement = document.getElementById("details");
+
+      let melodicPresets = null;
+      let drumPresets = null;
+      let generator = null;
+      let currentResult = null;
+      let currentFileName = null;
+      let audioContext = null;
+
+      function setStatus(message, isError = false) {
+        statusElement.textContent = message;
+        statusElement.style.color = isError ? "#ff9b9b" : "";
+      }
+
+      function updateProgress(completed, total, text) {
+        const safeTotal = Math.max(1, total);
+        const percent = Math.max(0, Math.min(100,
+          Math.round(completed / safeTotal * 100)));
+        progressWrap.classList.add("visible");
+        progressText.textContent = text;
+        progressPercent.textContent = `${percent}%`;
+        progressValue.style.width = `${percent}%`;
+        progressTrack.setAttribute("aria-valuenow", String(percent));
+      }
+
+      function hideProgress() {
+        progressWrap.classList.remove("visible");
+        progressValue.style.width = "0";
+        progressTrack.setAttribute("aria-valuenow", "0");
+      }
+
+      async function loadJson(path) {
+        const response = await fetch(path);
+        if (!response.ok) {
+          throw new Error(`Gagal memuat ${path}: ${response.status} ${response.statusText}`);
+        }
+        return response.json();
+      }
+
+      function populateInstruments() {
+        const isDrum = kindInput.value === "drum";
+        instrumentInput.replaceChildren();
+        melodicOptions.hidden = isDrum;
+
+        const programs = generator.getPrograms(isDrum);
+        for (const item of programs) {
+          const option = document.createElement("option");
+          option.value = String(item.id);
+          option.textContent = `${item.id} - ${item.name}`;
+          instrumentInput.appendChild(option);
+        }
+
+        instrumentInput.value = isDrum ? "38" : "0";
+      }
+
+      function getSelectedSample(result) {
+        return result.patch.instruments[0].layers[0].samples[0];
+      }
+
+      function pcmToAudioData(sample) {
+        const view = new DataView(sample.pcm.buffer, sample.pcm.byteOffset, sample.pcm.byteLength);
+        const floats = new Float32Array(sample.pcm.length / 2);
+        for (let i = 0; i < floats.length; i++) {
+          const signed = view.getInt16(i * 2, true);
+          floats[i] = signed / (signed < 0 ? 32768 : 32767);
+        }
+        return floats;
+      }
+
+      function drawWaveform(sample) {
+        const data = pcmToAudioData(sample);
+        const width = canvas.width;
+        const height = canvas.height;
+        canvasContext.fillStyle = "#080d18";
+        canvasContext.fillRect(0, 0, width, height);
+
+        canvasContext.strokeStyle = "#263452";
+        canvasContext.lineWidth = 1;
+        for (let i = 1; i < 8; i++) {
+          const y = Math.round(height * i / 8);
+          canvasContext.beginPath();
+          canvasContext.moveTo(0, y);
+          canvasContext.lineTo(width, y);
+          canvasContext.stroke();
+        }
+
+        canvasContext.strokeStyle = "#69a8ff";
+        canvasContext.lineWidth = 1.5;
+        canvasContext.beginPath();
+        for (let x = 0; x < width; x++) {
+          const index = Math.floor(x * data.length / width);
+          const y = height / 2 - data[index] * height * 0.43;
+          if (x === 0) canvasContext.moveTo(x, y);
+          else canvasContext.lineTo(x, y);
+        }
+        canvasContext.stroke();
+      }
+
+      function safeFileName(value) {
+        return value
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 48) || "gus-patch";
+      }
+
+      function downloadBlob(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function previewSample(sample) {
+        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === "suspended") await audioContext.resume();
+
+        const floats = pcmToAudioData(sample);
+        const buffer = audioContext.createBuffer(1, floats.length, sample.sampleRate);
+        buffer.copyToChannel(floats, 0);
+
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        source.start();
+      }
+
+      function escapeHtml(value) {
+        const element = document.createElement("span");
+        element.textContent = String(value);
+        return element.innerHTML;
+      }
+
+      async function generatePatch() {
+        generateButton.disabled = true;
+        downloadButton.disabled = true;
+        setStatus("Menyusun dan merender PCM…");
+
+        try {
+          const isDrum = kindInput.value === "drum";
+          const program = Number(instrumentInput.value);
+          const duration = Number(durationInput.value);
+          if (!isDrum && (!(duration > 0) || duration > 10)) {
+            throw new Error("Durasi melodi harus berada pada rentang 0,1–10 detik.");
+          }
+
+          const options = {
+            isDrum,
+            program,
+            pitchFrom: 0,
+            pitchTo: 127
+          };
+
+          if (!isDrum) {
+            const pitch = Number(pitchInput.value);
+            if (!Number.isInteger(pitch) || pitch < 0 || pitch > 127) {
+              throw new Error("Nada MIDI preview harus berupa bilangan bulat 0–127.");
+            }
+            options.pitchFrom = pitch;
+            options.pitchTo = pitch;
+            if (waveformInput.value !== "preset") {
+              options.waveform = waveformInput.value;
+            }
+          }
+
+          if (!isDrum) {
+            generator.duration = duration;
+            generator.usePresetDuration = false;
+          }
+
+          currentResult = generator.generate(options);
+          const sample = getSelectedSample(currentResult);
+          currentFileName = `${safeFileName(currentResult.name)}.pat`;
+          drawWaveform(sample);
+
+          const loopText = sample.modes & ProjectPatchGenerator.MODE_LOOP ? "Loop" : "One-shot";
+          const durationSeconds = sample.pcm.length / 2 / sample.sampleRate;
+          detailsElement.innerHTML =
+            `<div>Nama: <strong>${escapeHtml(currentResult.name)}</strong></div>` +
+            `<div>Jenis: <strong>${isDrum ? "Drum" : "Melodi"}</strong></div>` +
+            `<div>Identitas: <strong>${program}</strong></div>` +
+            `<div>Mode: <strong>${loopText}</strong></div>` +
+            `<div>Durasi: <strong>${durationSeconds.toFixed(3)} detik</strong></div>` +
+            `<div>Sample rate: <strong>${sample.sampleRate} Hz</strong></div>` +
+            `<div>Frekuensi root: <strong>${(sample.rootFreq / 1000).toFixed(2)} Hz</strong></div>` +
+            `<div>Ukuran PCM: <strong>${sample.pcm.length.toLocaleString("id-ID")} byte</strong></div>`;
+
+          downloadButton.disabled = false;
+          setStatus("GUS Patch berhasil dibuat.");
+          await previewSample(sample);
+        } catch (error) {
+          console.error(error);
+          hideProgress();
+          setStatus(error.message, true);
+        } finally {
+          generateButton.disabled = false;
+        }
+      }
+
+      function downloadPat() {
+        if (!currentResult) return;
+        const sample = getSelectedSample(currentResult);
+        const data = GusPatchEncoder.encode({
+          name: currentResult.name,
+          samples: [sample]
+        });
+        downloadBlob(new Blob([data], { type: "application/octet-stream" }), currentFileName);
+        setStatus(`PAT berhasil diunduh: ${currentFileName}`);
+      }
+
+      async function generateAllZip() {
+        generateButton.disabled = true;
+        downloadButton.disabled = true;
+        generateZipButton.disabled = true;
+
+        try {
+          if (typeof JSZip === "undefined") {
+            throw new Error("JSZip tidak berhasil dimuat.");
+          }
+
+          generator.duration = 2;
+          generator.usePresetDuration = false;
+
+          const zip = new JSZip();
+          const melodicFolder = zip.folder("melodic");
+          const drumFolder = zip.folder("drum");
+          let melodicCount = 0;
+          let drumCount = 0;
+          const melodicEntries = [];
+          const drumEntries = [];
+          const drumPrograms = generator.getPrograms(true);
+          const totalCount = 128 + drumPrograms.length;
+
+          updateProgress(0, totalCount, "Menyiapkan 128 preset melodi");
+
+          for (let program = 0; program < 128; program++) {
+            const message = `Membuat melodi ${program + 1}/128: kode MIDI ${program}`;
+            setStatus(`${message}…`);
+            updateProgress(program + 1, totalCount, message);
+            const result = generator.generate({
+              isDrum: false,
+              program,
+              pitchFrom: 0,
+              pitchTo: 127
+            });
+            const sample = getSelectedSample(result);
+            const pat = GusPatchEncoder.encode({
+              name: result.name,
+              samples: [sample]
+            });
+            const code = String(program).padStart(3, "0");
+            const fileName = `${code}-${safeFileName(result.name)}.pat`;
+            melodicFolder.file(fileName, pat);
+            melodicEntries.push({program, fileName});
+            melodicCount++;
+            await new Promise(resolve => requestAnimationFrame(resolve));
+          }
+
+          for (let index = 0; index < drumPrograms.length; index++) {
+            const instrument = drumPrograms[index];
+            const message =
+              `Membuat drum ${index + 1}/${drumPrograms.length}: kode MIDI ${instrument.id}`;
+            setStatus(`${message}…`);
+            updateProgress(128 + index + 1, totalCount, message);
+            const result = generator.generate({
+              isDrum: true,
+              program: instrument.id,
+              pitchFrom: 0,
+              pitchTo: 127
+            });
+            const sample = getSelectedSample(result);
+            const pat = GusPatchEncoder.encode({
+              name: result.name,
+              samples: [sample]
+            });
+            const code = String(instrument.id).padStart(3, "0");
+            const fileName = `${code}-${safeFileName(result.name)}.pat`;
+            drumFolder.file(fileName, pat);
+            drumEntries.push({note: instrument.id, fileName});
+            drumCount++;
+            await new Promise(resolve => requestAnimationFrame(resolve));
+          }
+
+          const cfgLines = [
+            "# Generated by Planetbiru GUS Patch Example",
+            "# General MIDI melodic instruments and drum preset",
+            "",
+            "dir .",
+            "",
+            "bank 0"
+          ];
+
+          for (const entry of melodicEntries) {
+            cfgLines.push(`${entry.program} melodic/${entry.fileName}`);
+          }
+
+          if (drumEntries.length > 0) {
+            cfgLines.push("");
+            cfgLines.push("drumset 0");
+            for (const entry of drumEntries) {
+              cfgLines.push(`${entry.note} drum/${entry.fileName}`);
+            }
+          }
+
+          cfgLines.push("");
+          zip.file("timidity.cfg", cfgLines.join("\n"));
+
+          setStatus("Mengemas ZIP tanpa kompresi…");
+          updateProgress(totalCount, totalCount, "Mengemas ZIP tanpa kompresi");
+          const blob = await zip.generateAsync({
+            type: "blob",
+            compression: "STORE",
+            mimeType: "application/zip"
+          }, metadata => {
+            updateProgress(
+              totalCount,
+              totalCount,
+              `Mengemas ZIP tanpa kompresi: ${Math.round(metadata.percent)}%`
+            );
+          });
+
+          downloadBlob(blob, "gus-patches-gm.zip");
+          setStatus(
+            `ZIP selesai: ${melodicCount} melodi dan ${drumCount} drum.`
+          );
+          updateProgress(totalCount, totalCount, "Pembuatan dan pengemasan ZIP selesai");
+          detailsElement.innerHTML =
+            `<div>Arsip: <strong>gus-patches-gm.zip</strong></div>` +
+            `<div>Kompresi: <strong>STORE (tanpa kompresi)</strong></div>` +
+            `<div>Folder melodi: <strong>${melodicCount} PAT</strong></div>` +
+            `<div>Folder drum: <strong>${drumCount} PAT</strong></div>` +
+            `<div>Konfigurasi: <strong>timidity.cfg</strong></div>`;
+        } catch (error) {
+          console.error(error);
+          setStatus(error.message, true);
+        } finally {
+          generateButton.disabled = false;
+          generateZipButton.disabled = false;
+        }
+      }
+
+      kindInput.addEventListener("change", () => {
+        currentResult = null;
+        downloadButton.disabled = true;
+        populateInstruments();
+        setStatus("Instrumen siap dipilih.");
+      });
+
+      generateButton.addEventListener("click", generatePatch);
+      downloadButton.addEventListener("click", downloadPat);
+      generateZipButton.addEventListener("click", generateAllZip);
+
+      (async () => {
+        try {
+          [melodicPresets, drumPresets] = await Promise.all([
+            loadJson("JSGUS/presets/gm/melodic.json"),
+            loadJson("JSGUS/presets/gm/drum.json")
+          ]);
+          generator = new ProjectPatchGenerator({
+            sampleRate: 22050,
+            duration: 2,
+            melodicPresets,
+            drumPresets
+          });
+          populateInstruments();
+          setStatus("Preset GM berhasil dimuat.");
+        } catch (error) {
+          console.error(error);
+          setStatus(`${error.message} Jalankan halaman ini melalui server HTTP.`, true);
+          generateButton.disabled = true;
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

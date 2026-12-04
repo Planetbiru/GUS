@@ -1,4 +1,381 @@
+const GENERATOR_GM_SOURCE_ID = "__general_midi__";
+const GENERATOR_FACTORY_SOURCE_PREFIX = "__factory_preset__:";
+
 class ProjectController {
+  static updateProjectCreationMode() {
+    const selectedMode = document.querySelector('input[name="projectCreationMode"]:checked')?.value;
+    $("factoryPresetSourceField").hidden = selectedMode !== "factory-preset";
+    $("generatorProjectSourceField").hidden = selectedMode !== "generator-project";
+  }
+
+  static updateDemoSourceMode() {
+    const selectedMode = document.querySelector('input[name="demoSourceMode"]:checked')?.value;
+    $("demoFactoryPresetSourceField").hidden = selectedMode !== "factory-preset";
+    $("demoGeneratorProjectSourceField").hidden = selectedMode !== "generator-project";
+  }
+
+  static getFactoryPresets(manifest) {
+    const factoryPresets = manifest.presets.filter(entry =>
+      entry
+      && typeof entry.presetId === "string"
+      && entry.presetId
+      && typeof entry.name === "string"
+      && entry.name.trim()
+      && typeof entry.melodic === "string"
+      && typeof entry.drum === "string"
+    );
+    const presetIds = new Set(factoryPresets.map(entry => entry.presetId));
+    if (factoryPresets.length !== manifest.presets.length
+        || factoryPresets.length === 0
+        || presetIds.size !== factoryPresets.length) {
+      throw new Error(t("generator_source_presets_unavailable"));
+    }
+    return factoryPresets;
+  }
+
+  static getFactoryPresetSourceId(presetSet) {
+    return presetSet.presetId === "gm"
+      ? GENERATOR_GM_SOURCE_ID
+      : `${GENERATOR_FACTORY_SOURCE_PREFIX}${presetSet.presetId}`;
+  }
+
+  static async readInstrumentGeneratorProjects() {
+    if (!window.indexedDB) {
+      throw new Error(t("generator_source_database_unavailable"));
+    }
+
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("gus-patch-generator-projects", 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains("projects")) {
+          request.result.createObjectStore("projects", {keyPath: "id"});
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error(t("generator_source_database_failed")));
+      request.onblocked = () => reject(new Error(t("generator_source_database_blocked")));
+    });
+
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = database.transaction("projects", "readonly");
+        const request = transaction.objectStore("projects").getAll();
+        request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+        request.onerror = () => reject(request.error || new Error(t("generator_source_projects_failed")));
+        transaction.onerror = () => reject(transaction.error || new Error(t("generator_source_projects_failed")));
+      });
+    } finally {
+      database.close();
+    }
+  }
+
+  static async loadGeneratorPresetManifest() {
+    const manifestUrl = new URL("JSGUS/presets/preset.json", document.baseURI);
+    const response = await fetch(manifestUrl);
+    if (!response.ok) {
+      throw new Error(t("generator_source_catalog_failed", {status: response.status}));
+    }
+    const manifest = await response.json();
+    if (!manifest || !Array.isArray(manifest.presets)) {
+      throw new Error(t("generator_source_catalog_invalid"));
+    }
+    return {manifest, manifestUrl};
+  }
+
+  static async fetchGeneratorPresetData(path, manifestUrl) {
+    if (typeof path !== "string" || !path.trim()
+        || path.startsWith("/") || path.includes("\\")) {
+      throw new Error(t("generator_source_preset_path_invalid"));
+    }
+    const catalogUrl = new URL(".", manifestUrl);
+    const presetUrl = new URL(path, manifestUrl);
+    if (presetUrl.origin !== catalogUrl.origin || !presetUrl.pathname.startsWith(catalogUrl.pathname)) {
+      throw new Error(t("generator_source_preset_path_invalid"));
+    }
+    const response = await fetch(presetUrl);
+    if (!response.ok) {
+      throw new Error(t("generator_source_preset_load_failed", {status: response.status}));
+    }
+    return response.json();
+  }
+
+  static resolveGeneratorSourceBanks(presetData, type, idProperty, sourceState) {
+    const invalidPreset = () => new Error(t("generator_source_preset_data_invalid"));
+    if (!presetData || typeof presetData !== "object" || Array.isArray(presetData)) {
+      throw invalidPreset();
+    }
+    let sourceBanks;
+    if (Array.isArray(presetData.banks)) {
+      sourceBanks = presetData.banks;
+    } else if (Array.isArray(presetData.instruments)) {
+      sourceBanks = [{
+        bank: 0,
+        name: presetData.name || "Factory",
+        description: presetData.description || "Factory preset bank",
+        instruments: presetData.instruments
+      }];
+    } else {
+      throw invalidPreset();
+    }
+
+    const bankMap = new Map();
+    for (const bank of sourceBanks) {
+      if (!bank
+          || typeof bank !== "object"
+          || Array.isArray(bank)
+          || !Number.isInteger(bank.bank)
+          || bank.bank < 0
+          || typeof bank.name !== "string"
+          || !bank.name.trim()
+          || typeof bank.description !== "string"
+          || !bank.description.trim()
+          || !Array.isArray(bank.instruments)
+          || bankMap.has(bank.bank)) {
+        throw invalidPreset();
+      }
+      const instrumentIds = new Set();
+      for (const instrument of bank.instruments) {
+        const instrumentId = instrument && instrument[idProperty];
+        if (!instrument || typeof instrument !== "object" || Array.isArray(instrument)
+            || !Number.isInteger(instrumentId) || instrumentId < 0 || instrumentId > 127
+            || instrumentIds.has(instrumentId)) {
+          throw invalidPreset();
+        }
+        instrumentIds.add(instrumentId);
+      }
+      bankMap.set(bank.bank, {...presetData, ...bank});
+    }
+
+    const baseBank = bankMap.get(0);
+    if (!baseBank) throw invalidPreset();
+
+    const presetOverrides = sourceState.presets || {};
+    const removedBankInstruments = sourceState.removedBankInstruments || {};
+    const bankMetadata = sourceState.bankMetadata || {};
+    const bankNumbers = new Set(bankMap.keys());
+    const parseInstrumentKey = key => {
+      const parts = key.split(":");
+      if (parts[0] !== type) return null;
+      let bankNumber = 0;
+      let instrumentId;
+      if (parts.length === 2) {
+        instrumentId = Number(parts[1]);
+      } else if (parts.length === 3) {
+        bankNumber = Number(parts[1]);
+        instrumentId = Number(parts[2]);
+      } else {
+        throw new Error(t("generator_source_project_state_invalid"));
+      }
+      if (!Number.isInteger(bankNumber) || bankNumber < 0
+          || !Number.isInteger(instrumentId) || instrumentId < 0 || instrumentId > 127) {
+        throw new Error(t("generator_source_project_state_invalid"));
+      }
+      return {bankNumber, instrumentId};
+    };
+
+    for (const key of Object.keys(presetOverrides)) {
+      const parsedKey = parseInstrumentKey(key);
+      if (parsedKey) bankNumbers.add(parsedKey.bankNumber);
+    }
+    for (const key of Object.keys(removedBankInstruments)) {
+      parseInstrumentKey(key);
+    }
+    for (const bankKey of Object.keys(bankMetadata)) {
+      const bankNumber = Number(bankKey);
+      if (!Number.isInteger(bankNumber) || bankNumber < 0) {
+        throw new Error(t("generator_source_project_state_invalid"));
+      }
+      bankNumbers.add(bankNumber);
+    }
+
+    return [...bankNumbers].sort((a, b) => a - b).map(bankNumber => {
+      const metadata = bankMetadata[String(bankNumber)];
+      const base = bankMap.get(bankNumber) || {
+        ...presetData,
+        bank: bankNumber,
+        name: `Bank ${bankNumber}`,
+        description: `Project preset bank ${bankNumber}`,
+        instruments: []
+      };
+      const instruments = new Map(
+        base.instruments.map(instrument => [Number(instrument[idProperty]), instrument])
+      );
+
+      for (const [key, override] of Object.entries(presetOverrides)) {
+        const parsedKey = parseInstrumentKey(key);
+        if (!parsedKey || parsedKey.bankNumber !== bankNumber) continue;
+        if (!override || typeof override !== "object" || Array.isArray(override)) {
+          throw new Error(t("generator_source_project_state_invalid"));
+        }
+        if (removedBankInstruments[`${type}:${bankNumber}:${parsedKey.instrumentId}`] === true) {
+          continue;
+        }
+        const baseInstrument = instruments.get(parsedKey.instrumentId)
+          || baseBank.instruments.find(instrument =>
+            Number(instrument[idProperty]) === parsedKey.instrumentId
+          );
+        if (!baseInstrument) {
+          throw new Error(t("generator_source_project_state_invalid"));
+        }
+        instruments.set(parsedKey.instrumentId, {...baseInstrument, preset: override});
+      }
+
+      for (const instrumentId of instruments.keys()) {
+        if (removedBankInstruments[`${type}:${bankNumber}:${instrumentId}`] === true) {
+          instruments.delete(instrumentId);
+        }
+      }
+
+      return {
+        ...base,
+        name: typeof metadata?.name === "string" && metadata.name.trim()
+          ? metadata.name.trim()
+          : base.name,
+        description: typeof metadata?.description === "string" && metadata.description.trim()
+          ? metadata.description.trim()
+          : base.description,
+        instruments: [...instruments.values()]
+      };
+    });
+  }
+
+  static async populateFactoryPresetOptions(
+    selectId = "factoryPresetSourceSelect",
+    hintId = "factoryPresetSourceHint"
+  ) {
+    const select = $(selectId);
+    const hint = $(hintId);
+    const {manifest} = await ProjectController.loadGeneratorPresetManifest();
+    const factoryPresets = ProjectController.getFactoryPresets(manifest);
+    const options = factoryPresets.map(presetSet => new Option(
+      t("generator_source_factory_option", {name: presetSet.name}),
+      ProjectController.getFactoryPresetSourceId(presetSet)
+    ));
+    const defaultFactoryPreset = factoryPresets.find(presetSet => presetSet.presetId === "gm") || factoryPresets[0];
+    select.replaceChildren(...options);
+    select.value = ProjectController.getFactoryPresetSourceId(defaultFactoryPreset);
+    select.disabled = false;
+    hint.textContent = t("generator_source_factory_hint");
+  }
+
+  static async populateGeneratorProjectOptions(
+    selectId = "generatorSourceProjectSelect",
+    hintId = "generatorSourceProjectHint"
+  ) {
+    const select = $(selectId);
+    const hint = $(hintId);
+    const [{manifest}, projects] = await Promise.all([
+      ProjectController.loadGeneratorPresetManifest(),
+      ProjectController.readInstrumentGeneratorProjects()
+    ]);
+    const factoryPresets = ProjectController.getFactoryPresets(manifest);
+    const validProjects = [];
+    const options = [];
+    for (const project of projects) {
+      if (!project || typeof project.id !== "string" || !project.id) continue;
+      const presetSetId = typeof project.presetSetId === "string" && project.presetSetId
+        ? project.presetSetId
+        : "gm";
+      const presetSet = factoryPresets.find(entry => entry.presetId === presetSetId);
+      const option = new Option(
+        presetSet
+          ? `${project.name || t("project_name_placeholder")} — ${presetSet.name}`
+          : `${project.name || t("project_name_placeholder")} — ${t("generator_source_invalid_preset")}`,
+        project.id
+      );
+      option.disabled = !presetSet;
+      options.push(option);
+      if (presetSet) validProjects.push(project);
+    }
+    if (options.length === 0) {
+      options.push(new Option(t("generator_source_projects_empty"), ""));
+    }
+    select.replaceChildren(...options);
+
+    const activeProject = validProjects.find(project => project.active);
+    if (validProjects.length > 0) {
+      select.value = activeProject ? activeProject.id : validProjects[0].id;
+      hint.textContent = t("generator_source_project_hint");
+      select.disabled = false;
+    } else {
+      select.disabled = true;
+      hint.textContent = t("generator_source_projects_empty");
+    }
+  }
+
+  static async loadGeneratorSource(sourceId) {
+    const {manifest, manifestUrl} = await ProjectController.loadGeneratorPresetManifest();
+    let project = null;
+    let presetSetId = sourceId === GENERATOR_GM_SOURCE_ID ? "gm" : null;
+    if (typeof sourceId === "string" && sourceId.startsWith(GENERATOR_FACTORY_SOURCE_PREFIX)) {
+      presetSetId = sourceId.slice(GENERATOR_FACTORY_SOURCE_PREFIX.length);
+    }
+    if (presetSetId == null) {
+      const projects = await ProjectController.readInstrumentGeneratorProjects();
+      project = projects.find(entry => entry && entry.id === sourceId);
+      if (!project) {
+        throw new Error(t("generator_source_project_missing"));
+      }
+      if (typeof project.presetSetId === "string" && project.presetSetId) {
+        presetSetId = project.presetSetId;
+      } else {
+        presetSetId = "gm";
+      }
+    }
+
+    const presetSet = manifest.presets.find(entry => entry && entry.presetId === presetSetId);
+    if (!presetSet) {
+      throw new Error(t("generator_source_preset_missing", {presetSetId}));
+    }
+    const [melodicData, drumData] = await Promise.all([
+      ProjectController.fetchGeneratorPresetData(presetSet.melodic, manifestUrl),
+      ProjectController.fetchGeneratorPresetData(presetSet.drum, manifestUrl)
+    ]);
+
+    const sourceState = project && project.state != null ? project.state : {};
+    if (typeof sourceState !== "object" || Array.isArray(sourceState)) {
+      throw new Error(t("generator_source_project_state_invalid"));
+    }
+    const instrumentStates = sourceState.instruments == null ? {} : sourceState.instruments;
+    if (typeof instrumentStates !== "object" || Array.isArray(instrumentStates)) {
+      throw new Error(t("generator_source_project_state_invalid"));
+    }
+    const presetOverrides = sourceState.presets == null ? {} : sourceState.presets;
+    if (typeof presetOverrides !== "object" || Array.isArray(presetOverrides)) {
+      throw new Error(t("generator_source_project_state_invalid"));
+    }
+    for (const stateKey of ["removedBankInstruments", "bankMetadata"]) {
+      const value = sourceState[stateKey] == null ? {} : sourceState[stateKey];
+      if (typeof value !== "object" || Array.isArray(value)) {
+        throw new Error(t("generator_source_project_state_invalid"));
+      }
+    }
+    const melodicBanks = ProjectController.resolveGeneratorSourceBanks(
+      melodicData,
+      "melodic",
+      "program",
+      sourceState
+    );
+    const drumBanks = ProjectController.resolveGeneratorSourceBanks(
+      drumData,
+      "drum",
+      "note",
+      sourceState
+    );
+    new InstrumentLibrary(
+      melodicBanks.find(bank => bank.bank === 0),
+      drumBanks.find(bank => bank.bank === 0)
+    );
+    return {
+      project,
+      presetSetId,
+      presetSetName: presetSet.name,
+      melodicBanks,
+      drumBanks,
+      state: sourceState
+    };
+  }
+
   static async addPatchEntries(entries){
     const project = state.projects.find(p => p.id === state.currentProjectId);
     if(!project) {
@@ -352,16 +729,42 @@ class ProjectController {
       error.textContent = t("demo_generation_busy");
       return;
     }
+    if ((creationMode === "factory-preset" || creationMode === "generator-project") && isDemoGenerating) {
+      error.textContent = t("generator_source_busy");
+      return;
+    }
+    if (creationMode === "factory-preset" && $("factoryPresetSourceSelect").disabled) {
+      error.textContent = t("generator_source_loading");
+      return;
+    }
+    if (creationMode === "generator-project" && $("generatorSourceProjectSelect").disabled) {
+      error.textContent = t("generator_source_projects_empty");
+      return;
+    }
   
     confirmButton.disabled = true;
     error.textContent = "";
     try {
       if (creationMode === "generated") {
         dialog.hidden = true;
+        const gmSource = await ProjectController.loadGeneratorSource(GENERATOR_GM_SOURCE_ID);
         await createMidiDemoProject(
           [confirmButton, $("btnCancelNewProject"), $("btnDemo2")].filter(Boolean),
           name,
-          metadata
+          metadata,
+          gmSource
+        );
+      } else if (creationMode === "factory-preset" || creationMode === "generator-project") {
+        const sourceSelectId = creationMode === "factory-preset"
+          ? "factoryPresetSourceSelect"
+          : "generatorSourceProjectSelect";
+        const source = await ProjectController.loadGeneratorSource($(sourceSelectId).value);
+        dialog.hidden = true;
+        await createMidiDemoProject(
+          [confirmButton, $("btnCancelNewProject"), $("btnDemo2")].filter(Boolean),
+          name,
+          metadata,
+          source
         );
       } else {
         await createProject(name, metadata);
@@ -369,7 +772,12 @@ class ProjectController {
       }
     } catch (err) {
       console.error("Create project error:", err);
-      error.textContent = t("project_save_failed");
+      if (creationMode === "factory-preset" || creationMode === "generator-project") {
+        dialog.hidden = false;
+        error.textContent = t("generator_project_create_failed", {message: err.message});
+      } else {
+        error.textContent = t("project_save_failed");
+      }
     } finally {
       confirmButton.disabled = false;
     }
@@ -532,7 +940,8 @@ class ProjectController {
       const patch = state.patches.find(p => p.id === patchId);
       if (!patch || !patch.source) continue;
       const src = patch.source;
-      if (src === "pat" || src === "generated" || src === "demo-generated") continue;
+      if (src === "pat" || src === "generated" || src === "demo-generated"
+          || src === "generator-generated") continue;
       const match = src.match(/^(?:sf2|zip|midijs):(.+)$/);
       if (match) sources.add(match[1]);
     }
@@ -724,17 +1133,37 @@ class ProjectController {
     $("projectRequiredDialog").hidden = true;
   }
 
-  static openNewProjectDialog() {
+  static async openNewProjectDialog() {
     const newProjectName = $("newProjectName");
     $("newProjectError").textContent = "";
+    document.querySelectorAll('input[name="projectCreationMode"]').forEach(radio => {
+      radio.onchange = ProjectController.updateProjectCreationMode;
+    });
     document.querySelector('input[name="projectCreationMode"][value="empty"]').checked = true;
+    $("factoryPresetSourceSelect").disabled = true;
+    $("factoryPresetSourceHint").textContent = "";
+    $("generatorSourceProjectSelect").disabled = true;
+    $("generatorSourceProjectHint").textContent = "";
     newProjectName.value = t("create_project_default", {number: state.projects.length + 1});
     $("newProjectStartDate").value = "";
     $("newProjectEndDate").value = "";
     $("newProjectDescription").value = "";
+    ProjectController.updateProjectCreationMode();
     $("newProjectDialog").hidden = false;
     newProjectName.focus();
     newProjectName.select();
+    await Promise.all([
+      ProjectController.populateFactoryPresetOptions().catch(err => {
+        console.error("Load factory presets failed:", err);
+        $("factoryPresetSourceHint").textContent = t("generator_source_load_failed", {message: err.message});
+        $("newProjectError").textContent = t("generator_source_load_failed", {message: err.message});
+      }),
+      ProjectController.populateGeneratorProjectOptions().catch(err => {
+        console.error("Load Instrument Generator projects failed:", err);
+        $("generatorSourceProjectHint").textContent = t("generator_source_load_failed", {message: err.message});
+        $("newProjectError").textContent = t("generator_source_load_failed", {message: err.message});
+      })
+    ]);
   }
 
   static removePatchFromProject(projectId, patchId) {
@@ -766,10 +1195,20 @@ class ProjectController {
     // === FITUR FILTER BANK ===
     const bankFilterSelect = $("libraryBankFilter");
     if (bankFilterSelect) {
-      const availableBanks = [...new Set(displayPatches.map(p => p.targetBank ?? 0))].sort((a, b) => a - b);
+      const project = projectId
+        ? state.projects.find(p => p.id === projectId)
+        : null;
+      const availableBankSet = new Set(project?.bankNumbers || []);
+      for (const bankNumber of Object.keys(project?.bankMetadata || {})) {
+        const number = Number(bankNumber);
+        if (Number.isInteger(number) && number >= 0) availableBankSet.add(number);
+      }
+      displayPatches.forEach(p => availableBankSet.add(p.targetBank ?? 0));
+      const availableBanks = [...availableBankSet].sort((a, b) => a - b);
       let optionsHtml = `<option value="all">${t("all_banks")}</option>`;
       availableBanks.forEach(b => {
-        optionsHtml += `<option value="${b}">Bank ${b}</option>`;
+        const metadataName = project?.bankMetadata?.[String(b)]?.name;
+        optionsHtml += `<option value="${b}">${escapeHtml(metadataName || `Bank ${b}`)}</option>`;
       });
       bankFilterSelect.innerHTML = optionsHtml;
       

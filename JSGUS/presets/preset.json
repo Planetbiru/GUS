@@ -1,0 +1,17 @@
+{
+    "presets": [{
+        "presetId": "gm",
+        "name": "General MIDI",
+        "version": "1.0",
+        "lastModified": "2026-11-21T12:00:00Z",
+        "melodic": "gm/melodic.json",
+        "drum": "gm/drum.json"
+    }, {
+        "presetId": "dangdut",
+        "name": "Dangdut",
+        "version": "1.0",
+        "lastModified": "2026-11-21T12:00:00Z",
+        "melodic": "dangdut/melodic.json",
+        "drum": "dangdut/drum.json"
+    }]
+}
