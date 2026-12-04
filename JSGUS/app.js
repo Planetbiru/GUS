@@ -1497,7 +1497,13 @@ class GusPatchApp {
         this.$('btnMidiClipping').onclick = () => this.openMidiClippingDialog();
         this.$('btnCloseMidiClipping').onclick = () => this.$('midiClippingDialog').close();
         this.$('btnDoneMidiClipping').onclick = () => this.$('midiClippingDialog').close();
+        this.$('btnMidiClippingPlay').onclick = () => this.toggleMidiPlayback();
+        this.$('btnMidiClippingStop').onclick = () => this.stopMidiPlayback();
         this.$('btnUpdateMidiClipping').onclick = () => this.updateMidiClippingAnalysis();
+        this.$('midiClippingSeek').addEventListener('input', event => {
+            this.handleMidiSeekInput(event, this.$('midiSeek'));
+        });
+        this.$('midiClippingSeek').addEventListener('change', () => this.commitMidiSeek());
         const clippingDialog = this.$('midiClippingDialog');
         const clippingViewport = this.$('midiClippingBarsViewport');
         clippingViewport.addEventListener('wheel', event => {
@@ -1513,6 +1519,7 @@ class GusPatchApp {
         }, {passive: false});
         clippingDialog.addEventListener('keydown', event => {
             if (!clippingDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+                || event.target.matches('input[type="range"]')
                 || !['ArrowLeft', 'ArrowRight'].includes(event.key)
                 || clippingViewport.scrollWidth <= clippingViewport.clientWidth) return;
             event.preventDefault();
@@ -4520,6 +4527,9 @@ class GusPatchApp {
             ? this.timidityPlayer.timeToTick(this.midiPosition)
             : 0;
         this.updateMidiMixerValuesAtTick(this.midiTick);
+        for (const id of ['midiSeek', 'midiMixerSeek', 'graphicEqualizerSeek', 'midiClippingSeek']) {
+            this.$(id).value = event.target.value;
+        }
         otherSeek.value = event.target.value;
         this.updateMidiPlaybackUI();
     }
@@ -5802,6 +5812,8 @@ class GusPatchApp {
             button.type = 'button';
             button.className = `midi-clipping-bar ${bar.severity}`;
             button.textContent = String(bar.number);
+            button.dataset.startSeconds = String(bar.startSeconds);
+            button.dataset.endSeconds = String(bar.endSeconds);
             button.title = `Measure ${bar.number}: ${(bar.peak * 100).toFixed(1)}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
             button.setAttribute(
                 'aria-label',
@@ -5814,6 +5826,22 @@ class GusPatchApp {
         status.textContent =
             `Analysis complete at ${analysis.sampleRate.toLocaleString()} Hz. `
             + `${counts.safe} safe, ${counts.warning} warning, ${counts.danger} danger.`;
+        this.updateMidiClippingPlayhead();
+    }
+
+    updateMidiClippingPlayhead() {
+        if (!this.$('midiClippingDialog').open) return;
+        const bars = this.$('midiClippingBars').querySelectorAll('.midi-clipping-bar');
+        const position = Math.max(0, Math.min(this.midiDuration, this.midiPosition || 0));
+        bars.forEach((bar, index) => {
+            const start = Number(bar.dataset.startSeconds);
+            const end = Number(bar.dataset.endSeconds);
+            const isCurrent = position >= start
+                && (position < end || (index === bars.length - 1 && position <= end));
+            bar.classList.toggle('is-current-position', isCurrent);
+            if (isCurrent) bar.setAttribute('aria-current', 'time');
+            else bar.removeAttribute('aria-current');
+        });
     }
 
     async seekToMidiClippingBar(startSeconds) {
@@ -6426,6 +6454,8 @@ class GusPatchApp {
         const seek = this.$('midiSeek');
         const mixerPlayButton = this.$('btnMidiMixerPlay');
         const mixerSeek = this.$('midiMixerSeek');
+        const clippingPlayButton = this.$('btnMidiClippingPlay');
+        const clippingSeek = this.$('midiClippingSeek');
         const isPlaying = Boolean(this.timidityPlayer?.isPlaying && !this.timidityPlayer.isPaused);
         const renderInProgress = this.midiRenderInProgress;
         playButton.disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData;
@@ -6436,8 +6466,13 @@ class GusPatchApp {
         this.$('midiMixerPlayIcon').hidden = this.$('midiPlayIcon').hidden;
         this.$('midiMixerPauseIcon').hidden = this.$('midiPauseIcon').hidden;
         this.$('midiMixerPlayLabel').textContent = this.$('midiPlayLabel').textContent;
+        clippingPlayButton.disabled = playButton.disabled;
+        this.$('midiClippingPlayIcon').hidden = this.$('midiPlayIcon').hidden;
+        this.$('midiClippingPauseIcon').hidden = this.$('midiPauseIcon').hidden;
+        this.$('midiClippingPlayLabel').textContent = this.$('midiPlayLabel').textContent;
         this.$('btnMidiStop').disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData;
         this.$('btnMidiMixerStop').disabled = this.$('btnMidiStop').disabled;
+        this.$('btnMidiClippingStop').disabled = this.$('btnMidiStop').disabled;
         this.$('btnMidiRender').disabled = this.midiMode !== 'file' || !this.midiData || renderInProgress;
         this.$('btnMidiClipping').disabled =
             this.midiMode !== 'file' || !this.midiData || renderInProgress;
@@ -6447,6 +6482,7 @@ class GusPatchApp {
         this.$('midiFile').disabled = renderInProgress || this.midiFileClearing;
         seek.disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData || !this.midiDuration;
         mixerSeek.disabled = seek.disabled;
+        clippingSeek.disabled = seek.disabled;
 
         const position = Math.max(0, Math.min(this.midiDuration, this.midiPosition || 0));
         if (!this.midiSeeking) {
@@ -6455,11 +6491,15 @@ class GusPatchApp {
                 : '0';
             seek.value = seekValue;
             mixerSeek.value = seekValue;
+            clippingSeek.value = seekValue;
         }
         this.$('midiTimeCurrent').textContent = this.formatMidiTime(position);
         this.$('midiTimeTotal').textContent = this.formatMidiTime(this.midiDuration);
         this.$('midiMixerTimeCurrent').textContent = this.formatMidiTime(position);
         this.$('midiMixerTimeTotal').textContent = this.formatMidiTime(this.midiDuration);
+        this.$('midiClippingTimeCurrent').textContent = this.formatMidiTime(position);
+        this.$('midiClippingTimeTotal').textContent = this.formatMidiTime(this.midiDuration);
+        this.updateMidiClippingPlayhead();
         this.updateGraphicEqualizerTransportControls();
     }
 

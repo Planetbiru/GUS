@@ -172,9 +172,34 @@
                 </div>
                 <p class="midi-clipping-help">Each bar represents one measure. Select a bar to seek playback to its start.</p>
             </div>
-            <footer class="dialog-footer">
+            <footer class="dialog-footer midi-clipping-footer">
+                <div class="midi-clipping-transport">
+                    <div class="midi-clipping-playback">
+                        <button id="btnMidiClippingPlay" class="primary button-with-icon" type="button" disabled>
+                            <svg id="midiClippingPlayIcon" class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M8 5v14l11-7z" fill="currentColor" />
+                            </svg>
+                            <svg id="midiClippingPauseIcon" class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                                <path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" />
+                            </svg>
+                            <span id="midiClippingPlayLabel">Play</span>
+                        </button>
+                        <button id="btnMidiClippingStop" class="button-with-icon" type="button" disabled>
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M6 6h12v12H6z" fill="currentColor" />
+                            </svg>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                    <div class="midi-clipping-seek-control">
+                        <span id="midiClippingTimeCurrent" class="midi-clipping-seek-time">00:00</span>
+                        <input id="midiClippingSeek" type="range" min="0" max="1000" value="0" step="1"
+                            aria-label="MIDI playback position" disabled>
+                        <span id="midiClippingTimeTotal" class="midi-clipping-seek-time">00:00</span>
+                    </div>
+                </div>
                 <div class="dialog-actions">
-                    <button id="btnUpdateMidiClipping" type="button">Update analysis</button>
+                    <button id="btnUpdateMidiClipping" type="button">Update Analysis</button>
                     <button id="btnDoneMidiClipping" class="primary" type="button">Close</button>
                 </div>
             </footer>
