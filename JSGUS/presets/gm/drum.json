@@ -1831,7 +1831,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.16,
+            "gain": 0.19,
             "duration": 1.8,
             "noiseLayers": [
               {
