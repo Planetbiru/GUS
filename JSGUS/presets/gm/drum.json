@@ -1195,6 +1195,7 @@
             "mute": false,
             "gain": 0.25,
             "duration": 0.13,
+            "fadeOut": 0.04,
             "noiseLayers": [
               {
                 "amp": 0.72,
@@ -1833,6 +1834,7 @@
             "mute": false,
             "gain": 0.19,
             "duration": 1.8,
+            "fadeOut": 0.65,
             "noiseLayers": [
               {
                 "amp": 0.9,
@@ -1896,6 +1898,7 @@
             "mute": false,
             "gain": 0.23,
             "duration": 1.1,
+            "fadeOut": 0.3,
             "metallic": {
               "baseFreq": 900,
               "partials": [
@@ -2066,6 +2069,7 @@
             "mute": false,
             "gain": 0.18,
             "duration": 0.6,
+            "fadeOut": 0.2,
             "noiseLayers": [
               {
                 "amp": 0.9,
