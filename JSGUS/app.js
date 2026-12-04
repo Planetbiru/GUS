@@ -121,6 +121,11 @@ const PATCH_CACHE_DB_NAME = 'gus-patch-generator-patch-cache';
 const PATCH_CACHE_DB_STORE = 'patches';
 const MIDI_FILE_DB_STORE = 'files';
 const LAST_MIDI_FILE_KEY = 'last-selected';
+const MIDI_CLIPPING_SAMPLE_RATE = 11025;
+const VU_WARNING_LEVEL = 0.68;
+const VU_DANGER_LEVEL = 0.82;
+const MIDI_CLIPPING_WARNING_LEVEL = VU_WARNING_LEVEL;
+const MIDI_CLIPPING_DANGER_LEVEL = VU_DANGER_LEVEL;
 
 class PresetCatalog {
     static async load(manifestPath) {
@@ -219,6 +224,9 @@ class GusPatchApp {
         this.midiRenderInProgress = false;
         this.midiRenderOperation = '';
         this.midiRenderProgressRange = null;
+        this.midiClippingAnalysis = null;
+        this.midiClippingAnalysisInProgress = false;
+        this.midiClippingGeneration = 0;
         this.exportProgressValue = 0;
         this.midiInstrumentList = new Map();
         this.midiInstrumentElements = new Map();
@@ -1486,6 +1494,38 @@ class GusPatchApp {
         this.$('btnCloseMidiRender').onclick = () => this.$('midiRenderDialog').close();
         this.$('btnCancelMidiRender').onclick = () => this.$('midiRenderDialog').close();
         this.$('btnConfirmMidiRender').onclick = () => this.confirmMidiRender();
+        this.$('btnMidiClipping').onclick = () => this.openMidiClippingDialog();
+        this.$('btnCloseMidiClipping').onclick = () => this.$('midiClippingDialog').close();
+        this.$('btnDoneMidiClipping').onclick = () => this.$('midiClippingDialog').close();
+        this.$('btnUpdateMidiClipping').onclick = () => this.updateMidiClippingAnalysis();
+        const clippingDialog = this.$('midiClippingDialog');
+        const clippingViewport = this.$('midiClippingBarsViewport');
+        clippingViewport.addEventListener('wheel', event => {
+            if (!clippingDialog.open || event.ctrlKey
+                || clippingViewport.scrollWidth <= clippingViewport.clientWidth) return;
+            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+            if (!delta) return;
+            event.preventDefault();
+            const multiplier = event.deltaMode === 1
+                ? 16
+                : event.deltaMode === 2 ? clippingViewport.clientHeight : 1;
+            clippingViewport.scrollLeft += delta * multiplier;
+        }, {passive: false});
+        clippingDialog.addEventListener('keydown', event => {
+            if (!clippingDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+                || !['ArrowLeft', 'ArrowRight'].includes(event.key)
+                || clippingViewport.scrollWidth <= clippingViewport.clientWidth) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const step = Math.max(80, Math.round(clippingViewport.clientWidth * 0.2));
+            clippingViewport.scrollBy({
+                left: event.key === 'ArrowRight' ? step : -step,
+                behavior: 'smooth',
+            });
+        });
+        this.$('midiClippingDialog').addEventListener('click', event => {
+            if (event.target === this.$('midiClippingDialog')) this.$('midiClippingDialog').close();
+        });
         this.$('midiRenderDialog').addEventListener('click', event => {
             if (event.target === this.$('midiRenderDialog')) this.$('midiRenderDialog').close();
         });
@@ -3751,6 +3791,12 @@ class GusPatchApp {
         // Called when TimidityPlayer render progress update
         player.onRenderProgress(progress => {
             if (this.midiRenderInProgress) {
+                if (this.midiClippingAnalysisInProgress) {
+                    const percent = Math.max(0, Math.min(100, Number(progress) || 0));
+                    this.$('midiClippingStatus').textContent =
+                        `Rendering offline PCM for clipping analysis: ${Math.round(percent)}%`;
+                    return;
+                }
                 const range = this.midiRenderProgressRange || {
                     start: 0,
                     span: 95,
@@ -3905,8 +3951,8 @@ class GusPatchApp {
             for (let i = 0; i < segmentCount; i++) {
                 const ratio = i / (segmentCount - 1);
                 let color = '#22c55e';
-                if (ratio > 0.82) color = '#ef4444';
-                else if (ratio > 0.68) color = '#eab308';
+                if (ratio > VU_DANGER_LEVEL) color = '#ef4444';
+                else if (ratio > VU_WARNING_LEVEL) color = '#eab308';
                 const y = height - segmentGap -
                     (i + 1) * (segmentHeight + segmentGap) +
                     segmentGap;
@@ -3916,7 +3962,7 @@ class GusPatchApp {
                 context.fillRect(x, y, channelWidth, segmentHeight);
             }
             const peakY = height - Math.max(0, Math.min(1, peak)) * height;
-            context.fillStyle = peak >= 0.82 ? '#ef4444' : '#f8fafc';
+            context.fillStyle = peak >= VU_DANGER_LEVEL ? '#ef4444' : '#f8fafc';
             context.fillRect(x - 1, peakY, channelWidth + 2, 2);
         };
 
@@ -5010,6 +5056,7 @@ class GusPatchApp {
     async clearMidiFile() {
         if (this.midiFileClearing || this.midiRenderInProgress) return;
         this.midiFileClearGeneration++;
+        this.invalidateMidiClippingAnalysis();
         const button = this.$('btnClearMidi');
         this.midiFileClearing = true;
         button.disabled = true;
@@ -5069,6 +5116,7 @@ class GusPatchApp {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
 
+        this.invalidateMidiClippingAnalysis();
         this.clearMidiInstrumentList();
         this.midiChannelsUsed = [];
         this.midiChannelStates.clear();
@@ -5593,6 +5641,270 @@ class GusPatchApp {
         this.updateMidiPlaybackUI();
     }
 
+    invalidateMidiClippingAnalysis() {
+        this.midiClippingGeneration++;
+        this.midiClippingAnalysis = null;
+        const dialog = this.$('midiClippingDialog');
+        if (dialog.open) dialog.close();
+        this.$('midiClippingBars').replaceChildren();
+        this.$('midiClippingStatus').textContent = 'Load a MIDI file to analyze clipping.';
+    }
+
+    openMidiClippingDialog() {
+        if (this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress) return;
+        this.showDialogCentered(this.$('midiClippingDialog'));
+        if (this.midiClippingAnalysis?.midiData === this.midiData) {
+            this.renderMidiClippingAnalysis();
+        } else {
+            this.updateMidiClippingAnalysis();
+        }
+    }
+
+    getMidiMeasureRanges(player, duration) {
+        const measureMap = player.getTempoMap()?.measureMap;
+        if (!Array.isArray(measureMap) || measureMap.length === 0 || !Number.isFinite(duration) || duration <= 0) {
+            throw new Error('Could not determine MIDI measure boundaries.');
+        }
+
+        const lastTick = player.timeToTick(duration);
+        const lastMeasure = player.tickToMeasure(lastTick);
+        if (!Number.isFinite(lastMeasure) || lastMeasure < 1) {
+            throw new Error('Could not determine the final MIDI measure.');
+        }
+
+        const boundaries = [0];
+        for (let index = 0; index < measureMap.length; index++) {
+            const segment = measureMap[index];
+            const segmentMeasure = Number(segment.measure);
+            const ticksPerMeasure = Number(segment.num) * Number(segment.ticksPerBeat);
+            if (!Number.isFinite(segmentMeasure) || !Number.isFinite(ticksPerMeasure) || ticksPerMeasure <= 0) {
+                throw new Error('The MIDI measure map contains invalid time-signature data.');
+            }
+            const nextSegment = measureMap[index + 1];
+            for (let offset = 1; ; offset++) {
+                const measure = segmentMeasure + offset;
+                if (measure >= lastMeasure - 1e-8
+                    || (nextSegment && measure > Number(nextSegment.measure) + 1e-8)) break;
+                const tick = Number(segment.tick) + offset * ticksPerMeasure;
+                const time = player.tickToTime(tick);
+                if (!Number.isFinite(time) || time <= boundaries[boundaries.length - 1] + 1e-8) {
+                    throw new Error(`Could not map MIDI measure ${measure} to a valid time.`);
+                }
+                if (time < duration - 1e-8) boundaries.push(time);
+            }
+        }
+        boundaries.push(duration);
+
+        return boundaries.slice(0, -1).map((startSeconds, index) => ({
+            number: index + 1,
+            startSeconds,
+            endSeconds: boundaries[index + 1],
+        }));
+    }
+
+    async analyzeMidiClippingWav(wavBlob, bars, duration) {
+        if (!(wavBlob instanceof Blob)) throw new Error('TimidityPlayer returned no WAV data.');
+        const buffer = await wavBlob.arrayBuffer();
+        const view = new DataView(buffer);
+        const readTag = offset => String.fromCharCode(
+            view.getUint8(offset),
+            view.getUint8(offset + 1),
+            view.getUint8(offset + 2),
+            view.getUint8(offset + 3)
+        );
+        if (buffer.byteLength < 12 || readTag(0) !== 'RIFF' || readTag(8) !== 'WAVE') {
+            throw new Error('The offline render is not a valid RIFF/WAVE file.');
+        }
+
+        let format = null;
+        let dataOffset = -1;
+        let dataSize = 0;
+        for (let offset = 12; offset + 8 <= view.byteLength;) {
+            const chunkId = readTag(offset);
+            const chunkSize = view.getUint32(offset + 4, true);
+            const chunkDataOffset = offset + 8;
+            if (chunkSize > view.byteLength - chunkDataOffset) {
+                throw new Error(`The WAV ${chunkId} chunk is truncated.`);
+            }
+            if (chunkId === 'fmt ') {
+                if (chunkSize < 16) throw new Error('The WAV format chunk is incomplete.');
+                format = {
+                    audioFormat: view.getUint16(chunkDataOffset, true),
+                    channels: view.getUint16(chunkDataOffset + 2, true),
+                    sampleRate: view.getUint32(chunkDataOffset + 4, true),
+                    bitsPerSample: view.getUint16(chunkDataOffset + 14, true),
+                };
+            } else if (chunkId === 'data' && dataOffset < 0) {
+                dataOffset = chunkDataOffset;
+                dataSize = chunkSize;
+            }
+            offset = chunkDataOffset + chunkSize + (chunkSize & 1);
+        }
+
+        if (!format || dataOffset < 0) throw new Error('The WAV is missing its format or audio data.');
+        if (format.audioFormat !== 1 || format.bitsPerSample !== 16
+            || format.channels < 1 || format.sampleRate < 1) {
+            throw new Error('Clipping analysis requires signed 16-bit PCM audio.');
+        }
+
+        const bytesPerFrame = format.channels * 2;
+        const renderedFrames = Math.floor(dataSize / bytesPerFrame);
+        const framesToAnalyze = Math.min(renderedFrames, Math.ceil(duration * format.sampleRate));
+        const analyzedBars = bars.map(bar => ({...bar, peak: 0}));
+        let barIndex = 0;
+
+        for (let frame = 0; frame < framesToAnalyze && barIndex < analyzedBars.length; frame++) {
+            const time = frame / format.sampleRate;
+            while (barIndex < analyzedBars.length - 1 && time >= analyzedBars[barIndex].endSeconds) {
+                barIndex++;
+            }
+            let framePeak = 0;
+            const frameOffset = dataOffset + frame * bytesPerFrame;
+            for (let channel = 0; channel < format.channels; channel++) {
+                const sample = view.getInt16(frameOffset + channel * 2, true);
+                framePeak = Math.max(framePeak, Math.abs(sample) / 32768);
+            }
+            analyzedBars[barIndex].peak = Math.max(analyzedBars[barIndex].peak, framePeak);
+        }
+
+        return {
+            sampleRate: format.sampleRate,
+            bars: analyzedBars.map(bar => ({
+                ...bar,
+                severity: bar.peak >= MIDI_CLIPPING_DANGER_LEVEL
+                    ? 'clipping'
+                    : bar.peak >= MIDI_CLIPPING_WARNING_LEVEL
+                        ? 'near'
+                        : 'safe',
+            })),
+        };
+    }
+
+    renderMidiClippingAnalysis() {
+        const analysis = this.midiClippingAnalysis;
+        const status = this.$('midiClippingStatus');
+        const barsElement = this.$('midiClippingBars');
+        barsElement.replaceChildren();
+        if (!analysis || analysis.midiData !== this.midiData) {
+            status.textContent = 'No clipping analysis is available for this MIDI file.';
+            return;
+        }
+
+        const counts = {safe: 0, warning: 0, danger: 0};
+        for (const bar of analysis.bars) {
+            const level = bar.severity === 'clipping'
+                ? 'danger'
+                : bar.severity === 'near'
+                    ? 'warning'
+                    : 'safe';
+            counts[level]++;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `midi-clipping-bar ${bar.severity}`;
+            button.textContent = String(bar.number);
+            button.title = `Measure ${bar.number}: ${(bar.peak * 100).toFixed(1)}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
+            button.setAttribute(
+                'aria-label',
+                `Measure ${bar.number}, ${level}, ${(bar.peak * 100).toFixed(1)} percent peak. Seek to measure start.`
+            );
+            button.onclick = () => this.seekToMidiClippingBar(bar.startSeconds);
+            barsElement.appendChild(button);
+        }
+
+        status.textContent =
+            `Analysis complete at ${analysis.sampleRate.toLocaleString()} Hz. `
+            + `${counts.safe} safe, ${counts.warning} warning, ${counts.danger} danger.`;
+    }
+
+    async seekToMidiClippingBar(startSeconds) {
+        if (!this.midiData || this.midiMode !== 'file') return;
+        const sourceMidi = this.midiData;
+        try {
+            const player = await this.ensureTimidityPlayer();
+            if (this.midiData !== sourceMidi) return;
+            if (!player.songPtr) {
+                const loaded = await player.load(sourceMidi);
+                if (!loaded) throw new Error('Could not reload the MIDI before seeking.');
+            }
+            if (this.midiData !== sourceMidi) return;
+            this.midiPosition = Math.max(0, Math.min(this.midiDuration, startSeconds));
+            this.clearActiveMidiNotes();
+            this.commitMidiSeek();
+            this.$('midiClippingDialog').close();
+        } catch (error) {
+            this.$('midiClippingStatus').textContent = `Could not seek to measure: ${error.message}`;
+            this.log(`MIDI clipping map seek failed: ${error.message}`, 'err');
+        }
+    }
+
+    async updateMidiClippingAnalysis() {
+        if (this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress) return;
+        const sourceMidi = this.midiData;
+        const generation = this.midiClippingGeneration;
+        let player = null;
+        let resumePlayback = false;
+        this.midiRenderInProgress = true;
+        this.midiClippingAnalysisInProgress = true;
+        this.$('btnUpdateMidiClipping').disabled = true;
+        this.$('midiClippingStatus').textContent =
+            `Preparing offline PCM render at ${MIDI_CLIPPING_SAMPLE_RATE.toLocaleString()} Hz...`;
+        this.updateMidiPlaybackUI();
+
+        try {
+            player = await this.ensureTimidityPlayer();
+            if (!player.lastMidiData) {
+                const loaded = await player.load(sourceMidi);
+                if (!loaded) throw new Error('Could not reload the MIDI for clipping analysis.');
+            }
+            const duration = Number(this.midiDuration)
+                || Number(player.totalDuration)
+                || Number(player.getTempoMap()?.totalSeconds)
+                || 0;
+            if (!Number.isFinite(duration) || duration <= 0) {
+                throw new Error('MIDI duration is unavailable; clipping analysis cannot run.');
+            }
+            if (!this.midiDuration) {
+                this.midiDuration = duration;
+                this.updateMidiPlaybackUI();
+            }
+            resumePlayback = player.isPlaying && !player.isPaused;
+            const bars = this.getMidiMeasureRanges(player, duration);
+            const wav = await player.renderOffline({sampleRate: MIDI_CLIPPING_SAMPLE_RATE});
+            const result = await this.analyzeMidiClippingWav(wav, bars, duration);
+            if (generation !== this.midiClippingGeneration || this.midiData !== sourceMidi) return;
+
+            this.midiClippingAnalysis = {
+                midiData: sourceMidi,
+                sampleRate: result.sampleRate,
+                bars: result.bars,
+            };
+            this.renderMidiClippingAnalysis();
+        } catch (error) {
+            if (generation === this.midiClippingGeneration && this.midiData === sourceMidi) {
+                this.$('midiClippingStatus').textContent = `Clipping analysis failed: ${error.message}`;
+                this.log(`MIDI clipping analysis failed: ${error.message}`, 'err');
+            }
+        } finally {
+            if (resumePlayback && player?.isPaused) {
+                try {
+                    await player.resume();
+                } catch (error) {
+                    if (generation === this.midiClippingGeneration) {
+                        this.$('midiClippingStatus').textContent +=
+                            ` Playback could not resume: ${error.message}`;
+                    }
+                    this.log(`MIDI playback resume failed after clipping analysis: ${error.message}`, 'err');
+                }
+            }
+            this.midiClippingAnalysisInProgress = false;
+            this.midiRenderInProgress = false;
+            this.midiRenderOperation = '';
+            this.midiRenderProgressRange = null;
+            this.$('btnUpdateMidiClipping').disabled = !this.midiData;
+            this.updateMidiPlaybackUI();
+        }
+    }
+
     openMidiRenderDialog() {
         if (this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress) return;
         this.showDialogCentered(this.$('midiRenderDialog'));
@@ -6115,7 +6427,8 @@ class GusPatchApp {
         const mixerPlayButton = this.$('btnMidiMixerPlay');
         const mixerSeek = this.$('midiMixerSeek');
         const isPlaying = Boolean(this.timidityPlayer?.isPlaying && !this.timidityPlayer.isPaused);
-        playButton.disabled = this.midiMode !== 'file' || !this.midiData;
+        const renderInProgress = this.midiRenderInProgress;
+        playButton.disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData;
         this.$('midiPlayIcon').hidden = isPlaying;
         this.$('midiPauseIcon').hidden = !isPlaying;
         this.$('midiPlayLabel').textContent = isPlaying ? 'Pause' : 'Play';
@@ -6123,11 +6436,16 @@ class GusPatchApp {
         this.$('midiMixerPlayIcon').hidden = this.$('midiPlayIcon').hidden;
         this.$('midiMixerPauseIcon').hidden = this.$('midiPauseIcon').hidden;
         this.$('midiMixerPlayLabel').textContent = this.$('midiPlayLabel').textContent;
-        this.$('btnMidiStop').disabled = this.midiMode !== 'file' || !this.midiData;
+        this.$('btnMidiStop').disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData;
         this.$('btnMidiMixerStop').disabled = this.$('btnMidiStop').disabled;
-        this.$('btnMidiRender').disabled = this.midiMode !== 'file' || !this.midiData || this.midiRenderInProgress;
-        this.$('btnClearMidi').disabled = this.midiRenderInProgress || this.midiFileClearing;
-        seek.disabled = this.midiMode !== 'file' || !this.midiData || !this.midiDuration;
+        this.$('btnMidiRender').disabled = this.midiMode !== 'file' || !this.midiData || renderInProgress;
+        this.$('btnMidiClipping').disabled =
+            this.midiMode !== 'file' || !this.midiData || renderInProgress;
+        this.$('btnUpdateMidiClipping').disabled = !this.midiData || renderInProgress;
+        this.$('btnClearMidi').disabled = renderInProgress || this.midiFileClearing;
+        this.$('btnChooseMidi').disabled = renderInProgress || this.midiFileClearing;
+        this.$('midiFile').disabled = renderInProgress || this.midiFileClearing;
+        seek.disabled = renderInProgress || this.midiMode !== 'file' || !this.midiData || !this.midiDuration;
         mixerSeek.disabled = seek.disabled;
 
         const position = Math.max(0, Math.min(this.midiDuration, this.midiPosition || 0));

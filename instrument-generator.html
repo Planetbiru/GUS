@@ -146,6 +146,41 @@
         </div>
     </dialog>
 
+    <dialog id="midiClippingDialog" class="midi-clipping-dialog" aria-labelledby="midiClippingTitle">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="midiClippingTitle">MIDI Clipping Map</h2>
+                <button id="btnCloseMidiClipping" class="dialog-close" type="button" aria-label="Close clipping map">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body">
+                <p>Offline PCM render at 11,025 Hz, used only to analyze clipping; it is not played or downloaded.</p>
+                <p id="midiClippingStatus" class="midi-clipping-status" role="status" aria-live="polite">
+                    Load a MIDI file to analyze clipping.
+                </p>
+                <div class="midi-clipping-legend" aria-label="Clipping level legend">
+                    <span><i class="midi-clipping-swatch safe"></i>Safe (&lt;68%)</span>
+                    <span><i class="midi-clipping-swatch near"></i>Warning (≥68%, &lt;82%)</span>
+                    <span><i class="midi-clipping-swatch clipping"></i>Danger (≥82%)</span>
+                </div>
+                <div id="midiClippingBarsViewport" class="midi-clipping-bars-viewport" role="region"
+                    aria-label="MIDI measures; click a measure to seek to its start" tabindex="0">
+                    <div id="midiClippingBars" class="midi-clipping-bars" role="group" aria-label="MIDI measure clipping levels"></div>
+                </div>
+                <p class="midi-clipping-help">Each bar represents one measure. Select a bar to seek playback to its start.</p>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnUpdateMidiClipping" type="button">Update analysis</button>
+                    <button id="btnDoneMidiClipping" class="primary" type="button">Close</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
     <dialog id="newProjectDialog" aria-labelledby="newProjectTitle">
         <div class="dialog-content">
             <header class="dialog-header">
@@ -715,6 +750,13 @@
                                 <path d="M9 10h6m-6 4h6M9 2v4m6-4v4m-6 12v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" />
                             </svg>
                             <span>Render</span>
+                        </button>
+                        <button id="btnMidiClipping" class="button-with-icon" type="button" disabled
+                            aria-haspopup="dialog" aria-controls="midiClippingDialog">
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 20V12m5 8V7m5 13V4m5 16v-9" />
+                            </svg>
+                            <span>Clipping Map</span>
                         </button>
                     </div>
                     <div class="midi-transport-row">
