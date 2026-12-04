@@ -1,3 +1,6 @@
+const MIDI_VU_WARNING_LEVEL = 0.9;
+const MIDI_VU_DANGER_LEVEL = 0.98;
+
 class MidiController {
   static midiWaveformAnalyser = null;
   static midiWaveformSource = null;
@@ -2326,8 +2329,8 @@ class MidiController {
       for (let i = 0; i < segmentCount; i++) {
         const ratio = i / Math.max(1, segmentCount - 1);
         let segmentColor = "#22c55e";
-        if (ratio > 0.82) segmentColor = "#ef4444";
-        else if (ratio > 0.68) segmentColor = "#eab308";
+        if (ratio >= MIDI_VU_DANGER_LEVEL) segmentColor = "#ef4444";
+        else if (ratio >= MIDI_VU_WARNING_LEVEL) segmentColor = "#eab308";
         const y = height - (segmentGap + segmentHeight) *
             (i + 1) + segmentGap;
         context.fillStyle = i < filled
@@ -2336,7 +2339,11 @@ class MidiController {
         context.fillRect(x, y, 10, segmentHeight);
       }
       const peakY = height - Math.max(0, Math.min(1, peak)) * height;
-      context.fillStyle = peak >= 0.82 ? "#ef4444" : "#f8fafc";
+      context.fillStyle = peak >= MIDI_VU_DANGER_LEVEL
+        ? "#ef4444"
+        : peak >= MIDI_VU_WARNING_LEVEL
+          ? "#eab308"
+          : "#f8fafc";
       context.fillRect(x - 1, peakY, 12, 2);
     };
 

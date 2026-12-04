@@ -122,8 +122,8 @@ const PATCH_CACHE_DB_STORE = 'patches';
 const MIDI_FILE_DB_STORE = 'files';
 const LAST_MIDI_FILE_KEY = 'last-selected';
 const MIDI_CLIPPING_SAMPLE_RATE = 11025;
-const VU_WARNING_LEVEL = 0.68;
-const VU_DANGER_LEVEL = 0.82;
+const VU_WARNING_LEVEL = 0.9;
+const VU_DANGER_LEVEL = 0.98;
 const MIDI_CLIPPING_WARNING_LEVEL = VU_WARNING_LEVEL;
 const MIDI_CLIPPING_DANGER_LEVEL = VU_DANGER_LEVEL;
 
@@ -3958,8 +3958,8 @@ class GusPatchApp {
             for (let i = 0; i < segmentCount; i++) {
                 const ratio = i / (segmentCount - 1);
                 let color = '#22c55e';
-                if (ratio > VU_DANGER_LEVEL) color = '#ef4444';
-                else if (ratio > VU_WARNING_LEVEL) color = '#eab308';
+                if (ratio >= VU_DANGER_LEVEL) color = '#ef4444';
+                else if (ratio >= VU_WARNING_LEVEL) color = '#eab308';
                 const y = height - segmentGap -
                     (i + 1) * (segmentHeight + segmentGap) +
                     segmentGap;
@@ -3969,7 +3969,11 @@ class GusPatchApp {
                 context.fillRect(x, y, channelWidth, segmentHeight);
             }
             const peakY = height - Math.max(0, Math.min(1, peak)) * height;
-            context.fillStyle = peak >= VU_DANGER_LEVEL ? '#ef4444' : '#f8fafc';
+            context.fillStyle = peak >= VU_DANGER_LEVEL
+                ? '#ef4444'
+                : peak >= VU_WARNING_LEVEL
+                    ? '#eab308'
+                    : '#f8fafc';
             context.fillRect(x - 1, peakY, channelWidth + 2, 2);
         };
 
