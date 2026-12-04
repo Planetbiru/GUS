@@ -4711,6 +4711,11 @@
               "s": 0.95,
               "r": 0.4
             },
+            "tremolo": {
+              "rate": 4.8,
+              "depth": 0.12,
+              "sweep": 0
+            },
             "patchEnvelope": {
               "rates": [
                 63,
@@ -4803,6 +4808,11 @@
               "d": 0.2,
               "s": 0.95,
               "r": 0.4
+            },
+            "tremolo": {
+              "rate": 4.8,
+              "depth": 0.12,
+              "sweep": 0
             },
             "patchEnvelope": {
               "rates": [
