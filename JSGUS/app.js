@@ -42,7 +42,10 @@ class AudioPreview {
         return this.analysers;
     }
 
-    async play(pcm, SR, rate = 1.0) {
+    async play(pcm, SR, rate = 1.0, pan = 64) {
+        if (!Number.isInteger(pan) || pan < 0 || pan > 127) {
+            throw new RangeError('Preview pan must be an integer from 0 to 127.');
+        }
         const requestId = ++this.playRequestId;
         this.stopSource();
         const ctx = this.getCtx();
@@ -59,8 +62,11 @@ class AudioPreview {
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.playbackRate.value = rate;
+        const panner = ctx.createStereoPanner();
+        panner.pan.value = pan < 64 ? (pan - 64) / 64 : (pan - 64) / 63;
         const analysers = this.getAnalysers();
-        src.connect(analysers.splitter);
+        src.connect(panner);
+        panner.connect(analysers.splitter);
         src.onended = () => {
             if (this.source === src) {
                 this.source = null;
@@ -316,6 +322,18 @@ class GusPatchApp {
         const normalizedPresetSetId = this.normalizePresetSetId(presetSetId);
         this.lib = this.createInstrumentLibrary(normalizedPresetSetId);
         this.activePresetSetId = normalizedPresetSetId;
+        this.refreshMidiInstrumentLabels();
+    }
+
+    refreshMidiInstrumentLabels() {
+        for (const instrument of this.midiInstrumentList.values()) {
+            const activeInstrument = instrument.type === 'drum'
+                ? this.lib.findDrum(instrument.program)
+                : this.lib.melodic[instrument.program];
+            instrument.name = activeInstrument?.name || 'Unknown instrument';
+        }
+        this.renderMidiInstrumentList();
+        this.renderMidiChannelList();
     }
 
     getFactoryPresetCollection(type) {
@@ -1474,6 +1492,7 @@ class GusPatchApp {
         this.$('btnMidiMixerPlay').onclick = () => this.toggleMidiPlayback();
         this.$('btnMidiMixerStop').onclick = () => this.stopMidiPlayback();
         this.$('btnCloseMidiMixer').onclick = () => this.$('midiMixerDialog').close();
+        this.$('btnResetMidiMixer').onclick = () => this.resetMidiMixerControllers();
         this.$('btnDoneMidiMixer').onclick = () => this.$('midiMixerDialog').close();
         this.$('midiMixerDialog').addEventListener('click', event => {
             if (event.target === this.$('midiMixerDialog')) this.$('midiMixerDialog').close();
@@ -2420,6 +2439,7 @@ class GusPatchApp {
                 if (!preset || typeof preset !== 'object' || Array.isArray(preset)) {
                     throw new Error('Preset JSON must be an object.');
                 }
+                this.getPresetPanValue(preset);
                 this.$('btnApplyPreset').disabled = false;
                 this.setPresetEditorStatus('Valid JSON. Apply to generate and load the patch.');
                 return preset;
@@ -2749,7 +2769,8 @@ class GusPatchApp {
                     throw new Error('The test sample has an invalid playback frequency.');
                 }
 
-                const started = await this.audio.play(preview.pcm, preview.SR, rate);
+                const pan = this.getPresetPanValue(this.graphicEqualizerDraft) ?? 64;
+                const started = await this.audio.play(preview.pcm, preview.SR, rate, pan);
                 if (!started) return;
                 const label = isDrum
                     ? `drum note ${midi}`
@@ -2833,7 +2854,19 @@ class GusPatchApp {
                 }
                 this.queuePatchCacheWrite(cacheKey, generatedKey, patchBytes);
             }
-            this.setPresetEditorStatus('Preset applied and patch regenerated.');
+            let panningError = null;
+            try {
+                this.updatePlayerInstrumentPanning(type, midi, bankNumber, parsedPreset);
+            } catch (error) {
+                panningError = error;
+                this.log(`Player panning update failed: ${error.message}`, 'err');
+            }
+            this.setPresetEditorStatus(
+                panningError
+                    ? `Preset applied, but player panning could not be updated: ${panningError.message}`
+                    : 'Preset applied and patch regenerated.',
+                Boolean(panningError)
+            );
             this.log(`Preset applied: ${type} ${midi}, bank ${bankNumber}.`, 'ok');
             return true;
         }
@@ -2866,6 +2899,9 @@ class GusPatchApp {
             form.replaceChildren();
             this._presetModel = JSON.parse(JSON.stringify(preset));
             this.renderPresetObjectInto(this._presetModel, form, []);
+            if (!Object.prototype.hasOwnProperty.call(this._presetModel, 'pan')) {
+                this.renderPresetPanField(this._presetModel, 'pan', form, ['pan']);
+            }
             form.scrollTop = 0;
         }
 
@@ -2880,7 +2916,9 @@ class GusPatchApp {
             const value = parentObj[key];
             const fieldPath = [...path, key];
 
-            if (key === 'defaultWaveform') {
+            if (key === 'pan' && path.length === 0) {
+                this.renderPresetPanField(parentObj, key, container, fieldPath);
+            } else if (key === 'defaultWaveform') {
                 this.renderPresetWaveformField(parentObj, key, container, fieldPath);
             } else if (Array.isArray(value)) {
                 this.renderPresetArrayField(parentObj, key, container, fieldPath);
@@ -2949,6 +2987,44 @@ class GusPatchApp {
 
             control.append(input, description);
             row.append(label, control);
+            container.appendChild(row);
+        }
+
+        renderPresetPanField(parentObj, key, container, path) {
+            const row = document.createElement('div');
+            row.className = 'preset-field';
+
+            const label = document.createElement('label');
+            label.textContent = this.labelForKey(key);
+            const input = document.createElement('select');
+            input.id = 'presetField_' + path.join('_');
+            label.htmlFor = input.id;
+
+            const unspecified = document.createElement('option');
+            unspecified.value = '';
+            unspecified.textContent = 'Not specified (default 64; omitted from timidity.cfg)';
+            input.appendChild(unspecified);
+            for (let pan = 0; pan <= 127; pan++) {
+                const option = document.createElement('option');
+                option.value = String(pan);
+                option.textContent = pan === 64 ? '64 (default center)' : String(pan);
+                input.appendChild(option);
+            }
+            if (Number.isInteger(parentObj[key]) && parentObj[key] >= 0 && parentObj[key] <= 127) {
+                input.value = String(parentObj[key]);
+            }
+            input.addEventListener('change', () => {
+                if (input.value === '') {
+                    if (Object.prototype.hasOwnProperty.call(parentObj, key)) {
+                        parentObj[key] = null;
+                    }
+                } else {
+                    parentObj[key] = Number(input.value);
+                }
+                this.onPresetFormChanged();
+            });
+
+            row.append(label, input);
             container.appendChild(row);
         }
 
@@ -3267,7 +3343,19 @@ class GusPatchApp {
                 await this.reloadMidiInstrumentIfUsed(type, midi);
                 await this.reloadRealtimeInstrumentIfUsed(type, midi);
             }
-            this.setPresetEditorStatus('Factory preset restored.');
+            let panningError = null;
+            try {
+                this.updatePlayerInstrumentPanning(type, midi, bankNumber, factoryPreset);
+            } catch (error) {
+                panningError = error;
+                this.log(`Player panning update failed while restoring factory preset: ${error.message}`, 'err');
+            }
+            this.setPresetEditorStatus(
+                panningError
+                    ? `Factory preset restored, but player panning could not be updated: ${panningError.message}`
+                    : 'Factory preset restored.',
+                Boolean(panningError)
+            );
             this.log(`Factory preset restored: ${type} ${midi}, bank ${bankNumber}.`, 'ok');
         }
 
@@ -3624,6 +3712,7 @@ class GusPatchApp {
             sampleRate: 48000, // Sample rate
             bufferSize: 4096, // Default buffer size for non-realtime playback
             bufferSizeRealtime: 512, // Less latency for realtime instrument playback
+            instrumentPanning: true,
             timidityCfgLoader: () => this.buildMidiTimidityConfig(),
             instrumentLoader: async (bank, isDrum, program) => {
                 if (this.collectingMidiInstruments) {
@@ -4505,6 +4594,10 @@ class GusPatchApp {
         }
     }
 
+    resetMidiMixerControllers() {
+        this.syncMidiMixerControllersAtTick(this.getMidiMixerTick());
+    }
+
     syncMidiMixerControllersAtTick(tick) {
         const player = this.timidityPlayer;
         if (!player?.songPtr) return;
@@ -4772,14 +4865,42 @@ class GusPatchApp {
         const lines = ['dir /gus-patch', '', 'bank 0'];
         this.lib.melodic.forEach(({name}, program) => {
             const file = `${String(program).padStart(3, '0')}_${this.slugify(name)}.pat`;
-            lines.push(`${program} melodic/${file}`);
+            const pan = this.getPresetPanValue(this.getInstrumentPreset('melodic', program, 0));
+            lines.push(`${program} melodic/${file}${pan === null ? '' : ` pan=${pan}`}`);
         });
         lines.push('', 'drumset 0');
         this.lib.drums.forEach(({note, name}) => {
             const file = `drum_${String(note).padStart(2, '0')}_${this.slugify(name)}.pat`;
-            lines.push(`${note} drums/${file}`);
+            const pan = this.getPresetPanValue(this.getInstrumentPreset('drum', note, 0));
+            lines.push(`${note} drums/${file}${pan === null ? '' : ` pan=${pan}`}`);
         });
         return lines.join('\n');
+    }
+
+    getPresetPanValue(preset) {
+        if (!preset || !Object.prototype.hasOwnProperty.call(preset, 'pan') || preset.pan === null) {
+            return null;
+        }
+        if (!Number.isInteger(preset.pan) || preset.pan < 0 || preset.pan > 127) {
+            throw new Error('Preset pan must be an integer from 0 to 127, or null.');
+        }
+        return preset.pan;
+    }
+
+    updatePlayerInstrumentPanning(type, midi, bankNumber, preset) {
+        const player = this.timidityPlayer;
+        if (!player) return;
+        if (!Number.isInteger(bankNumber) || bankNumber < 0 || bankNumber > 127) {
+            throw new RangeError('The player panning API only supports banks from 0 to 127.');
+        }
+
+        const isDrum = type === 'drum';
+        const pan = this.getPresetPanValue(preset) ?? 64;
+        const methodName = isDrum ? 'setDrumPanning' : 'setMelodyPanning';
+        if (typeof player[methodName] !== 'function') {
+            throw new Error(`TimidityPlayer.${methodName}() is unavailable.`);
+        }
+        player[methodName](bankNumber, Number(midi), pan);
     }
 
     buildMidiPatch(
@@ -6795,7 +6916,10 @@ class GusPatchApp {
         if (!r) return;
         const rate = this.currentType === 'drum' ? 1.0 : freqRatio;
         try {
-            const started = await this.audio.play(r.pcm, r.SR, rate);
+            const pan = this.getPresetPanValue(
+                this.getInstrumentPreset(this.currentType, this.currentMidi)
+            ) ?? 64;
+            const started = await this.audio.play(r.pcm, r.SR, rate, pan);
             if (!started) return;
         } catch (error) {
             this.log(`Preview playback failed: ${error.message}`, 'err');
@@ -6920,6 +7044,7 @@ class GusPatchApp {
                     const presetZones = [];
                     const state = this.getInstrumentGeneratorState('melodic', program, bank.bankNumber);
                     const preset = this.getInstrumentPreset('melodic', program, bank.bankNumber);
+                    const presetPan = this.getPresetPanValue(preset);
                     await this.buildMidiPatchDataInChunks(
                         false,
                         program,
@@ -6946,7 +7071,7 @@ class GusPatchApp {
                                     rootKey,
                                     loop: sample.isLoop,
                                 });
-                                presetZones.push({instrumentIndex, keyRange});
+                                presetZones.push({instrumentIndex, keyRange, pan: presetPan});
                             }
                             completedZones++;
                             this.updateExportProgress(
@@ -6969,6 +7094,7 @@ class GusPatchApp {
                     const note = Number(drum.note);
                     const drumState = this.getInstrumentGeneratorState('drum', note, bank.bankNumber);
                     const drumPreset = this.getInstrumentPreset('drum', note, bank.bankNumber);
+                    const drumPan = this.getPresetPanValue(drumPreset);
                     await this.buildMidiPatchDataInChunks(
                         true,
                         note,
@@ -6995,7 +7121,7 @@ class GusPatchApp {
                                     rootKey,
                                     loop: sample.isLoop,
                                 });
-                                drumZones.push({instrumentIndex, keyRange});
+                                drumZones.push({instrumentIndex, keyRange, pan: drumPan});
                             }
                             completedZones++;
                             this.updateExportProgress(
@@ -7070,11 +7196,12 @@ class GusPatchApp {
                         const midi = Number(isDrum ? instrument.note : instrument.program);
                         const name = instrument.name;
                         const state = this.getInstrumentGeneratorState(type, midi, bank.bankNumber);
+                        const preset = this.getInstrumentPreset(type, midi, bank.bankNumber);
                         sampleRates.add(state.sampleRate);
                         const patchData = await this.buildMidiPatchDataInChunks(
                             isDrum,
                             midi,
-                            this.getInstrumentPreset(type, midi, bank.bankNumber),
+                            preset,
                             state,
                             () => false,
                             (_zoneData, zoneIndex, zoneCount) => {
@@ -7098,14 +7225,17 @@ class GusPatchApp {
                         }
                         usedPaths.add(folderPath + uniqueFilename);
                         zip.folder(String(bank.bankNumber)).folder(folderType).file(uniqueFilename, buffer);
-                        exportedPatches.push({
+                        const exportedPatch = {
                             bank: bank.bankNumber,
                             bankName: this.getProjectBankName(type, bank.bankNumber),
                             type: folderType,
                             instrument: midi,
                             name,
                             filePath: folderPath + uniqueFilename,
-                        });
+                        };
+                        const pan = this.getPresetPanValue(preset);
+                        if (pan !== null) exportedPatch.pan = pan;
+                        exportedPatches.push(exportedPatch);
                     }
                 }
             }
@@ -7166,7 +7296,7 @@ class GusPatchApp {
                 lines.push(`# ---- Bank ${bank.bankNumber} melodic ----`);
                 lines.push(`bank ${bank.bankNumber}`);
                 for (const patch of melodic) {
-                    lines.push(`${patch.instrument} ${patch.filePath}`);
+                    lines.push(`${patch.instrument} ${patch.filePath}${patch.pan == null ? '' : ` pan=${patch.pan}`}`);
                 }
                 lines.push('');
             }
@@ -7178,7 +7308,7 @@ class GusPatchApp {
                 lines.push(`# ---- Drumset ${bank.bankNumber} ----`);
                 lines.push(`drumset ${bank.bankNumber}`);
                 for (const patch of drums) {
-                    lines.push(`${patch.instrument} ${patch.filePath}`);
+                    lines.push(`${patch.instrument} ${patch.filePath}${patch.pan == null ? '' : ` pan=${patch.pan}`}`);
                 }
                 lines.push('');
             }

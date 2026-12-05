@@ -1261,7 +1261,7 @@ class MelodicRenderer {
         const scoopTime  = scoop ? (scoop.time  || 0.03) : 0;
         const scoopDepth = scoop ? (scoop.depth || 0.05) : 0;
         const vibOnset   = p.vibratoOnset != null ? p.vibratoOnset : (isLoop ? 0 : 0.12);
-        const pDecay    = isLoop ? null : (p.partialDecay || null);
+        const pDecay    = p.partialDecay || null;
 
         const nP = harm.length;
         const voices = detunes.map(c => {

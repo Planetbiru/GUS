@@ -71,7 +71,7 @@ Waveform navigation supports scrolling to zoom and Shift+Scroll, middle-click, o
 
 ### Sample properties and modes
 
-The sample properties panel includes the sample name, sample rate, root/low/high frequencies, panning, loop points, tuning, scale settings, envelope rates and offsets, tremolo, vibrato, and sample modes. Modes include 16-bit, unsigned, loop, ping-pong, reverse, sustain, envelope, and clamped release.
+The sample properties panel includes the sample name, sample rate, root/low/high frequencies, panning, loop points, tuning, scale settings, envelope rates and offsets, tremolo, vibrato, and sample modes. Modes include 16-bit, unsigned, loop, ping-pong, reverse, sustain, envelope, and clamped release. SF2/SF3 imports map preset and instrument pan to each GUS sample's balance; SFZ import maps its region `pan` opcode. SF2 exports preserve each sample's GUS balance as an instrument-zone pan generator, and SFZ exports write the equivalent region-level `pan` opcode.
 
 The on-screen keyboard lets you test a sample. Click a key or use **A W S E D F T G Y H U J K** on the keyboard.
 
@@ -114,6 +114,8 @@ Use the project export buttons in the sidebar to create:
 - **ZIP** — PAT files organized by target bank, with a `timidity.cfg` file and a manifest.
 - **SF2** — a SoundFont converted from the project.
 - **SFZ ZIP** — SFZ instrument files, WAV samples, and a manifest.
+
+The application does not export SF3 directly. SF3 uses the SoundFont 2 generator model, so converting an exported SF2 to SF3 preserves its pan generators when the converter retains standard SoundFont data.
 
 The ZIP export dialog lets you choose which patches to export and whether to include full patch names. You can also export an individual patch as `.PAT`, or use **Export This Instrument** in the editor to export the selected instrument.
 

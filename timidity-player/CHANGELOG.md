@@ -19,6 +19,8 @@ The changes in this release were specifically made to meet the requirements for 
 ### Added
 
 **C API / Core Engine**
+- Added per-song melody and drum pan override/reset APIs. Overrides update active voices and are relative to MIDI channel pan.
+- Added `mid_song_set_instrument_panning` to enable per-instrument `pan` settings from `timidity.cfg`, offset relative to the MIDI channel pan. Instruments without a configured pan default to center. Numeric `pan` settings now use MIDI values `0..127`, with `64` at center.
 - Added `mid_create_options` function to dynamically create `MidSongOptions` struct, required for offline rendering capabilities.
 - Added `mid_song_create` function to initialize an empty `MidSong` structure without requiring a MIDI file. Crucial for creating persistent background synthesizers (real-time synths).
 - Added `mid_note_on`, `mid_note_off`, and `mid_send_event` functions in `playmidi.c/h` to inject notes and MIDI Control Change events in *real-time* into the synthesizer engine.
@@ -31,6 +33,7 @@ The changes in this release were specifically made to meet the requirements for 
 - Added `mid_song_set_volume` to adjust global song amplification dynamically.
 - Added `mid_song_resend_active_notes` to forcefully trigger the callback for all currently playing notes, allowing the UI to refresh its state.
 - Added `mid_song_set_transpose` to instantly transpose all incoming notes (except drum channels) up or down by a specified number of semitones. Useful for quickly changing the key of the playback without modifying the original MIDI data.
+- Added bass-reserve transpose settings for selected melodic programs, with configurable pitch bounds and octave folding. Changing the transpose or bass range also retunes active bass voices.
 - Added `mid_song_set_channel_mute` to independently mute or unmute any of the 16 MIDI channels. Muting a channel instantly kills any active notes on that channel to save CPU and polyphony, making it perfect for DAW 'Solo/Mute' track features.
 - Added `mid_song_set_track_mute` to mute or unmute specific tracks (0-255) for MIDI Type 1 files. This allows true per-track muting in a multi-track MIDI file.
 - Added `mid_song_panic` as a MIDI "Panic" feature. This instantly sends a `VOICE_DIE` command to all active polyphony voices, which is extremely useful to stop hanging notes when a DAW seeks abruptly.
@@ -44,11 +47,13 @@ The changes in this release were specifically made to meet the requirements for 
 - Added **Debug Callback** hook (`mid_set_debug_msg_callback`) and `timi_debug_msg` in `common.c` to bridge internal libTiMidity debug output to the web browser console instead of `stderr`.
 
 **JavaScript API / TimidityPlayer**
+- Added `setMelodyPanning`, `setDrumPanning`, `resetMelodyPanning`, and `resetDrumPanning` for live DAW panning, with overrides persisted across playback and offline song instances.
+- Added the `instrumentPanning` player option and `setInstrumentPanning(enabled)` method to enable configured instrument panning; disabled by default.
 - Exposed all newly added C functions (`mid_song_create`, `mid_note_on`, `mid_song_set_transpose`, `mid_song_set_channel_mute`, `mid_song_set_track_mute`, `mid_song_panic`, `mid_song_get_info_json`, etc.) via Emscripten `cwrap`.
 - Added the `sendEvent()` method to forward DAW slider/control interactions simultaneously to `songPtr` (main song) and `realtimeSongPtr` (real-time synth).
 - Added `setChannelEffects()`, `setChannelReverbLevel()`, `setChannelChorusLevel()`, and `getChannelEffects()` for independent per-channel effect sends. MIDI CC91/CC93 and live DAW events update the selected channel without reloading the song.
 - Added `setChannelResonance()` and `ME_RESONANCE` for direct JavaScript control of per-channel MIDI CC71 resonance.
-- Added `setTranspose(semitones)` method to globally adjust the pitch of the playback using the new C API.
+- Extended `setTranspose(semitones, options)` with optional bass reservation (`bassReserveEnabled`, `bassInstruments`, and `bassRange`). It applies to MIDI playback, real-time `noteOn`, offline renders, and stem exports; bass reservation is disabled by default and defaults to GM programs 32–39 in MIDI pitch range 28–55.
 - Added `setChannelMute(channel, mute)` method to toggle the mute state of any MIDI channel.
 - Added `setTrackMute(track, mute)` method to toggle the mute state of any MIDI track.
 - Added `getInfo()` method to parse and return song metadata (tracks, channels, PCM size, etc.) from the new C API.

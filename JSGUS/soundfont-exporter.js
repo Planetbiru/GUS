@@ -91,6 +91,10 @@ class SoundFontExporter {
             presetHeaders.push(this.presetHeader(preset, presetBags.length));
             for (const zone of preset.zones) {
                 presetBags.push(this.bag(presetGenerators.length));
+                const pan = this.panGeneratorAmount(zone.pan);
+                if (pan !== null) {
+                    presetGenerators.push(this.generator(17, pan));
+                }
                 if (zone.keyRange) {
                     presetGenerators.push(this.generator(43, zone.keyRange[0] | (zone.keyRange[1] << 8)));
                 }
@@ -175,6 +179,10 @@ class SoundFontExporter {
             presetHeaders.push(this.presetHeader(preset, presetBags.length));
             for (const zone of preset.zones) {
                 presetBags.push(this.bag(presetGenerators.length));
+                const pan = this.panGeneratorAmount(zone.pan);
+                if (pan !== null) {
+                    presetGenerators.push(this.generator(17, pan));
+                }
                 if (zone.keyRange) {
                     presetGenerators.push(this.generator(43, zone.keyRange[0] | (zone.keyRange[1] << 8)));
                 }
@@ -268,6 +276,16 @@ class SoundFontExporter {
         view.setUint16(0, operator, true);
         view.setUint16(2, amount, true);
         return record;
+    }
+
+    static panGeneratorAmount(pan) {
+        if (pan === undefined || pan === null) return null;
+        if (!Number.isInteger(pan) || pan < 0 || pan > 127) {
+            throw new RangeError('SoundFont pan must be an integer from 0 to 127.');
+        }
+        return Math.round(pan < 64
+            ? (pan - 64) * 500 / 64
+            : (pan - 64) * 500 / 63);
     }
 
     static version(major, minor) {
