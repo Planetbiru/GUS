@@ -3096,7 +3096,7 @@
           "description": "Crisp shaker rattle with a short, bright tail.",
           "preset": {
             "mute": false,
-            "gain": 0.12,
+            "gain": 0.111,
             "duration": 0.13,
             "noise": {
               "amp": 1,
