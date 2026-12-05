@@ -316,6 +316,18 @@ class GusPatchApp {
         const normalizedPresetSetId = this.normalizePresetSetId(presetSetId);
         this.lib = this.createInstrumentLibrary(normalizedPresetSetId);
         this.activePresetSetId = normalizedPresetSetId;
+        this.refreshMidiInstrumentLabels();
+    }
+
+    refreshMidiInstrumentLabels() {
+        for (const instrument of this.midiInstrumentList.values()) {
+            const activeInstrument = instrument.type === 'drum'
+                ? this.lib.findDrum(instrument.program)
+                : this.lib.melodic[instrument.program];
+            instrument.name = activeInstrument?.name || 'Unknown instrument';
+        }
+        this.renderMidiInstrumentList();
+        this.renderMidiChannelList();
     }
 
     getFactoryPresetCollection(type) {

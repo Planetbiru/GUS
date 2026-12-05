@@ -235,6 +235,7 @@
       let drumPresets = null;
       let generator = null;
       let currentResult = null;
+      let currentSamples = null;
       let currentFileName = null;
       let audioContext = null;
 
@@ -286,6 +287,60 @@
 
       function getSelectedSample(result) {
         return result.patch.instruments[0].layers[0].samples[0];
+      }
+
+      function toEncoderSample(sample) {
+        return {
+          ...sample,
+          pcm: pcmToAudioData(sample),
+          loopStart: sample.loopStart / 2,
+          loopEnd: sample.loopEnd / 2,
+          isLoop: Boolean(sample.modes & ProjectPatchGenerator.MODE_LOOP),
+          sustainLoop: Boolean(sample.modes & ProjectPatchGenerator.MODE_SUSTAIN),
+          sampleRateHzInHeader: true
+        };
+      }
+
+      function generatePatchZones(options, previewPitch = null) {
+        if (options.isDrum) {
+          const result = generator.generate(options);
+          return {
+            result,
+            samples: [toEncoderSample(getSelectedSample(result))],
+            zoneCount: 1
+          };
+        }
+
+        const instrument = generator.library.melodic[options.program];
+        const ranges = ProjectPatchGenerator.getPitchRanges(
+          false,
+          options.program,
+          instrument && instrument.preset
+        );
+        const samples = [];
+        let firstResult = null;
+        let previewResult = null;
+
+        for (const range of ranges) {
+          const result = generator.generate({
+            ...options,
+            pitchFrom: range.pitchFrom,
+            pitchTo: range.pitchTo
+          });
+          if (!firstResult) firstResult = result;
+          samples.push(toEncoderSample(getSelectedSample(result)));
+          if (previewPitch !== null
+            && range.pitchFrom <= previewPitch
+            && previewPitch <= range.pitchTo) {
+            previewResult = result;
+          }
+        }
+
+        return {
+          result: previewResult || firstResult,
+          samples,
+          zoneCount: ranges.length
+        };
       }
 
       function pcmToAudioData(sample) {
@@ -346,7 +401,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      async function previewSample(sample) {
+      async function previewSample(sample, pitch = null) {
         audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
         if (audioContext.state === "suspended") await audioContext.resume();
 
@@ -356,6 +411,10 @@
 
         const source = audioContext.createBufferSource();
         source.buffer = buffer;
+        if (Number.isInteger(pitch) && sample.rootFreq > 0) {
+          const targetFrequency = 440 * Math.pow(2, (pitch - 69) / 12);
+          source.playbackRate.value = targetFrequency / (sample.rootFreq / 1000);
+        }
         source.connect(audioContext.destination);
         source.start();
       }
@@ -403,7 +462,9 @@
             generator.usePresetDuration = false;
           }
 
-          currentResult = generator.generate(options);
+          const generated = generatePatchZones(options, isDrum ? null : Number(pitchInput.value));
+          currentResult = generated.result;
+          currentSamples = generated.samples;
           const sample = getSelectedSample(currentResult);
           currentFileName = `${safeFileName(currentResult.name)}.pat`;
           drawWaveform(sample);
@@ -414,6 +475,7 @@
             `<div>Nama: <strong>${escapeHtml(currentResult.name)}</strong></div>` +
             `<div>Jenis: <strong>${isDrum ? "Drum" : "Melodi"}</strong></div>` +
             `<div>Identitas: <strong>${program}</strong></div>` +
+            `<div>Jumlah zona: <strong>${generated.zoneCount}</strong></div>` +
             `<div>Mode: <strong>${loopText}</strong></div>` +
             `<div>Durasi: <strong>${durationSeconds.toFixed(3)} detik</strong></div>` +
             `<div>Sample rate: <strong>${sample.sampleRate} Hz</strong></div>` +
@@ -422,7 +484,7 @@
 
           downloadButton.disabled = false;
           setStatus("GUS Patch berhasil dibuat.");
-          await previewSample(sample);
+          await previewSample(sample, isDrum ? null : Number(pitchInput.value));
         } catch (error) {
           console.error(error);
           hideProgress();
@@ -433,11 +495,10 @@
       }
 
       function downloadPat() {
-        if (!currentResult) return;
-        const sample = getSelectedSample(currentResult);
+        if (!currentResult || !currentSamples) return;
         const data = GusPatchEncoder.encode({
           name: currentResult.name,
-          samples: [sample]
+          samples: currentSamples
         });
         downloadBlob(new Blob([data], { type: "application/octet-stream" }), currentFileName);
         setStatus(`PAT berhasil diunduh: ${currentFileName}`);
@@ -472,16 +533,15 @@
             const message = `Membuat melodi ${program + 1}/128: kode MIDI ${program}`;
             setStatus(`${message}…`);
             updateProgress(program + 1, totalCount, message);
-            const result = generator.generate({
+            const {result, samples} = generatePatchZones({
               isDrum: false,
               program,
               pitchFrom: 0,
               pitchTo: 127
             });
-            const sample = getSelectedSample(result);
             const pat = GusPatchEncoder.encode({
               name: result.name,
-              samples: [sample]
+              samples
             });
             const code = String(program).padStart(3, "0");
             const fileName = `${code}-${safeFileName(result.name)}.pat`;
@@ -497,16 +557,15 @@
               `Membuat drum ${index + 1}/${drumPrograms.length}: kode MIDI ${instrument.id}`;
             setStatus(`${message}…`);
             updateProgress(128 + index + 1, totalCount, message);
-            const result = generator.generate({
+            const {result, samples} = generatePatchZones({
               isDrum: true,
               program: instrument.id,
               pitchFrom: 0,
               pitchTo: 127
             });
-            const sample = getSelectedSample(result);
             const pat = GusPatchEncoder.encode({
               name: result.name,
-              samples: [sample]
+              samples
             });
             const code = String(instrument.id).padStart(3, "0");
             const fileName = `${code}-${safeFileName(result.name)}.pat`;
@@ -576,6 +635,7 @@
 
       kindInput.addEventListener("change", () => {
         currentResult = null;
+        currentSamples = null;
         downloadButton.disabled = true;
         populateInstruments();
         setStatus("Instrumen siap dipilih.");
