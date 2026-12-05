@@ -107,6 +107,14 @@ class MidiController {
     return cfg;
   }
 
+  static gusBalanceToPan(balance) {
+    const value = balance ?? 7;
+    if (!Number.isInteger(value) || value < 0 || value > 15) {
+      throw new RangeError("GUS sample balance must be an integer from 0 to 15.");
+    }
+    return value <= 7 ? (value - 7) / 7 : (value - 7) / 8;
+  }
+
   static async exportProjectToSF2(project, patches) {
     try {
       showStatus(t("export_sf2_processing") || "Menyiapkan SF2...", "ok");
@@ -184,7 +192,8 @@ class MidiController {
               shdrIndex: shdr.length - 1,
               keyLow,
               keyHigh,
-              loopMode: (s.modes & MLOOP) ? 1 : 0
+              loopMode: (s.modes & MLOOP) ? 1 : 0,
+              balance: s.balance ?? 7
             });
           }
         }
@@ -235,7 +244,8 @@ class MidiController {
               keyLow: entry.gmProgram ?? 0,   // Note drum dijadikan batas nada
               keyHigh: entry.gmProgram ?? 0,
               sampleIndex: s.shdrIndex,
-              loopMode: s.loopMode
+              loopMode: s.loopMode,
+              balance: s.balance
             });
           }
         } else {
@@ -267,7 +277,8 @@ class MidiController {
               keyLow: s.keyLow,
               keyHigh: s.keyHigh,
               sampleIndex: s.shdrIndex,
-              loopMode: s.loopMode
+              loopMode: s.loopMode,
+              balance: s.balance
             });
           }
         }
@@ -293,6 +304,8 @@ class MidiController {
   
         for (const zone of preset.zones) {
           ibag.push({ genIdx: instGenIndex, modIdx: 0 });
+          const pan = Math.round(MidiController.gusBalanceToPan(zone.balance) * 500);
+          if (pan !== 0) igen.push({ op: 17, amt: pan });                // pan
           igen.push({ op: 43, amt: (zone.keyHigh << 8) | zone.keyLow }); // keyRange
           if (zone.loopMode) igen.push({ op: 54, amt: 1 });              // sampleModes
           igen.push({ op: 53, amt: zone.sampleIndex });                  // sampleID
@@ -549,6 +562,8 @@ class MidiController {
                 `hikey=${Math.max(lowKey, highKey)}`,
                 `pitch_keycenter=${rootKey}`
               ];
+              const pan = Math.round(MidiController.gusBalanceToPan(sample.balance) * 100);
+              if (pan !== 0) opcodes.push(`pan=${pan}`);
 
               if (isDrum && gmProgram >= 0 && gmProgram <= 127) {
                 opcodes.push(`key=${gmProgram}`);

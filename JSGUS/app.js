@@ -7044,6 +7044,7 @@ class GusPatchApp {
                     const presetZones = [];
                     const state = this.getInstrumentGeneratorState('melodic', program, bank.bankNumber);
                     const preset = this.getInstrumentPreset('melodic', program, bank.bankNumber);
+                    const presetPan = this.getPresetPanValue(preset);
                     await this.buildMidiPatchDataInChunks(
                         false,
                         program,
@@ -7070,7 +7071,7 @@ class GusPatchApp {
                                     rootKey,
                                     loop: sample.isLoop,
                                 });
-                                presetZones.push({instrumentIndex, keyRange});
+                                presetZones.push({instrumentIndex, keyRange, pan: presetPan});
                             }
                             completedZones++;
                             this.updateExportProgress(
@@ -7093,6 +7094,7 @@ class GusPatchApp {
                     const note = Number(drum.note);
                     const drumState = this.getInstrumentGeneratorState('drum', note, bank.bankNumber);
                     const drumPreset = this.getInstrumentPreset('drum', note, bank.bankNumber);
+                    const drumPan = this.getPresetPanValue(drumPreset);
                     await this.buildMidiPatchDataInChunks(
                         true,
                         note,
@@ -7119,7 +7121,7 @@ class GusPatchApp {
                                     rootKey,
                                     loop: sample.isLoop,
                                 });
-                                drumZones.push({instrumentIndex, keyRange});
+                                drumZones.push({instrumentIndex, keyRange, pan: drumPan});
                             }
                             completedZones++;
                             this.updateExportProgress(

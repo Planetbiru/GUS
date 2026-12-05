@@ -123,7 +123,7 @@ The MIDI mixer also provides an equalizer button for eligible channels. It selec
 The **Preset Archives** section in the sidebar provides project-level exports and preset-set import/export.
 
 - **Download ZIP** generates `.pat` files for the populated banks in the active project. The archive includes bank-specific `tone` and `drum` folders, `timidity.cfg`, `manifest.json`, and `README.txt`.
-- **Download SF2** builds a SoundFont 2 file from the active project's populated banks, presets, and generator settings.
+- **Download SF2** builds a SoundFont 2 file from the active project's populated banks, presets, and generator settings. Preset `pan` values (0–127, with 64 centered) are written to the SoundFont preset zones. SF3 uses the same pan generator; converting the exported SF2 to SF3 preserves panning when the converter retains standard SoundFont generators. This page does not export SF3 directly.
 - **Export Melodic** and **Export Drum** download JSON preset archives.
 - **Import Melodic** and **Import Drum** merge valid matching program/note presets into the active project. Matching entries are replaced; entries absent from the archive are left unchanged. Invalid or unknown entries are skipped, and an archive with no valid entries is rejected.
 

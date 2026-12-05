@@ -601,9 +601,37 @@ class PatchDataService {
       const range=findGen(gens,43);
       return range?[range.amt&0xff,(range.amt>>8)&0xff]:[0,127];
     }
-  
-    function convertSample(sIdx, overrideRoot, coarseSemis, fineCents, keyLow, keyHigh, loopFromZone){
-      const cacheKey = `${sIdx}_${overrideRoot}_${coarseSemis}_${fineCents}_${keyLow}_${keyHigh}_${loopFromZone}`;
+
+    function getGlobalPan(genArr, bagArr, startBag, endBag, linkOperator) {
+      for (let index = startBag; index < Math.min(endBag, bagArr.length); index++) {
+        const zone = bagArr[index];
+        const nextZone = bagArr[index + 1];
+        const zoneGens = getGens(
+          genArr,
+          zone.genIdx,
+          nextZone ? nextZone.genIdx : genArr.length
+        );
+        if (findGen(zoneGens, linkOperator)) continue;
+        const pan = findGen(zoneGens, 17);
+        if (pan) return s16(pan.amt);
+      }
+      return 0;
+    }
+
+    function getEffectivePan(gens, globalPan) {
+      const pan = findGen(gens, 17);
+      return pan ? s16(pan.amt) : globalPan;
+    }
+
+    function panToGusBalance(pan) {
+      const value = clamp(pan, -500, 500);
+      return value <= 0
+        ? Math.round((value + 500) * 7 / 500)
+        : 7 + Math.round(value * 8 / 500);
+    }
+
+    function convertSample(sIdx, overrideRoot, coarseSemis, fineCents, keyLow, keyHigh, loopFromZone, pan){
+      const cacheKey = `${sIdx}_${overrideRoot}_${coarseSemis}_${fineCents}_${keyLow}_${keyHigh}_${loopFromZone}_${pan}`;
       let cached = sampleCache.get(cacheKey);
       
       if (!cached) {
@@ -670,7 +698,7 @@ class PatchDataService {
           loopStart:hasLoop?loopStartSmp*2:0, loopEnd:hasLoop?loopEndSmp*2:0,
           sampleRate:clamp(sampleRate,1,192000),
           lowFreq, highFreq,
-          rootFreq, tune:0, balance:7,
+          rootFreq, tune:0, balance:panToGusBalance(pan),
           envRates,
           envOffsets,
           tremoloSweep:0,tremoloRate:0,tremoloDepth:0,
@@ -696,6 +724,7 @@ class PatchDataService {
       const nextPreset=phdr[pi+1];
       const pbagStart=preset.bagIdx;
       const pbagEnd=nextPreset?nextPreset.bagIdx:pbag.length;
+      const presetGlobalPan = getGlobalPan(pgen, pbag, pbagStart, pbagEnd, 41);
   
       const gusInstruments=[];
       for(let pb=pbagStart;pb<pbagEnd;pb++){
@@ -704,6 +733,7 @@ class PatchDataService {
         const pgenEnd=nextPzone?nextPzone.genIdx:pgen.length;
         const pgens=getGens(pgen,pzone.genIdx,pgenEnd);
         const [presetKeyLow,presetKeyHigh]=getKeyRange(pgens);
+        const presetPan = getEffectivePan(pgens, presetGlobalPan);
   
         const instGen=findGen(pgens,41);
         if(!instGen)continue;
@@ -714,6 +744,7 @@ class PatchDataService {
         const nextInst=inst[instIdx+1];
         const ibagStart=sf2inst.bagIdx;
         const ibagEnd=nextInst?nextInst.bagIdx:ibag.length;
+        const instrumentGlobalPan = getGlobalPan(igen, ibag, ibagStart, ibagEnd, 53);
   
         const layers=[];
         for(let ib=ibagStart;ib<ibagEnd;ib++){
@@ -738,13 +769,15 @@ class PatchDataService {
           const fineGen=findGen(igens,52);
           const coarseSemis=coarseGen?s16(coarseGen.amt):0;
           const fineCents=fineGen?s16(fineGen.amt):0;
+          const pan = clamp(presetPan + getEffectivePan(igens, instrumentGlobalPan), -500, 500);
   
           const gusSample=convertSample(
             sampGen.amt,
             rootKeyGen?rootKeyGen.amt:undefined,
             coarseSemis, fineCents,
             keyLow, keyHigh,
-            loopFromZone                       // <-- parameter ke-7 (BARU)
+            loopFromZone,
+            pan
           );
           if(!gusSample) continue;
   
@@ -775,6 +808,7 @@ class PatchDataService {
   
       // (1) Baca key range dari preset level (pgen 43) — sering dipakai di drum SF2
       const [presetKeyLow, presetKeyHigh] = getKeyRange(pgens);
+      const presetPan = getEffectivePan(pgens, presetGlobalPan);
   
       const instGen = findGen(pgens, 41);
       if (!instGen) continue;
@@ -785,6 +819,7 @@ class PatchDataService {
       const ibagStart = sf2inst.bagIdx;
       const nextInst = inst[instIdx + 1];
       const ibagEnd = nextInst ? nextInst.bagIdx : ibag.length;
+      const instrumentGlobalPan = getGlobalPan(igen, ibag, ibagStart, ibagEnd, 53);
   
       for (let ib = ibagStart; ib < ibagEnd; ib++) {
         const izone = ibag[ib];
@@ -807,13 +842,15 @@ class PatchDataService {
         const fineGen = findGen(igens, 52);
         const coarseSemis = coarseGen ? s16(coarseGen.amt) : 0;
         const fineCents = fineGen ? s16(fineGen.amt) : 0;
+        const pan = clamp(presetPan + getEffectivePan(igens, instrumentGlobalPan), -500, 500);
   
         const sample = convertSample(
           sampGen.amt,
           rootGen ? rootGen.amt : undefined,
           coarseSemis, fineCents,
           keyLo, keyHi,
-          loopFromZone                       // <-- parameter ke-7 (BARU)
+          loopFromZone,
+          pan
         );
         if (!sample) continue;
         zones.push({ keyLo, keyHi, sample, sampIdx: sampGen.amt });
@@ -1662,8 +1699,16 @@ class PatchDataService {
       const factor = Math.pow(2, tuneCents / 1200);
       sample.rootFreq = Math.max(1, Math.round(sample.rootFreq * factor));
     }
-  
-    // Volume/pan SFZ diabaikan — envelope + velocity mengatur gain di engine.
+
+    const pan = parseFloat(opcodes.pan);
+    if (Number.isFinite(pan)) {
+      const position = clamp(pan, -100, 100) / 100;
+      sample.balance = position <= 0
+        ? Math.round((position + 1) * 7)
+        : 7 + Math.round(position * 8);
+    }
+
+    // SFZ volume is ignored; the envelope and velocity control gain in the engine.
   }
 
   static async sfzToGusEntries(sfz, zip, sfzName, sourceFileName, onProgress, preventDuplicates = false) {
