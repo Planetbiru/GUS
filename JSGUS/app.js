@@ -1474,6 +1474,7 @@ class GusPatchApp {
         this.$('btnMidiMixerPlay').onclick = () => this.toggleMidiPlayback();
         this.$('btnMidiMixerStop').onclick = () => this.stopMidiPlayback();
         this.$('btnCloseMidiMixer').onclick = () => this.$('midiMixerDialog').close();
+        this.$('btnResetMidiMixer').onclick = () => this.resetMidiMixerControllers();
         this.$('btnDoneMidiMixer').onclick = () => this.$('midiMixerDialog').close();
         this.$('midiMixerDialog').addEventListener('click', event => {
             if (event.target === this.$('midiMixerDialog')) this.$('midiMixerDialog').close();
@@ -4503,6 +4504,10 @@ class GusPatchApp {
                     : this.timidityPlayer.ME_EXPRESSION;
             this.timidityPlayer.sendEvent(eventType, channel, value);
         }
+    }
+
+    resetMidiMixerControllers() {
+        this.syncMidiMixerControllersAtTick(this.getMidiMixerTick());
     }
 
     syncMidiMixerControllersAtTick(tick) {
