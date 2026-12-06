@@ -2996,7 +2996,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.5,
+            "gain": 0.45,
             "duration": 0.5,
             "tones": [
               {
@@ -3037,7 +3037,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.5,
+            "gain": 0.45,
             "duration": 0.5,
             "tones": [
               {
