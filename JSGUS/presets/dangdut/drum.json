@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "2.0",
   "lastModified": "2026-11-21T12:00:00Z",
-  "gain": 0.66,
+  "gain": 0.433,
   "banks": [
     {
       "bank": 0,
@@ -629,7 +629,7 @@
           "description": "Short, muted low kick for the clipped dut stroke.",
           "preset": {
             "mute": false,
-            "gain": 0.45,
+            "gain": 0.42,
             "duration": 0.32,
             "membrane": {
               "freq": 46,
@@ -680,11 +680,11 @@
                 }
               }
             ],
-            "highpass": 30,
+            "highpass": 40,
             "graphicEqualizer": [
-              0,
-              0,
-              0,
+              -6,
+              -5,
+              -3,
               0,
               0,
               0,
@@ -755,11 +755,11 @@
                 }
               }
             ],
-            "highpass": 30,
+            "highpass": 35,
             "graphicEqualizer": [
-              0,
-              0,
-              0,
+              -2,
+              -1,
+              -0.5,
               0,
               0,
               0,
@@ -950,7 +950,7 @@
         {
           "note": 40,
           "name": "Dhut (Electric Snare)",
-          "shortName": "Dhut",
+          "shortName": "Dhut Snare",
           "gmName": "Electric Snare",
           "description": "Muffled low-mid slap with a compact dhut body.",
           "preset": {
@@ -1254,55 +1254,59 @@
         },
         {
           "note": 45,
-          "name": "Low Tom",
-          "shortName": "Low Tom",
+          "name": "Dhut (Low Tom)",
+          "shortName": "Dhut Low",
           "gmName": "Low Tom",
-          "description": "Pitched tom strike with a rounded, resonant decay.",
+          "description": "Dry Dhut slap with a brief low body and soft attack.",
           "preset": {
             "mute": false,
             "gain": 0.77,
-            "duration": 0.55,
+            "duration": 0.24,
             "membrane": {
-              "freq": 120,
-              "pitchDecay": 0.025,
-              "decay": 0.25,
+              "freq": 110,
+              "pitchDecay": 0.012,
+              "decay": 0.05,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
-                  "decay": 1
+                  "startRatio": 1.25,
+                  "amp": 0.35,
+                  "decay": 0.7
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
-                  "decay": 0.75
+                  "startRatio": 1.2,
+                  "amp": 0.16,
+                  "decay": 0.45
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
-                  "decay": 0.55
+                  "startRatio": 1.1,
+                  "amp": 0.07,
+                  "decay": 0.28
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
-                  "decay": 0.42
+                  "startRatio": 1.08,
+                  "amp": 0.035,
+                  "decay": 0.18
                 }
               ]
             },
             "click": {
-              "duration": 0.004,
-              "amp": 0.3
+              "duration": 0.003,
+              "amp": 0.2
             },
             "noise": {
-              "amp": 0.34,
-              "decay": 0.016,
+              "amp": 0.5,
+              "decay": 0.018,
               "type": "pink",
               "bandpass": {
-                "center": 2700,
-                "q": 0.75
+                "center": 1450,
+                "q": 0.85
               }
             },
-            "highpass": 100,
+            "highpass": 85,
             "graphicEqualizer": [
               0,
               0,
@@ -1315,8 +1319,8 @@
               0,
               0
             ],
-            "lowpass": 6500,
-            "fadeOut": 0.05,
+            "lowpass": 3500,
+            "fadeOut": 0.025,
             "pan": 56
           }
         },
@@ -1361,55 +1365,59 @@
         },
         {
           "note": 47,
-          "name": "Low-Mid Tom",
-          "shortName": "Low-Mid Tom",
+          "name": "Dhut (Low-Mid Tom)",
+          "shortName": "Dhut Mid",
           "gmName": "Low-Mid Tom",
-          "description": "Pitched tom strike with a rounded, resonant.",
+          "description": "Dry low-mid Dhut slap with a sharper filtered attack.",
           "preset": {
             "mute": false,
             "gain": 0.77,
-            "duration": 0.55,
+            "duration": 0.24,
             "membrane": {
-              "freq": 155,
-              "pitchDecay": 0.035,
-              "decay": 0.32,
+              "freq": 140,
+              "pitchDecay": 0.012,
+              "decay": 0.05,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
-                  "decay": 1
+                  "startRatio": 1.25,
+                  "amp": 0.35,
+                  "decay": 0.7
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
-                  "decay": 0.75
+                  "startRatio": 1.2,
+                  "amp": 0.16,
+                  "decay": 0.45
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
-                  "decay": 0.55
+                  "startRatio": 1.1,
+                  "amp": 0.07,
+                  "decay": 0.28
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
-                  "decay": 0.42
+                  "startRatio": 1.08,
+                  "amp": 0.035,
+                  "decay": 0.18
                 }
               ]
             },
             "click": {
-              "duration": 0.004,
-              "amp": 0.26
+              "duration": 0.003,
+              "amp": 0.2
             },
             "noise": {
-              "amp": 0.29,
-              "decay": 0.015,
+              "amp": 0.5,
+              "decay": 0.018,
               "type": "pink",
               "bandpass": {
-                "center": 2200,
-                "q": 0.75
+                "center": 1600,
+                "q": 0.85
               }
             },
-            "highpass": 90,
+            "highpass": 100,
             "graphicEqualizer": [
               0,
               0,
@@ -1422,8 +1430,8 @@
               0,
               0
             ],
-            "lowpass": 6000,
-            "fadeOut": 0.05,
+            "lowpass": 3700,
+            "fadeOut": 0.025,
             "pan": 68
           }
         },
@@ -3004,7 +3012,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.5,
+            "gain": 0.45,
             "duration": 0.5,
             "tones": [
               {
@@ -3045,7 +3053,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.5,
+            "gain": 0.45,
             "duration": 0.5,
             "tones": [
               {
