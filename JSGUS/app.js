@@ -300,6 +300,7 @@ class GusPatchApp {
         this.dialogOpenOrder = [];
         this.pendingPresetArrayRemoval = null;
         this.graphicEqualizerDraft = null;
+        this.graphicEqualizerResetAction = null;
     }
 
     $(id) { return document.getElementById(id); }
@@ -1340,14 +1341,19 @@ class GusPatchApp {
         this.$('btnCloseGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnCancelGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnTestGraphicEqualizer').onclick = () => this.testGraphicEqualizer();
+        this.$('btnFactoryGraphicEqualizer').onclick = () => this.requestFactoryGraphicEqualizerReset();
         this.$('btnResetGraphicEqualizer').onclick = () => this.requestResetGraphicEqualizer();
-        this.$('btnCloseResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
-        this.$('btnCancelResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
+        this.$('btnCloseResetGraphicEqualizer').onclick = () => this.cancelResetGraphicEqualizer();
+        this.$('btnCancelResetGraphicEqualizer').onclick = () => this.cancelResetGraphicEqualizer();
         this.$('btnConfirmResetGraphicEqualizer').onclick = () => this.confirmResetGraphicEqualizer();
         this.$('resetGraphicEqualizerDialog').addEventListener('click', event => {
             if (event.target === this.$('resetGraphicEqualizerDialog')) {
-                this.$('resetGraphicEqualizerDialog').close();
+                this.cancelResetGraphicEqualizer();
             }
+        });
+        this.$('resetGraphicEqualizerDialog').addEventListener('cancel', event => {
+            event.preventDefault();
+            this.cancelResetGraphicEqualizer();
         });
         this.$('btnApplyGraphicEqualizer').onclick = () => this.applyPresetJson();
         this.$('btnGraphicEqualizerPlayback').onclick = () => {
@@ -2694,13 +2700,44 @@ class GusPatchApp {
 
         requestResetGraphicEqualizer() {
             if (!this.graphicEqualizerDraft) return;
+            this.requestGraphicEqualizerResetConfirmation(
+                'zero',
+                'Reset Graphic Equalizer',
+                'Reset all equalizer bands to 0 dB?',
+                'Reset to 0 dB'
+            );
+        }
+
+        requestFactoryGraphicEqualizerReset() {
+            if (!this.graphicEqualizerDraft) return;
+            this.requestGraphicEqualizerResetConfirmation(
+                'factory',
+                'Restore Factory Equalizer',
+                `Restore factory equalizer values for ${this.$('title').textContent}? Current EQ changes will be replaced.`,
+                'Factory Preset'
+            );
+        }
+
+        requestGraphicEqualizerResetConfirmation(action, title, message, confirmLabel) {
+            this.graphicEqualizerResetAction = action;
+            this.$('resetGraphicEqualizerTitle').textContent = title;
+            this.$('resetGraphicEqualizerMessage').textContent = message;
+            this.$('btnConfirmResetGraphicEqualizer').textContent = confirmLabel;
             this.showDialogCentered(this.$('resetGraphicEqualizerDialog'));
             this.$('btnCancelResetGraphicEqualizer').focus();
         }
 
-        confirmResetGraphicEqualizer() {
-            this.resetGraphicEqualizer();
+        cancelResetGraphicEqualizer() {
+            this.graphicEqualizerResetAction = null;
             this.$('resetGraphicEqualizerDialog').close();
+        }
+
+        confirmResetGraphicEqualizer() {
+            const action = this.graphicEqualizerResetAction;
+            this.graphicEqualizerResetAction = null;
+            this.$('resetGraphicEqualizerDialog').close();
+            if (action === 'factory') this.resetGraphicEqualizerToFactory();
+            else if (action === 'zero') this.resetGraphicEqualizer();
         }
 
         syncGraphicEqualizerDraft() {
@@ -2716,10 +2753,43 @@ class GusPatchApp {
         resetGraphicEqualizer() {
             if (!this.graphicEqualizerDraft) return;
             const gains = new Array(GUSPatchGenerator.GRAPHIC_EQUALIZER_BANDS.length).fill(0);
+            this.setGraphicEqualizerGains(gains);
+        }
+
+        resetGraphicEqualizerToFactory() {
+            if (!this.graphicEqualizerDraft) return;
+            try {
+                const midi = Number(this.currentMidi);
+                const factoryInstrument = this.getFactoryInstrument(
+                    this.currentType,
+                    midi,
+                    this.currentBank
+                ) || this.getFactoryInstrument(this.currentType, midi, 0);
+                if (!factoryInstrument) {
+                    throw new Error('Factory instrument is unavailable.');
+                }
+                const factoryPreset = factoryInstrument.preset;
+                const factoryGains = Array.isArray(factoryPreset.graphicEqualizer)
+                    ? factoryPreset.graphicEqualizer
+                    : [];
+                const gains = GUSPatchGenerator.GRAPHIC_EQUALIZER_BANDS.map((_band, index) => {
+                    const gain = Number(factoryGains[index]);
+                    return Number.isFinite(gain)
+                        ? Math.round(Math.min(12, Math.max(-12, gain)) * 100) / 100
+                        : 0;
+                });
+                this.setGraphicEqualizerGains(gains);
+            } catch (error) {
+                this.setPresetEditorStatus(`Factory equalizer cannot be loaded: ${error.message}`, true);
+            }
+        }
+
+        setGraphicEqualizerGains(gains) {
             this.graphicEqualizerDraft.graphicEqualizer = gains;
-            this.$('graphicEqualizerBands').querySelectorAll('input[type="range"]').forEach(input => {
-                input.value = '0';
-                input.closest('.graphic-equalizer-band').querySelector('output').value = '0 dB';
+            this.$('graphicEqualizerBands').querySelectorAll('input[type="range"]').forEach((input, index) => {
+                input.value = String(gains[index]);
+                input.closest('.graphic-equalizer-band').querySelector('output').value =
+                    this.formatGraphicEqualizerGain(gains[index]);
             });
             this.syncGraphicEqualizerDraft();
         }

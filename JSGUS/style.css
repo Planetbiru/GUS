@@ -977,7 +977,7 @@ label[for="presetJson"] {
 }
 
 .graphic-equalizer-dialog {
-    width: min(820px, calc(100vw - 32px));
+    width: min(920px, calc(100vw - 32px));
 }
 
 .midi-clipping-dialog {
