@@ -136,7 +136,7 @@ const MIDI_CLIPPING_DANGER_LEVEL = VU_DANGER_LEVEL;
 class PresetCatalog {
     static async load(manifestPath) {
         const manifestUrl = new URL(manifestPath, document.baseURI);
-        const response = await fetch(manifestUrl);
+        const response = await fetch(manifestUrl, {cache: 'no-cache'});
         if (!response.ok) {
             throw new Error(`Could not load preset catalog: HTTP ${response.status}.`);
         }
@@ -158,8 +158,8 @@ class PresetCatalog {
             const melodicUrl = this.resolvePresetUrl(entry.melodic, manifestUrl);
             const drumUrl = this.resolvePresetUrl(entry.drum, manifestUrl);
             const [melodicResponse, drumResponse] = await Promise.all([
-                fetch(melodicUrl),
-                fetch(drumUrl),
+                fetch(melodicUrl, {cache: 'no-cache'}),
+                fetch(drumUrl, {cache: 'no-cache'}),
             ]);
             if (!melodicResponse.ok || !drumResponse.ok) {
                 throw new Error(`Could not load preset data for "${name}".`);

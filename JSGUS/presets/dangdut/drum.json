@@ -1257,7 +1257,7 @@
           "name": "Dhut (Low Tom)",
           "shortName": "Dhut Low",
           "gmName": "Low Tom",
-          "description": "Dry Dhut slap with a brief low body and soft filtered attack.",
+          "description": "Dry Dhut slap with a brief low body and soft attack.",
           "preset": {
             "mute": false,
             "gain": 0.77,

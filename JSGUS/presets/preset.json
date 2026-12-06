@@ -13,5 +13,12 @@
         "lastModified": "2026-11-21T12:00:00Z",
         "melodic": "dangdut/melodic.json",
         "drum": "dangdut/drum.json"
+    }, {
+        "presetId": "koplo",
+        "name": "Koplo",
+        "version": "1.0",
+        "lastModified": "2026-12-06T09:55:00Z",
+        "melodic": "koplo/melodic.json",
+        "drum": "koplo/drum.json"
     }]
 }
