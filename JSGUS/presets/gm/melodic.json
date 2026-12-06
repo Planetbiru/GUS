@@ -3,7 +3,7 @@
   "type": "melodic",
   "version": "2.0",
   "lastModified": "2026-11-21T12:00:00Z",
-  "gain": 0.24,
+  "gain": 0.216,
   "banks": [
     {
       "bank": 0,
@@ -6322,9 +6322,9 @@
               16
             ],
             "graphicEqualizer": [
-              0,
-              0,
-              0,
+              -6,
+              -4,
+              -2,
               0,
               0,
               0,
@@ -6423,9 +6423,9 @@
               16
             ],
             "graphicEqualizer": [
-              0,
-              0,
-              0,
+              -6,
+              -4,
+              -2,
               0,
               0,
               0,
