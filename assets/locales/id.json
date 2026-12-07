@@ -152,6 +152,7 @@
   "generator_source_catalog_invalid": "Format katalog preset tidak valid.",
   "generator_source_preset_path_invalid": "Lokasi file preset di katalog tidak valid.",
   "generator_source_preset_load_failed": "Tidak dapat memuat data preset (HTTP {status}).",
+  "generator_presets_load_failed": "Tidak dapat memuat preset GM: {message}",
   "generator_source_presets_unavailable": "Preset pabrik tidak tersedia di katalog.",
   "generator_source_project_missing": "Proyek sumber tidak ditemukan. Muat ulang pilihan proyek.",
   "generator_source_preset_missing": "Preset sumber {presetSetId} tidak ditemukan di katalog.",

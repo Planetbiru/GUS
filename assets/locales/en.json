@@ -152,6 +152,7 @@
   "generator_source_catalog_invalid": "The preset catalog has an invalid format.",
   "generator_source_preset_path_invalid": "A preset path in the catalog is invalid.",
   "generator_source_preset_load_failed": "Could not load preset data (HTTP {status}).",
+  "generator_presets_load_failed": "Could not load the GM presets: {message}",
   "generator_source_presets_unavailable": "Factory presets are not available in the catalog.",
   "generator_source_project_missing": "The selected source project was not found. Reload the project list.",
   "generator_source_preset_missing": "Source preset {presetSetId} was not found in the catalog.",

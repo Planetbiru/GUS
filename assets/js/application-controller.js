@@ -1,3 +1,5 @@
+const MIDI_VOLUME_STORAGE_KEY = "gus-instrument-creator-midi-volume-v1";
+
 class ApplicationController {
   static t(key, values = {}) {
     const template = translations[key];
@@ -66,6 +68,33 @@ class ApplicationController {
       }
       localizeElement(element);
     });
+  }
+
+  static restoreMidiVolumePreference() {
+    let volume = 80;
+    try {
+      const stored = localStorage.getItem(MIDI_VOLUME_STORAGE_KEY);
+      if (stored !== null) {
+        const parsed = Number(stored);
+        if (stored.trim() !== "" && Number.isInteger(parsed) && parsed >= 0 && parsed <= 100) {
+          volume = parsed;
+        } else {
+          console.warn("Ignoring invalid instrument-creator MIDI volume preference.");
+        }
+      }
+    } catch (error) {
+      console.error("Unable to read instrument-creator MIDI volume preference:", error);
+    }
+    $("midiVolume").value = String(volume);
+    $("midiVolVal").textContent = `${volume}%`;
+  }
+
+  static persistMidiVolumePreference(volume) {
+    try {
+      localStorage.setItem(MIDI_VOLUME_STORAGE_KEY, String(volume));
+    } catch (error) {
+      console.error("Unable to save instrument-creator MIDI volume preference:", error);
+    }
   }
 
   static async initLocalization() {
@@ -321,7 +350,7 @@ class ApplicationController {
   }
 
   static bind(){
-  
+    this.restoreMidiVolumePreference();
     const aboutDialog = $("aboutDialog");
     const closeAboutDialog = () => {
       aboutDialog.hidden = true;
@@ -665,6 +694,7 @@ class ApplicationController {
     $("midiVolume").addEventListener("input", (e) => {
       const vol = parseInt(e.target.value);
       $("midiVolVal").textContent = vol + "%";
+      this.persistMidiVolumePreference(vol);
       
       // Jangan panggil applyMidiVolume() secara langsung jika audio belum di-load
       if (midiProgress.playing || midiProgress.paused) {

@@ -122,6 +122,7 @@ const PATCH_CACHE_PREFIX = 'pig:';
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
+const MIDI_VOLUME_STORAGE_KEY = 'gus-patch-generator-midi-volume-v1';
 const MIDI_FILE_DB_NAME = 'gus-patch-generator-midi-file';
 const PATCH_CACHE_DB_NAME = 'gus-patch-generator-patch-cache';
 const PATCH_CACHE_DB_STORE = 'patches';
@@ -563,6 +564,32 @@ class GusPatchApp {
         }
     }
 
+    restoreMidiVolumePreference() {
+        const input = this.$('midiVolume');
+        try {
+            const stored = localStorage.getItem(MIDI_VOLUME_STORAGE_KEY);
+            if (stored !== null) {
+                const volume = Number(stored);
+                if (stored.trim() !== '' && Number.isInteger(volume) && volume >= 0 && volume <= 100) {
+                    input.value = String(volume);
+                } else {
+                    this.log('Ignoring invalid MIDI volume preference.', 'err');
+                }
+            }
+        } catch (error) {
+            this.log(`MIDI volume preference read failed: ${error.message}`, 'err');
+        }
+        this.$('midiVolumeValue').value = `${this.getMidiVolume()}%`;
+    }
+
+    persistMidiVolumePreference(volume) {
+        try {
+            localStorage.setItem(MIDI_VOLUME_STORAGE_KEY, String(volume));
+        } catch (error) {
+            this.log(`MIDI volume preference save failed: ${error.message}`, 'err');
+        }
+    }
+
     updatePatchCacheToggle() {
         const button = this.$('btnTogglePatchCache');
         const label = this.$('patchCacheToggleLabel');
@@ -868,6 +895,7 @@ class GusPatchApp {
     async init() {
         this.logEl = this.$('log');
         this.patchCacheEnabled = this.loadPatchCachePreference();
+        this.restoreMidiVolumePreference();
         this.restoreWaveformVerticalZoom();
         await this.initializeProjects();
         this.buildSidebar();
@@ -5675,6 +5703,7 @@ class GusPatchApp {
     handleMidiVolumeInput() {
         const volume = this.getMidiVolume();
         this.$('midiVolumeValue').value = `${volume}%`;
+        this.persistMidiVolumePreference(volume);
         if (this.timidityPlayer?.songPtr) this.timidityPlayer.setVolume(volume);
     }
 
@@ -5842,7 +5871,7 @@ class GusPatchApp {
             if (applyInstrument && this.currentType === 'melodic') {
                 player.sendEvent(player.ME_PROGRAM, 0, Number(this.currentMidi));
             }
-            if (!updatedInPlace) player.play(0);
+            if (!updatedInPlace) player.play(0, {volume: this.getMidiVolume()});
             this.sequencerReady = true;
             this.$('midiStatus').textContent = `Sequencer playing: ${this.currentType} ${this.currentMidi}.`;
             this.updateSequencerControls();

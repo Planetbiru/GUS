@@ -1116,7 +1116,7 @@ label[for="presetJson"] {
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 4px 2px;
+    padding: 6px 2px;
     border: 1px solid var(--border);
     border-radius: 3px;
     color: var(--fg);
