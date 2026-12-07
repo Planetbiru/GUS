@@ -3146,10 +3146,66 @@ class GusPatchApp {
             const legend = document.createElement('legend');
             legend.textContent = this.labelForKey(key);
             fieldset.appendChild(legend);
+            const hasAmpCharacter = key === 'guitarAmp'
+                && Object.prototype.hasOwnProperty.call(value, 'character');
             for (const subKey of Object.keys(value)) {
-                this.renderPresetField(value, subKey, fieldset, [...path, subKey]);
+                if (hasAmpCharacter && subKey === 'character') {
+                    this.renderAmpCharacterField(value, subKey, fieldset, [...path, subKey]);
+                } else {
+                    this.renderPresetField(value, subKey, fieldset, [...path, subKey]);
+                }
             }
             container.appendChild(fieldset);
+        }
+
+        renderAmpCharacterField(parentObj, key, container, path) {
+            const initial = parentObj[key];
+            const isValid = typeof initial === 'number'
+                && Number.isFinite(initial) && initial >= 0 && initial <= 1;
+            const value = isValid ? initial : 0.5;
+            const row = document.createElement('div');
+            row.className = 'preset-field';
+
+            const labelGroup = document.createElement('div');
+            labelGroup.className = 'amp-character-label';
+            const label = document.createElement('label');
+            label.textContent = 'Character';
+            const helpText = '0: Warm / smooth · 50: Original amp settings · 100: Bright / aggressive';
+            const helpButton = document.createElement('button');
+            helpButton.type = 'button';
+            helpButton.className = 'amp-character-help-button';
+            helpButton.textContent = '?';
+            helpButton.title = helpText;
+            helpButton.setAttribute('aria-label', `Character help. ${helpText}`);
+            labelGroup.append(label, helpButton);
+
+            const control = document.createElement('div');
+            control.className = 'amp-character-control';
+            const input = document.createElement('input');
+            input.id = 'presetField_' + path.join('_');
+            input.type = 'range';
+            input.min = '0';
+            input.max = '1';
+            input.step = '0.01';
+            input.value = String(value);
+            input.setAttribute('aria-label', 'Character, warm to aggressive');
+            if (!isValid) input.setAttribute('aria-invalid', 'true');
+            label.htmlFor = input.id;
+
+            const output = document.createElement('output');
+            output.htmlFor = input.id;
+            output.value = isValid ? `${Math.round(value * 100)}%` : 'Invalid';
+
+            input.addEventListener('input', () => {
+                parentObj[key] = Number(input.value);
+                output.value = `${Math.round(parentObj[key] * 100)}%`;
+                input.removeAttribute('aria-invalid');
+                this.onPresetFormChanged();
+            });
+
+            control.append(input, output);
+            row.append(labelGroup, control);
+            container.appendChild(row);
         }
 
         renderPresetArrayField(parentObj, key, container, path) {

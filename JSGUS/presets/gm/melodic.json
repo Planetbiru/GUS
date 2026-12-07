@@ -2904,6 +2904,7 @@
             "noise": 0.002,
             "guitarAmp": {
               "enabled": true,
+              "character": 0.4,
               "drive": 1.05,
               "bias": 0,
               "mix": 0.12,
@@ -3088,6 +3089,7 @@
             "noise": 0.004,
             "guitarAmp": {
               "enabled": true,
+              "character": 0.45,
               "drive": 3,
               "bias": 0,
               "mix": 0.85,
@@ -11302,6 +11304,8 @@
             ],
             "noise": 0.003,
             "guitarAmp": {
+              "enabled": true,
+              "character": 0.5,
               "drive": 2.2, "bias": 0.08, "mix": 0.45, "clip": 0.05,
               "preampCutoff": 140, "cabinetCutoff": 6500
             },
@@ -11354,6 +11358,8 @@
             ],
             "noise": 0.006,
             "guitarAmp": {
+              "enabled": true,
+              "character": 0.5,
               "drive": 6.5, "bias": 0.12, "mix": 1.0, "clip": 0.55,
               "preampCutoff": 180, "cabinetCutoff": 7000
             },
@@ -11406,6 +11412,8 @@
             ],
             "noise": 0.005,
             "guitarAmp": {
+              "enabled": true,
+              "character": 0.45,
               "drive": 4.5, "bias": 0, "mix": 1.0, "clip": 0.25,
               "preampCutoff": 200, "cabinetCutoff": 8000
             },
@@ -11453,6 +11461,8 @@
             ],
             "noise": 0.0025,
             "guitarAmp": {
+              "enabled": true,
+              "character": 0.5,
               "drive": 1.6, "bias": 0.05, "mix": 0.30, "clip": 0,
               "preampCutoff": 45, "cabinetCutoff": 5800
             },

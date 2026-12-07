@@ -836,13 +836,18 @@ class GUSPatchGenerator {
      */
     static guitarAmp(buf, config, SR) {
         if (config.enabled === false) return;
-        const preampCutoff = config.preampCutoff || 0;
+        const character = config.character === undefined ? 0.5 : config.character;
+        if (!Number.isFinite(character) || character < 0 || character > 1) {
+            throw new RangeError('Guitar amp character must be a number from 0 to 1.');
+        }
+        const characterRange = (character - 0.5) * 2;
+        const preampCutoff = (config.preampCutoff || 0) * Math.pow(2, characterRange * 0.55);
         if (preampCutoff > 0) this.highpass(buf, preampCutoff, SR);
 
-        const drive = Math.max(0.1, config.drive || 1);
+        const drive = Math.max(0.1, config.drive || 1) * Math.pow(2, characterRange * 1.5);
         const bias = config.bias || 0;
-        const mix = Math.max(0, Math.min(1, config.mix == null ? 1 : config.mix));
-        const clip = Math.max(0, Math.min(1, config.clip || 0));
+        const mix = Math.max(0, Math.min(1, (config.mix == null ? 1 : config.mix) + characterRange * 0.15));
+        const clip = Math.max(0, Math.min(1, (config.clip || 0) + characterRange * 0.22));
         const biasOffset = Math.tanh(bias * drive);
         const clippedBias = Math.max(-1, Math.min(1, bias * drive));
         for (let i = 0; i < buf.length; i++) {
@@ -854,7 +859,7 @@ class GUSPatchGenerator {
             buf[i] = dry * (1 - mix) + distorted * mix;
         }
 
-        const cabinetCutoff = config.cabinetCutoff || 0;
+        const cabinetCutoff = (config.cabinetCutoff || 0) * Math.pow(2, characterRange * 0.75);
         if (cabinetCutoff > 0) this.lowpass(buf, cabinetCutoff, SR);
     }
 

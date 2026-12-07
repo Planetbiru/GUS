@@ -216,7 +216,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `brightness` | Untuk one-shot, sweep low-pass dari cutoff `start` ke `end` dalam hertz. Untuk loop, `loopCutoff` menerapkan low-pass statis. |
 | `formants` | Array filter peaking/EQ `{ freq, q, gain }` yang diterapkan berurutan pada PCM. `freq` adalah frekuensi pusat dalam hertz, `q` menentukan lebar filter, dan `gain` adalah boost/cut dalam desibel. Lihat bagian [Cara kerja dan pembuatan `formants`](#cara-kerja-dan-pembuatan-formants). |
 | `drive` | Besaran soft-saturation yang diterapkan setelah formant. |
-| `guitarAmp` | Emulasi preamp/distorsi/filter kabinet pada PCM melodi. Parameternya mencakup cutoff high-pass/low-pass serta `drive`, `bias`, `mix`, dan campuran soft/hard clipping. Lihat bagian [Cara kerja dan pembuatan `guitarAmp`](#cara-kerja-dan-pembuatan-guitaramp). |
+| `guitarAmp` | Emulasi preamp/distorsi/filter kabinet pada PCM melodi. Parameternya mencakup cutoff high-pass/low-pass serta `drive`, `bias`, `mix`, dan campuran soft/hard clipping. Properti opsional `character` menyediakan satu kontrol gabungan untuk karakter amplifier. Lihat bagian [Cara kerja dan pembuatan `guitarAmp`](#cara-kerja-dan-pembuatan-guitaramp). |
 | `renderMode` | Nilai `"drum"` merender preset melodi sebagai one-shot dengan pitch scaling menggunakan komponen renderer drum. |
 | `tones` | Digunakan dalam `renderMode: "drum"`; struktur elemennya sama dengan properti `tones` pada preset drum. |
 | `membrane`, `metallic`, `noiseLayers`, `impact`, `impacts`, `click`, `bursts` | Komponen renderer drum tambahan yang dapat dipakai oleh preset melodi ber-`renderMode: "drum"`; struktur dan arti nilainya sama dengan komponen drum. |
@@ -583,6 +583,7 @@ dapat saling menambah.
 | Parameter | Cara kerja |
 | --- | --- |
 | `enabled` | Boolean untuk mengaktifkan atau menonaktifkan seluruh stage `guitarAmp`. Jika `false`, tahap preamp, distorsi, dan filter kabinet dilewati; nilai bawaan adalah aktif ketika objek `guitarAmp` ada. |
+| `character` | Kontrol gabungan opsional dengan rentang `0`–`1`. Nilai `0,5` mempertahankan setelan amplifier lain pada preset; nilai lebih rendah menghasilkan karakter lebih hangat/halus dan nilai lebih tinggi lebih terang/agresif. Kontrol ini menyesuaikan drive, campuran efek, clipping, dan cutoff preamp/kabinet secara bersamaan. Jika tidak diisi, perilakunya sama dengan `0,5`. |
 | `preampCutoff` | Frekuensi cutoff high-pass dalam hertz sebelum distorsi. Nilai positif mengurangi frekuensi rendah; `0` atau tidak diisi menonaktifkannya. |
 | `drive` | Pengali sinyal sebelum distorsi; nilai lebih besar menghasilkan saturasi dan harmonik lebih kuat. Default `1`, rentang editor `0,1`–`10`, dan minimum efektif renderer `0,1`. Ini bukan kontrol volume akhir. |
 | `bias` | Menggeser sinyal sebelum saturasi. Pergeseran dasar dikoreksi setelahnya; nilai selain nol membuat bentuk distorsi lebih asimetris. Default `0`, rentang editor `-1`–`1`. |
@@ -643,6 +644,7 @@ Contoh konfigurasi preset GM saat ini:
 // Overdriven Guitar, program 29
 "guitarAmp": {
   "enabled": true,
+  "character": 0.5,
   "drive": 1.05,
   "bias": 0,
   "mix": 0.12,
@@ -654,6 +656,7 @@ Contoh konfigurasi preset GM saat ini:
 // Distortion Guitar, program 30
 "guitarAmp": {
   "enabled": true,
+  "character": 0.5,
   "drive": 3,
   "bias": 0,
   "mix": 0.85,
@@ -663,11 +666,22 @@ Contoh konfigurasi preset GM saat ini:
 }
 ```
 
-Pada form preset, parameter `guitarAmp` ditampilkan sebagai objek numerik
-dan Boolean. `enabled: false` dapat digunakan untuk membandingkan sumber
-gitar asli dengan versi yang melewati amplifier, sedangkan `mix: 0` dapat
-digunakan untuk mengubah stage menjadi bypass tanpa menghapus konfigurasi
-lainnya.
+Pada preset program 29 (Overdriven Guitar) dan 30 (Distortion Guitar), preset
+GM dan Dangdut menyediakan `character` agar karakter amplifier dapat diubah
+dengan satu kontrol. Jika properti ini tersedia, Form menampilkan slider
+**Character** (0–100%) bersama parameter `guitarAmp` lainnya, seperti
+`enabled`, `drive`, `bias`, `clip`, `mix`, dan cutoff preamp/kabinet. Slider
+mengubah karakter secara gabungan; kontrol teknis tetap bisa disesuaikan
+terpisah dari Form atau mode JSON. Posisi 50% mempertahankan setelan amplifier
+masing-masing preset, sedangkan ujung slider mengarah ke karakter hangat/halus
+atau terang/agresif. Nilai `character` di JSON tetap berupa rentang `0`–`1`.
+
+Untuk konfigurasi `guitarAmp` tanpa `character`, Form tetap menampilkan
+parameter numerik dan Boolean, tetapi slider karakter tidak tersedia sampai
+properti tersebut ditambahkan di JSON. `enabled: false` dapat digunakan untuk
+membandingkan sumber gitar asli dengan versi yang melewati amplifier,
+sedangkan `mix: 0` dapat digunakan untuk mengubah stage menjadi bypass tanpa
+menghapus konfigurasi lainnya.
 
 Katalog kedua mode tersebut memakai daftar instrumen yang sama untuk efek ini.
 Beberapa berkas profil pada `JSGUS/distortion/` juga menyertakan konfigurasi

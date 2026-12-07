@@ -2903,6 +2903,7 @@
             ],
             "noise": 0.002,
             "guitarAmp": {
+              "character": 0.4,
               "drive": 1.05,
               "bias": 0,
               "mix": 0.12,
@@ -3086,6 +3087,7 @@
             ],
             "noise": 0.004,
             "guitarAmp": {
+              "character": 0.45,
               "drive": 3,
               "bias": 0,
               "mix": 0.85,

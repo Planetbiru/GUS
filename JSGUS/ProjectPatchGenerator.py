@@ -472,16 +472,25 @@ class GUSPatchGenerator:
     @classmethod
     def guitarAmp(cls, buf, config, SR):
         if config.get("enabled") is False: return
-        cutoff = config.get("preampCutoff", 0)
+        character = config.get("character", .5)
+        if (
+            isinstance(character, bool) or not isinstance(character, (int, float))
+            or not math.isfinite(character) or not 0 <= character <= 1
+        ):
+            raise ValueError("Guitar amp character must be a number from 0 to 1.")
+        character_range = (character - .5) * 2
+        cutoff = config.get("preampCutoff", 0) * 2 ** (character_range * .55)
         if cutoff > 0: cls.highpass(buf, cutoff, SR)
-        drive = max(.1, config.get("drive", 1)); bias = config.get("bias", 0)
-        mix = max(0, min(1, config.get("mix", 1))); clip = max(0, min(1, config.get("clip", 0)))
+        drive = max(.1, config.get("drive", 1)) * 2 ** (character_range * 1.5); bias = config.get("bias", 0)
+        mix = max(0, min(1, config.get("mix", 1) + character_range * .15))
+        clip = max(0, min(1, config.get("clip", 0) + character_range * .22))
         bias_offset, clipped_bias = math.tanh(bias * drive), max(-1, min(1, bias * drive))
         for i, dry in enumerate(buf):
             driven = (dry + bias) * drive
             distorted = (math.tanh(driven) - bias_offset) * (1 - clip) + (max(-1, min(1, driven)) - clipped_bias) * clip
             buf[i] = dry * (1 - mix) + distorted * mix
-        if config.get("cabinetCutoff", 0) > 0: cls.lowpass(buf, config["cabinetCutoff"], SR)
+        cabinet_cutoff = config.get("cabinetCutoff", 0) * 2 ** (character_range * .75)
+        if cabinet_cutoff > 0: cls.lowpass(buf, cabinet_cutoff, SR)
 
     @classmethod
     def bandpassNoise(cls, length, centerFreq, q, SR, kind="white"):
