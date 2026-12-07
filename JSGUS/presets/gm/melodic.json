@@ -2213,12 +2213,12 @@
               0,
               0,
               0,
-              -0.37,
-              -0.74,
-              2.77,
-              4.6,
-              6.1,
-              8.31
+              -0.4,
+              -0.8,
+              0.5,
+              0,
+              -1.5,
+              -2.5
             ],
             "mute": false,
             "defaultWaveform": null,
@@ -2310,7 +2310,7 @@
           "name": "Acoustic Steel Guitar",
           "shortName": "Ac. Steel Gtr",
           "gmName": "Acoustic Guitar (steel)",
-          "description": "Bright pluck with a smooth, controlled attack.",
+          "description": "Bright, sharp attack with crisp high-end string detail.",
           "preset": {
             "zones": [
               16,
@@ -2339,11 +2339,11 @@
               -2,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              0.5,
+              2,
+              3.5,
+              2.5,
+              0.5
             ],
             "mute": false,
             "defaultWaveform": null,
@@ -2427,16 +2427,16 @@
             ],
             "inharmonicity": 0.00006,
             "attackNoise": {
-              "amp": 0.02,
-              "duration": 0.006
+              "amp": 0.04,
+              "duration": 0.008
             },
-            "pluckPosition": 0.18,
+            "pluckPosition": 0.14,
             "pluckTransient": {
               "freq": 4800,
               "q": 1,
-              "amp": 0.03,
-              "duration": 0.009,
-              "decay": 0.007
+              "amp": 0.07,
+              "duration": 0.012,
+              "decay": 0.009
             },
             "pitchScoop": {
               "depth": 0.001,
