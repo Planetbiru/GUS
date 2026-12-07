@@ -209,6 +209,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `vibratoOnset` | Waktu dalam detik yang diperlukan vibrato one-shot untuk mencapai kedalaman penuh. |
 | `inharmonicity` | Koefisien peregangan frekuensi parsial agar harmonik tidak sepenuhnya harmonis. Diabaikan pada loop. |
 | `attackNoise` | Transient pink-noise pada awal one-shot, dengan `amp` dan `duration` dalam detik. |
+| `attackBoost` | Penguat separuh tahap untuk menguatkan seluruh bagian awal PCM one-shot secara eksponensial. Diatur oleh `{ duration, gain }`; digunakan untuk memperbesar rasio serangan terhadap sustain. Diabaikan pada loop. |
 | `pluckTransient` | Transient noise band-pass pada awal one-shot untuk meniru bunyi petikan. Properti opsionalnya: frekuensi pusat `freq` (Hz), lebar filter `q`, amplitudo linear `amp`, durasi dan konstanta waktu peluruhan (`duration` dan `decay`, dalam detik), serta warna noise `type` (`white`, `pink`, atau `brown`). Diabaikan pada loop. |
 | `pluckPosition` | Posisi petikan string sebagai fraksi `0,01–0,49`; mengubah amplitudo relatif harmonik. |
 | `pitchScoop` | Tekukan pitch pada awal one-shot, dengan `time` dalam detik dan `depth` berupa fraksi. |
@@ -441,6 +442,77 @@ ada atau bernilai `0`, renderer memakai default tersebut (untuk `decay`,
 default-nya dihitung dari `duration`). Dengan demikian, untuk menonaktifkan
 transient, hilangkan seluruh properti `pluckTransient`, bukan hanya mengatur
 `amp` ke `0`.
+
+#### Cara Kerja dan Pembuatan `attackBoost`
+
+`attackBoost` menguatkan seluruh isi PCM pada bagian awal sampel one-shot,
+bukan hanya lapisan noise dari `attackNoise` atau `pluckTransient`. Efek ini
+diterapkan setelah transient dan suara harmonik utama dirender, tetapi sebelum
+filter brightness, formant, equalizer, dan normalisasi akhir. Tujuannya adalah
+memperbesar rasio serangan terhadap sustain atau ekor, misalnya pada piano
+perkusi yang tombolnya harus terdengar tegas.
+
+Formatnya:
+
+```json
+{
+  "loop": false,
+  "attackBoost": {
+    "duration": 0.09,
+    "gain": 4
+  }
+}
+```
+
+| Properti | Arti dan batas |
+| --- | --- |
+| `duration` | Lama jendela penguatan di awal sampel, dalam detik. Nilai efektif dibatasi `0.001`–`0.5` detik; default `0.05` detik. |
+| `gain` | Faktor pengali awal suara. Nilai efektif dibatasi minimum `1`, sehingga pengaturan ini hanya menguatkan awal dan tidak melemahkannya; default `1` (tidak ada penguatan). |
+
+Pada setiap sampel dalam jendela `duration`, renderer memakai envelope
+peluruhan eksponensial: pengali dimulai mendekati `gain` dan turun menuju `1`
+menjelang akhir jendela. `gain: 4` misalnya berarti suara pada bagian paling
+awal dibuat sekitar empat kali lebih besar sebelum normalisasi akhir, lalu
+pengaruhnya berkurang secara bertahap. Nilai ini bukan desibel dan bukan level
+sustain. Nilai aktual setelah normalisasi dipengaruhi pula oleh `gain`,
+`harm`, `env`, dan seluruh stage pemrosesan PCM.
+
+Properti ini hanya berlaku pada preset one-shot. Jika `loop: true`,
+`attackBoost` dilewati agar penguatan awal tidak mengubah setiap siklus loop.
+Untuk loop, gunakan `loopAttack`, `loopAttackNoise`, atau `env` sesuai karakter
+yang ingin dibentuk.
+
+Cara menyusunnya:
+
+1. Mulai dari `duration: 0.05`–`0.08` detik dan `gain: 2`–`4`.
+2. Gunakan jendela pendek untuk serangan perkusi yang tajam. Gunakan jendela
+   lebih panjang untuk membuat frase awal lembut atau instrumen padat lebih
+   menonjol pada onset.
+3. Jika onset terlalu keras tetapi panjang sustain tidak berubah, perpendek
+   `duration` atau turunkan `gain`. Jika attack masih terlalu pelan, perpanjang
+   jendela sedikit dan naikkan `gain` bertahap.
+4. Hilangkan properti `attackBoost` untuk mengembalikan level awal ke perilaku
+   preset biasa. Untuk piano Bright Piano bawaan, nilai `duration: 0.09`,
+   `gain: 4` digunakan untuk mempertahankan serangan hammer yang dominan
+   sambil membiarkan decay dan release jatuh lebih cepat.
+
+Contoh Bright Piano:
+
+```json
+{
+  "loop": false,
+  "env": {
+    "a": 0.001,
+    "d": 0.42,
+    "s": 0,
+    "r": 0.12
+  },
+  "attackBoost": {
+    "duration": 0.09,
+    "gain": 4
+  }
+}
+```
 
 #### Cara Kerja dan Pembuatan `patchEnvelope`
 
@@ -714,6 +786,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `loop`, `cycleSamples`, `cycles`, `loopSkip`, `tailCycles`, `loopStartSeconds`, `loopEndSeconds` | `MelodicRenderer.constructor()` menetapkan mode loop; `MelodicRenderer.render()` menentukan periode, panjang, dan batas loop. Waktu mulai/akhir dapat mengatur loop reguler maupun loop `renderMode: "drum"`. |
 | `loopCrossfadeSeconds` | Cabang `renderMode: "drum"` pada `MelodicRenderer.render()` membatasi panjang crossfade dan menyambung ulang wilayah loop. |
 | `loopAttack`, `loopAttackNoise`, `attackNoise`, `loopFadeIn` | `MelodicRenderer.render()` menentukan fade/transient awal; `loopAttackNoise` memakai pink-noise sebelum `loopStart`, sedangkan `attackNoise` untuk one-shot. `loopFadeIn` meniadakan fade loop dan `loopAttack`, tetapi tidak meniadakan noise transien. |
+| `attackBoost` | Untuk sampel one-shot, `MelodicRenderer.render()` memperbesar sampel pada jendela awal menurut `duration` dan `gain`, dengan envelope eksponensial yang turun mendekati pengali `1`; pengaturan ini dilewati untuk loop. Implementasi JS, PHP, dan Python menggunakan batas serta bentuk penguat yang sama. |
 | `sustainLoop`, `patchEnvelope` | `ProjectPatchGenerator.generate()` menyalin envelope ke metadata sampel loop; `GusPatchEncoder.encode()` menulis enam `rates` dan enam `offsets` hanya untuk sampel loop. Untuk one-shot, encoder memakai nilai header tetap dan kontur amplitudo berasal dari `env` yang dirender ke PCM. |
 | `noise`, `noiseOnly`, `lowNoise` | `MelodicRenderer.render()` mencampur noise dengan suara; `MelodicRenderer._buildLoopNoise()` membuat siklus pink-noise atau brown-noise untuk loop. Dalam `renderMode: "drum"`, noise diteruskan ke `DrumRenderer`. |
 | `fm`, `detune`, `vibrato`, `vibratoOnset`, `pitchScoop` | `MelodicRenderer.render()` menerapkan modulasi, detuning, vibrato, dan tekukan pitch pada PCM sesuai mode loop/one-shot. Vibrato loop juga dipetakan menjadi metadata oleh `ProjectPatchGenerator.generate()`. |

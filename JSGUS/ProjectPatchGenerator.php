@@ -1247,6 +1247,17 @@ final class MelodicRenderer
                 $out[$i] += $burst[$i] * $amp * $envExp;
             }
         }
+        if (!$isLoop && isset($p['attackBoost'])) {
+            $boost = $p['attackBoost'];
+            $dur = max(.001, min(.5, is_numeric($boost['duration'] ?? null) ? (float)$boost['duration'] : .05));
+            $gain = max(1.0, is_numeric($boost['gain'] ?? null) ? (float)$boost['gain'] : 1.0);
+            $samples = min($length, (int)round($SR * $dur));
+            for ($i = 0; $i < $samples; $i++) {
+                $t = $i / $SR;
+                $envelope = exp(-$t / max($dur / 3, .001));
+                $out[$i] *= 1 + ($gain - 1) * $envelope;
+            }
+        }
         if ($isLoop && $length > $loopEnd) {
             $tail = $length - $loopEnd;
             for ($i = 0; $i < $tail; $i++) {

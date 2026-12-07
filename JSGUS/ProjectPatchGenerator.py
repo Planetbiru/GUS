@@ -723,6 +723,15 @@ class MelodicRenderer:
             n=min(length,max(1,round(sr*pluck.get("duration",.012))))
             burst=GUSPatchGenerator.bandpassNoise(n,pluck.get("freq",2500),pluck.get("q",1),sr,pluck.get("type","pink"))
             for i in range(n): out[i]+=burst[i]*pluck.get("amp",.03)*math.exp(-(i/sr)/(pluck.get("decay",n/sr*.45)))
+        boost=p.get("attackBoost")
+        if not loop and boost:
+            duration=max(.001,min(.5,boost.get("duration",.05) if isinstance(boost.get("duration"),(int,float)) else .05))
+            gain=max(1,boost.get("gain",1) if isinstance(boost.get("gain"),(int,float)) else 1)
+            samples=min(length,round(sr*duration))
+            for i in range(samples):
+                t=i/sr
+                envelope=math.exp(-t/max(duration/3,.001))
+                out[i]*=1+(gain-1)*envelope
         if loop and length>loop_end:
             tail=length-loop_end
             for i in range(tail): out[loop_end+i]*=.5*(1+math.cos(math.pi*(i+1)/tail))

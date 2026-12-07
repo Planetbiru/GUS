@@ -1392,6 +1392,19 @@ class MelodicRenderer {
             }
         }
 
+        if (!isLoop && p.attackBoost) {
+            const boost = p.attackBoost;
+            const dur = Math.max(0.001, Math.min(0.5,
+                Number.isFinite(boost.duration) ? boost.duration : 0.05));
+            const gain = Math.max(1, Number.isFinite(boost.gain) ? boost.gain : 1);
+            const samples = Math.min(length, Math.round(SR * dur));
+            for (let i = 0; i < samples; i++) {
+                const t = i / SR;
+                const envelope = Math.exp(-t / Math.max(dur / 3, 0.001));
+                out[i] *= 1 + (gain - 1) * envelope;
+            }
+        }
+
         // With perfect periodicity, wrapping loopEnd to loopStart is naturally
         // continuous (out[loopEnd-1] ≈ out[loopStart-1] because loopLength is an
         // integer multiple of `cs`). Crossfading instead mixes signals with
