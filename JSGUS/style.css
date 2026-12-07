@@ -1111,14 +1111,16 @@ label[for="presetJson"] {
 .midi-clipping-bar {
     position: relative;
     display: flex;
-    flex: 0 0 28px;
-    align-items: flex-end;
+    flex: 0 0 44px;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
     min-height: 100%;
     padding: 4px 2px;
     border: 1px solid var(--border);
     border-radius: 3px;
     color: var(--fg);
+    background: var(--panel);
     font-size: 10px;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
@@ -1126,12 +1128,39 @@ label[for="presetJson"] {
     transition: box-shadow .14s ease, border-color .14s ease;
 }
 
+.midi-clipping-level-fill {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+    height: var(--midi-clipping-level, 0%);
+    border-radius: 0 0 2px 2px;
+    pointer-events: none;
+}
+
+.midi-clipping-level {
+    position: relative;
+    z-index: 1;
+    font-size: 9px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.midi-clipping-measure {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    font-size: 10px;
+    line-height: 1;
+}
+
 .midi-clipping-bar.is-current-position::before {
     position: absolute;
-    top: 5px;
+    top: 22px;
     left: 50%;
     width: 7px;
     height: 7px;
+    z-index: 2;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 0 0 2px rgba(13, 17, 23, .4), 0 0 7px 2px rgba(255, 255, 255, .4);
@@ -1139,40 +1168,33 @@ label[for="presetJson"] {
     transform: translateX(-50%);
 }
 
-.midi-clipping-bar.safe,
 .midi-clipping-swatch.safe {
     background: var(--accent2);
 }
 
-.midi-clipping-bar.near,
 .midi-clipping-swatch.near {
     background: var(--warn);
 }
 
-.midi-clipping-bar.clipping,
 .midi-clipping-swatch.clipping {
     background: var(--danger);
 }
 
-#midiClippingDialog .midi-clipping-bar.safe:hover:not(:disabled) {
+.midi-clipping-bar.safe .midi-clipping-level-fill {
     background: var(--accent2);
-    border-color: #0d1117;
-    color: var(--fg);
-    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
 }
 
-#midiClippingDialog .midi-clipping-bar.near:hover:not(:disabled) {
+.midi-clipping-bar.near .midi-clipping-level-fill {
     background: var(--warn);
-    border-color: #0d1117;
-    color: var(--fg);
-    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
 }
 
-#midiClippingDialog .midi-clipping-bar.clipping:hover:not(:disabled) {
+.midi-clipping-bar.clipping .midi-clipping-level-fill {
     background: var(--danger);
-    border-color: #0d1117;
-    color: var(--fg);
-    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12);
+}
+
+#midiClippingDialog .midi-clipping-bar:hover:not(:disabled) {
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
 }
 
 .midi-clipping-bar:focus-visible {

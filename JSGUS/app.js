@@ -3847,6 +3847,7 @@ class GusPatchApp {
                 await new Promise(resolve => setTimeout(resolve, 0));
                 return this.getCachedOrBuildMidiPatch(isDrum, program, bank);
             },
+            preventClipping: true,
         });
 
         // Store the player instance for later use
@@ -6059,16 +6060,28 @@ class GusPatchApp {
                     ? 'warning'
                     : 'safe';
             counts[level]++;
+            const peakLevel = Math.max(0, Math.min(1, bar.peak));
+            const peakPercent = (peakLevel * 100).toFixed(1);
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `midi-clipping-bar ${bar.severity}`;
-            button.textContent = String(bar.number);
+            button.style.setProperty('--midi-clipping-level', `${peakLevel * 100}%`);
+            const levelFill = document.createElement('span');
+            levelFill.className = 'midi-clipping-level-fill';
+            levelFill.setAttribute('aria-hidden', 'true');
+            const levelLabel = document.createElement('span');
+            levelLabel.className = 'midi-clipping-level';
+            levelLabel.textContent = `${peakPercent}%`;
+            const measureLabel = document.createElement('span');
+            measureLabel.className = 'midi-clipping-measure';
+            measureLabel.textContent = String(bar.number);
+            button.append(levelFill, levelLabel, measureLabel);
             button.dataset.startSeconds = String(bar.startSeconds);
             button.dataset.endSeconds = String(bar.endSeconds);
-            button.title = `Measure ${bar.number}: ${(bar.peak * 100).toFixed(1)}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
+            button.title = `Measure ${bar.number}: ${peakPercent}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
             button.setAttribute(
                 'aria-label',
-                `Measure ${bar.number}, ${level}, ${(bar.peak * 100).toFixed(1)} percent peak. Seek to measure start.`
+                `Measure ${bar.number}, ${level}, ${peakPercent} percent peak. Seek to measure start.`
             );
             button.onclick = () => this.seekToMidiClippingBar(bar.startSeconds);
             barsElement.appendChild(button);

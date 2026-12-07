@@ -878,7 +878,8 @@ class MidiController {
       },
       memoryLimitMB: 512,
       bufferSize: 4096,
-      sampleRate: 96000
+      sampleRate: 96000,
+      preventClipping: true
     });
 
     timidityPlayer.onNoteOn(event => MidiController.handleDrumPadNoteOn(event));

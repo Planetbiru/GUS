@@ -35,6 +35,7 @@ class TimidityPlayer {
      * @param {number} [options.bufferSizeRealtime] - Buffer size for the real-time synthesizer. Default value is 1024.
      * @param {number} [options.sampleRate] - Sample rate to render PCM. Default value is 44100.
      * @param {number} [options.memoryLimitMB] - Maximum memory used by C-core allocations in MiB. Zero means unlimited.
+     * @param {boolean} [options.preventClipping=false] - Apply a short-lookahead limiter with smooth gain changes.
      */
     constructor(options = {}) {
         if (options.memoryLimitMB !== undefined &&
@@ -59,11 +60,20 @@ class TimidityPlayer {
         if (typeof this.instrumentPanningEnabled !== 'boolean') {
             throw new TypeError('options.instrumentPanning must be a boolean.');
         }
+        this.preventClipping = options.preventClipping ?? false;
+        if (typeof this.preventClipping !== 'boolean') {
+            throw new TypeError('options.preventClipping must be a boolean.');
+        }
+        this.clippingPreventionGain = 1;
         this.melodyPanningOverrides = new Map();
         this.drumPanningOverrides = new Map();
+        this.melodyAmplificationOverrides = new Map();
+        this.drumAmplificationOverrides = new Map();
         this.bufferSize = options.bufferSize || 4096;
         this.bufferSizeRealtime = options.bufferSizeRealtime || 1024;
         this.sampleRate = options.sampleRate || 44100;
+        this.clippingPeakQueue = new Int32Array(this.bufferSize);
+        this.clippingPeakValues = new Float32Array(this.bufferSize);
         this.Module = Module;
         this.audioContext = null;
         this.scriptNode = null;
@@ -224,6 +234,18 @@ class TimidityPlayer {
             resetDrumPanning: typeof this.Module._mid_song_reset_drum_panning === 'function'
                 ? cwrap('mid_song_reset_drum_panning', 'number', ['number', 'number', 'number'])
                 : null,
+            setMelodyAmplification: typeof this.Module._mid_song_set_melody_amplification === 'function'
+                ? cwrap('mid_song_set_melody_amplification', 'number', ['number', 'number', 'number', 'number'])
+                : null,
+            resetMelodyAmplification: typeof this.Module._mid_song_reset_melody_amplification === 'function'
+                ? cwrap('mid_song_reset_melody_amplification', 'number', ['number', 'number', 'number'])
+                : null,
+            setDrumAmplification: typeof this.Module._mid_song_set_drum_amplification === 'function'
+                ? cwrap('mid_song_set_drum_amplification', 'number', ['number', 'number', 'number', 'number'])
+                : null,
+            resetDrumAmplification: typeof this.Module._mid_song_reset_drum_amplification === 'function'
+                ? cwrap('mid_song_reset_drum_amplification', 'number', ['number', 'number', 'number'])
+                : null,
             setBassReserve: typeof this.Module._mid_song_set_bass_reserve === 'function'
                 ? cwrap('mid_song_set_bass_reserve', null, ['number', 'number', 'number', 'number'])
                 : null,
@@ -239,6 +261,9 @@ class TimidityPlayer {
             closeStream: cwrap('mid_istream_close', null, ['number']),
             seekSong: cwrap('mid_song_seek', null, ['number', 'number']),
             setVolume: cwrap('mid_song_set_volume', null, ['number', 'number']),
+            setClippingPrevention: typeof this.Module._mid_song_set_clipping_prevention === 'function'
+                ? cwrap('mid_song_set_clipping_prevention', null, ['number', 'number'])
+                : null,
             getTime: cwrap('mid_song_get_time', 'number', ['number']),
             getTotalTime: cwrap('mid_song_get_total_time', 'number', ['number']),
             getCurrentTick: cwrap('mid_song_get_current_tick', 'number', ['number']),
@@ -284,6 +309,85 @@ class TimidityPlayer {
         this._setupDebugCallback();
 
         this.emit('onRuntimeInitialized');
+    }
+
+    _applyClippingPrevention(songPtr) {
+        if (songPtr && this.c.setClippingPrevention) {
+            this.c.setClippingPrevention(songPtr, this.preventClipping ? 1 : 0);
+        }
+    }
+
+    _applyOutputClippingPrevention(outL, outR) {
+        if (!this.preventClipping) return;
+
+        const outputLimit = 32766 / 32768;
+        const frameCount = outL.length;
+        const lookahead = Math.min(
+            frameCount - 1,
+            Math.max(1, Math.floor(this.sampleRate * 0.005))
+        );
+        const attackStep = lookahead > 0 ? 1 / lookahead : 1;
+        const release = 1 - Math.exp(-1 / (this.sampleRate * 0.08));
+        if (this.clippingPeakQueue.length < frameCount) {
+            this.clippingPeakQueue = new Int32Array(frameCount);
+            this.clippingPeakValues = new Float32Array(frameCount);
+        }
+        const queue = this.clippingPeakQueue;
+        const peaks = this.clippingPeakValues;
+        let queueHead = 0;
+        let queueTail = 0;
+        const readFramePeak = (frame) =>
+            Math.max(Math.abs(outL[frame]), Math.abs(outR[frame]));
+
+        for (let frame = 0; frame < frameCount; frame++) {
+            peaks[frame] = readFramePeak(frame);
+        }
+        const framePeak = (frame) => peaks[frame];
+
+        for (let frame = 0; frame <= lookahead; frame++) {
+            const peak = framePeak(frame);
+            while (queueTail > queueHead &&
+                   framePeak(queue[queueTail - 1]) <= peak) {
+                queueTail--;
+            }
+            queue[queueTail++] = frame;
+        }
+
+        for (let frame = 0; frame < frameCount; frame++) {
+            const lookaheadPeak = framePeak(queue[queueHead]);
+            const targetGain = lookaheadPeak > outputLimit
+                ? outputLimit / lookaheadPeak
+                : 1;
+            if (targetGain < this.clippingPreventionGain) {
+                this.clippingPreventionGain = Math.max(
+                    targetGain,
+                    this.clippingPreventionGain - attackStep
+                );
+            } else {
+                this.clippingPreventionGain +=
+                    (1 - this.clippingPreventionGain) * release;
+            }
+
+            const peak = framePeak(frame);
+            if (peak * this.clippingPreventionGain > outputLimit) {
+                this.clippingPreventionGain = outputLimit / peak;
+            }
+            outL[frame] *= this.clippingPreventionGain;
+            outR[frame] *= this.clippingPreventionGain;
+
+            while (queueHead < queueTail && queue[queueHead] <= frame) {
+                queueHead++;
+            }
+            const nextFrame = frame + lookahead + 1;
+            if (nextFrame < frameCount) {
+                const nextPeak = framePeak(nextFrame);
+                while (queueTail > queueHead &&
+                       framePeak(queue[queueTail - 1]) <= nextPeak) {
+                    queueTail--;
+                }
+                queue[queueTail++] = nextFrame;
+            }
+        }
     }
 
     /**
@@ -872,6 +976,10 @@ class TimidityPlayer {
                     return false;
                 }
             }
+            if (this.preventClipping && !this.c.setClippingPrevention) {
+                this.emit('onError', 'This libTiMidity build does not support preventClipping. Rebuild it with the clipping-prevention C API.');
+                return false;
+            }
 
             const config = await this._loadTimidityCfg();
             // Use the virtual path for initialization inside the WASM module.
@@ -934,6 +1042,8 @@ class TimidityPlayer {
                                 }
                             }
                         }
+
+                        this._applyOutputClippingPrevention(outL, outR);
                     };
 
                     this.scriptNode.connect(this.gainNode);
@@ -1000,8 +1110,10 @@ class TimidityPlayer {
 
         if (this.realtimeSongPtr !== 0) {
             try {
+                this._applyClippingPrevention(this.realtimeSongPtr);
                 this._applyTransposeSettings(this.realtimeSongPtr);
                 this._applyInstrumentPanningOverrides(this.realtimeSongPtr);
+                this._applyInstrumentAmplificationOverrides(this.realtimeSongPtr);
                 this.c.startSong(this.realtimeSongPtr);
                 this._applyChannelEffectsToSong(this.realtimeSongPtr);
             } catch (error) {
@@ -1176,8 +1288,10 @@ class TimidityPlayer {
                     this.lastDebugMessage = '';
                     this.songPtr = this.c.loadSong(streamPtr, optionsPtr); // Load song
                     if (this.songPtr !== 0) {
+                        this._applyClippingPrevention(this.songPtr);
                         this._applyTransposeSettings(this.songPtr);
                         this._applyInstrumentPanningOverrides(this.songPtr);
+                        this._applyInstrumentAmplificationOverrides(this.songPtr);
                     }
 
                     // Build tempo map for accurate goTo(ticks) functionality.
@@ -1233,6 +1347,7 @@ class TimidityPlayer {
     play(offset = 0, options = {}) {
         if (!this.audioContext || this.songPtr === 0) return;
 
+        this._applyClippingPrevention(this.songPtr);
         this.c.startSong(this.songPtr); // Prepare song for playback
         this._applyChannelEffectsToSong(this.songPtr);
         if (offset > 0) this.seek(offset); // Seek if offset is provided
@@ -1455,11 +1570,15 @@ class TimidityPlayer {
         }
     }
 
-    _validatePanningTarget(bank, instrument, pan) {
+    _validateInstrumentTarget(bank, instrument) {
         if (!Number.isInteger(bank) || bank < 0 || bank > 127 ||
             !Number.isInteger(instrument) || instrument < 0 || instrument > 127) {
             throw new RangeError('bank and instrument must be integers from 0 to 127.');
         }
+    }
+
+    _validatePanningTarget(bank, instrument, pan) {
+        this._validateInstrumentTarget(bank, instrument);
         if (pan !== undefined && (!Number.isInteger(pan) || pan < 0 || pan > 127)) {
             throw new RangeError('pan must be an integer from 0 to 127.');
         }
@@ -1571,6 +1690,121 @@ class TimidityPlayer {
      */
     resetDrumPanning(bank, note) {
         this._resetPanningOverride(true, bank, note);
+    }
+
+    _ensureAmplificationOverrideApi(isDrum) {
+        if (!this.c) return;
+        const supported = isDrum
+            ? this.c.setDrumAmplification && this.c.resetDrumAmplification
+            : this.c.setMelodyAmplification && this.c.resetMelodyAmplification;
+        if (!supported) {
+            throw new Error('Per-instrument amplification overrides require a LibTiMidity build that exports the amplification override APIs. Rebuild the C core with build.bat.');
+        }
+    }
+
+    _applyAmplificationOverrideToSong(songPtr, isDrum, bank, program, amp) {
+        this._ensureAmplificationOverrideApi(isDrum);
+        const method = isDrum
+            ? (amp === null ? this.c.resetDrumAmplification : this.c.setDrumAmplification)
+            : (amp === null ? this.c.resetMelodyAmplification : this.c.setMelodyAmplification);
+        const result = amp === null
+            ? method(songPtr, bank, program)
+            : method(songPtr, bank, program, amp);
+        if (result !== 0) {
+            throw new Error(`Failed to update amplification override for bank ${bank}, instrument ${program}.`);
+        }
+    }
+
+    _applyInstrumentAmplificationOverrides(songPtr) {
+        if (this.melodyAmplificationOverrides.size > 0) {
+            this._ensureAmplificationOverrideApi(false);
+            for (const [key, amp] of this.melodyAmplificationOverrides) {
+                this._applyAmplificationOverrideToSong(songPtr, false, Math.floor(key / 128), key % 128, amp);
+            }
+        }
+        if (this.drumAmplificationOverrides.size > 0) {
+            this._ensureAmplificationOverrideApi(true);
+            for (const [key, amp] of this.drumAmplificationOverrides) {
+                this._applyAmplificationOverrideToSong(songPtr, true, Math.floor(key / 128), key % 128, amp);
+            }
+        }
+    }
+
+    _setAmplificationOverride(isDrum, bank, program, amp) {
+        this._validateInstrumentTarget(bank, program);
+        if (!Number.isInteger(amp) || amp < 0 || amp > 800) {
+            throw new RangeError('amp must be an integer from 0 to 800.');
+        }
+        this._ensureAmplificationOverrideApi(isDrum);
+        const overrides = isDrum
+            ? this.drumAmplificationOverrides
+            : this.melodyAmplificationOverrides;
+        const key = bank * 128 + program;
+        if (this.c) {
+            if (this.songPtr !== 0) {
+                this._applyAmplificationOverrideToSong(this.songPtr, isDrum, bank, program, amp);
+            }
+            if (this.realtimeSongPtr !== 0) {
+                this._applyAmplificationOverrideToSong(this.realtimeSongPtr, isDrum, bank, program, amp);
+            }
+        }
+        overrides.set(key, amp);
+    }
+
+    _resetAmplificationOverride(isDrum, bank, program) {
+        this._validateInstrumentTarget(bank, program);
+        this._ensureAmplificationOverrideApi(isDrum);
+        const overrides = isDrum
+            ? this.drumAmplificationOverrides
+            : this.melodyAmplificationOverrides;
+        const key = bank * 128 + program;
+        if (this.c) {
+            if (this.songPtr !== 0) {
+                this._applyAmplificationOverrideToSong(this.songPtr, isDrum, bank, program, null);
+            }
+            if (this.realtimeSongPtr !== 0) {
+                this._applyAmplificationOverrideToSong(this.realtimeSongPtr, isDrum, bank, program, null);
+            }
+        }
+        overrides.set(key, null);
+    }
+
+    /**
+     * Set real-time amplification for a melodic instrument.
+     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} program - MIDI program number (0-127).
+     * @param {number} amp - Amplification percentage (0-800).
+     */
+    setMelodyAmplification(bank, program, amp) {
+        this._setAmplificationOverride(false, bank, program, amp);
+    }
+
+    /**
+     * Set real-time amplification for a drum note.
+     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} program - MIDI drum note number (0-127).
+     * @param {number} amp - Amplification percentage (0-800).
+     */
+    setDrumAmplification(bank, program, amp) {
+        this._setAmplificationOverride(true, bank, program, amp);
+    }
+
+    /**
+     * Restore a melodic instrument's amplification to its timidity.cfg value.
+     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} program - MIDI program number (0-127).
+     */
+    resetMelodyAmplification(bank, program) {
+        this._resetAmplificationOverride(false, bank, program);
+    }
+
+    /**
+     * Restore a drum note's amplification to its timidity.cfg value.
+     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} program - MIDI drum note number (0-127).
+     */
+    resetDrumAmplification(bank, program) {
+        this._resetAmplificationOverride(true, bank, program);
     }
 
     /**
@@ -2315,8 +2549,10 @@ class TimidityPlayer {
             return null;
         }
 
+        this._applyClippingPrevention(renderSongPtr);
         this._applyTransposeSettings(renderSongPtr);
         this._applyInstrumentPanningOverrides(renderSongPtr);
+        this._applyInstrumentAmplificationOverrides(renderSongPtr);
 
         // Apply soloTrack if specified (mute all except the soloed track)
         if (soloTrack >= 0) {
@@ -2776,6 +3012,7 @@ class TimidityPlayer {
                 this.audioContext.resume();
             }
 
+            this._applyClippingPrevention(this.realtimeSongPtr);
             const needsInstrumentLoad = this.c.noteOn(this.realtimeSongPtr, channel, bank, program, pitch, velocity, pan, bend, modulation, sustain);
 
             if (needsInstrumentLoad > 0) {
@@ -3452,13 +3689,24 @@ class TimidityPlayer {
                     } else if (!isNaN(parseInt(parts[0], 10))) {
                         const id = parseInt(parts[0], 10);
                         const file = parts.slice(1).filter(part => !/^[^=]+=/.test(part)).join(' ');
+                        let amp = 100;
+                        for (const ampOption of parts.slice(2).filter(part => part.startsWith('amp='))) {
+                            const ampValue = ampOption.slice(4);
+                            if (!/^\d+$/.test(ampValue)) {
+                                throw new TypeError(`Invalid amp setting on timidity.cfg line: ${line}`);
+                            }
+                            amp = Number(ampValue);
+                            if (amp > 800) {
+                                throw new RangeError(`amp must be between 0 and 800 in timidity.cfg: ${line}`);
+                            }
+                        }
 
                         if (currentMode === 'bank') {
                             if (!banks.has(currentId)) banks.set(currentId, []);
-                            banks.get(currentId).push({ id: id, file: file });
+                            banks.get(currentId).push({ id: id, file: file, amp: amp });
                         } else if (currentMode === 'drumset') {
                             if (!drums.has(currentId)) drums.set(currentId, []);
-                            drums.get(currentId).push({ id: id, file: file });
+                            drums.get(currentId).push({ id: id, file: file, amp: amp });
                         }
                     }
                 }
@@ -3501,7 +3749,7 @@ class TimidityPlayer {
     /**
      * Returns a list of instruments in the specified bank.
      * @param {number} bank - The bank number.
-     * @returns {Promise<Array<{id: number, file: string}>>} List of instruments.
+     * @returns {Promise<Array<{id: number, file: string, amp: number}>>} Instruments with patch gain percentage.
      */
     async getInstrumentList(bank) {
         return this._loadTimidityCfg().then(data => {
@@ -3513,7 +3761,7 @@ class TimidityPlayer {
     /**
      * Returns a list of drum instruments in the specified drumset (bank).
      * @param {number} bank - The drumset bank number.
-     * @returns {Promise<Array<{id: number, file: string}>>} List of drums.
+     * @returns {Promise<Array<{id: number, file: string, amp: number}>>} Drums with patch gain percentage.
      */
     async getDrumList(bank) {
         return this._loadTimidityCfg().then(data => {
