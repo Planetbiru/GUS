@@ -1724,7 +1724,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pulse",
-            "gain": 0.38,
+            "gain": 0.37,
             "loop": true,
             "cycles": 4,
             "env": {
