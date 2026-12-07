@@ -1648,7 +1648,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.2,
+            "gain": 0.18,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -2345,7 +2345,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.19,
+            "gain": 0.18,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,
