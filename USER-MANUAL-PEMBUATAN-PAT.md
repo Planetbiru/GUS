@@ -190,7 +190,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `phases` | Fase awal opsional tiap harmonik dalam satuan siklus. Elemen yang tidak diisi menggunakan fase nol. |
 | `phaseScale` | Terdapat pada sebagian data preset, tetapi belum dibaca renderer sehingga tidak berpengaruh. Pengaturan fase harmonik dilakukan melalui `phases`. |
 | `antiAlias` | Jika `true`, harmonik pada atau di atas 49% sample rate render tidak disertakan. |
-| `env` | Envelope one-shot: `a` (attack), `d` (decay), dan `r` (release) dalam detik; `s` adalah level sustain `0–1`. Untuk loop, envelope playback ditangani oleh envelope GUS. |
+| `env` | Envelope amplitudo untuk membentuk PCM preset one-shot: `a`, `d`, dan `r` dalam detik; `s` adalah level sustain `0–1`. Pada preset loop, `a/d/s` tidak membentuk envelope playback; gunakan `patchEnvelope`. Lihat [Cara Kerja dan Pembuatan `env`](#cara-kerja-dan-pembuatan-env). |
 | `loop` | Jika bernilai truthy, sampel dirender sebagai suara periodik/loop. |
 | `cycleSamples` | Jumlah sampel eksplisit per siklus loop. Jika tidak ada, nilainya dihitung dari frekuensi dasar dan sample rate. |
 | `cycles` | Banyaknya siklus sampai akhir bagian loop; nilai bawaan `12`. |
@@ -513,6 +513,105 @@ Contoh Bright Piano:
   }
 }
 ```
+
+#### Cara Kerja dan Pembuatan `env`
+
+`env` mengatur perubahan amplitudo dari awal sampai akhir sampel **one-shot**
+seperti piano atau bunyi petik. Renderer mengalikan bentuk gelombang dengan
+kurva envelope ini saat membuat PCM. Karena kurva menjadi bagian dari sampel
+hasil render, envelope one-shot berjalan mengikuti waktu sampel dan tidak
+menunggu MIDI note-off.
+
+Contoh struktur lengkap:
+
+```json
+{
+  "loop": false,
+  "length": 22050,
+  "env": {
+    "a": 0.01,
+    "d": 0.5,
+    "s": 0.2,
+    "r": 0.15
+  }
+}
+```
+
+`length` pada contoh berarti satu detik pada sample rate acuan `22050 Hz`.
+Sesuaikan `length` atau durasi render agar cukup panjang untuk bagian decay
+dan release yang diinginkan.
+
+| Nilai | Satuan | Fungsi |
+| --- | --- | --- |
+| `a` | Detik | Waktu fase attack di awal sampel. Amplitudo naik secara eksponensial dari hampir nol menuju puncak. Nilai lebih kecil membuat onset lebih cepat; ini tidak mengatur volume puncak. |
+| `d` | Detik | Lama fase decay setelah attack. Amplitudo turun secara eksponensial dari puncak menuju level sustain. Nilai lebih kecil membuat penurunan lebih cepat. |
+| `s` | Rasio amplitudo `0–1` | Level yang dituju dan dipertahankan setelah fase decay. `0` berarti hening setelah decay; `0.5` berarti setengah amplitudo linear, bukan setengah daya. |
+| `r` | Detik | Lama pelepasan pada ujung sampel one-shot. Renderer mulai menerapkannya `r` detik sebelum sampel berakhir, lalu mengurangi amplitudo secara eksponensial. |
+
+#### Urutan kerja envelope one-shot
+
+1. **Attack (`a`)** — sejak waktu `t = 0`, amplitudo naik mengikuti kurva
+   eksponensial. Ketika fase ini selesai, renderer memulai decay dari puncak.
+   Jadi, `a` mengubah kecepatan onset, bukan menambahkan gain ke puncak.
+2. **Decay (`d`)** — setelah attack, level bergerak dari puncak menuju `s`.
+   Di akhir fase, renderer menetapkan level tepat ke `s`. Karena kurva
+   eksponensial sudah sangat dekat tetapi belum selalu tepat di `s`, transisi
+   di batas fase dapat memiliki perubahan kecil.
+3. **Sustain (`s`)** — level ini dipertahankan sampai bagian release dimulai.
+   Pada sampel yang pendek, release dapat dimulai sebelum decay selesai;
+   bagian sustain mungkin tidak sempat tercapai.
+4. **Release (`r`)** — dihitung dari durasi total sampel, bukan dari saat
+   pengguna melepas tombol. Selama fase ini envelope release mengalikan
+   envelope yang sedang berjalan. Di akhir jendela release, amplitudo tinggal
+   sekitar `5%` dari level saat release dimulai, lalu sampel berakhir.
+
+Nilai `a`, `d`, dan `r` adalah waktu dalam detik, tetapi fase decay bukan
+penurunan linear yang mencapai sustain hanya berdasarkan interpolasi waktu.
+Renderer menggunakan konstanta waktu eksponensial sekitar sepertiga durasi fase
+(`a / 3` atau `d / 3`), dengan batas minimum `0.001` detik. Karena batas ini,
+`a` yang lebih pendek dari kira-kira `0.003` detik dapat menghasilkan onset
+yang sangat tajam dan tidak mengikuti kurva sampai puncak secara mulus.
+
+#### Membuat dan menyesuaikan `env`
+
+Pastikan objek memiliki keempat nilai agar kontur mudah dipahami:
+
+```json
+"env": {
+  "a": 0.008,
+  "d": 0.35,
+  "s": 0.18,
+  "r": 0.12
+}
+```
+
+Cara mengatur:
+
+1. Mulai dengan attack pendek (`a` sekitar `0.005–0.03` detik) untuk bunyi
+   berawal tegas, atau perpanjang untuk onset yang lebih lembut. Perubahan
+   `a` mengubah durasi/karakter onset; jangan mengubahnya jika hanya ingin
+   mengatur perbandingan level attack dan sustain.
+2. Atur `d` untuk menentukan seberapa cepat suara turun setelah puncak.
+   `d` yang panjang tidak otomatis membuat sustain lebih keras; level akhirnya
+   ditentukan oleh `s`.
+3. Turunkan `s` untuk membuat bagian sustain lebih pelan relatif terhadap
+   puncak; naikkan `s` untuk suara yang lebih rata dan bertahan. `s` tidak
+   mengubah frekuensi atau harmonik, tetapi perubahan level sepanjang waktu
+   dapat mengubah kesan suara.
+4. Atur `r` untuk panjang ekor pada ujung sampel. Pastikan sampel cukup panjang
+   agar release tidak mulai terlalu dini. Untuk one-shot, memperpanjang `r`
+   tidak menunggu MIDI note-off.
+5. Dengarkan hasil setelah dirender. `gain` preset mengubah level keseluruhan,
+   sedangkan `env.s` mengubah level sustain relatif terhadap puncak. Untuk
+   menambah penekanan attack tanpa mengubah kurva `a`, gunakan `attackBoost`
+   secara hati-hati; parameter itu memodifikasi PCM awal secara terpisah dari
+   `env`.
+
+**Perbedaan dengan preset loop:** renderer tidak memakai `env.a`, `env.d`, atau
+`env.s` sebagai kurva playback loop. Untuk mengatur envelope volume GUS pada
+loop, gunakan `patchEnvelope`. Nilai `env.r` masih dapat dipakai untuk
+memperkirakan panjang ekor loop bila `tailCycles` tidak ditentukan. Lihat
+[Cara Kerja dan Pembuatan `patchEnvelope`](#cara-kerja-dan-pembuatan-patchenvelope).
 
 #### Cara Kerja dan Pembuatan `patchEnvelope`
 
