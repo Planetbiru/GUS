@@ -2650,7 +2650,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.98,
+            "gain": 1.15,
             "freq": 441,
             "length": 44100,
             "loop": false,
