@@ -1496,7 +1496,7 @@ var GUS_DRUM_PRESETS = {
           0,
           0,
           0,
-          0,
+          3.69,
           0
         ],
         "mute": false,
