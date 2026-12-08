@@ -880,6 +880,7 @@ class GUSPatchGenerator {
             buf = new Float32Array(len);
             for (let i = 0; i < len; i++) buf[i] = Math.random() * 2 - 1;
         }
+        centerFreq = Math.max(1, Math.min(centerFreq, SR * 0.49));
         const w0 = 2 * Math.PI * centerFreq / SR;
         const cosW = Math.cos(w0);
         const alpha = Math.sin(w0) / (2 * Math.max(0.1, q || 1));

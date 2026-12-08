@@ -497,7 +497,7 @@ class GUSPatchGenerator:
         buf = cls.pinkNoise(length) if kind == "pink" else cls.brownNoise(length) if kind == "brown" else [
             random.random() * 2 - 1 for _ in range(length)
         ]
-        if not 0 < centerFreq < SR / 2: return buf
+        centerFreq = max(1, min(centerFreq, SR * .49))
         w = math.tau * centerFreq / SR; alpha = math.sin(w) / (2 * max(.1, q or 1))
         a0 = 1 + alpha; b0, b2 = alpha / a0, -alpha / a0
         a1, a2 = -2 * math.cos(w) / a0, (1 - alpha) / a0
