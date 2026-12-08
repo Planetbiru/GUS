@@ -139,8 +139,11 @@ Koleksi preset melodi dan drum memuat metadata `name`, `type`, `version`,
 `{ bank, name, description, instruments }`; nomor `bank` harus unik di dalam
 file. Gain memiliki dua tingkat: master `gain` pada koleksi genre dan
 `preset.gain` pada instrumen. Gain keluaran instrumen merupakan hasil kali
-keduanya. Apabila gain instrumen tidak ditentukan, generator menggunakan nilai
-bawaan `1`.
+keduanya. Keduanya adalah pengali level, bukan nilai yang dibatasi maksimum
+`1`: `preset.gain` di atas `1` sah dan menaikkan level instrumen. Pastikan
+hasil kali gain koleksi dan gain instrumen, bersama level sinyalnya, tidak
+menyebabkan clipping atau distorsi. Apabila gain instrumen tidak ditentukan,
+generator menggunakan nilai bawaan `1`.
 
 Objek bank tidak memiliki properti `gain`. Bank `0` menyediakan instrumen dasar
 secara lengkap, sedangkan bank lain berisi variasi opsional untuk sebagian
@@ -179,7 +182,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | Properti | Penjelasan |
 | --- | --- |
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
-| `gain` | Pengali level instrumen yang dikalikan dengan master gain koleksi genre. Tidak ada gain di tingkat bank. Level tinggi dapat mengalami saturasi saat dikonversi ke PCM 16-bit. |
+| `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi genre. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `zones` | Override opsional berupa array lebar zona dalam nada MIDI. Zona dibentuk berurutan dari nada MIDI `0` hingga `127`; generator berhenti saat total mencapai `128` dan memotong zona yang melewati batas. Jika total kurang, sisanya ditambahkan ke zona terakhir yang digunakan. Jika tidak ada, generator memakai profil zona bawaan program. |
 | `defaultWaveform` | Bentuk harmonik bawaan: salah satu profil waveform di bawah atau array amplitudo harmonik. Waveform yang dipilih selain preset menggantikan nilai `harm`. |
 | `freq` | Frekuensi dasar/referensi dalam hertz. Saat generator membuat zona nada, frekuensi dasar dapat ditentukan oleh zona tersebut. |
@@ -944,7 +947,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | Properti | Penjelasan |
 | --- | --- |
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
-| `gain` | Pengali level instrumen yang dikalikan dengan master gain koleksi drum. Tidak ada gain di tingkat bank. Level tinggi dapat mengalami saturasi saat dikonversi ke PCM 16-bit. |
+| `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi drum. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `duration` | Lama render dalam detik. |
 | `sampleRate` | Sample rate minimum opsional dalam hertz, berupa bilangan bulat positif. Sample rate efektif sekurang-kurangnya sebesar sample rate yang diminta generator. |
 | `tones` | Array nada sinus yang meluruh. Setiap nada mendukung `fStart`/`fEnd` dalam hertz, `pitchDecay` untuk pitch slide eksponensial, `decay` dalam detik, `amp`, dan `fm: { ratio, index }` opsional. |
