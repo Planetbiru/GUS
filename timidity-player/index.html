@@ -234,6 +234,16 @@
             text-transform: uppercase;
         }
 
+        .mixer-channel .ch-instrument {
+            min-height: 2.4em;
+            margin: -7px 0 12px;
+            color: #8b9bad;
+            font-size: 0.75rem;
+            line-height: 1.2;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
         .vu-meter-container {
             display: flex;
             flex-direction: column;
@@ -2571,7 +2581,7 @@
             } catch (error) {
                 statusEl.textContent = `Unable to load audio preferences: ${error.message}`;
             }
-            player = new TimidityPlayer({ patchUrlBase: patchUrlBase, bufferSize: 2048, instrumentPanning: true });
+            player = new TimidityPlayer({ patchUrlBase: patchUrlBase, bufferSize: 2048, instrumentPanning: true, preventClipping: true });
             if (hasSavedEqualizerBands) {
                 try {
                     player.setGraphicEqualizerBands(savedEqualizerBands);
@@ -2822,6 +2832,12 @@
             });
 
             let vuRenderId = null;
+            function amplitudeToMeterLevel(amplitude) {
+                if (!Number.isFinite(amplitude) || amplitude <= 0) return 0;
+                const decibels = 20 * Math.log10(amplitude);
+                return Math.max(0, Math.min(100, ((decibels + 60) / 60) * 100));
+            }
+
             function smoothVuLevel(current, target) {
                 const smoothing = target < current ? 0.35 : 0.12;
                 const next = current + (target - current) * smoothing;
@@ -2852,8 +2868,8 @@
                         if (absR > peakR) peakR = absR;
                     }
 
-                    targetL = peakL * 100;
-                    targetR = peakR * 100;
+                    targetL = amplitudeToMeterLevel(peakL);
+                    targetR = amplitudeToMeterLevel(peakR);
                 }
 
                 // Initialize state if not present
@@ -3119,15 +3135,17 @@
             const pianoChannelPrograms = {};
             const pianoChannelBanks = {};
             const updatePianoChannelIcon = (channel, program, bank = 0) => {
-                const icon = pianoChannelIcons[channel];
-                if (!icon) return;
-
                 const programNumber = Number.isInteger(program) && program >= 0 && program < INSTRUMENT_LIST.length
                     ? program
                     : 0;
                 const bankNumber = Number.isInteger(bank) && bank >= 0 && bank <= 127 ? bank : 0;
                 pianoChannelPrograms[channel] = programNumber;
                 pianoChannelBanks[channel] = bankNumber;
+                const mixerInstrument = document.getElementById(`mixer-instrument-${channel}`);
+                if (mixerInstrument) mixerInstrument.textContent = INSTRUMENT_LIST[programNumber];
+
+                const icon = pianoChannelIcons[channel];
+                if (!icon) return;
                 icon.innerHTML = setIconSize(getMidiIcon(programNumber, channel), 20, 20);
                 const instrumentName = INSTRUMENT_LIST[programNumber];
                 icon.parentElement.title = `Channel ${channel + 1}: MIDI Program ${programNumber} - ${instrumentName}, Bank ${bankNumber}`;
@@ -3315,9 +3333,12 @@
 
                 // Set channel 9 (0-indexed 9 is standard drum channel)
                 const chName = (i === 9) ? 'DRUM' : `CH ${i + 1}`;
+                const mixerProgram = Number.isInteger(pianoChannelPrograms[i]) ? pianoChannelPrograms[i] : 0;
+                const mixerInstrumentName = INSTRUMENT_LIST[mixerProgram] || INSTRUMENT_LIST[0];
 
                 strip.innerHTML = `
                     <div class="ch-label">${chName}</div>
+                    ${i === 9 ? '<div class="ch-instrument">Drum Kit</div>' : `<div class="ch-instrument" id="mixer-instrument-${i}">${mixerInstrumentName}</div>`}
 
                     <div class="vu-meter-container">
                         <div class="vu-meter-track">

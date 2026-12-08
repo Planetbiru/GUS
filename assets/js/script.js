@@ -453,6 +453,23 @@ function makeModalDraggable(...args) { return ApplicationController.makeModalDra
 function initModalDragging(...args) { return ApplicationController.initModalDragging.apply(this, args); }
 function hideAppLoadingOverlay(...args) { return ApplicationController.hideAppLoadingOverlay.apply(this, args); }
 
+async function loadDefaultProjectPatchGenerator() {
+  const presetDirectory = new URL("JSGUS/presets/gm/", document.baseURI);
+  const [melodicResponse, drumResponse] = await Promise.all([
+    fetch(new URL("melodic.json", presetDirectory)),
+    fetch(new URL("drum.json", presetDirectory))
+  ]);
+  const failedResponse = [melodicResponse, drumResponse].find(response => !response.ok);
+  if (failedResponse) {
+    throw new Error(t("generator_source_preset_load_failed", {status: failedResponse.status}));
+  }
+  const [melodicPresets, drumPresets] = await Promise.all([
+    melodicResponse.json(),
+    drumResponse.json()
+  ]);
+  projectPatchGenerator = new ProjectPatchGenerator({melodicPresets, drumPresets});
+}
+
 /* ---------- Init ---------- */
 (async function init(){
   try {
@@ -462,6 +479,14 @@ function hideAppLoadingOverlay(...args) { return ApplicationController.hideAppLo
     $("statusBar").textContent = locale === "en"
       ? `Failed to load language resources: ${err.message}`
       : `Gagal memuat berkas bahasa: ${err.message}`;
+    return;
+  }
+  try {
+    await loadDefaultProjectPatchGenerator();
+  } catch (err) {
+    console.error("GM preset load error:", err);
+    hideAppLoadingOverlay();
+    showStatus(t("generator_presets_load_failed", {message: err.message}), "bad");
     return;
   }
   bind();

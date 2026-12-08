@@ -878,7 +878,8 @@ class MidiController {
       },
       memoryLimitMB: 512,
       bufferSize: 4096,
-      sampleRate: 96000
+      sampleRate: 96000,
+      preventClipping: true
     });
 
     timidityPlayer.onNoteOn(event => MidiController.handleDrumPadNoteOn(event));
@@ -2145,7 +2146,9 @@ class MidiController {
       populateMidiUsedPatchesFromScan();
   
       if (timidityPlayer) timidityPlayer.stop();
-      await timidityPlayer.loadAndPlay(state.midiData, fromTime);
+      await timidityPlayer.loadAndPlay(state.midiData, fromTime, {
+        volume: Number($("midiVolume").value)
+      });
 
       // ─── Reapply mute/solo setelah patch dimuat ───
       applyMidiMuteSolo();

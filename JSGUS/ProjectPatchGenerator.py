@@ -472,16 +472,25 @@ class GUSPatchGenerator:
     @classmethod
     def guitarAmp(cls, buf, config, SR):
         if config.get("enabled") is False: return
-        cutoff = config.get("preampCutoff", 0)
+        character = config.get("character", .5)
+        if (
+            isinstance(character, bool) or not isinstance(character, (int, float))
+            or not math.isfinite(character) or not 0 <= character <= 1
+        ):
+            raise ValueError("Guitar amp character must be a number from 0 to 1.")
+        character_range = (character - .5) * 2
+        cutoff = config.get("preampCutoff", 0) * 2 ** (character_range * .55)
         if cutoff > 0: cls.highpass(buf, cutoff, SR)
-        drive = max(.1, config.get("drive", 1)); bias = config.get("bias", 0)
-        mix = max(0, min(1, config.get("mix", 1))); clip = max(0, min(1, config.get("clip", 0)))
+        drive = max(.1, config.get("drive", 1)) * 2 ** (character_range * 1.5); bias = config.get("bias", 0)
+        mix = max(0, min(1, config.get("mix", 1) + character_range * .15))
+        clip = max(0, min(1, config.get("clip", 0) + character_range * .22))
         bias_offset, clipped_bias = math.tanh(bias * drive), max(-1, min(1, bias * drive))
         for i, dry in enumerate(buf):
             driven = (dry + bias) * drive
             distorted = (math.tanh(driven) - bias_offset) * (1 - clip) + (max(-1, min(1, driven)) - clipped_bias) * clip
             buf[i] = dry * (1 - mix) + distorted * mix
-        if config.get("cabinetCutoff", 0) > 0: cls.lowpass(buf, config["cabinetCutoff"], SR)
+        cabinet_cutoff = config.get("cabinetCutoff", 0) * 2 ** (character_range * .75)
+        if cabinet_cutoff > 0: cls.lowpass(buf, cabinet_cutoff, SR)
 
     @classmethod
     def bandpassNoise(cls, length, centerFreq, q, SR, kind="white"):
@@ -714,6 +723,15 @@ class MelodicRenderer:
             n=min(length,max(1,round(sr*pluck.get("duration",.012))))
             burst=GUSPatchGenerator.bandpassNoise(n,pluck.get("freq",2500),pluck.get("q",1),sr,pluck.get("type","pink"))
             for i in range(n): out[i]+=burst[i]*pluck.get("amp",.03)*math.exp(-(i/sr)/(pluck.get("decay",n/sr*.45)))
+        boost=p.get("attackBoost")
+        if not loop and boost:
+            duration=max(.001,min(.5,boost.get("duration",.05) if isinstance(boost.get("duration"),(int,float)) else .05))
+            gain=max(1,boost.get("gain",1) if isinstance(boost.get("gain"),(int,float)) else 1)
+            samples=min(length,round(sr*duration))
+            for i in range(samples):
+                t=i/sr
+                envelope=math.exp(-t/max(duration/3,.001))
+                out[i]*=1+(gain-1)*envelope
         if loop and length>loop_end:
             tail=length-loop_end
             for i in range(tail): out[loop_end+i]*=.5*(1+math.cos(math.pi*(i+1)/tail))

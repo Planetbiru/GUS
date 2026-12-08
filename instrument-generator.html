@@ -171,7 +171,7 @@
                     aria-label="MIDI measures; click a measure to seek to its start" tabindex="0">
                     <div id="midiClippingBars" class="midi-clipping-bars" role="group" aria-label="MIDI measure clipping levels"></div>
                 </div>
-                <p class="midi-clipping-help">Each bar represents one measure. Select a bar to seek playback to its start.</p>
+                <p class="midi-clipping-help">The colored fill rises from the bottom to show each measure's peak level as a percentage of full scale. Select a bar to seek playback to its start.</p>
             </div>
             <footer class="dialog-footer midi-clipping-footer">
                 <div class="midi-clipping-transport">
@@ -463,6 +463,7 @@
                 </div>
                 <div class="dialog-actions graphic-equalizer-actions">
                     <button id="btnTestGraphicEqualizer" type="button">Test</button>
+                    <button id="btnFactoryGraphicEqualizer" type="button">Factory Preset</button>
                     <button id="btnResetGraphicEqualizer" type="button">Reset to 0 dB</button>
                     <button id="btnApplyGraphicEqualizer" class="primary" type="button">Apply</button>
                     <button id="btnCancelGraphicEqualizer" type="button">Close</button>
@@ -488,7 +489,7 @@
             <footer class="dialog-footer">
                 <div class="dialog-actions">
                     <button id="btnCancelResetGraphicEqualizer" type="button">Cancel</button>
-                    <button id="btnConfirmResetGraphicEqualizer" class="primary" type="button">Reset to 0 dB</button>
+                    <button id="btnConfirmResetGraphicEqualizer" class="danger" type="button">Reset to 0 dB</button>
                 </div>
             </footer>
         </div>
@@ -793,10 +794,10 @@
                                         <path d="M3 9v6h4l5 4V5L7 9H3zm13 0a5 5 0 0 1 0 6m3-10a10 10 0 0 1 0 14" />
                                     </svg>
                                 </label>
-                                <output id="midiVolumeValue" for="midiVolume">100%</output>
+                                <output id="midiVolumeValue" for="midiVolume">80%</output>
                             </div>
                             <div class="midi-volume-slider-row">
-                                <input id="midiVolume" type="range" min="0" max="100" step="1" value="100"
+                                <input id="midiVolume" type="range" min="0" max="100" step="1" value="80"
                                     aria-label="Volume">
                                 
                             </div>

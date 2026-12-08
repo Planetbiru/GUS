@@ -139,8 +139,11 @@ Koleksi preset melodi dan drum memuat metadata `name`, `type`, `version`,
 `{ bank, name, description, instruments }`; nomor `bank` harus unik di dalam
 file. Gain memiliki dua tingkat: master `gain` pada koleksi genre dan
 `preset.gain` pada instrumen. Gain keluaran instrumen merupakan hasil kali
-keduanya. Apabila gain instrumen tidak ditentukan, generator menggunakan nilai
-bawaan `1`.
+keduanya. Keduanya adalah pengali level, bukan nilai yang dibatasi maksimum
+`1`: `preset.gain` di atas `1` sah dan menaikkan level instrumen. Pastikan
+hasil kali gain koleksi dan gain instrumen, bersama level sinyalnya, tidak
+menyebabkan clipping atau distorsi. Apabila gain instrumen tidak ditentukan,
+generator menggunakan nilai bawaan `1`.
 
 Objek bank tidak memiliki properti `gain`. Bank `0` menyediakan instrumen dasar
 secara lengkap, sedangkan bank lain berisi variasi opsional untuk sebagian
@@ -179,7 +182,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | Properti | Penjelasan |
 | --- | --- |
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
-| `gain` | Pengali level instrumen yang dikalikan dengan master gain koleksi genre. Tidak ada gain di tingkat bank. Level tinggi dapat mengalami saturasi saat dikonversi ke PCM 16-bit. |
+| `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi genre. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `zones` | Override opsional berupa array lebar zona dalam nada MIDI. Zona dibentuk berurutan dari nada MIDI `0` hingga `127`; generator berhenti saat total mencapai `128` dan memotong zona yang melewati batas. Jika total kurang, sisanya ditambahkan ke zona terakhir yang digunakan. Jika tidak ada, generator memakai profil zona bawaan program. |
 | `defaultWaveform` | Bentuk harmonik bawaan: salah satu profil waveform di bawah atau array amplitudo harmonik. Waveform yang dipilih selain preset menggantikan nilai `harm`. |
 | `freq` | Frekuensi dasar/referensi dalam hertz. Saat generator membuat zona nada, frekuensi dasar dapat ditentukan oleh zona tersebut. |
@@ -190,7 +193,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `phases` | Fase awal opsional tiap harmonik dalam satuan siklus. Elemen yang tidak diisi menggunakan fase nol. |
 | `phaseScale` | Terdapat pada sebagian data preset, tetapi belum dibaca renderer sehingga tidak berpengaruh. Pengaturan fase harmonik dilakukan melalui `phases`. |
 | `antiAlias` | Jika `true`, harmonik pada atau di atas 49% sample rate render tidak disertakan. |
-| `env` | Envelope one-shot: `a` (attack), `d` (decay), dan `r` (release) dalam detik; `s` adalah level sustain `0–1`. Untuk loop, envelope playback ditangani oleh envelope GUS. |
+| `env` | Envelope amplitudo untuk membentuk PCM preset one-shot: `a`, `d`, dan `r` dalam detik; `s` adalah level sustain `0–1`. Pada preset loop, `a/d/s` tidak membentuk envelope playback; gunakan `patchEnvelope`. Lihat [Cara Kerja dan Pembuatan `env`](#cara-kerja-dan-pembuatan-env). |
 | `loop` | Jika bernilai truthy, sampel dirender sebagai suara periodik/loop. |
 | `cycleSamples` | Jumlah sampel eksplisit per siklus loop. Jika tidak ada, nilainya dihitung dari frekuensi dasar dan sample rate. |
 | `cycles` | Banyaknya siklus sampai akhir bagian loop; nilai bawaan `12`. |
@@ -209,6 +212,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `vibratoOnset` | Waktu dalam detik yang diperlukan vibrato one-shot untuk mencapai kedalaman penuh. |
 | `inharmonicity` | Koefisien peregangan frekuensi parsial agar harmonik tidak sepenuhnya harmonis. Diabaikan pada loop. |
 | `attackNoise` | Transient pink-noise pada awal one-shot, dengan `amp` dan `duration` dalam detik. |
+| `attackBoost` | Penguat separuh tahap untuk menguatkan seluruh bagian awal PCM one-shot secara eksponensial. Diatur oleh `{ duration, gain }`; digunakan untuk memperbesar rasio serangan terhadap sustain. Diabaikan pada loop. |
 | `pluckTransient` | Transient noise band-pass pada awal one-shot untuk meniru bunyi petikan. Properti opsionalnya: frekuensi pusat `freq` (Hz), lebar filter `q`, amplitudo linear `amp`, durasi dan konstanta waktu peluruhan (`duration` dan `decay`, dalam detik), serta warna noise `type` (`white`, `pink`, atau `brown`). Diabaikan pada loop. |
 | `pluckPosition` | Posisi petikan string sebagai fraksi `0,01–0,49`; mengubah amplitudo relatif harmonik. |
 | `pitchScoop` | Tekukan pitch pada awal one-shot, dengan `time` dalam detik dan `depth` berupa fraksi. |
@@ -216,7 +220,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `brightness` | Untuk one-shot, sweep low-pass dari cutoff `start` ke `end` dalam hertz. Untuk loop, `loopCutoff` menerapkan low-pass statis. |
 | `formants` | Array filter peaking/EQ `{ freq, q, gain }` yang diterapkan berurutan pada PCM. `freq` adalah frekuensi pusat dalam hertz, `q` menentukan lebar filter, dan `gain` adalah boost/cut dalam desibel. Lihat bagian [Cara kerja dan pembuatan `formants`](#cara-kerja-dan-pembuatan-formants). |
 | `drive` | Besaran soft-saturation yang diterapkan setelah formant. |
-| `guitarAmp` | Emulasi preamp/distorsi/filter kabinet pada PCM melodi. Parameternya mencakup cutoff high-pass/low-pass serta `drive`, `bias`, `mix`, dan campuran soft/hard clipping. Lihat bagian [Cara kerja dan pembuatan `guitarAmp`](#cara-kerja-dan-pembuatan-guitaramp). |
+| `guitarAmp` | Emulasi preamp/distorsi/filter kabinet pada PCM melodi. Parameternya mencakup cutoff high-pass/low-pass serta `drive`, `bias`, `mix`, dan campuran soft/hard clipping. Properti opsional `character` menyediakan satu kontrol gabungan untuk karakter amplifier. Lihat bagian [Cara kerja dan pembuatan `guitarAmp`](#cara-kerja-dan-pembuatan-guitaramp). |
 | `renderMode` | Nilai `"drum"` merender preset melodi sebagai one-shot dengan pitch scaling menggunakan komponen renderer drum. |
 | `tones` | Digunakan dalam `renderMode: "drum"`; struktur elemennya sama dengan properti `tones` pada preset drum. |
 | `membrane`, `metallic`, `noiseLayers`, `impact`, `impacts`, `click`, `bursts` | Komponen renderer drum tambahan yang dapat dipakai oleh preset melodi ber-`renderMode: "drum"`; struktur dan arti nilainya sama dengan komponen drum. |
@@ -442,6 +446,176 @@ default-nya dihitung dari `duration`). Dengan demikian, untuk menonaktifkan
 transient, hilangkan seluruh properti `pluckTransient`, bukan hanya mengatur
 `amp` ke `0`.
 
+#### Cara Kerja dan Pembuatan `attackBoost`
+
+`attackBoost` menguatkan seluruh isi PCM pada bagian awal sampel one-shot,
+bukan hanya lapisan noise dari `attackNoise` atau `pluckTransient`. Efek ini
+diterapkan setelah transient dan suara harmonik utama dirender, tetapi sebelum
+filter brightness, formant, equalizer, dan normalisasi akhir. Tujuannya adalah
+memperbesar rasio serangan terhadap sustain atau ekor, misalnya pada piano
+perkusi yang tombolnya harus terdengar tegas.
+
+Formatnya:
+
+```json
+{
+  "loop": false,
+  "attackBoost": {
+    "duration": 0.09,
+    "gain": 4
+  }
+}
+```
+
+| Properti | Arti dan batas |
+| --- | --- |
+| `duration` | Lama jendela penguatan di awal sampel, dalam detik. Nilai efektif dibatasi `0.001`–`0.5` detik; default `0.05` detik. |
+| `gain` | Faktor pengali awal suara. Nilai efektif dibatasi minimum `1`, sehingga pengaturan ini hanya menguatkan awal dan tidak melemahkannya; default `1` (tidak ada penguatan). |
+
+Pada setiap sampel dalam jendela `duration`, renderer memakai envelope
+peluruhan eksponensial: pengali dimulai mendekati `gain` dan turun menuju `1`
+menjelang akhir jendela. `gain: 4` misalnya berarti suara pada bagian paling
+awal dibuat sekitar empat kali lebih besar sebelum normalisasi akhir, lalu
+pengaruhnya berkurang secara bertahap. Nilai ini bukan desibel dan bukan level
+sustain. Nilai aktual setelah normalisasi dipengaruhi pula oleh `gain`,
+`harm`, `env`, dan seluruh stage pemrosesan PCM.
+
+Properti ini hanya berlaku pada preset one-shot. Jika `loop: true`,
+`attackBoost` dilewati agar penguatan awal tidak mengubah setiap siklus loop.
+Untuk loop, gunakan `loopAttack`, `loopAttackNoise`, atau `env` sesuai karakter
+yang ingin dibentuk.
+
+Cara menyusunnya:
+
+1. Mulai dari `duration: 0.05`–`0.08` detik dan `gain: 2`–`4`.
+2. Gunakan jendela pendek untuk serangan perkusi yang tajam. Gunakan jendela
+   lebih panjang untuk membuat frase awal lembut atau instrumen padat lebih
+   menonjol pada onset.
+3. Jika onset terlalu keras tetapi panjang sustain tidak berubah, perpendek
+   `duration` atau turunkan `gain`. Jika attack masih terlalu pelan, perpanjang
+   jendela sedikit dan naikkan `gain` bertahap.
+4. Hilangkan properti `attackBoost` untuk mengembalikan level awal ke perilaku
+   preset biasa. Untuk piano Bright Piano bawaan, nilai `duration: 0.09`,
+   `gain: 4` digunakan untuk mempertahankan serangan hammer yang dominan
+   sambil membiarkan decay dan release jatuh lebih cepat.
+
+Contoh Bright Piano:
+
+```json
+{
+  "loop": false,
+  "env": {
+    "a": 0.001,
+    "d": 0.42,
+    "s": 0,
+    "r": 0.12
+  },
+  "attackBoost": {
+    "duration": 0.09,
+    "gain": 4
+  }
+}
+```
+
+#### Cara Kerja dan Pembuatan `env`
+
+`env` mengatur perubahan amplitudo dari awal sampai akhir sampel **one-shot**
+seperti piano atau bunyi petik. Renderer mengalikan bentuk gelombang dengan
+kurva envelope ini saat membuat PCM. Karena kurva menjadi bagian dari sampel
+hasil render, envelope one-shot berjalan mengikuti waktu sampel dan tidak
+menunggu MIDI note-off.
+
+Contoh struktur lengkap:
+
+```json
+{
+  "loop": false,
+  "length": 22050,
+  "env": {
+    "a": 0.01,
+    "d": 0.5,
+    "s": 0.2,
+    "r": 0.15
+  }
+}
+```
+
+`length` pada contoh berarti satu detik pada sample rate acuan `22050 Hz`.
+Sesuaikan `length` atau durasi render agar cukup panjang untuk bagian decay
+dan release yang diinginkan.
+
+| Nilai | Satuan | Fungsi |
+| --- | --- | --- |
+| `a` | Detik | Waktu fase attack di awal sampel. Amplitudo naik secara eksponensial dari hampir nol menuju puncak. Nilai lebih kecil membuat onset lebih cepat; ini tidak mengatur volume puncak. |
+| `d` | Detik | Lama fase decay setelah attack. Amplitudo turun secara eksponensial dari puncak menuju level sustain. Nilai lebih kecil membuat penurunan lebih cepat. |
+| `s` | Rasio amplitudo `0–1` | Level yang dituju dan dipertahankan setelah fase decay. `0` berarti hening setelah decay; `0.5` berarti setengah amplitudo linear, bukan setengah daya. |
+| `r` | Detik | Lama pelepasan pada ujung sampel one-shot. Renderer mulai menerapkannya `r` detik sebelum sampel berakhir, lalu mengurangi amplitudo secara eksponensial. |
+
+#### Urutan kerja envelope one-shot
+
+1. **Attack (`a`)** — sejak waktu `t = 0`, amplitudo naik mengikuti kurva
+   eksponensial. Ketika fase ini selesai, renderer memulai decay dari puncak.
+   Jadi, `a` mengubah kecepatan onset, bukan menambahkan gain ke puncak.
+2. **Decay (`d`)** — setelah attack, level bergerak dari puncak menuju `s`.
+   Di akhir fase, renderer menetapkan level tepat ke `s`. Karena kurva
+   eksponensial sudah sangat dekat tetapi belum selalu tepat di `s`, transisi
+   di batas fase dapat memiliki perubahan kecil.
+3. **Sustain (`s`)** — level ini dipertahankan sampai bagian release dimulai.
+   Pada sampel yang pendek, release dapat dimulai sebelum decay selesai;
+   bagian sustain mungkin tidak sempat tercapai.
+4. **Release (`r`)** — dihitung dari durasi total sampel, bukan dari saat
+   pengguna melepas tombol. Selama fase ini envelope release mengalikan
+   envelope yang sedang berjalan. Di akhir jendela release, amplitudo tinggal
+   sekitar `5%` dari level saat release dimulai, lalu sampel berakhir.
+
+Nilai `a`, `d`, dan `r` adalah waktu dalam detik, tetapi fase decay bukan
+penurunan linear yang mencapai sustain hanya berdasarkan interpolasi waktu.
+Renderer menggunakan konstanta waktu eksponensial sekitar sepertiga durasi fase
+(`a / 3` atau `d / 3`), dengan batas minimum `0.001` detik. Karena batas ini,
+`a` yang lebih pendek dari kira-kira `0.003` detik dapat menghasilkan onset
+yang sangat tajam dan tidak mengikuti kurva sampai puncak secara mulus.
+
+#### Membuat dan menyesuaikan `env`
+
+Pastikan objek memiliki keempat nilai agar kontur mudah dipahami:
+
+```json
+"env": {
+  "a": 0.008,
+  "d": 0.35,
+  "s": 0.18,
+  "r": 0.12
+}
+```
+
+Cara mengatur:
+
+1. Mulai dengan attack pendek (`a` sekitar `0.005–0.03` detik) untuk bunyi
+   berawal tegas, atau perpanjang untuk onset yang lebih lembut. Perubahan
+   `a` mengubah durasi/karakter onset; jangan mengubahnya jika hanya ingin
+   mengatur perbandingan level attack dan sustain.
+2. Atur `d` untuk menentukan seberapa cepat suara turun setelah puncak.
+   `d` yang panjang tidak otomatis membuat sustain lebih keras; level akhirnya
+   ditentukan oleh `s`.
+3. Turunkan `s` untuk membuat bagian sustain lebih pelan relatif terhadap
+   puncak; naikkan `s` untuk suara yang lebih rata dan bertahan. `s` tidak
+   mengubah frekuensi atau harmonik, tetapi perubahan level sepanjang waktu
+   dapat mengubah kesan suara.
+4. Atur `r` untuk panjang ekor pada ujung sampel. Pastikan sampel cukup panjang
+   agar release tidak mulai terlalu dini. Untuk one-shot, memperpanjang `r`
+   tidak menunggu MIDI note-off.
+5. Dengarkan hasil setelah dirender. `gain` preset mengubah level keseluruhan,
+   sedangkan `env.s` mengubah level sustain relatif terhadap puncak. Untuk
+   menambah penekanan attack tanpa mengubah kurva `a`, gunakan `attackBoost`
+   secara hati-hati; parameter itu memodifikasi PCM awal secara terpisah dari
+   `env`.
+
+**Perbedaan dengan preset loop:** renderer tidak memakai `env.a`, `env.d`, atau
+`env.s` sebagai kurva playback loop. Untuk mengatur envelope volume GUS pada
+loop, gunakan `patchEnvelope`. Nilai `env.r` masih dapat dipakai untuk
+memperkirakan panjang ekor loop bila `tailCycles` tidak ditentukan. Lihat
+[Cara Kerja dan Pembuatan `patchEnvelope`](#cara-kerja-dan-pembuatan-patchenvelope).
+
 #### Cara Kerja dan Pembuatan `patchEnvelope`
 
 `patchEnvelope` mengisi data **envelope volume playback GUS** pada header sampel
@@ -583,6 +757,7 @@ dapat saling menambah.
 | Parameter | Cara kerja |
 | --- | --- |
 | `enabled` | Boolean untuk mengaktifkan atau menonaktifkan seluruh stage `guitarAmp`. Jika `false`, tahap preamp, distorsi, dan filter kabinet dilewati; nilai bawaan adalah aktif ketika objek `guitarAmp` ada. |
+| `character` | Kontrol gabungan opsional dengan rentang `0`–`1`. Nilai `0,5` mempertahankan setelan amplifier lain pada preset; nilai lebih rendah menghasilkan karakter lebih hangat/halus dan nilai lebih tinggi lebih terang/agresif. Kontrol ini menyesuaikan drive, campuran efek, clipping, dan cutoff preamp/kabinet secara bersamaan. Jika tidak diisi, perilakunya sama dengan `0,5`. |
 | `preampCutoff` | Frekuensi cutoff high-pass dalam hertz sebelum distorsi. Nilai positif mengurangi frekuensi rendah; `0` atau tidak diisi menonaktifkannya. |
 | `drive` | Pengali sinyal sebelum distorsi; nilai lebih besar menghasilkan saturasi dan harmonik lebih kuat. Default `1`, rentang editor `0,1`–`10`, dan minimum efektif renderer `0,1`. Ini bukan kontrol volume akhir. |
 | `bias` | Menggeser sinyal sebelum saturasi. Pergeseran dasar dikoreksi setelahnya; nilai selain nol membuat bentuk distorsi lebih asimetris. Default `0`, rentang editor `-1`–`1`. |
@@ -643,6 +818,7 @@ Contoh konfigurasi preset GM saat ini:
 // Overdriven Guitar, program 29
 "guitarAmp": {
   "enabled": true,
+  "character": 0.5,
   "drive": 1.05,
   "bias": 0,
   "mix": 0.12,
@@ -654,6 +830,7 @@ Contoh konfigurasi preset GM saat ini:
 // Distortion Guitar, program 30
 "guitarAmp": {
   "enabled": true,
+  "character": 0.5,
   "drive": 3,
   "bias": 0,
   "mix": 0.85,
@@ -663,11 +840,22 @@ Contoh konfigurasi preset GM saat ini:
 }
 ```
 
-Pada form preset, parameter `guitarAmp` ditampilkan sebagai objek numerik
-dan Boolean. `enabled: false` dapat digunakan untuk membandingkan sumber
-gitar asli dengan versi yang melewati amplifier, sedangkan `mix: 0` dapat
-digunakan untuk mengubah stage menjadi bypass tanpa menghapus konfigurasi
-lainnya.
+Pada preset program 29 (Overdriven Guitar) dan 30 (Distortion Guitar), preset
+GM dan Dangdut menyediakan `character` agar karakter amplifier dapat diubah
+dengan satu kontrol. Jika properti ini tersedia, Form menampilkan slider
+**Character** (0–100%) bersama parameter `guitarAmp` lainnya, seperti
+`enabled`, `drive`, `bias`, `clip`, `mix`, dan cutoff preamp/kabinet. Slider
+mengubah karakter secara gabungan; kontrol teknis tetap bisa disesuaikan
+terpisah dari Form atau mode JSON. Posisi 50% mempertahankan setelan amplifier
+masing-masing preset, sedangkan ujung slider mengarah ke karakter hangat/halus
+atau terang/agresif. Nilai `character` di JSON tetap berupa rentang `0`–`1`.
+
+Untuk konfigurasi `guitarAmp` tanpa `character`, Form tetap menampilkan
+parameter numerik dan Boolean, tetapi slider karakter tidak tersedia sampai
+properti tersebut ditambahkan di JSON. `enabled: false` dapat digunakan untuk
+membandingkan sumber gitar asli dengan versi yang melewati amplifier,
+sedangkan `mix: 0` dapat digunakan untuk mengubah stage menjadi bypass tanpa
+menghapus konfigurasi lainnya.
 
 Katalog kedua mode tersebut memakai daftar instrumen yang sama untuk efek ini.
 Beberapa berkas profil pada `JSGUS/distortion/` juga menyertakan konfigurasi
@@ -700,6 +888,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `loop`, `cycleSamples`, `cycles`, `loopSkip`, `tailCycles`, `loopStartSeconds`, `loopEndSeconds` | `MelodicRenderer.constructor()` menetapkan mode loop; `MelodicRenderer.render()` menentukan periode, panjang, dan batas loop. Waktu mulai/akhir dapat mengatur loop reguler maupun loop `renderMode: "drum"`. |
 | `loopCrossfadeSeconds` | Cabang `renderMode: "drum"` pada `MelodicRenderer.render()` membatasi panjang crossfade dan menyambung ulang wilayah loop. |
 | `loopAttack`, `loopAttackNoise`, `attackNoise`, `loopFadeIn` | `MelodicRenderer.render()` menentukan fade/transient awal; `loopAttackNoise` memakai pink-noise sebelum `loopStart`, sedangkan `attackNoise` untuk one-shot. `loopFadeIn` meniadakan fade loop dan `loopAttack`, tetapi tidak meniadakan noise transien. |
+| `attackBoost` | Untuk sampel one-shot, `MelodicRenderer.render()` memperbesar sampel pada jendela awal menurut `duration` dan `gain`, dengan envelope eksponensial yang turun mendekati pengali `1`; pengaturan ini dilewati untuk loop. Implementasi JS, PHP, dan Python menggunakan batas serta bentuk penguat yang sama. |
 | `sustainLoop`, `patchEnvelope` | `ProjectPatchGenerator.generate()` menyalin envelope ke metadata sampel loop; `GusPatchEncoder.encode()` menulis enam `rates` dan enam `offsets` hanya untuk sampel loop. Untuk one-shot, encoder memakai nilai header tetap dan kontur amplitudo berasal dari `env` yang dirender ke PCM. |
 | `noise`, `noiseOnly`, `lowNoise` | `MelodicRenderer.render()` mencampur noise dengan suara; `MelodicRenderer._buildLoopNoise()` membuat siklus pink-noise atau brown-noise untuk loop. Dalam `renderMode: "drum"`, noise diteruskan ke `DrumRenderer`. |
 | `fm`, `detune`, `vibrato`, `vibratoOnset`, `pitchScoop` | `MelodicRenderer.render()` menerapkan modulasi, detuning, vibrato, dan tekukan pitch pada PCM sesuai mode loop/one-shot. Vibrato loop juga dipetakan menjadi metadata oleh `ProjectPatchGenerator.generate()`. |
@@ -758,7 +947,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | Properti | Penjelasan |
 | --- | --- |
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
-| `gain` | Pengali level instrumen yang dikalikan dengan master gain koleksi drum. Tidak ada gain di tingkat bank. Level tinggi dapat mengalami saturasi saat dikonversi ke PCM 16-bit. |
+| `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi drum. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `duration` | Lama render dalam detik. |
 | `sampleRate` | Sample rate minimum opsional dalam hertz, berupa bilangan bulat positif. Sample rate efektif sekurang-kurangnya sebesar sample rate yang diminta generator. |
 | `tones` | Array nada sinus yang meluruh. Setiap nada mendukung `fStart`/`fEnd` dalam hertz, `pitchDecay` untuk pitch slide eksponensial, `decay` dalam detik, `amp`, dan `fm: { ratio, index }` opsional. |

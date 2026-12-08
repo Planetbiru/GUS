@@ -122,6 +122,7 @@ const PATCH_CACHE_PREFIX = 'pig:';
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
+const MIDI_VOLUME_STORAGE_KEY = 'gus-patch-generator-midi-volume-v1';
 const MIDI_FILE_DB_NAME = 'gus-patch-generator-midi-file';
 const PATCH_CACHE_DB_NAME = 'gus-patch-generator-patch-cache';
 const PATCH_CACHE_DB_STORE = 'patches';
@@ -300,6 +301,7 @@ class GusPatchApp {
         this.dialogOpenOrder = [];
         this.pendingPresetArrayRemoval = null;
         this.graphicEqualizerDraft = null;
+        this.graphicEqualizerResetAction = null;
     }
 
     $(id) { return document.getElementById(id); }
@@ -559,6 +561,32 @@ class GusPatchApp {
         } catch (error) {
             this.reportPatchCacheError('preference read', error);
             return true;
+        }
+    }
+
+    restoreMidiVolumePreference() {
+        const input = this.$('midiVolume');
+        try {
+            const stored = localStorage.getItem(MIDI_VOLUME_STORAGE_KEY);
+            if (stored !== null) {
+                const volume = Number(stored);
+                if (stored.trim() !== '' && Number.isInteger(volume) && volume >= 0 && volume <= 100) {
+                    input.value = String(volume);
+                } else {
+                    this.log('Ignoring invalid MIDI volume preference.', 'err');
+                }
+            }
+        } catch (error) {
+            this.log(`MIDI volume preference read failed: ${error.message}`, 'err');
+        }
+        this.$('midiVolumeValue').value = `${this.getMidiVolume()}%`;
+    }
+
+    persistMidiVolumePreference(volume) {
+        try {
+            localStorage.setItem(MIDI_VOLUME_STORAGE_KEY, String(volume));
+        } catch (error) {
+            this.log(`MIDI volume preference save failed: ${error.message}`, 'err');
         }
     }
 
@@ -867,6 +895,7 @@ class GusPatchApp {
     async init() {
         this.logEl = this.$('log');
         this.patchCacheEnabled = this.loadPatchCachePreference();
+        this.restoreMidiVolumePreference();
         this.restoreWaveformVerticalZoom();
         await this.initializeProjects();
         this.buildSidebar();
@@ -1340,14 +1369,19 @@ class GusPatchApp {
         this.$('btnCloseGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnCancelGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnTestGraphicEqualizer').onclick = () => this.testGraphicEqualizer();
+        this.$('btnFactoryGraphicEqualizer').onclick = () => this.requestFactoryGraphicEqualizerReset();
         this.$('btnResetGraphicEqualizer').onclick = () => this.requestResetGraphicEqualizer();
-        this.$('btnCloseResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
-        this.$('btnCancelResetGraphicEqualizer').onclick = () => this.$('resetGraphicEqualizerDialog').close();
+        this.$('btnCloseResetGraphicEqualizer').onclick = () => this.cancelResetGraphicEqualizer();
+        this.$('btnCancelResetGraphicEqualizer').onclick = () => this.cancelResetGraphicEqualizer();
         this.$('btnConfirmResetGraphicEqualizer').onclick = () => this.confirmResetGraphicEqualizer();
         this.$('resetGraphicEqualizerDialog').addEventListener('click', event => {
             if (event.target === this.$('resetGraphicEqualizerDialog')) {
-                this.$('resetGraphicEqualizerDialog').close();
+                this.cancelResetGraphicEqualizer();
             }
+        });
+        this.$('resetGraphicEqualizerDialog').addEventListener('cancel', event => {
+            event.preventDefault();
+            this.cancelResetGraphicEqualizer();
         });
         this.$('btnApplyGraphicEqualizer').onclick = () => this.applyPresetJson();
         this.$('btnGraphicEqualizerPlayback').onclick = () => {
@@ -2694,13 +2728,44 @@ class GusPatchApp {
 
         requestResetGraphicEqualizer() {
             if (!this.graphicEqualizerDraft) return;
+            this.requestGraphicEqualizerResetConfirmation(
+                'zero',
+                'Reset Graphic Equalizer',
+                'Reset all equalizer bands to 0 dB?',
+                'Reset to 0 dB'
+            );
+        }
+
+        requestFactoryGraphicEqualizerReset() {
+            if (!this.graphicEqualizerDraft) return;
+            this.requestGraphicEqualizerResetConfirmation(
+                'factory',
+                'Restore Factory Equalizer',
+                `Restore factory equalizer values for ${this.$('title').textContent}? Current EQ changes will be replaced.`,
+                'Factory Preset'
+            );
+        }
+
+        requestGraphicEqualizerResetConfirmation(action, title, message, confirmLabel) {
+            this.graphicEqualizerResetAction = action;
+            this.$('resetGraphicEqualizerTitle').textContent = title;
+            this.$('resetGraphicEqualizerMessage').textContent = message;
+            this.$('btnConfirmResetGraphicEqualizer').textContent = confirmLabel;
             this.showDialogCentered(this.$('resetGraphicEqualizerDialog'));
             this.$('btnCancelResetGraphicEqualizer').focus();
         }
 
-        confirmResetGraphicEqualizer() {
-            this.resetGraphicEqualizer();
+        cancelResetGraphicEqualizer() {
+            this.graphicEqualizerResetAction = null;
             this.$('resetGraphicEqualizerDialog').close();
+        }
+
+        confirmResetGraphicEqualizer() {
+            const action = this.graphicEqualizerResetAction;
+            this.graphicEqualizerResetAction = null;
+            this.$('resetGraphicEqualizerDialog').close();
+            if (action === 'factory') this.resetGraphicEqualizerToFactory();
+            else if (action === 'zero') this.resetGraphicEqualizer();
         }
 
         syncGraphicEqualizerDraft() {
@@ -2716,10 +2781,43 @@ class GusPatchApp {
         resetGraphicEqualizer() {
             if (!this.graphicEqualizerDraft) return;
             const gains = new Array(GUSPatchGenerator.GRAPHIC_EQUALIZER_BANDS.length).fill(0);
+            this.setGraphicEqualizerGains(gains);
+        }
+
+        resetGraphicEqualizerToFactory() {
+            if (!this.graphicEqualizerDraft) return;
+            try {
+                const midi = Number(this.currentMidi);
+                const factoryInstrument = this.getFactoryInstrument(
+                    this.currentType,
+                    midi,
+                    this.currentBank
+                ) || this.getFactoryInstrument(this.currentType, midi, 0);
+                if (!factoryInstrument) {
+                    throw new Error('Factory instrument is unavailable.');
+                }
+                const factoryPreset = factoryInstrument.preset;
+                const factoryGains = Array.isArray(factoryPreset.graphicEqualizer)
+                    ? factoryPreset.graphicEqualizer
+                    : [];
+                const gains = GUSPatchGenerator.GRAPHIC_EQUALIZER_BANDS.map((_band, index) => {
+                    const gain = Number(factoryGains[index]);
+                    return Number.isFinite(gain)
+                        ? Math.round(Math.min(12, Math.max(-12, gain)) * 100) / 100
+                        : 0;
+                });
+                this.setGraphicEqualizerGains(gains);
+            } catch (error) {
+                this.setPresetEditorStatus(`Factory equalizer cannot be loaded: ${error.message}`, true);
+            }
+        }
+
+        setGraphicEqualizerGains(gains) {
             this.graphicEqualizerDraft.graphicEqualizer = gains;
-            this.$('graphicEqualizerBands').querySelectorAll('input[type="range"]').forEach(input => {
-                input.value = '0';
-                input.closest('.graphic-equalizer-band').querySelector('output').value = '0 dB';
+            this.$('graphicEqualizerBands').querySelectorAll('input[type="range"]').forEach((input, index) => {
+                input.value = String(gains[index]);
+                input.closest('.graphic-equalizer-band').querySelector('output').value =
+                    this.formatGraphicEqualizerGain(gains[index]);
             });
             this.syncGraphicEqualizerDraft();
         }
@@ -3076,10 +3174,66 @@ class GusPatchApp {
             const legend = document.createElement('legend');
             legend.textContent = this.labelForKey(key);
             fieldset.appendChild(legend);
+            const hasAmpCharacter = key === 'guitarAmp'
+                && Object.prototype.hasOwnProperty.call(value, 'character');
             for (const subKey of Object.keys(value)) {
-                this.renderPresetField(value, subKey, fieldset, [...path, subKey]);
+                if (hasAmpCharacter && subKey === 'character') {
+                    this.renderAmpCharacterField(value, subKey, fieldset, [...path, subKey]);
+                } else {
+                    this.renderPresetField(value, subKey, fieldset, [...path, subKey]);
+                }
             }
             container.appendChild(fieldset);
+        }
+
+        renderAmpCharacterField(parentObj, key, container, path) {
+            const initial = parentObj[key];
+            const isValid = typeof initial === 'number'
+                && Number.isFinite(initial) && initial >= 0 && initial <= 1;
+            const value = isValid ? initial : 0.5;
+            const row = document.createElement('div');
+            row.className = 'preset-field';
+
+            const labelGroup = document.createElement('div');
+            labelGroup.className = 'amp-character-label';
+            const label = document.createElement('label');
+            label.textContent = 'Character';
+            const helpText = '0: Warm / smooth · 50: Original amp settings · 100: Bright / aggressive';
+            const helpButton = document.createElement('button');
+            helpButton.type = 'button';
+            helpButton.className = 'amp-character-help-button';
+            helpButton.textContent = '?';
+            helpButton.title = helpText;
+            helpButton.setAttribute('aria-label', `Character help. ${helpText}`);
+            labelGroup.append(label, helpButton);
+
+            const control = document.createElement('div');
+            control.className = 'amp-character-control';
+            const input = document.createElement('input');
+            input.id = 'presetField_' + path.join('_');
+            input.type = 'range';
+            input.min = '0';
+            input.max = '1';
+            input.step = '0.01';
+            input.value = String(value);
+            input.setAttribute('aria-label', 'Character, warm to aggressive');
+            if (!isValid) input.setAttribute('aria-invalid', 'true');
+            label.htmlFor = input.id;
+
+            const output = document.createElement('output');
+            output.htmlFor = input.id;
+            output.value = isValid ? `${Math.round(value * 100)}%` : 'Invalid';
+
+            input.addEventListener('input', () => {
+                parentObj[key] = Number(input.value);
+                output.value = `${Math.round(parentObj[key] * 100)}%`;
+                input.removeAttribute('aria-invalid');
+                this.onPresetFormChanged();
+            });
+
+            control.append(input, output);
+            row.append(labelGroup, control);
+            container.appendChild(row);
         }
 
         renderPresetArrayField(parentObj, key, container, path) {
@@ -3721,6 +3875,7 @@ class GusPatchApp {
                 await new Promise(resolve => setTimeout(resolve, 0));
                 return this.getCachedOrBuildMidiPatch(isDrum, program, bank);
             },
+            preventClipping: true,
         });
 
         // Store the player instance for later use
@@ -5548,6 +5703,7 @@ class GusPatchApp {
     handleMidiVolumeInput() {
         const volume = this.getMidiVolume();
         this.$('midiVolumeValue').value = `${volume}%`;
+        this.persistMidiVolumePreference(volume);
         if (this.timidityPlayer?.songPtr) this.timidityPlayer.setVolume(volume);
     }
 
@@ -5715,7 +5871,7 @@ class GusPatchApp {
             if (applyInstrument && this.currentType === 'melodic') {
                 player.sendEvent(player.ME_PROGRAM, 0, Number(this.currentMidi));
             }
-            if (!updatedInPlace) player.play(0);
+            if (!updatedInPlace) player.play(0, {volume: this.getMidiVolume()});
             this.sequencerReady = true;
             this.$('midiStatus').textContent = `Sequencer playing: ${this.currentType} ${this.currentMidi}.`;
             this.updateSequencerControls();
@@ -5933,16 +6089,28 @@ class GusPatchApp {
                     ? 'warning'
                     : 'safe';
             counts[level]++;
+            const peakLevel = Math.max(0, Math.min(1, bar.peak));
+            const peakPercent = (peakLevel * 100).toFixed(1);
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `midi-clipping-bar ${bar.severity}`;
-            button.textContent = String(bar.number);
+            button.style.setProperty('--midi-clipping-level', `${peakLevel * 100}%`);
+            const levelFill = document.createElement('span');
+            levelFill.className = 'midi-clipping-level-fill';
+            levelFill.setAttribute('aria-hidden', 'true');
+            const levelLabel = document.createElement('span');
+            levelLabel.className = 'midi-clipping-level';
+            levelLabel.textContent = `${peakPercent}%`;
+            const measureLabel = document.createElement('span');
+            measureLabel.className = 'midi-clipping-measure';
+            measureLabel.textContent = String(bar.number);
+            button.append(levelFill, levelLabel, measureLabel);
             button.dataset.startSeconds = String(bar.startSeconds);
             button.dataset.endSeconds = String(bar.endSeconds);
-            button.title = `Measure ${bar.number}: ${(bar.peak * 100).toFixed(1)}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
+            button.title = `Measure ${bar.number}: ${peakPercent}% peak; seek to ${this.formatMidiTime(bar.startSeconds)}`;
             button.setAttribute(
                 'aria-label',
-                `Measure ${bar.number}, ${level}, ${(bar.peak * 100).toFixed(1)} percent peak. Seek to measure start.`
+                `Measure ${bar.number}, ${level}, ${peakPercent} percent peak. Seek to measure start.`
             );
             button.onclick = () => this.seekToMidiClippingBar(bar.startSeconds);
             barsElement.appendChild(button);

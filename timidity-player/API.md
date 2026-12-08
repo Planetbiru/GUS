@@ -134,6 +134,12 @@ Creates a new instance of the TimidityPlayer.
       4095.999 MiB and cannot be lower than memory already allocated by the C core.
       If the loaded libTiMidity build does not provide the memory-limit API, player
       initialization fails with an error.
+    - `options.preventClipping` *(boolean)*: Enable a short-lookahead peak limiter
+      with gradual attack and release for synthesized MIDI audio. It leaves audio
+      below the clipping threshold unchanged. Defaults to `false`; when enabled it
+      applies to regular playback, real-time MIDI input, and offline renders. The
+      libTiMidity build must include the clipping-prevention C API or initialization
+      fails with an error.
     - `options.bufferSize` *(number)*: Web Audio processing buffer size in frames. Default value is `4096`. Smaller values reduce latency but leave less time for each audio callback and may cause dropouts if processing cannot keep up. Supported values are `256`, `512`, `1024`, `2048`, `4096`, `8192`, and `16384`.
     - `options.bufferSizeRealtime` *(number)*: Internal C-core buffer size for the real-time synthesizer. Default value is `1024`; this is separate from the Web Audio `bufferSize`.
     - `options.sampleRate` *(number)*: Sample rate to render PCM. Default value is 44100.
@@ -162,6 +168,25 @@ instrument, and drumset lists through the JavaScript API. The player writes the
 custom configuration to its WebAssembly virtual filesystem before engine
 initialization. When `timidityCfgLoader` is set, the player does not fetch
 `timidity.cfg` from `patchUrlBase`. Configure the loader before calling `init()`.
+
+### Per-instrument gain (`amp`)
+
+An instrument or drum entry in `timidity.cfg` can include `amp=<value>` to set
+its patch gain as a percentage of the normal level:
+
+```text
+40 0/drum/040_Electric_Snare.pat amp=100
+41 0/drum/041_Low_Floor_Tom.pat pan=40 amp=120
+42 0/drum/042_Closed_Hi_Hat.pat pan=88 amp=93
+```
+
+`amp` accepts integer values from `0` to `800`. The default when omitted is
+`100`, equivalent to the normal `1.0x` patch level. For example, `120` means
+`1.2x`, while `0` silences that patch. Values above `100` can cause clipping.
+The C synthesizer applies this setting when loading the patch. The JavaScript
+`getInstrumentList(bank)` and `getDrumList(bank)` methods also return it as the
+`amp` property on each entry; entries without an explicit setting report the
+default `100`.
 
 ### Providing GUS patches
 
@@ -559,6 +584,45 @@ Restores the melodic instrument's pan to its `timidity.cfg` value, or center
 Restores the drum note's pan to its `timidity.cfg` value, or center (`64`) when
 no pan is configured.
 
+### Real-time instrument amplification
+These methods override an instrument's `amp` value from `timidity.cfg` and
+update active voices immediately. Overrides apply to MIDI playback and realtime
+`noteOn`, and are retained for newly loaded songs and offline renders. The
+amplification is an absolute percentage from `0` to `800`, not a multiplier on
+the configured `amp`. Reset restores the config value, or the default `100`
+(`1.0x`) when the config has no `amp` setting. Channel volume, expression, and
+master volume continue to scale the resulting audio.
+
+```javascript
+player.setMelodyAmplification(0, 0, 120); // Bank 0, Acoustic Grand Piano at 1.2x
+player.setDrumAmplification(0, 42, 80); // Drum kit 0, Closed Hi-Hat at 0.8x
+player.resetMelodyAmplification(0, 0);
+player.resetDrumAmplification(0, 42);
+```
+
+### `setMelodyAmplification(bank, program, amp)`
+Sets the amplification override for one melodic instrument.
+- **Parameters:**
+  - `bank` *(number)*: Tone bank number, `0..127`.
+  - `program` *(number)*: MIDI program number, `0..127`.
+  - `amp` *(number)*: Amplification percentage, `0..800`.
+
+### `setDrumAmplification(bank, program, amp)`
+Sets the amplification override for one drum note in a drum kit. Here,
+`program` is the MIDI drum note number.
+- **Parameters:**
+  - `bank` *(number)*: Drum kit number, `0..127`.
+  - `program` *(number)*: MIDI drum note number, `0..127`.
+  - `amp` *(number)*: Amplification percentage, `0..800`.
+
+### `resetMelodyAmplification(bank, program)`
+Restores the melodic instrument's amplification to its `timidity.cfg` value, or
+`100` when no `amp` is configured.
+
+### `resetDrumAmplification(bank, program)`
+Restores the drum note's amplification to its `timidity.cfg` value, or `100`
+when no `amp` is configured.
+
 ### `setChannelMute(channel, mute)`
 Mutes or unmutes a specific MIDI channel.
 - **Parameters:**
@@ -795,12 +859,12 @@ These methods read directly from the `timidity.cfg` file located at `patchUrlBas
 ### `getInstrumentList(bank)`
 - **Parameters:**
   - `bank` *(number)*: The target bank ID.
-- **Returns:** `Promise<Array<{id: number, file: string}>>` - A sorted array of instrument objects containing the program `id` and the patch `file` or name.
+- **Returns:** `Promise<Array<{id: number, file: string, amp: number}>>` - A sorted array of instruments. `amp` is the configured patch gain percentage, defaulting to `100`.
 
 ### `getDrumList(bank)`
 - **Parameters:**
   - `bank` *(number)*: The target drumset bank ID.
-- **Returns:** `Promise<Array<{id: number, file: string}>>` - A sorted array of drum instrument objects.
+- **Returns:** `Promise<Array<{id: number, file: string, amp: number}>>` - A sorted array of drums. `amp` is the configured patch gain percentage, defaulting to `100`.
 
 ---
 

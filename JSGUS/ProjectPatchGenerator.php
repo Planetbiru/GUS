@@ -820,12 +820,18 @@ final class GUSPatchGenerator
     {
         $c = gus_array($config);
         if (($c['enabled'] ?? null) === false) return;
-        $preamp = (float)($c['preampCutoff'] ?? 0);
+        $character = array_key_exists('character', $c) ? $c['character'] : 0.5;
+        if ((!is_int($character) && !is_float($character)) || !is_finite((float)$character)
+            || (float)$character < 0 || (float)$character > 1) {
+            throw new InvalidArgumentException('Guitar amp character must be a number from 0 to 1.');
+        }
+        $characterRange = ((float)$character - 0.5) * 2;
+        $preamp = (float)($c['preampCutoff'] ?? 0) * (2 ** ($characterRange * 0.55));
         if ($preamp > 0) self::highpass($buf, $preamp, $SR);
-        $drive = max(.1, (float)($c['drive'] ?? 1));
+        $drive = max(.1, (float)($c['drive'] ?? 1)) * (2 ** ($characterRange * 1.5));
         $bias = (float)($c['bias'] ?? 0);
-        $mix = max(0, min(1, (float)($c['mix'] ?? 1)));
-        $clip = max(0, min(1, (float)($c['clip'] ?? 0)));
+        $mix = max(0, min(1, (float)($c['mix'] ?? 1) + $characterRange * 0.15));
+        $clip = max(0, min(1, (float)($c['clip'] ?? 0) + $characterRange * 0.22));
         $biasOffset = tanh($bias * $drive);
         $clippedBias = max(-1, min(1, $bias * $drive));
         foreach ($buf as $i => $dry) {
@@ -835,7 +841,7 @@ final class GUSPatchGenerator
             $dist = $saturated * (1 - $clip) + $hard * $clip;
             $buf[$i] = $dry * (1 - $mix) + $dist * $mix;
         }
-        $cab = (float)($c['cabinetCutoff'] ?? 0);
+        $cab = (float)($c['cabinetCutoff'] ?? 0) * (2 ** ($characterRange * 0.75));
         if ($cab > 0) self::lowpass($buf, $cab, $SR);
     }
     public static function bandpassNoise(int $len, float $centerFreq, float $q, float $SR, string $type = 'white'): array
@@ -1239,6 +1245,17 @@ final class MelodicRenderer
                 $t = $i / $SR;
                 $envExp = exp(-$t / (($pluck['decay'] ?? $dur / $SR * .45)));
                 $out[$i] += $burst[$i] * $amp * $envExp;
+            }
+        }
+        if (!$isLoop && isset($p['attackBoost'])) {
+            $boost = $p['attackBoost'];
+            $dur = max(.001, min(.5, is_numeric($boost['duration'] ?? null) ? (float)$boost['duration'] : .05));
+            $gain = max(1.0, is_numeric($boost['gain'] ?? null) ? (float)$boost['gain'] : 1.0);
+            $samples = min($length, (int)round($SR * $dur));
+            for ($i = 0; $i < $samples; $i++) {
+                $t = $i / $SR;
+                $envelope = exp(-$t / max($dur / 3, .001));
+                $out[$i] *= 1 + ($gain - 1) * $envelope;
             }
         }
         if ($isLoop && $length > $loopEnd) {
