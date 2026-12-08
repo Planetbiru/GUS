@@ -49,15 +49,15 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.8,
+            "gain": 0.84,
             "freq": 415.26,
             "length": 37044,
             "loop": false,
             "env": {
-              "a": 0.001,
-              "d": 1.65,
+              "a": 0.0008,
+              "d": 1.5,
               "s": 0,
-              "r": 0.22
+              "r": 0.18
             },
             "attackBoost": {
               "duration": 0.0015,
