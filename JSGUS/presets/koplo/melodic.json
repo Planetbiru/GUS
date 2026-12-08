@@ -49,7 +49,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.84,
+            "gain": 0.8,
             "freq": 415.26,
             "length": 37044,
             "loop": false,
@@ -58,6 +58,10 @@
               "d": 1.65,
               "s": 0,
               "r": 0.22
+            },
+            "attackBoost": {
+              "duration": 0.0015,
+              "gain": 2
             },
             "patchEnvelope": {
               "rates": [
