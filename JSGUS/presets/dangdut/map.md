@@ -1,4 +1,6 @@
-# Dangdut Drum Note Map
+# Dangdut Instrument Map
+
+## Drum map
 
 The `note` values in `drum.json` use the General MIDI percussion note numbers
 commonly supported by DAWs and MIDI drum maps. Send these notes on MIDI channel

@@ -119,6 +119,7 @@ class FileDownloader {
 // 1.9  GusPatchApp — controller utama UI
 // ----------------------------------------------------------------
 const PATCH_CACHE_PREFIX = 'pig:';
+const PATCH_CACHE_VERSION = 7;
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
@@ -621,7 +622,7 @@ class GusPatchApp {
             || !Number.isInteger(program) || program < 0 || program > 127
             || !Number.isInteger(bankNumber) || bankNumber < 0) return null;
         const bankSuffix = bankNumber === 0 ? '' : `:bank:${bankNumber}`;
-        return `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:${type}:${program}${bankSuffix}`;
+        return `${PATCH_CACHE_PREFIX}${encodeURIComponent(projectId)}:v${PATCH_CACHE_VERSION}:${type}:${program}${bankSuffix}`;
     }
 
     decodeLegacyPatchCacheValue(binary) {
@@ -2521,10 +2522,16 @@ class GusPatchApp {
             }
         }
 
+        padStart(value, padChar, length) {
+            let str = String(value);
+            while (str.length < length) str = padChar + str;
+            return str;
+        }
+
         exportPresetJson() {
             const filename = this.currentType == null || this.currentMidi == null
                 ? 'preset.json'
-                : `${this.currentType}-${this.currentMidi}-preset.json`;
+                : `${this.currentType}-${this.padStart(this.currentMidi, '0', 3)}-preset.json`;
             try {
                 FileDownloader.download(
                     new Blob([this.$('presetJson').value], {type: 'application/json'}),

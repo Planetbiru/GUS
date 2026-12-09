@@ -448,7 +448,7 @@ function findPatchInBank0(...args) { return MidiController.findPatchInBank0.appl
 function renderGmMap(...args) { return MidiController.renderGmMap.apply(this, args); }
 function openGmMapDialog(...args) { return MidiController.openGmMapDialog.apply(this, args); }
 function closeGmMapDialog(...args) { return MidiController.closeGmMapDialog.apply(this, args); }
-function bind(...args) { return ApplicationController.bind.apply(this, args); }
+function bind(...args) { return ApplicationController.bind(...args); }
 function makeModalDraggable(...args) { return ApplicationController.makeModalDraggable.apply(this, args); }
 function initModalDragging(...args) { return ApplicationController.initModalDragging.apply(this, args); }
 function hideAppLoadingOverlay(...args) { return ApplicationController.hideAppLoadingOverlay.apply(this, args); }
