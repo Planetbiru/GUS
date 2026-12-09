@@ -5,20 +5,63 @@
         "version": "1.0",
         "lastModified": "2026-11-21T12:00:00Z",
         "melodic": "gm/melodic.json",
-        "drum": "gm/drum.json"
+        "drum": "gm/drum.json",
+        "default": true
     }, {
         "presetId": "dangdut",
         "name": "Dangdut",
         "version": "1.0",
         "lastModified": "2026-11-21T12:00:00Z",
         "melodic": "dangdut/melodic.json",
-        "drum": "dangdut/drum.json"
+        "drum": "dangdut/drum.json",
+        "default": false
+    }, {
+        "presetId": "campursari",
+        "name": "Campursari",
+        "version": "1.1",
+        "lastModified": "2026-12-09T05:10:00Z",
+        "melodic": "campursari/melodic.json",
+        "drum": "campursari/drum.json",
+        "default": false
+    }, {
+        "presetId": "keroncong",
+        "name": "Keroncong Modern",
+        "version": "1.0",
+        "lastModified": "2026-12-09T04:46:41Z",
+        "melodic": "keroncong/melodic.json",
+        "drum": "keroncong/drum.json",
+        "default": false
+    }, {
+        "presetId": "pop-minang",
+        "name": "Pop Minang",
+        "version": "1.0",
+        "lastModified": "2026-12-09T04:50:28Z",
+        "melodic": "pop-minang/melodic.json",
+        "drum": "pop-minang/drum.json",
+        "default": false
+    }, {
+        "presetId": "gambus",
+        "name": "Gambus",
+        "version": "1.0",
+        "lastModified": "2026-12-09T04:53:22Z",
+        "melodic": "gambus/melodic.json",
+        "drum": "gambus/drum.json",
+        "default": false
+    }, {
+        "presetId": "jaipong",
+        "name": "Jaipong",
+        "version": "1.1",
+        "lastModified": "2026-12-09T04:32:54Z",
+        "melodic": "jaipong/melodic.json",
+        "drum": "jaipong/drum.json",
+        "default": false
     }, {
         "presetId": "koplo",
         "name": "Koplo",
         "version": "1.0",
         "lastModified": "2026-12-06T09:55:00Z",
         "melodic": "koplo/melodic.json",
-        "drum": "koplo/drum.json"
+        "drum": "koplo/drum.json",
+        "default": false
     }]
 }

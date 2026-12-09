@@ -119,7 +119,7 @@ class FileDownloader {
 // 1.9  GusPatchApp — controller utama UI
 // ----------------------------------------------------------------
 const PATCH_CACHE_PREFIX = 'pig:';
-const PATCH_CACHE_VERSION = 1;
+const PATCH_CACHE_VERSION = 7;
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
