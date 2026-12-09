@@ -1564,7 +1564,7 @@
               0,
               0,
               0,
-              0,
+              3.69,
               0
             ],
             "lowpass": 12000,
@@ -1996,10 +1996,11 @@
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
             "mute": false,
-            "gain": 0.18,
-            "duration": 0.3,
+            "gain": 0.23,
+            "duration": 0.06,
+            "fadeOut": 0.01,
             "metallic": {
-              "baseFreq": 3600,
+              "baseFreq": 7000,
               "partials": [
                 0.83,
                 1,
@@ -2015,48 +2016,59 @@
                 2.83
               ],
               "decay": 0.03,
-              "amp": 0.28,
+              "amp": 0.5,
               "randomPhase": true
             },
             "noiseLayers": [
               {
-                "amp": 0.9,
+                "amp": 0.35,
                 "decay": 0.045,
                 "type": "white",
                 "bandpass": {
-                  "center": 9500,
-                  "q": 0.55
+                  "center": 10000,
+                  "q": 0.7
                 }
               },
               {
-                "amp": 0.62,
-                "decay": 0.1,
+                "amp": 0.7,
+                "decay": 0.05,
                 "type": "white",
+                "attack": 0.012,
                 "bandpass": {
-                  "center": 7000,
-                  "q": 0.6
+                  "center": 7200,
+                  "q": 2.2
                 }
               },
               {
-                "amp": 0.42,
-                "decay": 0.15,
+                "amp": 0.05,
+                "decay": 0.06,
                 "type": "pink",
                 "bandpass": {
-                  "center": 4800,
-                  "q": 0.65
+                  "center": 5000,
+                  "q": 1
                 }
               },
               {
-                "amp": 0.28,
-                "decay": 0.065,
+                "amp": 0.9,
+                "decay": 0.05,
                 "type": "white",
                 "bandpass": {
-                  "center": 10800,
-                  "q": 0.72
+                  "center": 16000,
+                  "q": 1.2
+                }
+              },
+              {
+                "amp": 3.3,
+                "decay": 0.045,
+                "type": "white",
+                "attack": 0.012,
+                "bandpass": {
+                  "center": 7300,
+                  "q": 2.2
                 }
               }
             ],
-            "highpass": 3400,
+            "highpass": 5200,
             "graphicEqualizer": [
               0,
               0,
@@ -2065,11 +2077,11 @@
               0,
               0,
               0,
-              0,
-              0,
-              0
+              -4,
+              5,
+              8
             ],
-            "lowpass": 10500
+            "lowpass": 22000
           }
         },
         {
@@ -2131,7 +2143,7 @@
               0,
               0,
               0,
-              0,
+              1.48,
               0
             ],
             "pan": 48

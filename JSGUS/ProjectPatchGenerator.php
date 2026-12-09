@@ -11,6 +11,14 @@ declare(strict_types=1);
  * Rendered PCM is returned as a little-endian 16-bit binary string.
  */
 
+/**
+ * Retrieve a value from an array or object by key, returning a default if not found.
+ * 
+ * @param mixed $value The array or object to retrieve the value from.
+ * @param string $key The key or property name to look for.
+ * @param mixed $default The default value to return if the key is not found.
+ * @return mixed The value associated with the key, or the default value if not found.
+ */
 function gus_value($value, string $key, mixed $default = null): mixed
 {
     if (is_array($value) && array_key_exists($key, $value)) return $value[$key];
@@ -18,6 +26,12 @@ function gus_value($value, string $key, mixed $default = null): mixed
     return $default;
 }
 
+/**
+ * Convert a value to an array. If the value is already an array, it is returned as-is. If the value is an object, its properties are converted to an associative array. If the value is traversable, it is converted to an array. Otherwise, an empty array is returned.
+ * 
+ * @param mixed $value The value to convert to an array.
+ * @return array The converted array.
+ */
 function gus_array($value): array
 {
     if (is_array($value)) return $value;
@@ -26,11 +40,23 @@ function gus_array($value): array
     return [];
 }
 
+/**
+ * Check if an array is associative.
+ * 
+ * @param array $array The array to check.
+ * @return bool True if the array is associative, false otherwise.
+ */
 function gus_is_assoc(array $array): bool
 {
     return $array !== [] && array_keys($array) !== range(0, count($array) - 1);
 }
 
+/**
+ * Convert an array of values to an array of arrays. If a value is an object, it is converted to an array using gus_array(). Otherwise, the value is returned as-is.
+ * 
+ * @param array $values The array of values to convert.
+ * @return array The converted array of arrays.
+ */
 function gus_object_list(array $values): array
 {
     $out = [];
@@ -40,6 +66,13 @@ function gus_object_list(array $values): array
     return $out;
 }
 
+/**
+ * Class ProjectPatchGenerator
+ *
+ * This class is responsible for generating audio patches based on preset configurations.
+ * It supports both melodic and drum instruments, allowing for customization of various parameters
+ * such as sample rate, duration, pitch range, and waveform type.
+ */
 final class ProjectPatchGenerator
 {
     public const MODE_16BIT = 0x01;
@@ -253,11 +286,32 @@ final class ProjectPatchGenerator
         ['value' => 'breath', 'name' => 'Breath', 'description' => 'Fundamental-led tone with a light breathy edge.']
     ];
 
+    /**
+     * @var float The sample rate for rendering audio.
+     */
     public float $sampleRate;
+
+    /**
+     * @var float The duration of the generated audio patch.
+     */
     public float $duration;
+
+    /**
+     * @var bool Indicates whether to use the preset duration for rendering.
+     */
     public bool $usePresetDuration;
+
+    /**
+     * @var InstrumentLibrary The library of instruments and presets.
+     */
     public InstrumentLibrary $library;
 
+    /**
+     * ProjectPatchGenerator constructor.
+     *
+     * @param array|object $options Configuration options for the generator.
+     * @throws InvalidArgumentException If the provided options are invalid.
+     */
     public function __construct(array|object $options = [])
     {
         $o = gus_array($options);
@@ -276,6 +330,12 @@ final class ProjectPatchGenerator
         );
     }
 
+    /**
+     * Get the list of available programs (instruments) based on whether it's a drum or melodic instrument.
+     *
+     * @param bool $isDrum Indicates whether to retrieve drum programs (true) or melodic programs (false).
+     * @return array An array of programs, each containing 'id' and 'name'.
+     */
     public function getPrograms(bool $isDrum): array
     {
         if ($isDrum) {
@@ -288,6 +348,15 @@ final class ProjectPatchGenerator
         return $out;
     }
 
+    /**
+     * Load project presets from a specified preset set and bank.
+     *
+     * @param string $presetId The identifier of the preset set to load (default is 'gm').
+     * @param int $bank The bank number to load (default is 0).
+     * @param string|null $root Optional root directory for preset files. If null, defaults to the 'presets' directory.
+     * @return array An associative array containing 'melodic' and 'drum' presets.
+     * @throws InvalidArgumentException If the preset catalog or bank data is unavailable or invalid.
+     */
     public static function loadProjectPresets(string $presetId = 'gm', int $bank = 0, ?string $root = null): array
     {
         $root = $root ?? (__DIR__ . DIRECTORY_SEPARATOR . 'presets');
@@ -320,6 +389,13 @@ final class ProjectPatchGenerator
         ];
     }
 
+    /**
+     * Read and decode a JSON file from the specified path.
+     *
+     * @param string $path The path to the JSON file.
+     * @return mixed The decoded JSON data.
+     * @throws RuntimeException If the file is missing, unreadable, or contains invalid JSON.
+     */
     private static function readPresetJson(string $path): mixed
     {
         if (!is_file($path) || !is_readable($path)) {
@@ -336,6 +412,15 @@ final class ProjectPatchGenerator
         }
     }
 
+    /**
+     * Get the pitch ranges for a given instrument type and program.
+     *
+     * @param bool $isDrum Indicates whether the instrument is a drum (true) or melodic (false).
+     * @param int|float $program The program number of the instrument.
+     * @param array|object|null $preset Optional preset data to determine custom pitch ranges.
+     * @return array An array of pitch ranges, each containing 'pitchFrom' and 'pitchTo'.
+     * @throws InvalidArgumentException If the preset zones are invalid.
+     */
     public static function getPitchRanges(bool $isDrum, int|float $program, array|object|null $preset = null): array
     {
         if ($isDrum) return self::DRUM_PITCH_RANGES;
@@ -374,6 +459,13 @@ final class ProjectPatchGenerator
         return self::MELODIC_PITCH_RANGES_MEDIUM;
     }
 
+    /**
+     * Generate an audio patch based on the provided options.
+     *
+     * @param array|object $options Configuration options for generating the patch.
+     * @return array An associative array containing the generated audio data and metadata.
+     * @throws InvalidArgumentException If the provided options are invalid or if the instrument is unknown.
+     */
     public function generate(array|object $options): array
     {
         $o = gus_array($options);
@@ -534,14 +626,36 @@ final class ProjectPatchGenerator
         return ['patch' => $patch, 'name' => $name, 'program' => $id, 'isDrum' => $isDrum, 'waveform' => $appliedWaveform, 'pitchFrom' => $pitchFrom, 'pitchTo' => $pitchTo];
     }
 
+    /**
+     * Convert a given value into a slug format by replacing non-alphanumeric characters with underscores.
+     *
+     * @param mixed $value The value to be slugified.
+     * @return string The slugified string.
+     */
     public function slugify(mixed $value): string
     {
         return (string)preg_replace('/[^A-Za-z0-9]/', '_', (string)$value);
     }
+
+    /**
+     * Convert a MIDI pitch value to its corresponding frequency in Hertz.
+     *
+     * @param float|int $pitch The MIDI pitch value (0-127).
+     * @return float The corresponding frequency in Hertz.
+     */
     public static function midiPitchToFrequency(float|int $pitch): float
     {
         return 440.0 * pow(2.0, ((float)$pitch - 69.0) / 12.0);
     }
+
+    /**
+     * Normalize the pitch range to ensure it falls within valid MIDI note values (0-127).
+     *
+     * @param int|float|string $pitchFrom The starting pitch value.
+     * @param int|float|string $pitchTo The ending pitch value.
+     * @return array An associative array containing 'pitchFrom' and 'pitchTo'.
+     * @throws InvalidArgumentException If the pitch range is invalid.
+     */
     public static function normalizePitchRange(int|float|string $pitchFrom = 0, int|float|string $pitchTo = 127): array
     {
         $from = (int)$pitchFrom;
@@ -554,6 +668,13 @@ final class ProjectPatchGenerator
         }
         return ['pitchFrom' => $from, 'pitchTo' => $to];
     }
+
+    /**
+     * Convert a frequency in millihertz to its corresponding MIDI pitch value.
+     *
+     * @param int|float|string $milliHz The frequency in millihertz.
+     * @return int|null The corresponding MIDI pitch value (0-127), or null if the frequency is invalid.
+     */
     public static function frequencyToMidiPitch(int|float|string $milliHz): ?int
     {
         $frequency = (float)$milliHz / 1000.0;
@@ -561,6 +682,13 @@ final class ProjectPatchGenerator
         return max(0, min(127, (int)round(69 + 12 * log($frequency / 440.0, 2))));
     }
 
+    /**
+     * Generate harmonics for a given waveform type and number of partials.
+     *
+     * @param string $type The waveform type.
+     * @param int $n The number of partials.
+     * @return array|null The generated harmonics or null if the input is invalid.
+     */
     public static function waveformHarmonics(string $type, int $n): ?array
     {
         if ($n < 1) return null;
@@ -646,6 +774,12 @@ final class ProjectPatchGenerator
     }
 }
 
+/**
+ * Class GUSPatchGenerator
+ *
+ * This class provides utility functions for generating audio patches, including waveform generation,
+ * noise generation, and audio processing functions such as normalization, fading, and filtering.
+ */
 final class GUSPatchGenerator
 {
     public const TAU = 6.283185307179586;
@@ -662,16 +796,38 @@ final class GUSPatchGenerator
         ['label' => '16 kHz', 'frequency' => 16000]
     ];
 
+    /**
+     * Calculate the sine of a given phase value, scaled by TAU (2π).
+     *
+     * @param float $p The phase value (0 to 1).
+     * @return float The sine of the scaled phase.
+     */
     public static function sin(float $p): float
     {
         return sin(self::TAU * $p);
     }
+
+    /**
+     * Calculate the sum of partials for a given phase and array of amplitudes.
+     *
+     * @param float $phase The phase value (0 to 1).
+     * @param array $amps An array of amplitudes for each partial.
+     * @return float The sum of the partials.
+     */
     public static function partials(float $phase, array $amps): float
     {
         $s = 0.0;
         foreach ($amps as $k => $amp) $s += $amp * sin(self::TAU * $phase * ($k + 1));
         return $s;
     }
+
+    /**
+     * Normalize the audio buffer to a target amplitude.
+     *
+     * @param array &$buffer The audio buffer to normalize.
+     * @param float $target The target amplitude (default: 0.9).
+     * @return void
+     */
     public static function normalize(array &$buffer, float $target = 0.9): void
     {
         $peak = 0.0;
@@ -684,17 +840,42 @@ final class GUSPatchGenerator
             foreach ($buffer as $i => $v) $buffer[$i] = $v * $k;
         }
     }
+
+    /**
+     * Apply a fade-in effect to the audio buffer over a specified length.
+     *
+     * @param array &$buffer The audio buffer to apply the fade-in effect.
+     * @param int $fadeLen The length of the fade-in effect in samples.
+     * @return void
+     */
     public static function fadeIn(array &$buffer, int $fadeLen): void
     {
         $fadeLen = min($fadeLen, count($buffer));
         for ($i = 0; $i < $fadeLen; $i++) $buffer[$i] *= $fadeLen ? $i / $fadeLen : 0;
     }
+
+    /**
+     * Apply a fade-out effect to the audio buffer over a specified length.
+     *
+     * @param array &$buffer The audio buffer to apply the fade-out effect.
+     * @param int $fadeLen The length of the fade-out effect in samples.
+     * @return void
+     */
     public static function fadeOut(array &$buffer, int $fadeLen): void
     {
         $fadeLen = min($fadeLen, count($buffer));
         $L = count($buffer);
         for ($i = 0; $i < $fadeLen; $i++) $buffer[$L - 1 - $i] *= $i / $fadeLen;
     }
+
+    /**
+     * Apply a high-pass filter to the audio buffer.
+     *
+     * @param array &$buffer The audio buffer to apply the high-pass filter.
+     * @param float $cutoff The cutoff frequency in Hertz.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     */
     public static function highpass(array &$buffer, float $cutoff, float $SR): void
     {
         $rc = 1 / (2 * pi() * $cutoff);
@@ -709,6 +890,15 @@ final class GUSPatchGenerator
             $buffer[$i] = $y;
         }
     }
+
+    /**
+     * Apply a low-pass filter to the audio buffer.
+     *
+     * @param array &$buffer The audio buffer to apply the low-pass filter.
+     * @param float $cutoff The cutoff frequency in Hertz.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     */
     public static function lowpass(array &$buffer, float $cutoff, float $SR): void
     {
         $rc = 1 / (2 * pi() * $cutoff);
@@ -720,14 +910,33 @@ final class GUSPatchGenerator
             $buffer[$i] = $prev;
         }
     }
+
+    /**
+     * Generate a random float value between -1 and 1.
+     *
+     * @return float A random float value in the range [-1, 1].
+     */
     private static function randomFloat(): float
     {
         return mt_rand() / mt_getrandmax() * 2 - 1;
     }
+
+    /**
+     * Generate a random float value for rendering purposes.
+     *
+     * @return float A random float value in the range [-1, 1].
+     */
     public static function randomFloatForRender(): float
     {
         return self::randomFloat();
     }
+
+    /**
+     * Generate pink noise using the Voss-McCartney algorithm.
+     *
+     * @param int $len The length of the pink noise array to generate.
+     * @return array An array containing the generated pink noise values.
+     */
     public static function pinkNoise(int $len): array
     {
         $out = [];
@@ -745,6 +954,13 @@ final class GUSPatchGenerator
         }
         return $out;
     }
+
+    /**
+     * Generate brown noise using a simple random walk algorithm.
+     *
+     * @param int $len The length of the brown noise array to generate.
+     * @return array An array containing the generated brown noise values.
+     */
     public static function brownNoise(int $len): array
     {
         $out = [];
@@ -756,6 +972,17 @@ final class GUSPatchGenerator
         }
         return $out;
     }
+
+    /**
+     * Apply a peak filter to the audio buffer using the specified parameters.
+     *
+     * @param array &$buf The audio buffer to apply the peak filter.
+     * @param float $freq The center frequency of the peak filter in Hertz.
+     * @param float $q The quality factor of the peak filter.
+     * @param float $gainDb The gain of the peak filter in decibels.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     */
     public static function peakFilter(array &$buf, float $freq, float $q, float $gainDb, float $SR): void
     {
         if (!$freq || $freq >= $SR * .49) return;
@@ -779,6 +1006,16 @@ final class GUSPatchGenerator
             $buf[$i] = $y;
         }
     }
+
+    /**
+     * Apply a graphic equalizer to the audio buffer using the specified gains for each band.
+     *
+     * @param array &$buf The audio buffer to apply the graphic equalizer.
+     * @param array $gains An array of 10 gain values (in dB) for each band of the equalizer.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     * @throws InvalidArgumentException If the gains array does not contain exactly 10 values or if any gain is out of range.
+     */
     public static function applyGraphicEqualizer(array &$buf, array $gains, float $SR): void
     {
         if (count($gains) !== 10) {
@@ -787,6 +1024,15 @@ final class GUSPatchGenerator
         foreach ($gains as $gain) if (!is_numeric($gain) || (float)$gain < -12.0 || (float)$gain > 12.0) throw new InvalidArgumentException('Graphic equalizer must contain 10 gains between -12 and +12 dB.');
         foreach (self::GRAPHIC_EQUALIZER_BANDS as $index => $band) if ($gains[$index] != 0) self::peakFilter($buf, (float)$band['frequency'], 1.4, (float)$gains[$index], $SR);
     }
+
+    /**
+     * Apply formant filters to the audio buffer using the specified formant parameters.
+     *
+     * @param array &$buf The audio buffer to apply the formant filters.
+     * @param array|object $formants An array or object containing formant parameters (frequency, Q, gain).
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     */
     public static function applyFormants(array &$buf, array|object $formants, float $SR): void
     {
         foreach (gus_array($formants) as $f) {
@@ -794,6 +1040,16 @@ final class GUSPatchGenerator
             self::peakFilter($buf, (float)$f['freq'], (float)$f['q'], (float)$f['gain'], $SR);
         }
     }
+
+    /**
+     * Apply a brightness sweep to the audio buffer, gradually changing the cutoff frequency of a low-pass filter.
+     *
+     * @param array &$buf The audio buffer to apply the brightness sweep.
+     * @param float $startHz The starting frequency in Hertz for the sweep.
+     * @param float $endHz The ending frequency in Hertz for the sweep.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     */
     public static function brightnessSweep(array &$buf, float $startHz, float $endHz, float $SR): void
     {
         $N = count($buf);
@@ -809,6 +1065,14 @@ final class GUSPatchGenerator
             $buf[$i] = $y;
         }
     }
+
+    /**
+     * Apply soft clipping to the audio buffer, limiting the amplitude of the signal.
+     *
+     * @param array &$buf The audio buffer to apply soft clipping.
+     * @param float $drive The drive factor for soft clipping (default: 2).
+     * @return void
+     */
     public static function softClip(array &$buf, float $drive = 2): void
     {
         if (!$drive || $drive <= 0) return;
@@ -816,6 +1080,16 @@ final class GUSPatchGenerator
         if ($k < 1e-9) return;
         foreach ($buf as $i => $v) $buf[$i] = tanh($v * $drive) / $k;
     }
+
+    /**
+     * Apply a guitar amplifier effect to the audio buffer, including preamp filtering, drive, bias, mix, and cabinet filtering.
+     *
+     * @param array &$buf The audio buffer to apply the guitar amplifier effect.
+     * @param array|object $config An array or object containing configuration parameters for the guitar amp effect.
+     * @param float $SR The sample rate in Hertz.
+     * @return void
+     * @throws InvalidArgumentException If the character parameter is invalid.
+     */
     public static function guitarAmp(array &$buf, array|object $config, float $SR): void
     {
         $c = gus_array($config);
@@ -844,9 +1118,21 @@ final class GUSPatchGenerator
         $cab = (float)($c['cabinetCutoff'] ?? 0) * (2 ** ($characterRange * 0.75));
         if ($cab > 0) self::lowpass($buf, $cab, $SR);
     }
+
+    /**
+     * Generate bandpass noise by applying a bandpass filter to white, pink, or brown noise.
+     *
+     * @param int $len The length of the noise array to generate.
+     * @param float $centerFreq The center frequency of the bandpass filter in Hertz.
+     * @param float $q The quality factor of the bandpass filter.
+     * @param float $SR The sample rate in Hertz.
+     * @param string $type The type of noise to generate ('white', 'pink', or 'brown').
+     * @return array An array containing the generated bandpass noise values.
+     */
     public static function bandpassNoise(int $len, float $centerFreq, float $q, float $SR, string $type = 'white'): array
     {
         $buf = $type === 'pink' ? self::pinkNoise($len) : ($type === 'brown' ? self::brownNoise($len) : array_map(fn() => mt_rand() / mt_getrandmax() * 2 - 1, array_fill(0, $len, null)));
+        $centerFreq = max(1.0, min($centerFreq, $SR * .49));
         $w0 = 2 * pi() * $centerFreq / $SR;
         $cosW = cos($w0);
         $alpha = sin($w0) / (2 * max(.1, $q ?: 1));
@@ -868,8 +1154,20 @@ final class GUSPatchGenerator
     }
 }
 
+/**
+ * Class GusPatchEncoder
+ *
+ * This class provides functionality to encode GUS patch data into a binary format suitable for use with Gravis Ultrasound (GUS) sound cards.
+ */
 final class GusPatchEncoder
 {
+    /**
+     * Encode the given options into a GUS patch binary format.
+     *
+     * @param array|object $options The options for encoding the GUS patch.
+     * @return string The encoded GUS patch binary data.
+     * @throws InvalidArgumentException If the provided options are invalid.
+     */
     public static function encode(array|object $options): string
     {
         $o = gus_array($options);
@@ -1008,12 +1306,48 @@ final class GusPatchEncoder
     }
 }
 
+/**
+ * Class MelodicRenderer
+ *
+ * This class is responsible for rendering melodic audio patches based on provided presets and overrides.
+ * It estimates the length of the rendered audio and handles looping and sample rate configurations.
+ */
 final class MelodicRenderer
 {
+    /**
+     * The preset configuration for rendering.
+     *
+     * @var array
+     */
     public array $p;
+    
+    /**
+     * The override configuration for rendering.
+     *
+     * @var array
+     */
     public array $o;
+    
+    /**
+     * The sample rate for rendering the audio.
+     *
+     * @var int
+     */
     public int $SR;
+    
+    /**
+     * Indicates whether the rendered audio should loop.
+     *
+     * @var bool
+     */
     public bool $isLoop;
+
+    /**
+     * Constructor for the MelodicRenderer class.
+     *
+     * @param array|object $preset The preset configuration for rendering.
+     * @param array|object $override Optional overrides for the preset configuration.
+     */
     public function __construct(array|object $preset, array|object $override = [])
     {
         $this->p = gus_array($preset);
@@ -1022,6 +1356,13 @@ final class MelodicRenderer
         $this->isLoop = (bool)(($this->p['loop'] ?? false) && !($this->o['forceNoLoop'] ?? false));
     }
 
+    /**
+     * Estimate the length of the rendered audio based on the preset and override configurations.
+     *
+     * @param array|object $preset The preset configuration for rendering.
+     * @param array|object $override Optional overrides for the preset configuration.
+     * @return int The estimated length of the rendered audio in samples.
+     */
     public static function estimateLength(array|object $preset, array|object $override = []): int
     {
         $p = gus_array($preset);
@@ -1052,6 +1393,12 @@ final class MelodicRenderer
         return !empty($p['length']) ? (int)round($p['length'] * $SR / 22050) : (int)round($SR * (($o['duration'] ?? .25)));
     }
 
+    /**
+     * Render the melodic audio based on the preset and override configurations.
+     *
+     * @return array An associative array containing the rendered PCM data, length, loop information, and natural frequency.
+     * @throws InvalidArgumentException If required parameters are missing or invalid.
+     */
     public function render(): array
     {
         $p = $this->p;
@@ -1284,6 +1631,19 @@ final class MelodicRenderer
         GUSPatchGenerator::normalize($out, .9);
         return ['pcm' => $out, 'length' => $length, 'loopStart' => $loopStart, 'loopEnd' => $loopEnd, 'loop' => $isLoop, 'SR' => $SR, 'naturalFreq' => $naturalFreq];
     }
+
+    /**
+     * Calculate the envelope value at a given time.
+     *
+     * @param float $t The current time in seconds.
+     * @param int $length The total length of the audio in samples.
+     * @param array $env The envelope parameters (attack, decay, sustain, release).
+     * @param bool $isLoop Whether the audio is looping.
+     * @param int $i The current sample index.
+     * @param int $fade The number of samples to fade in/out for looping.
+     * @param int $loopAttack The number of samples for loop attack.
+     * @return float The envelope value at time $t.
+     */
     private function envelope(float $t, int $length, array $env, bool $isLoop, int $i, int $fade, int $loopAttack): float
     {
         if ($isLoop) {
@@ -1307,6 +1667,14 @@ final class MelodicRenderer
         }
         return $e;
     }
+
+    /**
+     * Build a loopable noise buffer of a specified type and length.
+     *
+     * @param int $cs The number of samples in the noise buffer.
+     * @param string $type The type of noise to generate ('pink' or 'brown').
+     * @return array The generated noise buffer as an array of floats.
+     */
     private function buildLoopNoise(int $cs, string $type = 'pink'): array
     {
         $buf = $type === 'brown' ? GUSPatchGenerator::brownNoise($cs) : GUSPatchGenerator::pinkNoise($cs);
@@ -1317,12 +1685,41 @@ final class MelodicRenderer
     }
 }
 
+/**
+ * Class DrumRenderer
+ *
+ * This class is responsible for rendering drum audio patches based on provided presets.
+ * It handles the generation of tones, noise, impacts, and other drum-specific characteristics.
+ */
 final class DrumRenderer
 {
+    /**
+     * The preset configuration for rendering.
+     *
+     * @var array
+     */
     public array $p;
+    
+    /**
+     * The sample rate for rendering the audio.
+     *
+     * @var int
+     */
     public int $SR;
+    
+    /**
+     * The length of the rendered audio in samples.
+     *
+     * @var int
+     */
     public int $length;
 
+    /**
+     * Constructor for the DrumRenderer class.
+     *
+     * @param array|object $preset The preset configuration for rendering.
+     * @param int $sampleRate The sample rate for rendering (default is 22050 Hz).
+     */
     public function __construct(array|object $preset, int $sampleRate = 22050)
     {
         $this->p = gus_array($preset);
@@ -1330,6 +1727,11 @@ final class DrumRenderer
         $this->length = (int)round($sampleRate * ($this->p['duration'] ?? 0.5));
     }
 
+    /**
+     * Render the drum audio based on the preset configuration.
+     *
+     * @return array An associative array containing the rendered PCM data, length, loop information, and sample rate.
+     */
     public function render(): array
     {
         $p = $this->p;
@@ -1375,6 +1777,13 @@ final class DrumRenderer
         return ['pcm' => $out, 'length' => $length, 'loop' => false, 'loopStart' => 0, 'loopEnd' => 0, 'SR' => $SR];
     }
 
+    /**
+     * Calculate the combined output of all tones at a given time.
+     *
+     * @param float $t The current time in seconds.
+     * @param array $tones An array of tone configurations, each containing frequency and amplitude parameters.
+     * @return float The combined output of all tones at time $t.
+     */
     private function tones(float $t, array &$tones): float
     {
         $s = 0.0;
@@ -1409,6 +1818,13 @@ final class DrumRenderer
         return $s;
     }
 
+    /**
+     * Set up the membrane modes based on the provided configuration.
+     *
+     * @param array $cfg The configuration for the membrane, including frequency, modes, and decay parameters.
+     * @param int $SR The sample rate for rendering.
+     * @return array An array of membrane mode configurations, each containing start/end frequencies, amplitude, decay, and phase.
+     */
     private function setupMembrane(array $cfg, int $SR): array
     {
         $base = (float)($cfg['freq'] ?? 200);
@@ -1428,6 +1844,14 @@ final class DrumRenderer
         ];
         return $out;
     }
+
+    /**
+     * Calculate the combined output of all membrane modes at a given time.
+     *
+     * @param float $t The current time in seconds.
+     * @param array $modes An array of membrane mode configurations, each containing start/end frequencies, amplitude, decay, and phase.
+     * @return float The combined output of all membrane modes at time $t.
+     */
     private function membrane(float $t, array &$modes): float
     {
         $s = 0.0;
@@ -1440,6 +1864,13 @@ final class DrumRenderer
         unset($m);
         return $s;
     }
+
+    /**
+     * Set up the metallic modes based on the provided configuration.
+     *
+     * @param array $cfg The configuration for the metallic sound, including base frequency, partials, decay, and amplitude.
+     * @return array An array of metallic mode configurations, each containing frequency, phase, amplitude, and decay.
+     */
     private function setupMetallic(array $cfg): array
     {
         $base = (float)($cfg['baseFreq'] ?? 400);
@@ -1454,6 +1885,14 @@ final class DrumRenderer
         foreach ($modes as $mode) $out[] = ['freq' => $base * (float)$mode['ratio'], 'phase' => ($cfg['randomPhase'] ?? false) ? mt_rand() / mt_getrandmax() : 0.0, 'amp' => (float)$mode['amp'], 'decay' => (float)$mode['decay']];
         return $out;
     }
+
+    /**
+     * Calculate the combined output of all metallic modes at a given time.
+     *
+     * @param float $t The current time in seconds.
+     * @param array $partials An array of metallic mode configurations, each containing frequency, phase, amplitude, and decay.
+     * @return float The combined output of all metallic modes at time $t.
+     */
     private function metallic(float $t, array &$partials): float
     {
         $s = 0.0;
@@ -1465,12 +1904,30 @@ final class DrumRenderer
         unset($pt);
         return $s;
     }
+
+    /**
+     * Build a noise buffer based on the provided configuration.
+     *
+     * @param array $cfg The configuration for the noise, including type, bandpass parameters, and amplitude.
+     * @param int $length The length of the noise buffer in samples.
+     * @param int $SR The sample rate for rendering.
+     * @return array The generated noise buffer as an array of floats.
+     */
     private function buildNoise(array $cfg, int $length, int $SR): array
     {
         $type = $cfg['type'] ?? 'white';
         if (isset($cfg['bandpass'])) return GUSPatchGenerator::bandpassNoise($length, (float)$cfg['bandpass']['center'], (float)($cfg['bandpass']['q'] ?? 1), $SR, $type);
         return $type === 'pink' ? GUSPatchGenerator::pinkNoise($length) : ($type === 'brown' ? GUSPatchGenerator::brownNoise($length) : array_map(fn() => GUSPatchGenerator::randomFloatForRender(), array_fill(0, $length, null)));
     }
+
+    /**
+     * Calculate the noise output at a given time based on the provided buffer and configuration.
+     *
+     * @param float $t The current time in seconds.
+     * @param array $buf The noise buffer containing pre-generated noise samples.
+     * @param array $cfg The configuration for the noise, including amplitude, attack, and decay parameters.
+     * @return float The noise output at time $t.
+     */
     private function noise(float $t, array $buf, array $cfg): float
     {
         if (!($cfg['amp'] ?? 0)) return 0.0;
@@ -1479,6 +1936,15 @@ final class DrumRenderer
         $attack = $attack * $attack * (3 - 2 * $attack);
         return $buf[$idx] * (float)$cfg['amp'] * $attack * exp(-$t / (float)($cfg['decay'] ?? .1));
     }
+
+    /**
+     * Build a noise burst buffer based on the provided configuration.
+     *
+     * @param array $cfg The configuration for the noise bursts, including band parameters and density.
+     * @param int $length The length of the noise burst buffer in samples.
+     * @param int $SR The sample rate for rendering.
+     * @return array The generated noise burst buffer as an array of floats.
+     */
     private function buildNoiseBursts(array $cfg, int $length, int $SR): array
     {
         $out = array_fill(0, $length, 0.0);
@@ -1533,6 +1999,15 @@ final class DrumRenderer
         GUSPatchGenerator::normalize($out, (float)($cfg['peak'] ?? 0.95));
         return $out;
     }
+
+    /**
+     * Calculate the impact output at a given time based on the provided buffer and configuration.
+     *
+     * @param float $t The current time in seconds.
+     * @param array $buf The impact buffer containing pre-generated impact samples.
+     * @param array $cfg The configuration for the impact, including delay, duration, amplitude, and decay parameters.
+     * @return float The impact output at time $t.
+     */
     private function impact(float $t, array $buf, array $cfg): float
     {
         $elapsed = $t - (float)($cfg['delay'] ?? 0);
@@ -1540,12 +2015,27 @@ final class DrumRenderer
         $idx = min(count($buf) - 1, (int)floor($elapsed * $this->SR));
         return $buf[$idx] * (float)($cfg['amp'] ?? 1) * exp(-$elapsed / (float)($cfg['decay'] ?? 0.015));
     }
+
+    /**
+     * Calculate the click output at a given time.
+     *
+     * @param float $t The current time in seconds.
+     * @return float The click output at time $t.
+     */
     private function click(float $t): float
     {
         $c = $this->p['click'] ?? null;
         if (!$c || $t >= ($c['duration'] ?? 0)) return 0.0;
         return GUSPatchGenerator::randomFloatForRender() * ($c['amp'] ?? 1) * (1 - $t / $c['duration']);
     }
+
+    /**
+     * Calculate the burst output at a given time based on the provided sample.
+     *
+     * @param float $t The current time in seconds.
+     * @param float $sample The current sample value before applying bursts.
+     * @return float The sample value after applying bursts.
+     */
     private function bursts(float $t, float $sample): float
     {
         if (!isset($this->p['bursts'])) return $sample;
@@ -1555,13 +2045,40 @@ final class DrumRenderer
     }
 }
 
+/**
+ * Class InstrumentLibrary
+ *
+ * This class manages the collection of melodic and drum instrument presets.
+ * It provides methods to load, resolve, and retrieve instrument presets based on MIDI program numbers or drum notes.
+ */
 final class InstrumentLibrary
 {
+    /**
+     * @var array The collection of melodic instrument presets, indexed by MIDI program numbers (0-127).
+     */
     public array $melodic;
+    
+    /**
+     * @var array The collection of drum instrument presets, indexed by drum note numbers.
+     */
     public array $drums;
+    
+    /**
+     * @var float The master gain for melodic instruments.
+     */
     public float $melodicMasterGain;
+    
+    /**
+     * @var float The master gain for drum instruments.
+     */
     public float $drumMasterGain;
 
+    /**
+     * Constructor for the InstrumentLibrary class.
+     *
+     * @param mixed|null $melodicPresets The melodic instrument presets (array or object). If null, defaults will be loaded.
+     * @param mixed|null $drumPresets The drum instrument presets (array or object). If null, defaults will be loaded.
+     */
     public function __construct(mixed $melodicPresets = null, mixed $drumPresets = null)
     {
         if ($melodicPresets === null || $drumPresets === null) {
@@ -1573,6 +2090,14 @@ final class InstrumentLibrary
         $this->drums = $this->buildDrums($drumPresets);
     }
 
+    /**
+     * Resolve a specific preset bank from the provided preset set.
+     *
+     * @param mixed $presetSet The preset set (array or object) containing banks of instruments.
+     * @param int $bankNumber The bank number to resolve (default is 0).
+     * @return mixed The resolved preset bank with instruments, or the original set if no banks are defined.
+     * @throws InvalidArgumentException If the preset bank data is unavailable or invalid.
+     */
     public static function resolvePresetBank(mixed $presetSet, int $bankNumber = 0): mixed
     {
         $set = is_object($presetSet) ? gus_array($presetSet) : $presetSet;
@@ -1585,20 +2110,48 @@ final class InstrumentLibrary
         foreach ($set['banks'] as $bank) if (($bank['bank'] ?? null) === $bankNumber) return [...$set, 'instruments' => $bank['instruments']];
         throw new InvalidArgumentException("Preset bank {$bankNumber} is unavailable.");
     }
+
+    /**
+     * Find a melodic instrument preset by its MIDI program number.
+     *
+     * @param int $midi The MIDI program number (0-127).
+     * @return array|null The melodic instrument preset if found, or null if not found.
+     */
     public function findMelodic(int $midi): ?array
     {
         return $this->melodic[$midi] ?? null;
     }
+
+    /**
+     * Find a drum instrument preset by its drum note number.
+     *
+     * @param int $note The drum note number (0-127).
+     * @return array|null The drum instrument preset if found, or null if not found.
+     */
     public function findDrum(int $note): ?array
     {
         foreach ($this->drums as $d) if ($d['note'] === $note) return $d;
         return null;
     }
+
+    /**
+     * Convert a drum note number to its corresponding frequency in Hertz.
+     *
+     * @param int $note The drum note number (0-127).
+     * @return float The frequency in Hertz corresponding to the drum note.
+     */
     public function drumToFreq(int $note): float
     {
         return round(440 * pow(2, (($note) - 69) / 12));
     }
 
+    /**
+     * Build the melodic instrument presets from the provided preset set.
+     *
+     * @param mixed $presetSet The preset set (array or object) containing melodic instruments.
+     * @return array An array of melodic instrument presets indexed by MIDI program numbers (0-127).
+     * @throws InvalidArgumentException If the melodic preset data is unavailable or invalid.
+     */
     private function buildMelodic(mixed $presetSet): array
     {
         $set = $this->normalizeSet($presetSet);
@@ -1614,6 +2167,14 @@ final class InstrumentLibrary
         foreach ($programs as $i) if ($i === null) throw new InvalidArgumentException('Melodic preset data must define every program from 0 to 127.');
         return $programs;
     }
+
+    /**
+     * Build the drum instrument presets from the provided preset set.
+     *
+     * @param mixed $presetSet The preset set (array or object) containing drum instruments.
+     * @return array An array of drum instrument presets indexed by drum note numbers.
+     * @throws InvalidArgumentException If the drum preset data is unavailable or invalid.
+     */
     private function buildDrums(mixed $presetSet): array
     {
         $set = $this->normalizeSet($presetSet);
@@ -1630,10 +2191,24 @@ final class InstrumentLibrary
         }
         return $out;
     }
+
+    /**
+     * Normalize the preset set to an array if it is an object.
+     *
+     * @param mixed $set The preset set (array or object).
+     * @return mixed The normalized preset set as an array, or the original set if it is already an array.
+     */
     private function normalizeSet(mixed $set): mixed
     {
         return is_object($set) ? gus_array($set) : $set;
     }
+
+    /**
+     * Ensure that the instrument preset has a default graphic equalizer configuration.
+     *
+     * @param array $instrument The instrument preset to modify.
+     * @return array The modified instrument preset with a default graphic equalizer if not already defined.
+     */
     private function withDefaultGraphicEqualizer(array $instrument): array
     {
         $preset = ['graphicEqualizer' => array_fill(0, count(GUSPatchGenerator::GRAPHIC_EQUALIZER_BANDS), 0)];
