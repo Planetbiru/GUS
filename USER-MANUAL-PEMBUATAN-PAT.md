@@ -1,4 +1,4 @@
-# Uraian Teknis Modul Pembentukan Berkas GUS Patch (.PAT)
+# Dokumentasi Teknis Pembentukan Berkas GUS Patch (PAT)
 
 | Metadata | Nilai |
 | --- | --- |
@@ -17,11 +17,19 @@ serta pengodean keluaran.
 
 Ruang lingkup teknis dokumen ini meliputi komponen berikut:
 
-- `JSGUS/ProjectPatchGenerator.js`, sebagai modul pemrosesan dan pengodean;
-- `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya,
-  sebagai katalog preset untuk `instrument-generator.html`; dan
+- `JSGUS/ProjectPatchGenerator.js`, `JSGUS/ProjectPatchGenerator.py`, dan
+  `JSGUS/ProjectPatchGenerator.php`, sebagai implementasi generator dalam
+  JavaScript, Python, dan PHP;
+- `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya, sebagai
+  katalog serta sumber preset bersama bagi implementasi generator; dan
 - `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
   kompatibilitas untuk halaman pembuat instrumen lama dan contoh mandiri.
+
+Ketiga implementasi generator menggunakan struktur data preset yang sama.
+Katalog `preset.json` merujuk file JSON melodi dan drum; masing-masing file
+memuat koleksi preset, bank, dan data instrumen dengan susunan properti yang
+dijelaskan pada bagian 4. Dengan demikian, preset yang sama dapat digunakan
+oleh generator JavaScript, Python, maupun PHP.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
 perangkat lunak yang dirujuk. Dokumen ini bukan spesifikasi resmi format GUS
@@ -81,8 +89,15 @@ dengan pemutaran audio.
 | File JSON yang dirujuk katalog | Menyediakan master gain dan daftar bank berisi instrumen untuk preset melodi atau drum. |
 | `JSGUS/app.js` | Memuat dan memvalidasi katalog, menyimpan `presetSetId` pada proyek, memilih library aktif, serta menampilkan `gmName` pada form preset. |
 | `JSGUS/ProjectPatchGenerator.js` | Memvalidasi dan merender data preset menjadi sampel, menyusun metadata patch, serta menyediakan `GusPatchEncoder` untuk menghasilkan berkas PAT. `InstrumentLibrary` menerima data preset eksplisit dan tetap mendukung sumber global lama. |
+| `JSGUS/ProjectPatchGenerator.py` | Implementasi generator Python yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
+| `JSGUS/ProjectPatchGenerator.php` | Implementasi generator PHP yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
 | `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
-| `jszip/jszip.min.js` | Digunakan oleh contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
+| `jszip/jszip.min.js` | Digunakan oleh versi JavaScript pada contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
+
+Implementasi JavaScript, Python, dan PHP menggunakan susunan koleksi, bank,
+serta properti instrumen yang sama pada file preset JSON. Uraian struktur
+tersebut pada bagian 4 berlaku untuk ketiga bahasa; perbedaan bahasa
+implementasi tidak mengharuskan preset disalin ke format terpisah.
 
 Untuk menambah set genre pada generator proyek, tambahkan entri dengan
 `presetId` unik, `name`, serta path relatif `melodic` dan `drum` pada array
@@ -1626,6 +1641,57 @@ Pendekatan modul `ProjectPatchGenerator` yang menghasilkan sampel secara matemat
 *   **Sintesis Parametrik:** Suara dibentuk dari rumus matematika, osilator, algoritma peluruhan, filter digital, dan komponen sintesis lainnya. Pendekatan ini mengurangi ketergantungan pada rekaman instrumen pihak ketiga, tetapi tidak dengan sendirinya menetapkan status hak cipta kode, preset, atau hasil audio. Asal-usul dan lisensi setiap komponen tetap perlu diperiksa.
 
 Melalui pendekatan sintesis parametrik ini, `ProjectPatchGenerator` tidak hanya berfungsi sebagai konverter data, tetapi juga sebagai *sound design engine* yang mampu menghasilkan *bank* instrumen berkualitas tinggi dengan jejak penyimpanan yang minimal.
+
+#### Instrumen General MIDI yang Sulit Direplikasi melalui Sintesis Parametrik
+
+Sejumlah instrumen General MIDI memiliki karakter bunyi yang terbentuk dari
+interaksi kompleks antara sumber bunyi, teknik permainan, dan resonansi fisik.
+Karena itu, instrumen-instrumen tersebut relatif lebih sulit ditiru dengan
+sintesis parametrik sederhana. Tingkat kemiripan tetap bergantung pada metode
+render, jumlah zona atau lapisan dinamis, serta parameter yang tersedia; daftar
+berikut bukan batas mutlak kemampuan sintesis.
+
+- **Biola, viola, cello, dan kontrabas (*strings*):** Pada permainan dengan
+  busur, tekanan dan kecepatan busur mengubah spektrum bunyi secara dinamis.
+  Gesekan busur, perubahan arah, vibrato jari, dan resonansi badan instrumen
+  turut membentuk karakter suara. Teknik *pizzicato* memiliki transien petikan
+  dan peluruhan yang berbeda dari permainan dengan busur, sehingga keduanya
+  memerlukan karakterisasi tersendiri.
+- **Gitar akustik dan elektrik:** Petikan senar berinteraksi dengan posisi
+  petikan, resonansi badan gitar, dan tekanan jari. Bunyi tambahan seperti
+  dengung fret dan gesekan jari pada senar dapat menjadi bagian dari hasil
+  permainan. Pada gitar elektrik, respons penguat, distorsi, harmonik, dan
+  umpan balik menambah kompleksitas yang tidak selalu dapat diwakili oleh satu
+  bentuk gelombang statis.
+- **Saksofon dan instrumen tiup kayu:** Aliran udara dan artikulasi pemain
+  memengaruhi serangan serta perubahan warna nada. Saksofon, klarinet, dan
+  oboe menggunakan *reed*, sedangkan flute membentuk bunyi melalui aliran udara
+  pada tepi lubang tiup. Perbedaan mekanisme ini, transisi *legato*, serta
+  perubahan resonansi saat intensitas permainan berubah membuat satu profil
+  spektrum sulit mewakili seluruh ekspresi instrumen.
+- **Terompet dan instrumen *brass* akustik:** Getaran bibir pada *mouthpiece*
+  dan tekanan udara memengaruhi pembentukan nada. Ketika intensitas meningkat,
+  kandungan harmonik dan kesan *brassy* juga berubah. Serangan nada,
+  artikulasi, dan transisi antar nada karena itu sulit ditiru hanya dengan
+  envelope amplitudo tetap.
+- **Paduan suara dan suara vokal:** Karakter vokal dibentuk oleh resonansi
+  saluran vokal dan *formant* yang berubah mengikuti bunyi vokal serta
+  artikulasi. Vibrato dan perbedaan kecil waktu, nada, serta warna suara antar
+  penyanyi memberi kesan paduan suara yang tidak seragam; lapisan sintetis
+  tunggal cenderung terdengar lebih statis.
+- **Perkusi akustik dan simbal:** Simbal menghasilkan spektrum yang padat dan
+  tidak harmonis, dengan peluruhan panjang yang berubah selama bunyi
+  berlangsung. Snare menggabungkan resonansi membran dengan derau kawat
+  *snare*. Kompleksitas transien dan peluruhan ini membuat keduanya lebih sulit
+  direpresentasikan oleh osilator atau envelope sederhana.
+
+Pada modul ini, kombinasi harmonik, envelope, noise, transien, filter, dan
+parameter lain dapat digunakan untuk membangun pendekatan terhadap sebagian
+karakter tersebut. Namun, sintesis parametrik tidak otomatis menghasilkan
+perilaku akustik atau ekspresi permainan yang sama persis dengan instrumen
+fisik. Untuk kebutuhan kemiripan yang lebih tinggi, pendekatan tersebut dapat
+dipadukan dengan lapisan dinamis, sampel multi-zona, atau pemodelan fisik,
+apabila metode itu tersedia dan sesuai dengan tujuan proyek.
 
 
 #### Fungsi Penangan Properti Drum
