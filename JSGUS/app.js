@@ -2522,10 +2522,16 @@ class GusPatchApp {
             }
         }
 
+        padStart(value, padChar, length) {
+            let str = String(value);
+            while (str.length < length) str = padChar + str;
+            return str;
+        }
+
         exportPresetJson() {
             const filename = this.currentType == null || this.currentMidi == null
                 ? 'preset.json'
-                : `${this.currentType}-${this.currentMidi}-preset.json`;
+                : `${this.currentType}-${this.padStart(this.currentMidi, '0', 3)}-preset.json`;
             try {
                 FileDownloader.download(
                     new Blob([this.$('presetJson').value], {type: 'application/json'}),
