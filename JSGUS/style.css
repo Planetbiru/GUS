@@ -1855,6 +1855,11 @@ canvas {
     margin: 0 0 12px;
 }
 
+.zone-chart-help {
+    margin: -4px 0 12px;
+    font-size: 12px;
+}
+
 .zone-chart-container {
     min-width: 760px;
 }
@@ -1909,6 +1914,78 @@ canvas {
     color: var(--fg);
     font-size: 12px;
     text-align: right;
+}
+
+.zone-chart-context-menu {
+    position: fixed;
+    z-index: 1000;
+    display: grid;
+    min-width: 180px;
+    padding: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 4px;
+    background: var(--panel, #161b22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.zone-chart-context-menu[hidden] {
+    display: none;
+}
+
+.zone-chart-context-menu button {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.zone-chart-context-menu button:hover:not(:disabled),
+.zone-chart-context-menu button:focus-visible {
+    background: rgba(88, 166, 255, 0.18);
+}
+
+.zone-chart-context-menu button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.zone-test-dialog {
+    width: min(720px, calc(100vw - 32px));
+}
+
+.zone-test-body {
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
+}
+
+.zone-test-description {
+    margin: 0 0 8px;
+}
+
+.zone-test-status {
+    height: 1.5em;
+    margin: 0 0 8px;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zone-test-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
+}
+
+.zone-test-note {
+    justify-content: center;
+    padding: 6px 8px;
+    font-variant-numeric: tabular-nums;
 }
 
 .zone-chart-bar {

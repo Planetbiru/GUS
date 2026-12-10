@@ -292,6 +292,10 @@ class ProjectPatchGenerator {
         if (preset.loop && rootFreq > renderSampleRate / 5) {
             renderSampleRate = Math.ceil(rootFreq * 5);
         }
+        renderSampleRate = ProjectPatchGenerator.getSampleRateForFundamental(
+            renderSampleRate,
+            rootFreq
+        );
         rendered = new MelodicRenderer(preset, {
         sampleRate: renderSampleRate,
         freq: rootFreq,
@@ -359,6 +363,12 @@ class ProjectPatchGenerator {
     const highFreq = isDrum || (pitchFrom === 0 && pitchTo === 127)
         ? Math.round(12543.853951 * 1000)
         : Math.ceil(ProjectPatchGenerator.midiPitchToFrequency(pitchTo) * 1000);
+    const sampleRootFreq = Math.round((rendered.naturalFreq || rootFreq) * 1000);
+    const scaleFreq = isDrum
+        ? id
+        : pitchFrom === 0 && pitchTo === 127
+            ? ProjectPatchGenerator.frequencyToMidiPitch(sampleRootFreq)
+            : Math.round((pitchFrom + pitchTo) / 2);
 
     const patchEnvelope = preset && preset.patchEnvelope;
     const useEnvelope = rendered.loop || !isDrum;
@@ -383,7 +393,7 @@ class ProjectPatchGenerator {
         sampleRate: renderSampleRate,
         lowFreq,
         highFreq,
-        rootFreq: Math.round((rendered.naturalFreq || rootFreq) * 1000),
+        rootFreq: sampleRootFreq,
         tune: 0,
         balance: 7,
         envRates: useEnvelope
@@ -397,7 +407,7 @@ class ProjectPatchGenerator {
         tremoloDepth: gusTremoloDepth,
         vibratoSweep: gusVibratoSweep, vibratoRate: gusVibratoRate, vibratoDepth: gusVibratoDepth,
         modes,
-        scaleFreq: 60,
+        scaleFreq,
         scaleFactor: 1024,
         reserved: new Uint8Array(36),
         pcm,
@@ -478,6 +488,17 @@ class ProjectPatchGenerator {
     const frequency = Number(milliHz) / 1000;
     if (!(frequency > 0) || !Number.isFinite(frequency)) return null;
     return Math.max(0, Math.min(127, Math.round(69 + 12 * Math.log2(frequency / 440))));
+  }
+
+  static getSampleRateForFundamental(sampleRate, frequency) {
+    const minimumSampleRate = Math.floor(frequency / 0.49) + 1;
+    const selectedSampleRate = Math.max(sampleRate, minimumSampleRate);
+    if (!Number.isFinite(sampleRate) || sampleRate <= 0
+        || !Number.isFinite(frequency) || frequency <= 0
+        || selectedSampleRate > 0xFFFF) {
+      throw new RangeError('The sample root frequency exceeds the GUS patch sample-rate limit.');
+    }
+    return Math.ceil(selectedSampleRate);
   }
 
   /**
@@ -1034,7 +1055,7 @@ class GusPatchEncoder {
             u8(0x01 | (sample.isLoop
                 ? 0x04 | 0x40 | ((sample.sustainLoop ?? sample.isLoop) ? 0x20 : 0x00)
                 : 0x00));
-            u16(60);
+            u16(sample.scaleFreq ?? 60);
             u16(1024);
             zeros(36);
 

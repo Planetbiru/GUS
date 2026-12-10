@@ -508,13 +508,45 @@
             </header>
             <div class="dialog-body zone-chart-body">
                 <p id="zoneChartDescription" class="zone-chart-description"></p>
+                <p id="zoneChartHelp" class="zone-chart-help">Right-click a zone, or press Shift+F10 while focused on it, to insert or remove zones. Changes remain a draft until Apply.</p>
                 <div id="zoneChartContainer" class="zone-chart-container"></div>
+                <div id="zoneChartContextMenu" class="zone-chart-context-menu" role="menu"
+                    aria-label="Zone actions" hidden>
+                    <button id="btnTestZoneNotes" type="button" role="menuitem">Test notes in zone</button>
+                    <button id="btnInsertZoneBefore" type="button" role="menuitem">Insert zone before</button>
+                    <button id="btnInsertZoneAfter" type="button" role="menuitem">Insert zone after</button>
+                    <button id="btnRemoveZone" type="button" role="menuitem">Remove zone</button>
+                </div>
             </div>
             <footer class="dialog-footer">
                 <div class="dialog-actions">
                     <button id="btnResetZoneChart" type="button">Reset Draft</button>
                     <button id="btnApplyZoneChart" class="primary" type="button">Apply</button>
                     <button id="btnCloseZoneChart" type="button">Close</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog id="zoneTestDialog" class="zone-test-dialog" aria-labelledby="zoneTestTitle"
+        aria-describedby="zoneTestDescription">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="zoneTestTitle">Test Zone Notes</h2>
+                <button id="btnCloseZoneTestX" class="dialog-close" type="button" aria-label="Close note test">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body zone-test-body">
+                <p id="zoneTestDescription" class="zone-test-description"></p>
+                <p id="zoneTestStatus" class="zone-test-status" role="status" aria-live="polite"></p>
+                <div id="zoneTestNotes" class="zone-test-notes"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnCloseZoneTest" type="button">Close</button>
                 </div>
             </footer>
         </div>

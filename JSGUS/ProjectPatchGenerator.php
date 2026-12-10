@@ -535,6 +535,7 @@ final class ProjectPatchGenerator
             $rootFreq = $rootFrequency !== null ? (float)$rootFrequency
                 : ($isFullPitchRange ? (float)($preset['freq'] ?? 441) : self::midiPitchToFrequency($rootNote));
             if (($preset['loop'] ?? false) && $rootFreq > $renderSampleRate / 5) $renderSampleRate = (float)ceil($rootFreq * 5);
+            $renderSampleRate = self::getSampleRateForFundamental($renderSampleRate, $rootFreq);
             $duration = (($preset['renderMode'] ?? null) === 'drum' && $this->usePresetDuration)
                 ? (float)($preset['duration'] ?? 0.5) : $this->duration;
             $rendered = (new MelodicRenderer($preset, [
@@ -583,6 +584,11 @@ final class ProjectPatchGenerator
             : (int)floor(self::midiPitchToFrequency($pitchFrom) * 1000);
         $highFreq = $isDrum || ($pitchFrom === 0 && $pitchTo === 127) ? (int)round(12543.853951 * 1000)
             : (int)ceil(self::midiPitchToFrequency($pitchTo) * 1000);
+        $sampleRootFreq = (int)round((($rendered['naturalFreq'] ?? null) ?: $rootFreq) * 1000);
+        $scaleFreq = $isDrum ? $id
+            : ($pitchFrom === 0 && $pitchTo === 127
+                ? self::frequencyToMidiPitch($sampleRootFreq)
+                : (int)round(($pitchFrom + $pitchTo) / 2));
         $patchEnvelope = $preset['patchEnvelope'] ?? null;
         $useEnvelope = $rendered['loop'] || !$isDrum;
         $modes = self::MODE_16BIT;
@@ -601,7 +607,7 @@ final class ProjectPatchGenerator
             'sampleRate' => (int)$renderSampleRate,
             'lowFreq' => $lowFreq,
             'highFreq' => $highFreq,
-            'rootFreq' => (int)round((($rendered['naturalFreq'] ?? null) ?: $rootFreq) * 1000),
+            'rootFreq' => $sampleRootFreq,
             'tune' => 0,
             'balance' => 7,
             'envRates' => $useEnvelope ? ($patchEnvelope['rates'] ?? [9, 0, 0, 69, 0, 0]) : [0, 0, 0, 0, 0, 0],
@@ -613,7 +619,7 @@ final class ProjectPatchGenerator
             'vibratoRate' => $gusVibratoRate,
             'vibratoDepth' => $gusVibratoDepth,
             'modes' => $modes,
-            'scaleFreq' => 60,
+            'scaleFreq' => $scaleFreq,
             'scaleFactor' => 1024,
             'reserved' => str_repeat("\0", 36),
             'pcm' => $pcm,
@@ -680,6 +686,20 @@ final class ProjectPatchGenerator
         $frequency = (float)$milliHz / 1000.0;
         if (!is_finite($frequency) || $frequency <= 0) return null;
         return max(0, min(127, (int)round(69 + 12 * log($frequency / 440.0, 2))));
+    }
+
+    public static function getSampleRateForFundamental(float|int $sampleRate, float|int $frequency): int
+    {
+        $rate = (float)$sampleRate;
+        $root = (float)$frequency;
+        if (!is_finite($rate) || $rate <= 0) throw new InvalidArgumentException('Sample rate must be positive and finite.');
+        if (!is_finite($root) || $root <= 0) throw new InvalidArgumentException('Root frequency must be positive and finite.');
+        $minimumSampleRate = floor($root / 0.49) + 1;
+        $selectedSampleRate = max($rate, $minimumSampleRate);
+        if ($selectedSampleRate > 0xFFFF) {
+            throw new RangeException('The required sample rate exceeds the GUS patch sample-rate limit.');
+        }
+        return (int)ceil($selectedSampleRate);
     }
 
     /**
@@ -1173,7 +1193,7 @@ final class GusPatchEncoder
         $o = gus_array($options);
         $name = (string)($o['name'] ?? 'PATCH');
         $pcm = $o['pcm'] ?? null;
-        $source = $o['samples'] ?? [['name' => $name, 'pcm' => $pcm, 'loopStart' => $o['loopStart'] ?? 0, 'loopEnd' => $o['loopEnd'] ?? 0, 'isLoop' => $o['isLoop'] ?? false, 'rootFreq' => $o['rootFreq'] ?? 0, 'sampleRate' => $o['sampleRate'] ?? 22050, 'sustainLoop' => $o['sustainLoop'] ?? ($o['isLoop'] ?? false), 'envRates' => $o['envRates'] ?? null, 'envOffsets' => $o['envOffsets'] ?? null, 'lowFreq' => $o['lowFreq'] ?? ($o['rootFreq'] ?? 0), 'highFreq' => $o['highFreq'] ?? ($o['rootFreq'] ?? 0), 'sampleRateHzInHeader' => $o['sampleRateHzInHeader'] ?? false, 'tremoloSweep' => $o['tremoloSweep'] ?? 0, 'tremoloRate' => $o['tremoloRate'] ?? 0, 'tremoloDepth' => $o['tremoloDepth'] ?? 0]];
+        $source = $o['samples'] ?? [['name' => $name, 'pcm' => $pcm, 'loopStart' => $o['loopStart'] ?? 0, 'loopEnd' => $o['loopEnd'] ?? 0, 'isLoop' => $o['isLoop'] ?? false, 'rootFreq' => $o['rootFreq'] ?? 0, 'sampleRate' => $o['sampleRate'] ?? 22050, 'sustainLoop' => $o['sustainLoop'] ?? ($o['isLoop'] ?? false), 'envRates' => $o['envRates'] ?? null, 'envOffsets' => $o['envOffsets'] ?? null, 'lowFreq' => $o['lowFreq'] ?? ($o['rootFreq'] ?? 0), 'highFreq' => $o['highFreq'] ?? ($o['rootFreq'] ?? 0), 'sampleRateHzInHeader' => $o['sampleRateHzInHeader'] ?? false, 'scaleFreq' => $o['scaleFreq'] ?? 60, 'tremoloSweep' => $o['tremoloSweep'] ?? 0, 'tremoloRate' => $o['tremoloRate'] ?? 0, 'tremoloDepth' => $o['tremoloDepth'] ?? 0]];
         if (!is_array($source) || count($source) < 1 || count($source) > 255) throw new InvalidArgumentException('A GUS patch must contain between 1 and 255 samples per layer.');
         $samples = [];
         foreach ($source as $raw) {
@@ -1182,6 +1202,7 @@ final class GusPatchEncoder
             $s['tremoloSweep'] = $s['tremoloSweep'] ?? 0;
             $s['tremoloRate'] = $s['tremoloRate'] ?? 0;
             $s['tremoloDepth'] = $s['tremoloDepth'] ?? 0;
+            $s['scaleFreq'] = $s['scaleFreq'] ?? ($o['scaleFreq'] ?? 60);
             $s['isLoop'] = $s['isLoop'] ?? false;
             $samples[] = $s;
         }
@@ -1190,6 +1211,7 @@ final class GusPatchEncoder
             foreach (['tremoloSweep', 'tremoloRate', 'tremoloDepth'] as $k) {
                 if (!is_int($s[$k]) || $s[$k] < 0 || $s[$k] > 255) throw new InvalidArgumentException('Tremolo sample parameters must be integer values from 0 to 255.');
             }
+            if (!is_int($s['scaleFreq']) || $s['scaleFreq'] < 0 || $s['scaleFreq'] > 127) throw new InvalidArgumentException('Scale frequency must be an integer MIDI pitch from 0 to 127.');
         }
         $bps = 2;
         $layerSize = 47;
@@ -1285,7 +1307,7 @@ final class GusPatchEncoder
                 if ($s['sustainLoop'] ?? $s['isLoop']) $modes |= 0x20;
             }
             $u8($modes);
-            $u16(60);
+            $u16((int)$s['scaleFreq']);
             $u16(1024);
             $zeros(36);
             if ($pcmFloats !== null) {

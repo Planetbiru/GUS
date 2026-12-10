@@ -188,6 +188,15 @@ class ProjectPatchGenerator:
             return None
 
     @staticmethod
+    def getSampleRateForFundamental(sampleRate, frequency):
+        rate = _number(sampleRate, "Sample rate", positive=True)
+        root = _number(frequency, "Root frequency", positive=True)
+        selected_rate = max(rate, math.floor(root / 0.49) + 1)
+        if selected_rate > 0xFFFF:
+            raise ValueError("The sample root frequency exceeds the GUS patch sample-rate limit.")
+        return math.ceil(selected_rate)
+
+    @staticmethod
     def waveformHarmonics(kind, n):
         if not isinstance(n, int) or isinstance(n, bool) or n < 1:
             return None
@@ -294,6 +303,7 @@ class ProjectPatchGenerator:
             )
             if preset.get("loop") and root_freq > render_rate / 5:
                 render_rate = math.ceil(root_freq * 5)
+            render_rate = self.getSampleRateForFundamental(render_rate, root_freq)
             duration = (preset.get("duration") if preset.get("renderMode") == "drum"
                         and self.usePresetDuration else self.duration)
             rendered = MelodicRenderer(preset, {
@@ -318,6 +328,12 @@ class ProjectPatchGenerator:
                 modes |= self.MODE_SUSTAIN
         if use_env:
             modes |= self.MODE_ENVELOPE
+        sample_root_freq = round((rendered.get("naturalFreq") or root_freq) * 1000)
+        scale_freq = program if is_drum else (
+            self.frequencyToMidiPitch(sample_root_freq)
+            if lo == 0 and hi == 127
+            else round((lo + hi) / 2)
+        )
         sample = {
             "name": (self.slugify(name)[:7] or "PATCH"), "fractions": 0,
             "dataSize": len(pcm_bytes),
@@ -326,7 +342,7 @@ class ProjectPatchGenerator:
             "sampleRate": render_rate,
             "sampleRateHzInHeader": round(1e9 / render_rate) > 65535,
             "lowFreq": low_freq, "highFreq": high_freq,
-            "rootFreq": round((rendered.get("naturalFreq") or root_freq) * 1000),
+            "rootFreq": sample_root_freq,
             "tune": 0, "balance": 7,
             "envRates": list(patch_env.get("rates", [9, 0, 0, 69, 0, 0])) if use_env and patch_env else ([9, 0, 0, 69, 0, 0] if use_env else [0] * 6),
             "envOffsets": list(patch_env.get("offsets", [255, 255, 255, 0, 0, 0])) if use_env and patch_env else ([255, 255, 255, 0, 0, 0] if use_env else [255, 255, 255, 0, 0, 0]),
@@ -334,7 +350,7 @@ class ProjectPatchGenerator:
             "vibratoSweep": 0, "vibratoRate": 0, "vibratoDepth": 0,
             "modes": modes, "isLoop": bool(rendered["loop"]),
             "sustainLoop": preset.get("sustainLoop", True) is not False,
-            "scaleFreq": 60, "scaleFactor": 1024,
+            "scaleFreq": scale_freq, "scaleFactor": 1024,
             "reserved": bytes(36), "pcm": pcm_bytes, "_float": None,
         }
         trem = preset.get("tremolo")
@@ -544,6 +560,9 @@ class GusPatchEncoder:
             sr = item.get("sampleRate", options.get("sampleRate", 22050))
             if isinstance(sr, bool) or not isinstance(sr, (int, float)) or not math.isfinite(sr) or sr <= 0:
                 raise ValueError("Sample rate must be positive and finite.")
+            scale_freq = item.get("scaleFreq", options.get("scaleFreq", 60))
+            if isinstance(scale_freq, bool) or not isinstance(scale_freq, int) or not 0 <= scale_freq <= 127:
+                raise ValueError("Scale frequency must be an integer MIDI pitch from 0 to 127.")
             period = round(1e9 / sr)
             rate_field = round(sr) if item.get("sampleRateHzInHeader", options.get("sampleRateHzInHeader", False)) else period
             if not 0 <= rate_field <= 65535:
@@ -564,7 +583,7 @@ class GusPatchEncoder:
                 raise ValueError("Loop points must be increasing sample indices within the PCM data.")
             samples.append({**item, "pcmFloat": floats, "root": root, "low": low, "high": high,
                             "sr": sr, "rateField": rate_field, "loopFlag": loop,
-                            "ls": ls, "le": le, "trem": tremolo})
+                            "ls": ls, "le": le, "trem": tremolo, "scaleFreq": scale_freq})
 
         layer_size = 47 + sum(96 + len(s["pcmFloat"]) * 2 for s in samples)
         inst_size, data_size = 63 + layer_size, 63 + layer_size
@@ -594,7 +613,7 @@ class GusPatchEncoder:
             for v in s["trem"]: u8(v)
             u8(0); u8(0); u8(0)
             mode = 1 | (0x04 | 0x40 | (0x20 if s.get("sustainLoop", s["loopFlag"]) else 0) if s["loopFlag"] else 0)
-            u8(mode); u16(60); u16(1024); out.extend(bytes(36))
+            u8(mode); u16(s["scaleFreq"]); u16(1024); out.extend(bytes(36))
             out.extend(_pcm16(pcm))
         if len(out) != 129 + data_size:
             raise RuntimeError("Internal GUS patch size calculation failed.")
