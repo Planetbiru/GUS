@@ -3112,7 +3112,7 @@
               "mix": 0.85,
               "clip": 0.15,
               "preampCutoff": 100,
-              "cabinetCutoff": 7500
+              "cabinetCutoff": 12000
             },
             "formants": [
               {
@@ -3137,7 +3137,7 @@
               }
             ],
             "brightness": {
-              "loopCutoff": 9000
+              "loopCutoff": 12000
             },
             "highpass": 220,
             "antiAlias": true
