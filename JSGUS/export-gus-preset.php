@@ -63,6 +63,171 @@ function gus_export_default_duration(array $preset): float
     return min(3.0, max(0.05, (float)$duration));
 }
 
+function gus_export_resolve_path_argument(string $path): string
+{
+    if (preg_match('/^(?:[A-Za-z]:[\\\\\/]|\\\\\\\\|\/)/', $path) === 1) {
+        return $path;
+    }
+
+    $workingDirectory = getcwd();
+    if ($workingDirectory === false) {
+        throw new RuntimeException('Could not determine the current working directory.');
+    }
+
+    return $workingDirectory . DIRECTORY_SEPARATOR . $path;
+}
+
+function gus_export_remove_tree(string $path): void
+{
+    if (!is_dir($path)) {
+        return;
+    }
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($iterator as $entry) {
+        $entryPath = $entry->getPathname();
+        if ($entry->isDir() && !$entry->isLink()) {
+            if (!rmdir($entryPath)) {
+                throw new RuntimeException("Could not remove temporary directory: {$entryPath}");
+            }
+        } elseif (!unlink($entryPath)) {
+            throw new RuntimeException("Could not remove temporary file: {$entryPath}");
+        }
+    }
+
+    if (!rmdir($path)) {
+        throw new RuntimeException("Could not remove temporary directory: {$path}");
+    }
+}
+
+function gus_export_commit_directory(string $stagingDirectory, string $outputDirectory, bool $overwrite): void
+{
+    if (!file_exists($outputDirectory) && !is_link($outputDirectory)) {
+        if (!rename($stagingDirectory, $outputDirectory)) {
+            throw new RuntimeException("Could not move output into place: {$outputDirectory}");
+        }
+        return;
+    }
+    if (!is_dir($outputDirectory)) {
+        throw new RuntimeException("Output path is not a directory: {$outputDirectory}");
+    }
+
+    $backupDirectory = $stagingDirectory . '.backup';
+    $backedUpFiles = [];
+    $installedFiles = [];
+    $createdDirectories = [];
+    try {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($stagingDirectory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::LEAVES_ONLY
+        );
+        foreach ($iterator as $entry) {
+            if (!$entry->isFile()) {
+                continue;
+            }
+
+            $sourcePath = $entry->getPathname();
+            $relativePath = substr(
+                $sourcePath,
+                strlen(rtrim($stagingDirectory, DIRECTORY_SEPARATOR)) + 1
+            );
+            $targetPath = $outputDirectory . DIRECTORY_SEPARATOR . $relativePath;
+            $targetDirectory = dirname($targetPath);
+            $missingDirectories = [];
+            while ($targetDirectory !== $outputDirectory && !is_dir($targetDirectory)) {
+                $missingDirectories[] = $targetDirectory;
+                $parentDirectory = dirname($targetDirectory);
+                if ($parentDirectory === $targetDirectory) {
+                    throw new RuntimeException("Could not resolve output directory for: {$relativePath}");
+                }
+                $targetDirectory = $parentDirectory;
+            }
+            if (!is_dir($targetDirectory)) {
+                throw new RuntimeException("Output directory is unavailable: {$outputDirectory}");
+            }
+            foreach (array_reverse($missingDirectories) as $directory) {
+                if (!mkdir($directory) && !is_dir($directory)) {
+                    throw new RuntimeException("Could not create output subdirectory: {$directory}");
+                }
+                $createdDirectories[] = $directory;
+            }
+
+            if (is_dir($targetPath)) {
+                throw new RuntimeException("Cannot replace output file with a directory: {$targetPath}");
+            }
+            if (file_exists($targetPath) || is_link($targetPath)) {
+                if (!$overwrite) {
+                    throw new RuntimeException("Output file already exists: {$targetPath}");
+                }
+                $backupPath = $backupDirectory . DIRECTORY_SEPARATOR . $relativePath;
+                $backupParent = dirname($backupPath);
+                if (!is_dir($backupParent) && !mkdir($backupParent, 0777, true) && !is_dir($backupParent)) {
+                    throw new RuntimeException("Could not create backup directory: {$backupParent}");
+                }
+                if (!rename($targetPath, $backupPath)) {
+                    throw new RuntimeException("Could not back up existing output file: {$targetPath}");
+                }
+                $backedUpFiles[] = [$targetPath, $backupPath];
+            }
+
+            if (!rename($sourcePath, $targetPath)) {
+                throw new RuntimeException("Could not install output file: {$targetPath}");
+            }
+            $installedFiles[] = $targetPath;
+        }
+    } catch (Throwable $error) {
+        $rollbackFailures = [];
+        foreach (array_reverse($installedFiles) as $path) {
+            if ((file_exists($path) || is_link($path)) && !unlink($path)) {
+                $rollbackFailures[] = "could not remove {$path}";
+            }
+        }
+        foreach (array_reverse($backedUpFiles) as [$targetPath, $backupPath]) {
+            if ((file_exists($backupPath) || is_link($backupPath))
+                && !file_exists($targetPath) && !is_link($targetPath)
+                && !rename($backupPath, $targetPath)) {
+                $rollbackFailures[] = "could not restore {$targetPath}; backup remains at {$backupPath}";
+            }
+        }
+        foreach (array_reverse($createdDirectories) as $directory) {
+            if (is_dir($directory)) {
+                $entries = scandir($directory);
+                if ($entries !== false && count(array_diff($entries, ['.', '..'])) === 0) {
+                    rmdir($directory);
+                }
+            }
+        }
+        if ($rollbackFailures) {
+            throw new RuntimeException(
+                $error->getMessage() . ' Rollback incomplete: ' . implode('; ', $rollbackFailures),
+                0,
+                $error
+            );
+        }
+        if (is_dir($backupDirectory)) {
+            try {
+                gus_export_remove_tree($backupDirectory);
+            } catch (Throwable $cleanupError) {
+                fwrite(STDERR, 'Warning: ' . $cleanupError->getMessage() . "\n");
+            }
+        }
+        throw $error;
+    }
+
+    foreach ([$backupDirectory, $stagingDirectory] as $temporaryDirectory) {
+        if (is_dir($temporaryDirectory)) {
+            try {
+                gus_export_remove_tree($temporaryDirectory);
+            } catch (Throwable $cleanupError) {
+                fwrite(STDERR, 'Warning: ' . $cleanupError->getMessage() . "\n");
+            }
+        }
+    }
+}
+
 function gus_export_pan(array $preset): ?int
 {
     if (!array_key_exists('pan', $preset) || $preset['pan'] === null) {
@@ -120,7 +285,7 @@ function gus_export_build_timidity_config(array $banks, array $patches, string $
     return implode("\n", $lines);
 }
 
-function gus_export_build_readme(string $sampleRateLabel, array $banks, int $patchCount): string
+function gus_export_build_readme(string $sampleRateLabel, array $banks, int $patchCount, bool $isZip): string
 {
     $contents = [];
     foreach ($banks as $bank) {
@@ -149,7 +314,9 @@ function gus_export_build_readme(string $sampleRateLabel, array $banks, int $pat
         ...$contents,
         '',
         'Usage with TiMidity++:',
-        '  1. Extract the entire ZIP into one folder.',
+        $isZip
+            ? '  1. Extract the entire ZIP into one folder.'
+            : '  1. Change to this directory.',
         '  2. Run: timidity -c timidity.cfg song.mid',
         '  3. To render WAV: timidity -c timidity.cfg -Ow -o out.wav song.mid',
         '',
@@ -161,13 +328,16 @@ function gus_export_build_readme(string $sampleRateLabel, array $banks, int $pat
 function gus_export_run(array $arguments): int
 {
     if (count($arguments) < 2 || in_array($arguments[1], ['-h', '--help'], true)) {
-        fwrite(STDOUT, "Usage: php export-gus-preset.php <preset-directory> [output.zip] [--program=N] [--drum-note=N]\n");
-        fwrite(STDOUT, "Example: php export-gus-preset.php presets\\gm gm-gus-patches.zip\n");
+        fwrite(STDOUT, "Usage:\n");
+        fwrite(STDOUT, "  php export-gus-preset.php <preset-directory> -z <output.zip> [--overwrite] [--program=N] [--drum-note=N]\n");
+        fwrite(STDOUT, "  php export-gus-preset.php <preset-directory> -d <output-directory> [--overwrite] [--program=N] [--drum-note=N]\n");
+        fwrite(STDOUT, "Paths may be absolute or relative to the current working directory.\n");
+        fwrite(STDOUT, "ZIP is the default when the destination option is omitted; a legacy [output.zip] argument is also accepted.\n");
+        fwrite(STDOUT, "--overwrite replaces matching output files while preserving unrelated files in a destination directory.\n");
+        fwrite(STDOUT, "Examples:\n");
+        fwrite(STDOUT, "  php export-gus-preset.php presets\\gm -z gm-gus-patches.zip\n");
+        fwrite(STDOUT, "  php export-gus-preset.php presets\\gm -d output\\gm-gus-patches --overwrite\n");
         return count($arguments) < 2 ? 2 : 0;
-    }
-
-    if (!class_exists(ZipArchive::class)) {
-        throw new RuntimeException('The PHP ZipArchive extension is required.');
     }
 
     $presetDirectory = realpath($arguments[1]);
@@ -207,45 +377,164 @@ function gus_export_run(array $arguments): int
 
     $programFilter = null;
     $drumNoteFilter = null;
+    $outputMode = null;
     $outputArgument = null;
-    foreach (array_slice($arguments, 2) as $argument) {
+    $overwrite = false;
+    for ($index = 2; $index < count($arguments); $index++) {
+        $argument = $arguments[$index];
         if (preg_match('/^--program=(\d+)$/', $argument, $matches)) {
             $programFilter = (int)$matches[1];
         } elseif (preg_match('/^--drum-note=(\d+)$/', $argument, $matches)) {
             $drumNoteFilter = (int)$matches[1];
-        } elseif (str_starts_with($argument, '--')) {
+        } elseif ($argument === '--overwrite') {
+            $overwrite = true;
+        } elseif ($argument === '-z' || $argument === '-d') {
+            if ($outputMode !== null || $outputArgument !== null) {
+                throw new InvalidArgumentException('Choose only one output destination.');
+            }
+            $destination = $arguments[$index + 1] ?? null;
+            if ($destination === null || in_array($destination, ['-z', '-d'], true)
+                || str_starts_with($destination, '--')) {
+                throw new InvalidArgumentException("Option {$argument} requires a destination path.");
+            }
+            $outputMode = $argument === '-z' ? 'zip' : 'directory';
+            $outputArgument = $destination;
+            $index++;
+        } elseif (str_starts_with($argument, '-')) {
             throw new InvalidArgumentException("Unknown option: {$argument}");
         } elseif ($outputArgument === null) {
+            $outputMode = 'zip';
             $outputArgument = $argument;
         } else {
             throw new InvalidArgumentException("Unexpected argument: {$argument}");
         }
     }
+    if ($outputMode === null) {
+        $outputMode = 'zip';
+    }
     if (($programFilter !== null && $programFilter > 127) || ($drumNoteFilter !== null && $drumNoteFilter > 127)) {
         throw new InvalidArgumentException('Program and drum note filters must be from 0 to 127.');
     }
-
-    $outputArgument = $outputArgument ?? (basename($presetDirectory) . '-gus-patches.zip');
-    $outputPath = preg_match('/^(?:[A-Za-z]:[\\\\\/]|\\\\\\\\|\/)/', $outputArgument)
-        ? $outputArgument
-        : getcwd() . DIRECTORY_SEPARATOR . $outputArgument;
-    $outputDirectory = realpath(dirname($outputPath));
-    if ($outputDirectory === false || !is_dir($outputDirectory)) {
-        throw new RuntimeException('Output directory does not exist.');
-    }
-    $outputPath = $outputDirectory . DIRECTORY_SEPARATOR . basename($outputPath);
-    if (file_exists($outputPath)) {
-        throw new RuntimeException("Output already exists; choose a different path: {$outputPath}");
+    if ($outputMode === 'zip' && !class_exists(ZipArchive::class)) {
+        throw new RuntimeException('The PHP ZipArchive extension is required for ZIP output.');
     }
 
-    $temporaryPath = $outputPath . '.tmp.' . bin2hex(random_bytes(6));
-    $zip = new ZipArchive();
-    if ($zip->open($temporaryPath, ZipArchive::CREATE) !== true) {
-        throw new RuntimeException("Could not create ZIP archive: {$temporaryPath}");
+    $outputArgument = $outputArgument
+        ?? (basename($presetDirectory) . '-gus-patches.zip');
+    $requestedOutputPath = gus_export_resolve_path_argument($outputArgument);
+    $outputParentDirectory = realpath(dirname($requestedOutputPath));
+    if ($outputParentDirectory === false || !is_dir($outputParentDirectory)) {
+        throw new RuntimeException('Output parent directory does not exist.');
+    }
+    $outputPath = $outputParentDirectory . DIRECTORY_SEPARATOR . basename($requestedOutputPath);
+    $destinationDirectory = null;
+    if ($outputMode === 'zip') {
+        if (is_dir($outputPath)) {
+            throw new RuntimeException("ZIP output path is a directory; use -d for direct output: {$outputPath}");
+        }
+        if ((file_exists($outputPath) || is_link($outputPath)) && !$overwrite) {
+            throw new RuntimeException("Output already exists; choose a different path: {$outputPath}");
+        }
+    } else {
+        if ((file_exists($outputPath) || is_link($outputPath)) && !is_dir($outputPath)) {
+            throw new RuntimeException("Output path is not a directory: {$outputPath}");
+        }
+        if (is_dir($outputPath)) {
+            if (!$overwrite) {
+                $entries = scandir($outputPath);
+                if ($entries === false) {
+                    throw new RuntimeException("Could not read output directory: {$outputPath}");
+                }
+                if (count(array_diff($entries, ['.', '..'])) > 0) {
+                    throw new RuntimeException("Output directory must be empty unless --overwrite is specified: {$outputPath}");
+                }
+            }
+            $destinationDirectory = realpath($outputPath);
+        } else {
+            $destinationDirectory = $outputPath;
+        }
     }
 
-    $zipOpen = true;
+    $temporaryPath = null;
+    $backupPath = null;
+    $zip = null;
+    $zipOpen = false;
+    $outputDirectory = null;
+    $stagingDirectory = null;
+    $writtenOutputFiles = [];
+    $createdOutputDirectories = [];
     try {
+        if ($outputMode === 'zip') {
+            $temporaryPath = $outputPath . '.tmp.' . bin2hex(random_bytes(6));
+            $zip = new ZipArchive();
+            if ($zip->open($temporaryPath, ZipArchive::CREATE) !== true) {
+                throw new RuntimeException("Could not create ZIP archive: {$temporaryPath}");
+            }
+            $zipOpen = true;
+        } else {
+            $stagingDirectory = $destinationDirectory . '.tmp.' . bin2hex(random_bytes(6));
+            if (!mkdir($stagingDirectory)) {
+                throw new RuntimeException("Could not create temporary output directory: {$stagingDirectory}");
+            }
+            $outputDirectory = $stagingDirectory;
+        }
+
+        $writeOutputFile = static function (string $path, string $contents) use (
+            $outputMode,
+            $zip,
+            $outputDirectory,
+            &$writtenOutputFiles,
+            &$createdOutputDirectories
+        ): void {
+            if ($outputMode === 'zip') {
+                if (!$zip->addFromString($path, $contents)) {
+                    throw new RuntimeException("Could not add output file to ZIP: {$path}");
+                }
+                return;
+            }
+
+            $relativePath = str_replace('/', DIRECTORY_SEPARATOR, $path);
+            $targetPath = $outputDirectory . DIRECTORY_SEPARATOR . $relativePath;
+            $targetDirectory = dirname($targetPath);
+            $missingDirectories = [];
+            while (!is_dir($targetDirectory)) {
+                if ($targetDirectory === $outputDirectory) {
+                    throw new RuntimeException("Output directory is unavailable: {$outputDirectory}");
+                }
+                $missingDirectories[] = $targetDirectory;
+                $parentDirectory = dirname($targetDirectory);
+                if ($parentDirectory === $targetDirectory) {
+                    throw new RuntimeException("Could not resolve output directory for: {$path}");
+                }
+                $targetDirectory = $parentDirectory;
+            }
+            foreach (array_reverse($missingDirectories) as $directory) {
+                if (!mkdir($directory) && !is_dir($directory)) {
+                    throw new RuntimeException("Could not create output subdirectory: {$directory}");
+                }
+                $createdOutputDirectories[] = $directory;
+            }
+
+            $handle = fopen($targetPath, 'xb');
+            if ($handle === false) {
+                throw new RuntimeException("Could not create output file: {$targetPath}");
+            }
+            $writtenOutputFiles[] = $targetPath;
+            try {
+                $offset = 0;
+                $length = strlen($contents);
+                while ($offset < $length) {
+                    $written = fwrite($handle, substr($contents, $offset));
+                    if ($written === false || $written === 0) {
+                        throw new RuntimeException("Could not write output file: {$targetPath}");
+                    }
+                    $offset += $written;
+                }
+            } finally {
+                fclose($handle);
+            }
+        };
+
         $patches = [];
         $sampleRates = [];
         $bankGroups = [];
@@ -345,9 +634,7 @@ function gus_export_run(array $arguments): int
                     $path = "{$bankNumber}/tone/{$filename}";
                 }
                 $usedPaths[$path] = true;
-                if (!$zip->addFromString($path, $binary)) {
-                    throw new RuntimeException("Could not add patch to ZIP: {$path}");
-                }
+                $writeOutputFile($path, $binary);
 
                 $patch = [
                     'bank' => $bankNumber,
@@ -393,9 +680,7 @@ function gus_export_run(array $arguments): int
                     $path = "{$bankNumber}/drum/{$filename}";
                 }
                 $usedPaths[$path] = true;
-                if (!$zip->addFromString($path, $binary)) {
-                    throw new RuntimeException("Could not add patch to ZIP: {$path}");
-                }
+                $writeOutputFile($path, $binary);
 
                 $patch = [
                     'bank' => $bankNumber,
@@ -426,31 +711,81 @@ function gus_export_run(array $arguments): int
         foreach ([
             'manifest.json' => $manifest,
             'timidity.cfg' => gus_export_build_timidity_config($bankGroups, $patches, $sampleRateLabel),
-            'README.txt' => gus_export_build_readme($sampleRateLabel, $bankGroups, count($patches)),
+            'README.txt' => gus_export_build_readme(
+                $sampleRateLabel,
+                $bankGroups,
+                count($patches),
+                $outputMode === 'zip'
+            ),
         ] as $path => $contents) {
-            if (!$zip->addFromString($path, $contents)) {
-                throw new RuntimeException("Could not add package file to ZIP: {$path}");
+            $writeOutputFile($path, $contents);
+        }
+
+        if ($outputMode === 'zip') {
+            if (!$zip->close()) {
+                throw new RuntimeException("Could not finalize ZIP archive: {$temporaryPath}");
             }
-        }
+            $zipOpen = false;
 
-        if (!$zip->close()) {
-            throw new RuntimeException("Could not finalize ZIP archive: {$temporaryPath}");
-        }
-        $zipOpen = false;
-
-        if (file_exists($outputPath)) {
-            throw new RuntimeException("Output appeared while exporting; refusing to overwrite: {$outputPath}");
-        }
-        if (!rename($temporaryPath, $outputPath)) {
-            throw new RuntimeException("Could not move completed ZIP to: {$outputPath}");
+            if (file_exists($outputPath) || is_link($outputPath)) {
+                if (!$overwrite) {
+                    throw new RuntimeException("Output appeared while exporting; refusing to overwrite: {$outputPath}");
+                }
+                $backupPath = $outputPath . '.bak.' . bin2hex(random_bytes(6));
+                if (!rename($outputPath, $backupPath)) {
+                    throw new RuntimeException("Could not back up existing output: {$outputPath}");
+                }
+            }
+            if (!rename($temporaryPath, $outputPath)) {
+                throw new RuntimeException("Could not move completed ZIP to: {$outputPath}");
+            }
+            if ($backupPath !== null && (file_exists($backupPath) || is_link($backupPath))) {
+                if (!unlink($backupPath)) {
+                    fwrite(STDERR, "Warning: could not remove old output backup: {$backupPath}\n");
+                }
+                $backupPath = null;
+            }
+        } else {
+            gus_export_commit_directory($stagingDirectory, $destinationDirectory, $overwrite);
+            $stagingDirectory = null;
         }
 
         fwrite(STDOUT, "Created {$outputPath}\n");
         fwrite(STDOUT, count($patches) . " GUS patches exported.\n");
         return 0;
     } catch (Throwable $error) {
-        if ($zipOpen) $zip->close();
-        if (is_file($temporaryPath)) unlink($temporaryPath);
+        if ($zipOpen) {
+            $zip->close();
+        }
+        if ($temporaryPath !== null && is_file($temporaryPath)) {
+            unlink($temporaryPath);
+        }
+        foreach (array_reverse($writtenOutputFiles) as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+        foreach (array_reverse($createdOutputDirectories) as $directory) {
+            if (is_dir($directory)) {
+                rmdir($directory);
+            }
+        }
+        if ($stagingDirectory !== null && is_dir($stagingDirectory)) {
+            try {
+                gus_export_remove_tree($stagingDirectory);
+            } catch (Throwable $cleanupError) {
+                fwrite(STDERR, 'Warning: ' . $cleanupError->getMessage() . "\n");
+            }
+        }
+        if ($backupPath !== null && (file_exists($backupPath) || is_link($backupPath))) {
+            if (!file_exists($outputPath) && !is_link($outputPath)) {
+                if (!rename($backupPath, $outputPath)) {
+                    fwrite(STDERR, "Warning: could not restore previous output; backup remains at {$backupPath}\n");
+                }
+            } else {
+                fwrite(STDERR, "Warning: previous output backup remains at {$backupPath}\n");
+            }
+        }
         throw $error;
     }
 }
