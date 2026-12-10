@@ -153,23 +153,4 @@ Terdengar seperti konser
 Ambience panggung
 Cymbal lebih terbuka
 
-Kalau untuk Planetbiru Composer, saya malah menyarankan bank yang lebih praktis seperti:
-
-Bank	Nama0	Standard
-1	Studio
-2	Room
-3	Live
-4	Rock
-5	Power
-6	Jazz
-7	Brush
-8	Electronic
-9	Dance
-10	Hip-Hop
-11	Lo-Fi
-12	Vintage
-13	Orchestra
-14	Percussion
-15	Custom
-
 Custom menarik untuk Planetbiru Composer karena nanti bisa terhubung dengan Instrument Generator yang sudah Anda miliki. Pengguna bahkan bisa membuat drum kit sendiri per lagu tanpa terikat file PAT statis, sesuatu yang cukup unik dibanding banyak DAW dan sound module klasik.

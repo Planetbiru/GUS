@@ -2,7 +2,7 @@
   "name": "Planetbiru Drum Presets",
   "type": "drum",
   "version": "2.0",
-  "lastModified": "2026-12-10T07:55:18.883Z",
+  "lastModified": "2026-12-10T08:03:10.818Z",
   "gain": 0.4763,
   "banks": [
     {
@@ -8796,6 +8796,697 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "bank": 2,
+      "name": "Power Kit",
+      "description": "Deep kicks, thick snares, and aggressive toms for rock and hard rock.",
+      "instruments": [
+        {
+          "note": 35,
+          "name": "Acoustic Bass Drum",
+          "shortName": "Ac. Bass Drum",
+          "gmName": "Acoustic Bass Drum",
+          "description": "Deep power kick with an extended low-end body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.33,
+            "duration": 0.65,
+            "membrane": {
+              "freq": 40,
+              "pitchDecay": 0.045,
+              "decay": 0.32,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "startRatio": 2.5,
+                  "amp": 1.1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "startRatio": 1.8,
+                  "amp": 0.56,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.269,
+                  "decay": 0.35
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.154,
+                  "decay": 0.25
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.003,
+              "amp": 0.28
+            },
+            "noise": {
+              "amp": 0.1,
+              "decay": 0.025,
+              "type": "brown"
+            },
+            "noiseLayers": [
+              {
+                "amp": 0.32,
+                "decay": 0.014,
+                "type": "white",
+                "bandpass": {
+                  "center": 1800,
+                  "q": 0.75
+                }
+              }
+            ],
+            "highpass": 40,
+            "graphicEqualizer": [
+              0.5,
+              1.8,
+              1.6,
+              0.7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 4200
+          }
+        },
+        {
+          "note": 36,
+          "name": "Bass Drum 1",
+          "shortName": "Bass Drum 1",
+          "gmName": "Bass Drum 1",
+          "description": "Punchy power kick with deeper, longer resonance.",
+          "preset": {
+            "mute": false,
+            "gain": 0.35,
+            "duration": 0.63,
+            "membrane": {
+              "freq": 45,
+              "pitchDecay": 0.04,
+              "decay": 0.28,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "startRatio": 2.8,
+                  "amp": 1.1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "startRatio": 1.9,
+                  "amp": 0.56,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.269,
+                  "decay": 0.35
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.154,
+                  "decay": 0.25
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.003,
+              "amp": 0.25
+            },
+            "noise": {
+              "amp": 0.1,
+              "decay": 0.02,
+              "type": "brown"
+            },
+            "noiseLayers": [
+              {
+                "amp": 0.3,
+                "decay": 0.012,
+                "type": "white",
+                "bandpass": {
+                  "center": 2300,
+                  "q": 0.8
+                }
+              }
+            ],
+            "highpass": 30,
+            "graphicEqualizer": [
+              0.5,
+              1.7,
+              1.5,
+              0.7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 4500
+          }
+        },
+        {
+          "note": 38,
+          "name": "Acoustic Snare",
+          "shortName": "Ac. Snare",
+          "gmName": "Acoustic Snare",
+          "description": "Thick acoustic snare with a fuller low-mid body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.88,
+            "duration": 0.34,
+            "membrane": {
+              "freq": 160,
+              "pitchDecay": 0.03,
+              "decay": 0.085,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 0.405,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 1.83,
+                  "amp": 0.338,
+                  "decay": 0.68
+                },
+                {
+                  "ratio": 2.13,
+                  "amp": 0.2,
+                  "decay": 0.48
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.006,
+              "amp": 0.4
+            },
+            "noise": {
+              "amp": 0.48,
+              "decay": 0.11,
+              "type": "pink",
+              "bandpass": {
+                "center": 3700,
+                "q": 0.65
+              }
+            },
+            "highpass": 85,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              1.5,
+              1.8,
+              0.7,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "note": 40,
+          "name": "Electric Snare",
+          "shortName": "Elec. Snare",
+          "gmName": "Electric Snare",
+          "description": "Thick electric snare with a lower, fuller body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.88,
+            "duration": 0.34,
+            "membrane": {
+              "freq": 175,
+              "pitchDecay": 0.03,
+              "decay": 0.08,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 0.378,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 1.83,
+                  "amp": 0.325,
+                  "decay": 0.68
+                },
+                {
+                  "ratio": 2.13,
+                  "amp": 0.2,
+                  "decay": 0.48
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.006,
+              "amp": 0.38
+            },
+            "noise": {
+              "amp": 0.5,
+              "decay": 0.115,
+              "type": "pink",
+              "bandpass": {
+                "center": 4200,
+                "q": 0.7
+              }
+            },
+            "highpass": 90,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              1.5,
+              1.8,
+              0.7,
+              0,
+              0,
+              0,
+              1,
+              0.5
+            ]
+          }
+        },
+        {
+          "note": 41,
+          "name": "Low Floor Tom",
+          "shortName": "Low Floor Tom",
+          "gmName": "Low Floor Tom",
+          "description": "Aggressive low floor tom with a stronger, longer resonance.",
+          "preset": {
+            "mute": false,
+            "gain": 0.85,
+            "duration": 0.728,
+            "membrane": {
+              "freq": 73,
+              "pitchDecay": 0.028,
+              "decay": 0.338,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.345
+            },
+            "noise": {
+              "amp": 0.391,
+              "attack": 0.002,
+              "decay": 0.022,
+              "type": "pink",
+              "bandpass": {
+                "center": 2310,
+                "q": 0.75
+              }
+            },
+            "highpass": 55,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 5500,
+            "fadeOut": 0.06,
+            "pan": 84
+          }
+        },
+        {
+          "note": 43,
+          "name": "High Floor Tom",
+          "shortName": "High Floor Tom",
+          "gmName": "High Floor Tom",
+          "description": "Aggressive high floor tom with a stronger, longer resonance.",
+          "preset": {
+            "mute": false,
+            "gain": 0.82,
+            "duration": 0.672,
+            "membrane": {
+              "freq": 85,
+              "pitchDecay": 0.039,
+              "decay": 0.416,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.299
+            },
+            "noise": {
+              "amp": 0.333,
+              "attack": 0.002,
+              "decay": 0.022,
+              "type": "pink",
+              "bandpass": {
+                "center": 1890,
+                "q": 0.75
+              }
+            },
+            "highpass": 55,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 5000,
+            "fadeOut": 0.05,
+            "pan": 76
+          }
+        },
+        {
+          "note": 45,
+          "name": "Low Tom",
+          "shortName": "Low Tom",
+          "gmName": "Low Tom",
+          "description": "Aggressive low tom with a harder attack and fuller body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.77,
+            "duration": 0.616,
+            "membrane": {
+              "freq": 113,
+              "pitchDecay": 0.028,
+              "decay": 0.325,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.345
+            },
+            "noise": {
+              "amp": 0.391,
+              "attack": 0.002,
+              "decay": 0.019,
+              "type": "pink",
+              "bandpass": {
+                "center": 2835,
+                "q": 0.75
+              }
+            },
+            "highpass": 100,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 6500,
+            "fadeOut": 0.05,
+            "pan": 68
+          }
+        },
+        {
+          "note": 47,
+          "name": "Low-Mid Tom",
+          "shortName": "Low-Mid Tom",
+          "gmName": "Low-Mid Tom",
+          "description": "Aggressive low-mid tom with a harder attack and fuller body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.77,
+            "duration": 0.616,
+            "membrane": {
+              "freq": 146,
+              "pitchDecay": 0.039,
+              "decay": 0.416,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.299
+            },
+            "noise": {
+              "amp": 0.333,
+              "attack": 0.002,
+              "decay": 0.018,
+              "type": "pink",
+              "bandpass": {
+                "center": 2310,
+                "q": 0.75
+              }
+            },
+            "highpass": 90,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 6000,
+            "fadeOut": 0.05,
+            "pan": 56
+          }
+        },
+        {
+          "note": 48,
+          "name": "Hi-Mid Tom",
+          "shortName": "Hi-Mid Tom",
+          "gmName": "Hi-Mid Tom",
+          "description": "Aggressive hi-mid tom with a harder attack and fuller body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.77,
+            "duration": 0.616,
+            "membrane": {
+              "freq": 179,
+              "pitchDecay": 0.039,
+              "decay": 0.416,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.322
+            },
+            "noise": {
+              "amp": 0.333,
+              "attack": 0.002,
+              "decay": 0.017,
+              "type": "pink",
+              "bandpass": {
+                "center": 2520,
+                "q": 0.75
+              }
+            },
+            "highpass": 115,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 6500,
+            "fadeOut": 0.05,
+            "pan": 48
+          }
+        },
+        {
+          "note": 50,
+          "name": "High Tom",
+          "shortName": "High Tom",
+          "gmName": "High Tom",
+          "description": "Aggressive high tom with a harder attack and fuller body.",
+          "preset": {
+            "mute": false,
+            "gain": 0.77,
+            "duration": 0.616,
+            "membrane": {
+              "freq": 226,
+              "pitchDecay": 0.039,
+              "decay": 0.416,
+              "modes": [
+                {
+                  "ratio": 1,
+                  "amp": 1.08,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.6,
+                  "decay": 0.75
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.3,
+                  "decay": 0.55
+                },
+                {
+                  "ratio": 2.296,
+                  "amp": 0.18,
+                  "decay": 0.42
+                }
+              ]
+            },
+            "click": {
+              "duration": 0.004,
+              "amp": 0.322
+            },
+            "noise": {
+              "amp": 0.333,
+              "attack": 0.002,
+              "decay": 0.016,
+              "type": "pink",
+              "bandpass": {
+                "center": 2835,
+                "q": 0.75
+              }
+            },
+            "highpass": 145,
+            "graphicEqualizer": [
+              0,
+              0.5,
+              0.8,
+              1.1,
+              1.1,
+              0.7,
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "lowpass": 7000,
+            "fadeOut": 0.05,
+            "pan": 40
           }
         }
       ]
