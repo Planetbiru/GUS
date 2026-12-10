@@ -205,4 +205,12 @@ The monitor follows the active audio source, including MIDI playback, sequencer 
 - **Space** plays the selected instrument preview when focus is not in an input or select control.
 - In the clipping map, **Left / Right** scrolls horizontally through measures.
 
+If high notes in a generated melodic patch sound percussive or at the wrong
+pitch after changing zones, apply the preset again to regenerate the patch.
+Each generated sample's pitch-scaling reference must match its root note, and
+its sample rate must retain that root frequency. Zone roots follow the MIDI
+range midpoint, with the **Root Frequency** setting applied as a tuning offset
+from the preset default; the generator selects a sufficient sample rate for
+each zone.
+
 If projects or presets appear to be missing, check that the page is open under the same browser origin and that browser site data has not been cleared. If MIDI controller devices do not appear, use a browser with Web MIDI support, connect the device, and grant MIDI access. If an export fails, read the status and progress information in the **Log** card.

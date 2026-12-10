@@ -303,6 +303,8 @@ class GusPatchApp {
         this.pendingPresetArrayRemoval = null;
         this.graphicEqualizerDraft = null;
         this.graphicEqualizerResetAction = null;
+        this.zoneTestNotes = new Map();
+        this.zoneTestSelection = null;
     }
 
     $(id) { return document.getElementById(id); }
@@ -1370,6 +1372,7 @@ class GusPatchApp {
         this.$('btnShowZoneChart').onclick = () => this.openZoneChart();
         this.$('btnApplyZoneChart').onclick = () => this.applyZoneChartDraft();
         this.$('btnResetZoneChart').onclick = () => this.resetZoneChartDraft();
+        this.$('btnTestZoneNotes').onclick = () => this.openZoneTestDialog();
         this.$('btnInsertZoneBefore').onclick = () => this.applyZoneChartContextAction('before');
         this.$('btnInsertZoneAfter').onclick = () => this.applyZoneChartContextAction('after');
         this.$('btnRemoveZone').onclick = () => this.applyZoneChartContextAction('remove');
@@ -1401,6 +1404,17 @@ class GusPatchApp {
         });
         this.$('btnCloseZoneChart').onclick = () => this.$('zoneChartDialog').close();
         this.$('btnCloseZoneChartX').onclick = () => this.$('zoneChartDialog').close();
+        this.$('btnCloseZoneTest').onclick = () => this.$('zoneTestDialog').close();
+        this.$('btnCloseZoneTestX').onclick = () => this.$('zoneTestDialog').close();
+        this.$('zoneTestDialog').addEventListener('close', () => {
+            this.stopZoneTestNotes();
+            this.zoneTestSelection = null;
+        });
+        this.$('zoneTestDialog').addEventListener('click', event => {
+            if (event.target === this.$('zoneTestDialog')) {
+                this.$('zoneTestDialog').close();
+            }
+        });
         this.$('zoneChartDialog').addEventListener('click', event => {
             if (event.target === this.$('zoneChartDialog')) {
                 this.$('zoneChartDialog').close();
@@ -5130,6 +5144,15 @@ class GusPatchApp {
         });
     }
 
+    getMelodicZoneRootFrequency(preset, state, rootNote) {
+        const presetRootFrequency = Number(preset && preset.freq);
+        const referenceFrequency = Number.isFinite(presetRootFrequency) && presetRootFrequency > 0
+            ? presetRootFrequency
+            : 441;
+        const tuningRatio = state.root / referenceFrequency;
+        return ProjectPatchGenerator.midiPitchToFrequency(rootNote) * tuningRatio;
+    }
+
     buildMidiPatchData(
         isDrum,
         program,
@@ -5170,6 +5193,7 @@ class GusPatchApp {
                         loopEnd: 0,
                         isLoop: false,
                         rootFreq: Math.round(state.root * 1000),
+                        scaleFreq: note,
                         sampleRate,
                         lowFreq,
                         highFreq,
@@ -5196,10 +5220,14 @@ class GusPatchApp {
         const zones = indices.map(index => {
             const range = ranges[index];
             const rootNote = Math.round((range.pitchFrom + range.pitchTo) / 2);
-            const rootFrequency = state.root * Math.pow(2, (rootNote - 60) / 12);
+            const rootFrequency = this.getMelodicZoneRootFrequency(preset, state, rootNote);
+            const zoneSampleRate = ProjectPatchGenerator.getSampleRateForFundamental(
+                sampleRate,
+                rootFrequency
+            );
             const rendered = this.applyOutputGain(
                 new MelodicRenderer(preset, {
-                    sampleRate,
+                    sampleRate: zoneSampleRate,
                     freq: rootFrequency,
                     duration: state.duration,
                 }).render(),
@@ -5208,10 +5236,11 @@ class GusPatchApp {
             );
             if (index === previewIndex) preview = rendered;
             const naturalFrequency = rendered.naturalFreq || rootFrequency;
+            const rootKey = Math.max(0, Math.min(127,
+                Math.round(69 + 12 * Math.log2(naturalFrequency / 440))));
             return {
                 keyRange: [range.pitchFrom, range.pitchTo],
-                rootKey: Math.max(0, Math.min(127,
-                    Math.round(69 + 12 * Math.log2(naturalFrequency / 440)))),
+                rootKey,
                 sample: {
                     name: `${sampleName}${String(index + 1).padStart(2, '0')}`,
                     pcm: rendered.pcm,
@@ -5219,7 +5248,8 @@ class GusPatchApp {
                     loopEnd: rendered.loopEnd,
                     isLoop: rendered.loop,
                     rootFreq: Math.round(naturalFrequency * 1000),
-                    sampleRate,
+                    scaleFreq: rootNote,
+                    sampleRate: zoneSampleRate,
                     sustainLoop: preset.sustainLoop !== false,
                     envRates: preset.patchEnvelope && preset.patchEnvelope.rates,
                     envOffsets: preset.patchEnvelope && preset.patchEnvelope.offsets,
@@ -7136,6 +7166,7 @@ class GusPatchApp {
         this.zoneChartOriginal = ranges.map(range => ({
             start: range.pitchFrom,
             end: range.pitchTo,
+            isNew: false,
         }));
         this.zoneChartDraft = this.zoneChartOriginal.map(range => ({...range}));
         this.renderZoneChart();
@@ -7230,6 +7261,10 @@ class GusPatchApp {
         this.$('zoneChartContainer')
             .querySelectorAll('.zone-chart-bar')[index]
             ?.setAttribute('aria-expanded', 'true');
+        this.$('btnTestZoneNotes').disabled = Boolean(zone.isNew);
+        this.$('btnTestZoneNotes').title = zone.isNew
+            ? 'Apply the zone map before testing this new zone.'
+            : '';
         this.$('btnInsertZoneBefore').disabled = zone.end - zone.start < 1;
         this.$('btnInsertZoneAfter').disabled = zone.end - zone.start < 1;
         this.$('btnRemoveZone').disabled = this.zoneChartDraft.length <= 1;
@@ -7293,11 +7328,116 @@ class GusPatchApp {
             : Math.floor(width / 2);
         const split = zone.start + leftWidth - 1;
         this.zoneChartDraft.splice(index, 1,
-            {start: zone.start, end: split},
-            {start: split + 1, end: zone.end}
+            position === 'before'
+                ? {start: zone.start, end: split, isNew: true}
+                : {...zone, end: split},
+            position === 'before'
+                ? {...zone, start: split + 1}
+                : {start: split + 1, end: zone.end, isNew: true}
         );
 
         this.renderZoneChart();
+    }
+
+    openZoneTestDialog() {
+        const index = this.zoneChartContextIndex;
+        const zone = this.zoneChartDraft && this.zoneChartDraft[index];
+        if (!zone || zone.isNew) return;
+
+        const program = Number(this.currentMidi);
+        const bank = Number(this.currentBank);
+        const instrument = this.lib.melodic[program];
+        if (!instrument || !Number.isInteger(bank)) return;
+
+        this.zoneTestSelection = {program, bank};
+        this.closeZoneChartContextMenu();
+
+        const dialog = this.$('zoneTestDialog');
+        const description = this.$('zoneTestDescription');
+        const notes = this.$('zoneTestNotes');
+        const status = this.$('zoneTestStatus');
+        description.textContent =
+            `${instrument.name} - Bank ${bank}, Zone ${index + 1} (MIDI ${zone.start}-${zone.end})`;
+        status.textContent = '';
+        notes.replaceChildren();
+
+        for (let pitch = zone.start; pitch <= zone.end; pitch += 1) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'zone-test-note';
+            button.textContent = this.getMidiNoteName(pitch);
+            button.setAttribute('aria-label', `Play ${button.textContent}, MIDI ${pitch}`);
+            button.addEventListener('click', () => this.playZoneTestNote(pitch, button));
+            notes.appendChild(button);
+        }
+
+        this.showDialogCentered(dialog);
+    }
+
+    getMidiNoteName(pitch) {
+        const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        return `${noteNames[pitch % 12]}${Math.floor(pitch / 12) - 1}`;
+    }
+
+    async playZoneTestNote(pitch, button) {
+        const selection = this.zoneTestSelection;
+        if (!selection || button.disabled) return;
+
+        const channel = 0;
+        const note = {player: null, timer: null, button};
+        this.zoneTestNotes.set(pitch, note);
+        button.disabled = true;
+        this.$('zoneTestStatus').textContent = `Loading ${this.getMidiNoteName(pitch)}...`;
+
+        try {
+            const player = await this.ensureTimidityPlayer();
+            note.player = player;
+            if (this.zoneTestNotes.get(pitch) !== note) return;
+
+            await player.noteOn(channel, selection.program, pitch, 100, {bank: selection.bank});
+            if (this.zoneTestNotes.get(pitch) !== note) {
+                player.noteOff(channel, pitch);
+                return;
+            }
+
+            this.$('zoneTestStatus').textContent = `Playing ${this.getMidiNoteName(pitch)}.`;
+            note.timer = window.setTimeout(() => {
+                if (this.zoneTestNotes.get(pitch) !== note) return;
+                this.zoneTestNotes.delete(pitch);
+                try {
+                    player.noteOff(channel, pitch);
+                    this.$('zoneTestStatus').textContent = '';
+                } catch (error) {
+                    this.$('zoneTestStatus').textContent =
+                        `Could not release ${this.getMidiNoteName(pitch)}: ${error.message}`;
+                    this.log(`Zone note release failed for MIDI ${pitch}: ${error.message}`, 'err');
+                }
+                button.disabled = false;
+            }, 500);
+        } catch (error) {
+            if (this.zoneTestNotes.get(pitch) === note) {
+                this.zoneTestNotes.delete(pitch);
+                button.disabled = false;
+                this.$('zoneTestStatus').textContent =
+                    `Could not play ${this.getMidiNoteName(pitch)}: ${error.message}`;
+            }
+            this.log(`Zone note test failed for MIDI ${pitch}: ${error.message}`, 'err');
+        }
+    }
+
+    stopZoneTestNotes() {
+        for (const [pitch, note] of this.zoneTestNotes) {
+            if (note.timer !== null) window.clearTimeout(note.timer);
+            if (note.player) {
+                try {
+                    note.player.noteOff(0, pitch);
+                } catch (error) {
+                    this.log(`Zone note release failed for MIDI ${pitch}: ${error.message}`, 'err');
+                }
+            }
+            note.button.disabled = false;
+        }
+        this.zoneTestNotes.clear();
     }
 
     removeZoneChartZone(index) {
@@ -7435,7 +7575,15 @@ class GusPatchApp {
 
         this.applyPresetJson().then(applied => {
             if (applied) {
-                this.$('zoneChartDialog').close();
+                let start = 0;
+                this.zoneChartOriginal = zones.map(width => {
+                    const range = {start, end: start + width - 1, isNew: false};
+                    start = range.end + 1;
+                    return range;
+                });
+                this.zoneChartDraft = this.zoneChartOriginal.map(range => ({...range}));
+                this.renderZoneChart();
+                this.updateZoneCount();
                 this.setPresetEditorStatus('Zone ranges applied to the preset.');
             }
         }).catch(error => {
@@ -7471,7 +7619,7 @@ class GusPatchApp {
                 const ranges = ProjectPatchGenerator.getPitchRanges(false, program, preset);
                 sampleLengths = ranges.map(range => {
                     const rootNote = Math.round((range.pitchFrom + range.pitchTo) / 2);
-                    const freq = state.root * Math.pow(2, (rootNote - 60) / 12);
+                    const freq = this.getMelodicZoneRootFrequency(preset, state, rootNote);
                     return MelodicRenderer.estimateLength(preset, {
                         sampleRate: state.sampleRate,
                         freq,

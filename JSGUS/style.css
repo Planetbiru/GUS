@@ -1954,6 +1954,40 @@ canvas {
     cursor: not-allowed;
 }
 
+.zone-test-dialog {
+    width: min(720px, calc(100vw - 32px));
+}
+
+.zone-test-body {
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
+}
+
+.zone-test-description {
+    margin: 0 0 8px;
+}
+
+.zone-test-status {
+    height: 1.5em;
+    margin: 0 0 8px;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zone-test-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
+}
+
+.zone-test-note {
+    justify-content: center;
+    padding: 6px 8px;
+    font-variant-numeric: tabular-nums;
+}
+
 .zone-chart-bar {
     position: absolute;
     top: 1px;

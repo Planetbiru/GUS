@@ -312,19 +312,13 @@ function gus_export_run(array $arguments): int
                 $name = (string)$instrument['name'];
                 $preset = gus_array($instrument['preset']);
                 $generator->duration = gus_export_default_duration($preset);
-                $rootBase = isset($preset['freq']) && is_numeric($preset['freq']) && (float)$preset['freq'] > 0
-                    ? (float)$preset['freq']
-                    : 441.0;
                 $ranges = ProjectPatchGenerator::getPitchRanges(false, $id, $preset);
                 $samples = [];
                 foreach ($ranges as $zoneIndex => $range) {
-                    $rootNote = (int)round(($range['pitchFrom'] + $range['pitchTo']) / 2);
-                    $rootFrequency = $rootBase * (2 ** (($rootNote - 60) / 12));
                     $generated = $generator->generate([
                         'program' => $id,
                         'pitchFrom' => $range['pitchFrom'],
                         'pitchTo' => $range['pitchTo'],
-                        'rootFrequency' => $rootFrequency,
                     ]);
                     $sample = $generated['patch']['instruments'][0]['layers'][0]['samples'][0] ?? null;
                     if (!is_array($sample)) {
