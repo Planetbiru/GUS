@@ -3677,7 +3677,7 @@ var GUS_DRUM_PRESETS = {
           0
         ],
         "mute": false,
-        "gain": 0.45,
+        "gain": 0.15,
         "duration": 0.4,
         "tones": [
           {
