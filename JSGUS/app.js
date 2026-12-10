@@ -7027,8 +7027,33 @@ class GusPatchApp {
 
         this.$('statLen').textContent = r.length;
         this.$('statLoop').textContent = r.loop ? `${r.loopStart} → ${r.loopEnd}` : 'no';
+        this.updateZoneCount();
         this.$('statBytes').textContent = (129 + 63 + 47 + 96 + r.length * 2).toLocaleString();
         this.updatePatSize();
+    }
+
+    updateZoneCount() {
+        const output = this.$('statZones');
+        if (!output) return;
+        try {
+            const type = this.currentType;
+            const program = this.currentMidi;
+            const zoneCount = type === 'drum'
+                ? ProjectPatchGenerator.getPitchRanges(true, program).length
+                : ProjectPatchGenerator.getPitchRanges(
+                    false,
+                    program,
+                    this.presetWithWaveform(
+                        this.getInstrumentPreset(type, program, this.currentBank),
+                        this.getInstrumentGeneratorState(type, program, this.currentBank).wave
+                    )
+                ).length;
+            output.textContent = String(zoneCount);
+        } catch (error) {
+            output.textContent = 'Unavailable';
+            output.title = error.message;
+            this.log(`Zone count failed: ${error.message}`, 'err');
+        }
     }
 
     updatePatSize() {
