@@ -53,7 +53,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.62,
+            "gain": 0.761,
             "freq": 415.26,
             "length": 37044,
             "loop": false,
@@ -234,9 +234,9 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.955,
+            "gain": 0.972,
             "freq": 415.26,
-            "length": 49613,
+            "length": 59536,
             "loop": false,
             "cycles": 36,
             "sustainLoop": true,
@@ -249,9 +249,9 @@
             },
             "env": {
               "a": 0.001,
-              "d": 2.0,
+              "d": 2.4,
               "s": 0.04,
-              "r": 0.4
+              "r": 0.48
             },
             "attackBoost": {
               "duration": 0.12,
