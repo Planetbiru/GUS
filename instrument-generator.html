@@ -495,6 +495,31 @@
         </div>
     </dialog>
 
+    <dialog id="zoneChartDialog" class="zone-chart-dialog" aria-labelledby="zoneChartTitle"
+        aria-describedby="zoneChartDescription">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="zoneChartTitle">Instrument Zone Chart</h2>
+                <button id="btnCloseZoneChartX" class="dialog-close" type="button" aria-label="Close zone chart">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body zone-chart-body">
+                <p id="zoneChartDescription" class="zone-chart-description"></p>
+                <div id="zoneChartContainer" class="zone-chart-container"></div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnResetZoneChart" type="button">Reset Draft</button>
+                    <button id="btnApplyZoneChart" class="primary" type="button">Apply</button>
+                    <button id="btnCloseZoneChart" type="button">Close</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
     <div class="layout">
         <aside>
             <div class="project-controls">
@@ -639,6 +664,7 @@
                 <div class="stats">
                     <div>Samples: <b id="statLen">—</b></div>
                     <div>Loop: <b id="statLoop">—</b></div>
+                    <div>Zones: <b id="statZones">—</b></div>
                     <div>Bytes: <b id="statBytes">—</b></div>
                     <div>PAT Size: <b id="statPatSize">—</b></div>
                 </div>
@@ -690,6 +716,13 @@
                                 <circle cx="16" cy="17" r="2" />
                             </svg>
                             <span>Graphic Equalizer</span>
+                        </button>
+                        <button id="btnShowZoneChart" class="button-with-icon" type="button"
+                            aria-haspopup="dialog" aria-controls="zoneChartDialog">
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="none">
+                                <path d="M4 20V10h16v10M4 14h16M8 10v10M16 10v10" />
+                            </svg>
+                            <span>Zone Chart</span>
                         </button>
                         <button id="btnApplyPreset" type="button">Apply Preset</button>
                         <button id="btnResetPreset" type="button">Reset to Factory Preset</button>

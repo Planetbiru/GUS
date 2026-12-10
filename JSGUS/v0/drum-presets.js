@@ -2727,7 +2727,7 @@ var GUS_DRUM_PRESETS = {
       "description": "Nasal cuica squeak with a sliding pitched.",
       "preset": {
         "mute": false,
-        "gain": 0.45,
+        "gain": 0.15,
         "duration": 0.18,
         "tones": [
           {
@@ -2753,7 +2753,7 @@ var GUS_DRUM_PRESETS = {
       "description": "Nasal cuica squeak with a sliding pitched.",
       "preset": {
         "mute": false,
-        "gain": 0.45,
+        "gain": 0.15,
         "duration": 0.4,
         "tones": [
           {

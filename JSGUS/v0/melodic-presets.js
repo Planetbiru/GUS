@@ -1079,7 +1079,7 @@ var GUS_MELODIC_PRESETS = {
       "preset": {
         "mute": false,
         "defaultWaveform": null,
-        "gain": 0.38,
+        "gain": 0.32,
         "loop": true,
         "cycles": 12,
         "env": {
