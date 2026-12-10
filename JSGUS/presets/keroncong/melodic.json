@@ -2878,7 +2878,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.85,
+            "gain": 1.2,
             "freq": 441,
             "length": 44100,
             "loop": true,
@@ -3005,7 +3005,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 1.26,
+            "gain": 1.24,
             "freq": 441,
             "length": 44100,
             "loop": true,
