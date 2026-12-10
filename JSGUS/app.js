@@ -1368,6 +1368,8 @@ class GusPatchApp {
         this.$('btnPlayScale').onclick = () => this.playScale();
         this.$('btnGraphicEqualizer').onclick = () => this.openGraphicEqualizer();
         this.$('btnShowZoneChart').onclick = () => this.openZoneChart();
+        this.$('btnApplyZoneChart').onclick = () => this.applyZoneChartDraft();
+        this.$('btnResetZoneChart').onclick = () => this.resetZoneChartDraft();
         this.$('btnCloseZoneChart').onclick = () => this.$('zoneChartDialog').close();
         this.$('btnCloseZoneChartX').onclick = () => this.$('zoneChartDialog').close();
         this.$('zoneChartDialog').addEventListener('click', event => {
@@ -7086,6 +7088,35 @@ class GusPatchApp {
             ? `${instrumentName}: ${ranges.length} MIDI zones`
             : `${ranges.length} MIDI zones`;
 
+        if (this.currentType === 'drum') {
+            this.zoneChartDraft = null;
+            this.zoneChartOriginal = null;
+            container.replaceChildren();
+            description.textContent = `${instrumentName || 'Drum'}: 1 MIDI zone (drum mapping is fixed)`;
+            this.showDialogCentered(this.$('zoneChartDialog'));
+            this.$('btnApplyZoneChart').disabled = true;
+            this.$('btnResetZoneChart').disabled = true;
+            return;
+        }
+
+        this.$('btnApplyZoneChart').disabled = false;
+        this.$('btnResetZoneChart').disabled = false;
+        this.zoneChartOriginal = ranges.map(range => ({
+            start: range.pitchFrom,
+            end: range.pitchTo,
+        }));
+        this.zoneChartDraft = this.zoneChartOriginal.map(range => ({...range}));
+        this.renderZoneChart();
+        this.updateZoneCount();
+        this.showDialogCentered(this.$('zoneChartDialog'));
+    }
+
+    renderZoneChart() {
+        const container = this.$('zoneChartContainer');
+        const description = this.$('zoneChartDescription');
+        const zones = this.zoneChartDraft;
+        if (!container || !description || !zones) return;
+
         container.replaceChildren();
 
         const ruler = document.createElement('div');
@@ -7107,7 +7138,7 @@ class GusPatchApp {
         ruler.append(rulerLabel, rulerTrack);
         container.appendChild(ruler);
 
-        ranges.forEach((range, index) => {
+        zones.forEach((zone, index) => {
             const row = document.createElement('div');
             row.className = 'zone-chart-row';
 
@@ -7120,20 +7151,154 @@ class GusPatchApp {
 
             const bar = document.createElement('div');
             bar.className = 'zone-chart-bar';
-            const left = (range.pitchFrom / 128) * 100;
-            const width = ((range.pitchTo - range.pitchFrom + 1) / 128) * 100;
+            bar.classList.add('is-editable');
+            const left = (zone.start / 128) * 100;
+            const width = ((zone.end - zone.start + 1) / 128) * 100;
             bar.style.left = `${left}%`;
             bar.style.width = `${width}%`;
-            bar.title = `MIDI ${range.pitchFrom}–${range.pitchTo} (${range.pitchTo - range.pitchFrom + 1} pitches)`;
-            bar.textContent = `${range.pitchFrom}–${range.pitchTo}`;
+            bar.title = `Drag or resize MIDI ${zone.start}–${zone.end}`;
+            bar.textContent = `${zone.start}–${zone.end}`;
+            this.bindZoneChartBar(bar, track, index);
             track.appendChild(bar);
 
             row.append(label, track);
             container.appendChild(row);
         });
 
-        this.updateZoneCount();
-        this.showDialogCentered(this.$('zoneChartDialog'));
+        const instrumentName = this.lib.melodic[this.currentMidi]?.name;
+        description.textContent = instrumentName
+            ? `${instrumentName}: ${zones.length} MIDI zones`
+            : `${zones.length} MIDI zones`;
+    }
+
+    bindZoneChartBar(bar, track, index) {
+        bar.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+
+            const trackRect = track.getBoundingClientRect();
+            const barRect = bar.getBoundingClientRect();
+            const handleSize = 7;
+            const mode = event.clientX - barRect.left <= handleSize
+                ? 'left'
+                : barRect.right - event.clientX <= handleSize
+                    ? 'right'
+                    : 'move';
+
+            bar.setPointerCapture?.(event.pointerId);
+            bar.classList.add('is-dragging');
+
+            const originalZone = {...this.zoneChartDraft[index]};
+            const dragOffset = Math.round(
+                ((event.clientX - barRect.left) / trackRect.width) * 128
+            );
+
+            const getNote = clientX => Math.max(0, Math.min(127,
+                Math.round(((clientX - trackRect.left) / trackRect.width) * 128)
+            ));
+
+            const onMove = moveEvent => {
+                const note = getNote(moveEvent.clientX);
+
+                if (mode === 'left') {
+                    const minimum = index === 0 ? 0 : this.zoneChartDraft[index - 1].start + 1;
+                    const maximum = originalZone.end - 1;
+                    const start = Math.max(minimum, Math.min(maximum, note));
+                    this.zoneChartDraft[index].start = start;
+                    if (index > 0) this.zoneChartDraft[index - 1].end = start - 1;
+                } else if (mode === 'right') {
+                    const minimum = originalZone.start + 1;
+                    const maximum = index === this.zoneChartDraft.length - 1
+                        ? 127
+                        : this.zoneChartDraft[index + 1].end - 1;
+                    const end = Math.max(minimum, Math.min(maximum, note));
+                    this.zoneChartDraft[index].end = end;
+                    if (index < this.zoneChartDraft.length - 1) {
+                        this.zoneChartDraft[index + 1].start = end + 1;
+                    }
+                } else {
+                    const width = originalZone.end - originalZone.start + 1;
+                    const minimum = index === 0
+                        ? 0
+                        : this.zoneChartDraft[index - 1].start + 1;
+                    const maximum = index === this.zoneChartDraft.length - 1
+                        ? 128 - width
+                        : Math.min(128 - width, this.zoneChartDraft[index + 1].end - width);
+                    const start = Math.max(minimum, Math.min(maximum, note - dragOffset));
+                    const end = start + width - 1;
+                    this.zoneChartDraft[index].start = start;
+                    this.zoneChartDraft[index].end = end;
+                    if (index > 0) this.zoneChartDraft[index - 1].end = start - 1;
+                    if (index < this.zoneChartDraft.length - 1) {
+                        this.zoneChartDraft[index + 1].start = end + 1;
+                    }
+                }
+
+                this.renderZoneChart();
+            };
+
+            const onEnd = endEvent => {
+                bar.classList.remove('is-dragging');
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onEnd);
+                bar.releasePointerCapture?.(endEvent.pointerId);
+            };
+
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onEnd, {once: true});
+        });
+    }
+
+    resetZoneChartDraft() {
+        if (!this.zoneChartOriginal) return;
+        this.zoneChartDraft = this.zoneChartOriginal.map(range => ({...range}));
+        this.renderZoneChart();
+    }
+
+    applyZoneChartDraft() {
+        if (!this.zoneChartDraft || this.zoneChartDraft.length === 0) return;
+
+        const first = this.zoneChartDraft[0];
+        const last = this.zoneChartDraft[this.zoneChartDraft.length - 1];
+        if (first.start !== 0 || last.end !== 127) {
+            this.setPresetEditorStatus('Zone ranges must cover MIDI pitches 0 through 127.', true);
+            return;
+        }
+
+        const zones = [];
+        let previousEnd = -1;
+        for (const zone of this.zoneChartDraft) {
+            if (!Number.isInteger(zone.start) || !Number.isInteger(zone.end)
+                || zone.start <= previousEnd || zone.end < zone.start
+                || zone.end > 127) {
+                this.setPresetEditorStatus('Zone ranges must be ordered and have at least 1 pitch.', true);
+                return;
+            }
+            zones.push(zone.end - zone.start + 1);
+            previousEnd = zone.end;
+        }
+        if (zones.reduce((total, width) => total + width, 0) !== 128) {
+            this.setPresetEditorStatus('Zone widths must total exactly 128 pitches.', true);
+            return;
+        }
+
+        try {
+            const preset = JSON.parse(this.$('presetJson').value);
+            preset.zones = zones;
+            this.$('presetJson').value = JSON.stringify(preset, null, 2);
+        } catch (error) {
+            this.setPresetEditorStatus(`Could not update preset zones: ${error.message}`, true);
+            return;
+        }
+
+        this.applyPresetJson().then(applied => {
+            if (applied) {
+                this.$('zoneChartDialog').close();
+                this.setPresetEditorStatus('Zone ranges applied to the preset.');
+            }
+        }).catch(error => {
+            this.setPresetEditorStatus(`Zone ranges apply failed: ${error.message}`, true);
+        });
     }
 
     updatePatSize() {

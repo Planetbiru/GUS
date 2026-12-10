@@ -1920,6 +1920,37 @@ canvas {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
+.zone-chart-bar.is-editable {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.zone-chart-bar.is-dragging {
+    cursor: grabbing;
+    filter: brightness(1.12);
+    z-index: 30;
+}
+
+.zone-chart-bar.is-editable::before,
+.zone-chart-bar.is-editable::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: ew-resize;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.zone-chart-bar.is-editable::before {
+    left: 0;
+}
+
+.zone-chart-bar.is-editable::after {
+    right: 0;
+}
+
 .zone-chart-bar:nth-of-type(even) {
     background: linear-gradient(180deg, #2dd4bf, #0d9488);
 }
