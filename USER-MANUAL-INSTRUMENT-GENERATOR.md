@@ -213,4 +213,12 @@ range midpoint, with the **Root Frequency** setting applied as a tuning offset
 from the preset default; the generator selects a sufficient sample rate for
 each zone.
 
+If a factory preset JSON file has changed but its sound does not, reload the
+page so the updated preset data is loaded. Existing projects can have a saved
+preset override; use **Reset to Factory Preset** for that instrument to use the
+updated factory data. This removes that instrument's project override. MIDI
+patches are also cached by project, instrument, and bank. Select **Clear Patch
+Cache**, then reload the page and reopen MIDI playback to regenerate loaded
+patches. Clearing the patch cache does not remove projects or preset data.
+
 If projects or presets appear to be missing, check that the page is open under the same browser origin and that browser site data has not been cleared. If MIDI controller devices do not appear, use a browser with Web MIDI support, connect the device, and grant MIDI access. If an export fails, read the status and progress information in the **Log** card.
