@@ -1367,6 +1367,14 @@ class GusPatchApp {
         this.$('btnPlayNote').onclick = () => this.playPreview();
         this.$('btnPlayScale').onclick = () => this.playScale();
         this.$('btnGraphicEqualizer').onclick = () => this.openGraphicEqualizer();
+        this.$('btnShowZoneChart').onclick = () => this.openZoneChart();
+        this.$('btnCloseZoneChart').onclick = () => this.$('zoneChartDialog').close();
+        this.$('btnCloseZoneChartX').onclick = () => this.$('zoneChartDialog').close();
+        this.$('zoneChartDialog').addEventListener('click', event => {
+            if (event.target === this.$('zoneChartDialog')) {
+                this.$('zoneChartDialog').close();
+            }
+        });
         this.$('btnCloseGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnCancelGraphicEqualizer').onclick = () => this.$('graphicEqualizerDialog').close();
         this.$('btnTestGraphicEqualizer').onclick = () => this.testGraphicEqualizer();
@@ -7036,24 +7044,96 @@ class GusPatchApp {
         const output = this.$('statZones');
         if (!output) return;
         try {
-            const type = this.currentType;
-            const program = this.currentMidi;
-            const zoneCount = type === 'drum'
-                ? ProjectPatchGenerator.getPitchRanges(true, program).length
-                : ProjectPatchGenerator.getPitchRanges(
-                    false,
-                    program,
-                    this.presetWithWaveform(
-                        this.getInstrumentPreset(type, program, this.currentBank),
-                        this.getInstrumentGeneratorState(type, program, this.currentBank).wave
-                    )
-                ).length;
-            output.textContent = String(zoneCount);
+            output.textContent = String(this.getInstrumentZoneRanges().length);
         } catch (error) {
             output.textContent = 'Unavailable';
             output.title = error.message;
             this.log(`Zone count failed: ${error.message}`, 'err');
         }
+    }
+
+    getInstrumentZoneRanges() {
+        const type = this.currentType;
+        const program = this.currentMidi;
+        if (type === 'drum') {
+            return ProjectPatchGenerator.getPitchRanges(true, program);
+        }
+        const bankNumber = this.currentBank;
+        const preset = this.presetWithWaveform(
+            this.getInstrumentPreset(type, program, bankNumber),
+            this.getInstrumentGeneratorState(type, program, bankNumber).wave
+        );
+        return ProjectPatchGenerator.getPitchRanges(false, program, preset);
+    }
+
+    openZoneChart() {
+        const container = this.$('zoneChartContainer');
+        const description = this.$('zoneChartDescription');
+        if (!container || !description) return;
+
+        let ranges;
+        try {
+            ranges = this.getInstrumentZoneRanges();
+        } catch (error) {
+            this.log(`Could not read instrument zones: ${error.message}`, 'err');
+            ranges = [];
+        }
+
+        const instrumentName = this.currentType === 'drum'
+            ? this.lib.findDrum(this.currentMidi)?.name
+            : this.lib.melodic[this.currentMidi]?.name;
+        description.textContent = instrumentName
+            ? `${instrumentName}: ${ranges.length} MIDI zones`
+            : `${ranges.length} MIDI zones`;
+
+        container.replaceChildren();
+
+        const ruler = document.createElement('div');
+        ruler.className = 'zone-chart-ruler';
+        const rulerLabel = document.createElement('div');
+        rulerLabel.className = 'zone-chart-label';
+        rulerLabel.textContent = 'MIDI Note';
+        const rulerTrack = document.createElement('div');
+        rulerTrack.className = 'zone-chart-ruler-track';
+        for (let note = 0; note <= 127; note += 16) {
+            const tick = document.createElement('span');
+            tick.className = 'zone-chart-tick';
+            tick.style.left = `${(note / 128) * 100}%`;
+            tick.textContent = String(note);
+            if (note === 0) tick.style.transform = 'translateX(0)';
+            if (note > 112) tick.style.transform = 'translateX(-100%)';
+            rulerTrack.appendChild(tick);
+        }
+        ruler.append(rulerLabel, rulerTrack);
+        container.appendChild(ruler);
+
+        ranges.forEach((range, index) => {
+            const row = document.createElement('div');
+            row.className = 'zone-chart-row';
+
+            const label = document.createElement('div');
+            label.className = 'zone-chart-label';
+            label.textContent = `Zone ${index + 1}`;
+
+            const track = document.createElement('div');
+            track.className = 'zone-chart-track';
+
+            const bar = document.createElement('div');
+            bar.className = 'zone-chart-bar';
+            const left = (range.pitchFrom / 128) * 100;
+            const width = ((range.pitchTo - range.pitchFrom + 1) / 128) * 100;
+            bar.style.left = `${left}%`;
+            bar.style.width = `${width}%`;
+            bar.title = `MIDI ${range.pitchFrom}–${range.pitchTo} (${range.pitchTo - range.pitchFrom + 1} pitches)`;
+            bar.textContent = `${range.pitchFrom}–${range.pitchTo}`;
+            track.appendChild(bar);
+
+            row.append(label, track);
+            container.appendChild(row);
+        });
+
+        this.updateZoneCount();
+        this.showDialogCentered(this.$('zoneChartDialog'));
     }
 
     updatePatSize() {

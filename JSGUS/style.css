@@ -1842,6 +1842,96 @@ canvas {
     color: var(--fg);
 }
 
+.zone-chart-dialog {
+    width: min(1120px, calc(100vw - 32px));
+}
+
+.zone-chart-body {
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
+}
+
+.zone-chart-description {
+    margin: 0 0 12px;
+}
+
+.zone-chart-container {
+    min-width: 760px;
+}
+
+.zone-chart-ruler,
+.zone-chart-row {
+    display: grid;
+    grid-template-columns: 130px minmax(620px, 1fr);
+    gap: 10px;
+    align-items: center;
+}
+
+.zone-chart-ruler {
+    margin-bottom: 4px;
+}
+
+.zone-chart-ruler-track,
+.zone-chart-track {
+    position: relative;
+    height: 24px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(
+            to right,
+            rgba(148, 163, 184, 0.10) 0,
+            rgba(148, 163, 184, 0.10) 1px,
+            transparent 1px,
+            transparent 12.5%
+        );
+}
+
+.zone-chart-ruler-track {
+    height: 18px;
+    border: none;
+    background: transparent;
+}
+
+.zone-chart-row {
+    margin-bottom: 6px;
+}
+
+.zone-chart-label {
+    color: var(--fg);
+    font-size: 12px;
+    text-align: right;
+}
+
+.zone-chart-bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    min-width: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 1px;
+    background: linear-gradient(180deg, #58a6ff, #3b82f6);
+    color: white;
+    font-size: 9px;
+    line-height: 17px;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.zone-chart-bar:nth-of-type(even) {
+    background: linear-gradient(180deg, #2dd4bf, #0d9488);
+}
+
+.zone-chart-tick {
+    position: absolute;
+    top: 0;
+    font-size: 10px;
+    color: var(--dim);
+    transform: translateX(-50%);
+}
+
 .progress {
     margin-top: 12px;
     display: none;
