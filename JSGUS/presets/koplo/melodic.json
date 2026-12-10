@@ -2840,6 +2840,10 @@
           "gmName": "Overdriven Guitar",
           "description": "Warm overdriven guitar with a quick picked attack.",
           "preset": {
+            "vibrato": {
+              "rate": 5.0,
+              "depth": 0.004
+            },
             "zones": [
               16,
               6,
