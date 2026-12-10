@@ -508,7 +508,14 @@
             </header>
             <div class="dialog-body zone-chart-body">
                 <p id="zoneChartDescription" class="zone-chart-description"></p>
+                <p id="zoneChartHelp" class="zone-chart-help">Right-click a zone, or press Shift+F10 while focused on it, to insert or remove zones. Changes remain a draft until Apply.</p>
                 <div id="zoneChartContainer" class="zone-chart-container"></div>
+                <div id="zoneChartContextMenu" class="zone-chart-context-menu" role="menu"
+                    aria-label="Zone actions" hidden>
+                    <button id="btnInsertZoneBefore" type="button" role="menuitem">Insert zone before</button>
+                    <button id="btnInsertZoneAfter" type="button" role="menuitem">Insert zone after</button>
+                    <button id="btnRemoveZone" type="button" role="menuitem">Remove zone</button>
+                </div>
             </div>
             <footer class="dialog-footer">
                 <div class="dialog-actions">

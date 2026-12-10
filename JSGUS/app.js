@@ -1370,6 +1370,35 @@ class GusPatchApp {
         this.$('btnShowZoneChart').onclick = () => this.openZoneChart();
         this.$('btnApplyZoneChart').onclick = () => this.applyZoneChartDraft();
         this.$('btnResetZoneChart').onclick = () => this.resetZoneChartDraft();
+        this.$('btnInsertZoneBefore').onclick = () => this.applyZoneChartContextAction('before');
+        this.$('btnInsertZoneAfter').onclick = () => this.applyZoneChartContextAction('after');
+        this.$('btnRemoveZone').onclick = () => this.applyZoneChartContextAction('remove');
+        this.$('zoneChartDialog').addEventListener('close', () => {
+            this.closeZoneChartContextMenu();
+        });
+        document.addEventListener('pointerdown', event => {
+            const menu = this.$('zoneChartContextMenu');
+            if (!menu.hidden && !menu.contains(event.target)) {
+                this.closeZoneChartContextMenu();
+            }
+        });
+        document.addEventListener('keydown', event => {
+            const menu = this.$('zoneChartContextMenu');
+            if (menu.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                this.closeZoneChartContextMenu(true);
+                return;
+            }
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            const items = [...menu.querySelectorAll('button:not(:disabled)')];
+            if (!items.length) return;
+            event.preventDefault();
+            const direction = event.key === 'ArrowDown' ? 1 : -1;
+            const current = items.indexOf(document.activeElement);
+            const next = (current + direction + items.length) % items.length;
+            items[next].focus();
+        });
         this.$('btnCloseZoneChart').onclick = () => this.$('zoneChartDialog').close();
         this.$('btnCloseZoneChartX').onclick = () => this.$('zoneChartDialog').close();
         this.$('zoneChartDialog').addEventListener('click', event => {
@@ -7071,6 +7100,7 @@ class GusPatchApp {
     openZoneChart() {
         const container = this.$('zoneChartContainer');
         const description = this.$('zoneChartDescription');
+        const help = this.$('zoneChartHelp');
         if (!container || !description) return;
 
         let ranges;
@@ -7091,6 +7121,7 @@ class GusPatchApp {
         if (this.currentType === 'drum') {
             this.zoneChartDraft = null;
             this.zoneChartOriginal = null;
+            if (help) help.hidden = true;
             container.replaceChildren();
             description.textContent = `${instrumentName || 'Drum'}: 1 MIDI zone (drum mapping is fixed)`;
             this.showDialogCentered(this.$('zoneChartDialog'));
@@ -7099,6 +7130,7 @@ class GusPatchApp {
             return;
         }
 
+        if (help) help.hidden = false;
         this.$('btnApplyZoneChart').disabled = false;
         this.$('btnResetZoneChart').disabled = false;
         this.zoneChartOriginal = ranges.map(range => ({
@@ -7158,6 +7190,24 @@ class GusPatchApp {
             bar.style.width = `${width}%`;
             bar.title = `Drag or resize MIDI ${zone.start}–${zone.end}`;
             bar.textContent = `${zone.start}–${zone.end}`;
+            bar.tabIndex = 0;
+            bar.setAttribute('role', 'button');
+            bar.setAttribute('aria-haspopup', 'menu');
+            bar.setAttribute('aria-expanded', 'false');
+            bar.setAttribute('aria-label',
+                `Zone ${index + 1}, MIDI ${zone.start} to ${zone.end}. Open zone actions with Shift+F10.`
+            );
+            bar.addEventListener('contextmenu', event => {
+                event.preventDefault();
+                this.openZoneChartContextMenu(index, event.clientX, event.clientY);
+            });
+            bar.addEventListener('keydown', event => {
+                if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
+                    event.preventDefault();
+                    const rect = bar.getBoundingClientRect();
+                    this.openZoneChartContextMenu(index, rect.left, rect.bottom);
+                }
+            });
             this.bindZoneChartBar(bar, track, index);
             track.appendChild(bar);
 
@@ -7169,6 +7219,98 @@ class GusPatchApp {
         description.textContent = instrumentName
             ? `${instrumentName}: ${zones.length} MIDI zones`
             : `${zones.length} MIDI zones`;
+    }
+
+    openZoneChartContextMenu(index, x, y) {
+        if (!this.zoneChartDraft || !this.zoneChartDraft[index]) return;
+
+        const zone = this.zoneChartDraft[index];
+        const menu = this.$('zoneChartContextMenu');
+        this.zoneChartContextIndex = index;
+        this.$('zoneChartContainer')
+            .querySelectorAll('.zone-chart-bar')[index]
+            ?.setAttribute('aria-expanded', 'true');
+        this.$('btnInsertZoneBefore').disabled = zone.end - zone.start < 1;
+        this.$('btnInsertZoneAfter').disabled = zone.end - zone.start < 1;
+        this.$('btnRemoveZone').disabled = this.zoneChartDraft.length <= 1;
+        menu.hidden = false;
+
+        requestAnimationFrame(() => {
+            const dialog = this.$('zoneChartDialog');
+            const dialogRect = dialog.getBoundingClientRect();
+            const originX = dialogRect.left + dialog.clientLeft;
+            const originY = dialogRect.top + dialog.clientTop;
+            const maxLeft = dialog.clientWidth - menu.offsetWidth - 8;
+            const maxTop = dialog.clientHeight - menu.offsetHeight - 8;
+            menu.style.left = `${Math.max(8, Math.min(x - originX, maxLeft))}px`;
+            menu.style.top = `${Math.max(8, Math.min(y - originY, maxTop))}px`;
+            menu.querySelector('button:not(:disabled)')?.focus();
+        });
+    }
+
+    closeZoneChartContextMenu(restoreFocus = false) {
+        const menu = this.$('zoneChartContextMenu');
+        if (menu.hidden) return;
+        menu.hidden = true;
+        menu.style.left = '';
+        menu.style.top = '';
+
+        if (Number.isInteger(this.zoneChartContextIndex)) {
+            const bar = this.$('zoneChartContainer')
+                .querySelectorAll('.zone-chart-bar')[this.zoneChartContextIndex];
+            bar?.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) bar?.focus();
+        }
+        this.zoneChartContextIndex = null;
+    }
+
+    applyZoneChartContextAction(action) {
+        const index = this.zoneChartContextIndex;
+        this.closeZoneChartContextMenu();
+        if (!Number.isInteger(index)) return;
+        if (action === 'remove') {
+            this.removeZoneChartZone(index);
+        } else {
+            this.insertZoneChartZone(index, action);
+        }
+        const nextIndex = action === 'after'
+            ? index + 1
+            : Math.min(index, this.zoneChartDraft.length - 1);
+        this.$('zoneChartContainer')
+            .querySelectorAll('.zone-chart-bar')[nextIndex]
+            ?.focus();
+    }
+
+    insertZoneChartZone(index, position) {
+        const zone = this.zoneChartDraft && this.zoneChartDraft[index];
+        if (!zone) return;
+
+        const width = zone.end - zone.start + 1;
+        if (width < 2) return;
+
+        const leftWidth = position === 'before'
+            ? Math.ceil(width / 2)
+            : Math.floor(width / 2);
+        const split = zone.start + leftWidth - 1;
+        this.zoneChartDraft.splice(index, 1,
+            {start: zone.start, end: split},
+            {start: split + 1, end: zone.end}
+        );
+
+        this.renderZoneChart();
+    }
+
+    removeZoneChartZone(index) {
+        if (!this.zoneChartDraft || this.zoneChartDraft.length <= 1
+            || index < 0 || index >= this.zoneChartDraft.length) return;
+
+        const [removed] = this.zoneChartDraft.splice(index, 1);
+        if (index > 0) {
+            this.zoneChartDraft[index - 1].end = removed.end;
+        } else {
+            this.zoneChartDraft[0].start = removed.start;
+        }
+        this.renderZoneChart();
     }
 
     bindZoneChartBar(bar, track, index) {
