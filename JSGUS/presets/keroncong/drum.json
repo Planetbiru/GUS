@@ -2093,12 +2093,12 @@
           "preset": {
             "mute": false,
             "gain": 0.18,
-            "duration": 0.6,
-            "fadeOut": 0.2,
+            "duration": 0.9,
+            "fadeOut": 0.3,
             "noiseLayers": [
               {
                 "amp": 0.9,
-                "decay": 0.35,
+                "decay": 0.525,
                 "type": "white",
                 "bandpass": {
                   "center": 8500,
@@ -2107,7 +2107,7 @@
               },
               {
                 "amp": 0.7,
-                "decay": 0.28,
+                "decay": 0.42,
                 "type": "white",
                 "bandpass": {
                   "center": 6200,
@@ -2116,7 +2116,7 @@
               },
               {
                 "amp": 0.45,
-                "decay": 0.1925,
+                "decay": 0.28875,
                 "type": "pink",
                 "bandpass": {
                   "center": 3900,
@@ -2125,7 +2125,7 @@
               },
               {
                 "amp": 0.3,
-                "decay": 0.1225,
+                "decay": 0.18375,
                 "type": "white",
                 "bandpass": {
                   "center": 10200,
