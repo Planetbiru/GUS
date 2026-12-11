@@ -1,0 +1,95 @@
+<?php
+
+
+// Read all presets
+
+$masterGainFactor = 0.96;
+$instrumentGainFactor = 1;
+
+//$masterGainFactor = 0.7;
+//$instrumentGainFactor = 0.7;
+
+
+
+$genres = json_decode(file_get_contents(__DIR__ . '/preset.json'), true);
+
+/**
+ * Writes the preset data to a JSON file.
+ *
+ * @param string $file The file path to write to.
+ * @param array $data The preset data to write.
+ * @return void
+ * @throws RuntimeException If the file cannot be written.
+ */
+function writePresetFile($file, $data)
+{
+    $json = json_encode($data, JSON_PRETTY_PRINT);
+    if ($json === false) {
+        throw new RuntimeException('Unable to encode preset JSON: ' . $file . '. ' . json_last_error_msg());
+    }
+
+    $json = preg_replace_callback('/^( +)/m', function ($matches) {
+        return str_repeat('  ', (int) (strlen($matches[1]) / 4));
+    }, $json);
+
+    if ($json === null) {
+        throw new RuntimeException('Unable to format preset JSON: ' . $file . '. ' . preg_last_error_msg());
+    }
+
+    if (file_put_contents($file, $json) === false) {
+        throw new RuntimeException(
+            'Unable to write preset file: ' . $file . '. Grant Modify permission to the PHP/web-server account.'
+        );
+    }
+}
+
+
+
+foreach ($genres['presets'] as $data) {
+    // Update the gain for melodic presets
+    if (isset($data['melodic'])) {
+        $melodicFile = __DIR__ . '/' . $data['melodic'];
+        if (file_exists($melodicFile)) {
+            $melodicData = json_decode(file_get_contents($melodicFile), true);
+
+            if (isset($melodicData['gain'])) {
+                $melodicData['gain'] /= $masterGainFactor;
+
+                foreach ($melodicData['banks'] as &$bank) {
+                    if (isset($bank['instruments'])) {
+                        foreach ($bank['instruments'] as &$instrument) {
+                            if (isset($instrument['preset']['gain'])) {
+                                $instrument['preset']['gain'] *= $instrumentGainFactor;
+                            }
+                        }
+                    }
+                }
+
+                writePresetFile($melodicFile, $melodicData);
+            }
+        }
+    }
+
+    // Update the gain for drum presets
+    if (isset($data['drum'])) {
+        $drumFile = __DIR__ . '/' . $data['drum'];
+        if (file_exists($drumFile)) {
+            $drumData = json_decode(file_get_contents($drumFile), true);
+            if (isset($drumData['gain'])) {
+                $drumData['gain'] /= $masterGainFactor;
+
+                foreach ($drumData['banks'] as &$bank) {
+                    if (isset($bank['instruments'])) {
+                        foreach ($bank['instruments'] as &$instrument) {
+                            if (isset($instrument['preset']['gain'])) {
+                                $instrument['preset']['gain'] *= $instrumentGainFactor;
+                            }
+                        }
+                    }
+                }
+
+                writePresetFile($drumFile, $drumData);
+            }
+        }
+    }
+}
