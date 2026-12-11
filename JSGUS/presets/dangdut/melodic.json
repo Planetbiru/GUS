@@ -2241,7 +2241,7 @@
             "defaultWaveform": null,
             "gain": 0.615,
             "freq": 441,
-            "length": 66150,
+            "length": 88200,
             "loop": false,
             "env": {
               "a": 0.002,
@@ -2366,7 +2366,7 @@
             "defaultWaveform": null,
             "gain": 0.781,
             "freq": 441,
-            "length": 66150,
+            "length": 132300,
             "loop": false,
             "env": {
               "a": 0.001,
