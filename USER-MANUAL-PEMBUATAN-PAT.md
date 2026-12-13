@@ -2,8 +2,8 @@
 
 | Metadata | Nilai |
 | --- | --- |
-| Versi dokumen | 1.1 |
-| Tanggal | 19 November 2026 |
+| Versi dokumen | 1.2 |
+| Tanggal | 14 Desember 2026 |
 
 ## 1. Pendahuluan, Tujuan, dan Ruang Lingkup
 
@@ -144,6 +144,51 @@ click, dan burst. Preset melodi dapat dirender sebagai sampel periodik (loop)
 atau one-shot. Nilai parameter yang tidak sesuai dengan tipe data atau rentang
 yang diharapkan dapat menyebabkan proses gagal atau menghasilkan keluaran yang
 berbeda dari karakter suara yang dimaksud.
+
+### 3.1 Kestabilan Preset dan Pembentukan PCM
+
+Walaupun semua parameter preset instrumen tidak berubah, beberapa instrumen
+dapat menghasilkan sampel PCM yang berbeda pada setiap proses pembentukan.
+Ini terutama terjadi pada instrumen yang memakai lapisan noise, fase acak,
+transien acak, noise burst, clap, click, atau komponen drum yang memakai
+`randomPhase`. Implementasi JavaScript memakai `Math.random()`, implementasi
+Python memakai generator acak modul `random`, dan implementasi PHP memakai
+`mt_rand()` atau fungsi pembungkusnya. Generator tersebut menghasilkan
+urutan angka acak baru selama sintesis, sehingga urutan, fase, offset,
+waktu burst, dan bentuk noise untuk satu render dapat berbeda dari render
+sebelumnya meskipun objek preset JSON identik.
+
+Setelah nilai acak dibentuk, PCM dipengaruhi pula oleh pembacaan parameter,
+filter, envelope, normalisasi, pembulatan floating-point, dan konversi akhir
+ke signed 16-bit. Akibatnya, satu atau beberapa byte PCM dapat berbeda antara
+dua berkas PAT meskipun telinga manusia mungkin sulit membedakan karakternya
+karena perbedaan itu hanya bersifat detail tak periodik atau sangat kecil.
+Kemungkinan perbedaan lintas implementasi bahasa, urutan pemrosesan, atau
+kode floating-point juga tidak menjadi dasar untuk menganggap preset telah
+berubah.
+
+Untuk itu, mekanisme cache dan hashing **tidak didasarkan pada hash berkas
+PAT maupun hash sampel PCM**. Proses cache harus didasarkan pada preset
+instrumen yang menjadi masukan sintesis. Untuk setiap bank dan identitas
+instrumen, objek preset yang relevan diurutkan berdasarkan nama key secara
+alfabet rekursif, direpresentasikan sebagai JSON dengan spasi dan pemisah
+berlebih diminimalkan, lalu dibentuk hash yang stabil. Satu record cache
+disimpan untuk setiap pasangan bank serta tipe/nomor instrumen. Hanya jika
+hash preset tersebut belum ada atau nilainya berubah, instrumen itu dirender
+ulang menjadi PAT. Jika preset tidak berubah dan berkas PAT masih tersedia,
+berkas lama dipertahankan meskipun hasil PCM acak dari render baru pasti
+berbeda dari berkas lama.
+
+Komponen gain juga merupakan masukan pembentukan PCM dan harus ikut dalam
+proses hashing preset. Gain master pada koleksi melodi atau drum dikalikan
+dengan gain preset pada instrumen sebelum normalisasi serta konversi PCM
+16-bit. Karena itu, hash setiap instrumen harus memuat gain master koleksi
+dan gain instrumen efektif. Jika gain master berubah, hash seluruh instrumen
+di bawah koleksi tersebut berubah dan seluruh PAT koleksi tersebut perlu
+dirender ulang. Jika hanya gain satu instrumen berubah, hanya record bank,
+tipe, dan nomor instrumen tersebut yang berubah; instrumen lain tidak perlu
+dirender ulang. Instrumen tanpa properti gain harus memakai gain efektif
+bawaan `1.0` sebagai nilai komponen hash.
 
 ## 4. Struktur dan Komponen Preset
 

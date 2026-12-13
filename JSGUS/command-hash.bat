@@ -1,0 +1,1 @@
+php export-gus-preset-hash.php "presets\gm" -d "D:\MagicServer\www\cipta-lagu\composer\gus-patch" --overwrite

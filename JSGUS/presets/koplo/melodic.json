@@ -244,7 +244,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.6803999999999999,
+            "gain": 0.851,
             "freq": 415.26,
             "length": 59536,
             "loop": false,
@@ -2626,7 +2626,7 @@
             "defaultWaveform": null,
             "gain": 0.945,
             "freq": 441,
-            "length": 44100,
+            "length": 48510,
             "loop": false,
             "cycles": 14,
             "loopSkip": 2,
@@ -10471,7 +10471,7 @@
           "name": "Woodblock",
           "shortName": "Woodblock",
           "gmName": "Woodblock",
-          "description": "A pitched strike with clear resonance.",
+          "description": "Short, dry woodblock with a bright inharmonic strike.",
           "preset": {
             "zones": [
               20,
@@ -10494,24 +10494,51 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "hammer",
-            "gain": 0.21,
+            "renderMode": "drum",
+            "pitchInvariant": false,
+            "gain": 0.42,
             "freq": 441,
-            "length": 2205,
-            "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.1,
-              "s": 0,
-              "r": 0.05
-            },
-            "harm": [
-              1,
-              0.3,
-              0.15
+            "duration": 0.18,
+            "tones": [
+              {
+                "fStart": 520,
+                "fPeak": 760,
+                "fEnd": 520,
+                "riseTime": 0.004,
+                "fallTime": 0.018,
+                "decay": 0.075,
+                "amp": 0.9
+              },
+              {
+                "fStart": 980,
+                "fPeak": 1450,
+                "fEnd": 820,
+                "riseTime": 0.003,
+                "fallTime": 0.012,
+                "decay": 0.042,
+                "amp": 0.55
+              }
             ],
-            "noise": 0.2,
-            "antiAlias": true
+            "metallic": {
+              "baseFreq": 441,
+              "partials": [1, 1.47, 2.03, 2.68, 3.41],
+              "decay": 0.055,
+              "amp": 0.38,
+              "randomPhase": true
+            },
+            "noise": {
+              "amp": 0.32,
+              "attack": 0.0005,
+              "decay": 0.022,
+              "type": "pink",
+              "bandpass": {
+                "center": 2400,
+                "q": 1.2
+              }
+            },
+            "highpass": 350,
+            "lowpass": 7800,
+            "fadeOut": 0.03
           }
         },
         {
@@ -10520,7 +10547,7 @@
           "name": "Taiko Drum",
           "shortName": "Taiko Drum",
           "gmName": "Taiko Drum",
-          "description": "A pitched strike with clear resonance.",
+          "description": "Deep, powerful taiko with a broad low drum resonance.",
           "preset": {
             "zones": [
               20,
@@ -10543,25 +10570,42 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "hammer",
-            "gain": 0.21,
+            "renderMode": "drum",
+            "pitchInvariant": false,
+            "gain": 0.52,
             "freq": 220,
-            "length": 4410,
-            "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.5,
-              "s": 0,
-              "r": 0.2
+            "duration": 1.55,
+            "membrane": {
+              "freq": 220,
+              "pitchDecay": 0.018,
+              "decay": 0.72,
+              "modes": [
+                { "ratio": 1, "amp": 1, "decay": 1 },
+                { "ratio": 1.593, "amp": 0.58, "decay": 0.72 },
+                { "ratio": 2.136, "amp": 0.34, "decay": 0.58 },
+                { "ratio": 2.295, "amp": 0.22, "decay": 0.48 },
+                { "ratio": 2.653, "amp": 0.14, "decay": 0.38 },
+                { "ratio": 2.917, "amp": 0.09, "decay": 0.32 }
+              ]
             },
-            "harm": [
-              1,
-              0.6,
-              0.3,
-              0.15
-            ],
-            "noise": 0.1,
-            "antiAlias": true
+            "noise": {
+              "amp": 0.5,
+              "attack": 0.001,
+              "decay": 0.16,
+              "type": "brown",
+              "bandpass": {
+                "center": 180,
+                "q": 0.8
+              }
+            },
+            "impact": {
+              "amp": 0.62,
+              "duration": 0.022,
+              "decay": 0.008
+            },
+            "highpass": 45,
+            "lowpass": 4800,
+            "fadeOut": 0.18
           }
         },
         {
@@ -10570,7 +10614,7 @@
           "name": "Melodic Tom",
           "shortName": "Melodic Tom",
           "gmName": "Melodic Tom",
-          "description": "A pitched strike with clear resonance.",
+          "description": "Resonant tom with pitch drop and warm decay.",
           "preset": {
             "zones": [
               20,
@@ -10593,26 +10637,41 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "hammer",
-            "gain": 0.21,
+            "renderMode": "drum",
+            "pitchInvariant": false,
+            "gain": 0.48,
             "freq": 330,
-            "length": 3307,
-            "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.3,
-              "s": 0,
-              "r": 0.1
+            "duration": 2.49,
+            "membrane": {
+              "freq": 330,
+              "pitchDecay": 0.025,
+              "decay": 0.95,
+              "modes": [
+                { "ratio": 1, "amp": 1, "decay": 1 },
+                { "ratio": 1.493, "amp": 0.42, "decay": 0.76 },
+                { "ratio": 2.11, "amp": 0.27, "decay": 0.58 },
+                { "ratio": 2.36, "amp": 0.18, "decay": 0.48 },
+                { "ratio": 2.82, "amp": 0.11, "decay": 0.38 }
+              ]
             },
-            "harm": [
-              1,
-              0.4,
-              0.2,
-              0.1
-            ],
-            "noise": 0.3,
-            "highpass": 250,
-            "antiAlias": true
+            "noise": {
+              "amp": 0.24,
+              "attack": 0.0008,
+              "decay": 0.09,
+              "type": "pink",
+              "bandpass": {
+                "center": 520,
+                "q": 0.9
+              }
+            },
+            "impact": {
+              "amp": 0.38,
+              "duration": 0.018,
+              "decay": 0.006
+            },
+            "highpass": 80,
+            "lowpass": 6200,
+            "fadeOut": 0.22
           }
         },
         {
@@ -10621,7 +10680,7 @@
           "name": "Synth Drum",
           "shortName": "Synth Drum",
           "gmName": "Synth Drum",
-          "description": "A pitched strike with clear resonance.",
+          "description": "Short electronic drum pulse with a fast pitch sweep.",
           "preset": {
             "zones": [
               20,
@@ -10644,25 +10703,49 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "sine",
-            "gain": 0.21,
+            "renderMode": "drum",
+            "pitchInvariant": false,
+            "gain": 0.46,
             "freq": 220,
-            "length": 3307,
-            "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.3,
-              "s": 0,
-              "r": 0.1
-            },
-            "harm": [
-              1,
-              0.4,
-              0.2,
-              0.1
+            "duration": 0.14,
+            "tones": [
+              {
+                "fStart": 260,
+                "fPeak": 150,
+                "fEnd": 70,
+                "riseTime": 0.003,
+                "fallTime": 0.08,
+                "decay": 0.045,
+                "amp": 1
+              },
+              {
+                "fStart": 760,
+                "fPeak": 430,
+                "fEnd": 110,
+                "riseTime": 0.002,
+                "fallTime": 0.035,
+                "decay": 0.026,
+                "amp": 0.28
+              }
             ],
-            "noise": 0.15,
-            "antiAlias": true
+            "noise": {
+              "amp": 0.34,
+              "attack": 0.0005,
+              "decay": 0.018,
+              "type": "white",
+              "bandpass": {
+                "center": 900,
+                "q": 0.7
+              }
+            },
+            "impact": {
+              "amp": 0.48,
+              "duration": 0.012,
+              "decay": 0.004
+            },
+            "highpass": 35,
+            "lowpass": 9000,
+            "fadeOut": 0.025
           }
         },
         {
@@ -10752,7 +10835,7 @@
             "pitchInvariant": true,
             "gain": 0.385,
             "freq": 441,
-            "duration": 0.15,
+            "duration": 0.18,
             "tones": [
               {
                 "fStart": 1100,
