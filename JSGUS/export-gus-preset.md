@@ -69,3 +69,24 @@ The output contains bank-specific `tone` and `drum` folders with `.pat` files, p
 ```powershell
 php export-gus-preset.php --help
 ```
+
+## Hash-based export
+
+`export-gus-preset-hash.php` (also available as `export-gus-preset2.php`) caches a canonical preset hash in SQLite:
+
+```powershell
+php export-gus-preset-hash.php "presets\gm" -d "output\gm-gus-patches" --overwrite
+```
+
+The default cache is `<preset-directory>\.gus-preset-hashes.sqlite3`. Use `--hash-db=<sqlite-path>` to choose another database:
+
+```powershell
+php export-gus-preset-hash.php "presets\gm" -d "output\gm-gus-patches" --overwrite --hash-db="cache\preset-hashes.sqlite3"
+```
+
+Each bank, instrument type, and instrument number has an independent cache record. Its effective preset object is recursively sorted by object key, serialized as minimized JSON, and hashed with SHA-256. A PAT is rendered only when that instrument record is missing, its hash changed, or the PAT file/archive entry is missing. Other unchanged PAT files are copied or left in place. `manifest.json` and `timidity.cfg` are always regenerated.
+
+The cache hash includes the master gain of the melodic or drum collection and
+the effective gain of the individual instrument. A master-gain change updates
+the hash for every instrument in that collection. A change to one instrument
+gain updates only that instrument's cache record and PAT.
