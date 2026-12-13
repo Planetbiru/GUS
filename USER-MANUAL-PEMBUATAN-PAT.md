@@ -107,7 +107,7 @@ yang dijelaskan pada bagian 4. Jika `defaultPresetId` tidak dicantumkan,
 entri pertama menjadi referensi default. Proyek baru memulai dengan referensi
 proyek yang dipilih, proyek lama tanpa `presetSetId` dimigrasikan ke referensi
 default, dan referensi proyek dapat diubah melalui dialog edit. Tombol
-`Reset to Factory Preset` menghapus override instrumen dan mengambil preset
+`Factory Preset` menghapus override instrumen dan mengambil preset
 dari set yang sedang menjadi referensi proyek.
 
 General MIDI menjadi dasar bagi penyusunan set genre tersebut karena

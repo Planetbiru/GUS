@@ -102,7 +102,7 @@ The **Instrument Preset** editor has **Form** and **JSON** modes.
 - In **JSON** mode, edit the preset object directly. Invalid JSON cannot be applied, and the status area explains validation or generation errors.
 - Select **Apply Preset** to validate the current draft, regenerate its patch, refresh the preview, and update MIDI playback when the instrument is in use.
 - Turn **Auto Apply** on to automatically apply valid edits after a short pause. Turn it off to require **Apply Preset**.
-- Select **Reset to Factory Preset** to discard changes for the selected instrument and bank and restore its factory/default preset.
+- Select **Factory Preset** to discard changes for the selected instrument and bank and restore its factory/default preset.
 - Use **Copy** and **Paste** in JSON mode to transfer preset text. **Export JSON** and **Import JSON** are available in either editor mode. Importing JSON updates the editor draft; apply it unless Auto Apply is on.
 
 If clipboard access is denied by the browser, focus the JSON editor and use Ctrl+V. Preset changes are saved in the active project when they are applied.
@@ -212,5 +212,13 @@ its sample rate must retain that root frequency. Zone roots follow the MIDI
 range midpoint, with the **Root Frequency** setting applied as a tuning offset
 from the preset default; the generator selects a sufficient sample rate for
 each zone.
+
+If a factory preset JSON file has changed but its sound does not, reload the
+page so the updated preset data is loaded. Existing projects can have a saved
+preset override; use **Factory Preset** for that instrument to use the
+updated factory data. This removes that instrument's project override. MIDI
+patches are also cached by project, instrument, and bank. Select **Clear Patch
+Cache**, then reload the page and reopen MIDI playback to regenerate loaded
+patches. Clearing the patch cache does not remove projects or preset data.
 
 If projects or presets appear to be missing, check that the page is open under the same browser origin and that browser site data has not been cleared. If MIDI controller devices do not appear, use a browser with Web MIDI support, connect the device, and grant MIDI access. If an export fails, read the status and progress information in the **Log** card.
