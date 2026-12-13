@@ -3,7 +3,7 @@
 
 // Read all presets
 
-$masterGainFactor = 0.96;
+$masterGainFactor = 0.97;
 $instrumentGainFactor = 1;
 
 //$masterGainFactor = 0.7;
