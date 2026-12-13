@@ -10475,7 +10475,7 @@
           "name": "Woodblock",
           "shortName": "Woodblock",
           "gmName": "Woodblock",
-          "description": "A short, dry woodblock with a bright inharmonic strike.",
+          "description": "Short, dry woodblock with a bright inharmonic strike.",
           "preset": {
             "zones": [
               20,
@@ -10551,7 +10551,7 @@
           "name": "Taiko Drum",
           "shortName": "Taiko Drum",
           "gmName": "Taiko Drum",
-          "description": "A deep, powerful taiko impact with a broad low drum resonance.",
+          "description": "Deep, powerful taiko with a broad low drum resonance.",
           "preset": {
             "zones": [
               20,
@@ -10618,7 +10618,7 @@
           "name": "Melodic Tom",
           "shortName": "Melodic Tom",
           "gmName": "Melodic Tom",
-          "description": "A resonant melodic tom with a pronounced pitch drop and warm decay.",
+          "description": "Resonant tom with pitch drop and warm decay.",
           "preset": {
             "zones": [
               20,
@@ -10684,7 +10684,7 @@
           "name": "Synth Drum",
           "shortName": "Synth Drum",
           "gmName": "Synth Drum",
-          "description": "A short electronic drum pulse with a fast pitch sweep.",
+          "description": "Short electronic drum pulse with a fast pitch sweep.",
           "preset": {
             "zones": [
               20,
