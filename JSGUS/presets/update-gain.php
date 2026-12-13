@@ -11,7 +11,7 @@
 
 $masterGainFactor = 1;
 $instrumentGainFactor = 1.02;
-$instruments = [32, 33, 34, 35, 36, 37, 38, 39];
+$instruments = [48, 49];
 
 
 $genres = json_decode(file_get_contents(__DIR__ . '/preset.json'), true);

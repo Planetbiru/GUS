@@ -4685,7 +4685,7 @@
           "name": "Strings 1",
           "shortName": "Strings 1",
           "gmName": "String Ensemble 1",
-          "description": "A layered orchestral blend with smooth sustain.",
+          "description": "Warm, dense orchestral strings with smooth sustain.",
           "preset": {
             "zones": [
               12,
@@ -4696,38 +4696,43 @@
               12,
               12,
               12,
-              12,
-              20
+              32
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
+              -3,
               -2,
               0,
+              1,
+              1,
+              1,
+              0.5,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              -1,
+              -2
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.217,
+            "gain": 0.22466009999999997,
             "loop": true,
-            "loopStartSeconds": 0.38,
-            "loopEndSeconds": 0.385,
-            "tailCycles": 4,
+            "loopStartSeconds": 0.36,
+            "loopEndSeconds": 0.365,
+            "loopAttack": 0.065,
+            "loopAttackNoise": {
+              "amp": 0.018,
+              "duration": 0.07
+            },
+            "loopFadeIn": true,
+            "tailCycles": 8,
             "env": {
-              "a": 0.2,
-              "d": 0.2,
-              "s": 0.95,
-              "r": 0.4
+              "a": 0.28,
+              "d": 0.32,
+              "s": 0.94,
+              "r": 0.65
             },
             "tremolo": {
-              "rate": 4.8,
-              "depth": 0.12,
-              "sweep": 0
+              "rate": 5.6,
+              "depth": 0.16,
+              "sweep": 8
             },
             "patchEnvelope": {
               "rates": [
@@ -4749,31 +4754,41 @@
             },
             "harm": [
               1,
-              0.601,
-              0.255,
-              0.084,
-              0.086,
-              0.111,
-              0.062,
-              0.037,
-              0.034,
-              0.009,
+              0.72,
+              0.44,
+              0.29,
+              0.21,
+              0.16,
+              0.12,
+              0.09,
+              0.072,
+              0.058,
+              0.046,
+              0.038,
+              0.031,
+              0.026,
+              0.021,
               0.018,
-              0.013,
-              0.006,
-              0.002,
-              0.002,
-              0.005,
-              0.003,
-              0.006,
-              0.003,
-              0.005
+              0.015,
+              0.012,
+              0.01,
+              0.008
             ],
+            "detune": [
+              -7,
+              -3,
+              0,
+              3,
+              7
+            ],
+            "noise": 0.018,
+            "lowNoise": 0.006,
+            "noiseOnly": false,
             "drive": 0,
             "brightness": {
-              "loopCutoff": 10500
+              "loopCutoff": 9800
             },
-            "highpass": 120,
+            "highpass": 95,
             "antiAlias": true
           }
         },
@@ -4783,7 +4798,7 @@
           "name": "Strings 2",
           "shortName": "Strings 2",
           "gmName": "String Ensemble 2",
-          "description": "A layered orchestral blend with smooth sustain.",
+          "description": "Warm, dense orchestral strings with smooth sustain.",
           "preset": {
             "zones": [
               12,
@@ -4794,38 +4809,43 @@
               12,
               12,
               12,
-              12,
-              20
+              32
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
+              -3,
               -2,
               0,
+              1,
+              1,
+              1,
+              0.5,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              -1,
+              -2
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.217,
+            "gain": 0.22466009999999997,
             "loop": true,
-            "loopStartSeconds": 0.38,
-            "loopEndSeconds": 0.385,
-            "tailCycles": 4,
+            "loopStartSeconds": 0.36,
+            "loopEndSeconds": 0.365,
+            "loopAttack": 0.065,
+            "loopAttackNoise": {
+              "amp": 0.018,
+              "duration": 0.07
+            },
+            "loopFadeIn": true,
+            "tailCycles": 8,
             "env": {
-              "a": 0.2,
-              "d": 0.2,
-              "s": 0.95,
-              "r": 0.4
+              "a": 0.28,
+              "d": 0.32,
+              "s": 0.94,
+              "r": 0.65
             },
             "tremolo": {
-              "rate": 4.8,
-              "depth": 0.12,
-              "sweep": 0
+              "rate": 5.6,
+              "depth": 0.16,
+              "sweep": 8
             },
             "patchEnvelope": {
               "rates": [
@@ -4847,31 +4867,41 @@
             },
             "harm": [
               1,
-              0.601,
-              0.255,
-              0.084,
-              0.086,
-              0.111,
-              0.062,
-              0.037,
-              0.034,
-              0.009,
+              0.72,
+              0.44,
+              0.29,
+              0.21,
+              0.16,
+              0.12,
+              0.09,
+              0.072,
+              0.058,
+              0.046,
+              0.038,
+              0.031,
+              0.026,
+              0.021,
               0.018,
-              0.013,
-              0.006,
-              0.002,
-              0.002,
-              0.005,
-              0.003,
-              0.006,
-              0.003,
-              0.005
+              0.015,
+              0.012,
+              0.01,
+              0.008
             ],
+            "detune": [
+              -7,
+              -3,
+              0,
+              3,
+              7
+            ],
+            "noise": 0.024,
+            "lowNoise": 0.006,
+            "noiseOnly": false,
             "drive": 0,
             "brightness": {
-              "loopCutoff": 10500
+              "loopCutoff": 9800
             },
-            "highpass": 120,
+            "highpass": 95,
             "antiAlias": true
           }
         },
@@ -10521,7 +10551,13 @@
             ],
             "metallic": {
               "baseFreq": 441,
-              "partials": [1, 1.47, 2.03, 2.68, 3.41],
+              "partials": [
+                1,
+                1.47,
+                2.03,
+                2.68,
+                3.41
+              ],
               "decay": 0.055,
               "amp": 0.38,
               "randomPhase": true
@@ -10580,12 +10616,36 @@
               "pitchDecay": 0.018,
               "decay": 0.72,
               "modes": [
-                { "ratio": 1, "amp": 1, "decay": 1 },
-                { "ratio": 1.593, "amp": 0.58, "decay": 0.72 },
-                { "ratio": 2.136, "amp": 0.34, "decay": 0.58 },
-                { "ratio": 2.295, "amp": 0.22, "decay": 0.48 },
-                { "ratio": 2.653, "amp": 0.14, "decay": 0.38 },
-                { "ratio": 2.917, "amp": 0.09, "decay": 0.32 }
+                {
+                  "ratio": 1,
+                  "amp": 1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.58,
+                  "decay": 0.72
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.34,
+                  "decay": 0.58
+                },
+                {
+                  "ratio": 2.295,
+                  "amp": 0.22,
+                  "decay": 0.48
+                },
+                {
+                  "ratio": 2.653,
+                  "amp": 0.14,
+                  "decay": 0.38
+                },
+                {
+                  "ratio": 2.917,
+                  "amp": 0.09,
+                  "decay": 0.32
+                }
               ]
             },
             "noise": {
@@ -10647,11 +10707,31 @@
               "pitchDecay": 0.025,
               "decay": 0.95,
               "modes": [
-                { "ratio": 1, "amp": 1, "decay": 1 },
-                { "ratio": 1.493, "amp": 0.42, "decay": 0.76 },
-                { "ratio": 2.11, "amp": 0.27, "decay": 0.58 },
-                { "ratio": 2.36, "amp": 0.18, "decay": 0.48 },
-                { "ratio": 2.82, "amp": 0.11, "decay": 0.38 }
+                {
+                  "ratio": 1,
+                  "amp": 1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.493,
+                  "amp": 0.42,
+                  "decay": 0.76
+                },
+                {
+                  "ratio": 2.11,
+                  "amp": 0.27,
+                  "decay": 0.58
+                },
+                {
+                  "ratio": 2.36,
+                  "amp": 0.18,
+                  "decay": 0.48
+                },
+                {
+                  "ratio": 2.82,
+                  "amp": 0.11,
+                  "decay": 0.38
+                }
               ]
             },
             "noise": {
