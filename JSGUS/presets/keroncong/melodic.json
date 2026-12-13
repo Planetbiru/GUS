@@ -2626,7 +2626,7 @@
             "defaultWaveform": null,
             "gain": 0.945,
             "freq": 441,
-            "length": 44100,
+            "length": 48510,
             "loop": false,
             "cycles": 14,
             "loopSkip": 2,
