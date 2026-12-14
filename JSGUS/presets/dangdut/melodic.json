@@ -160,7 +160,7 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 0.10,
+              "amp": 0.1,
               "duration": 0.007
             },
             "pluckTransient": {
@@ -3257,7 +3257,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3334,7 +3334,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3411,7 +3411,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3487,7 +3487,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.539784,
+            "gain": 0.532227024,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3559,7 +3559,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3637,7 +3637,7 @@
             ],
             "mute": false,
             "defaultWaveform": "hammer",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3715,7 +3715,7 @@
             ],
             "mute": false,
             "defaultWaveform": "saw",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3791,7 +3791,7 @@
             ],
             "mute": false,
             "defaultWaveform": "square",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -7883,11 +7883,11 @@
             ],
             "noise": {
               "amp": 0.025,
-              "decay": 3.0,
+              "decay": 3,
               "type": "pink",
               "bandpass": {
                 "center": 3900,
-                "q": 2.0
+                "q": 2
               }
             },
             "highpass": 1800,
@@ -9347,7 +9347,7 @@
             "harm": [
               0
             ],
-            "noise": 1.0,
+            "noise": 1,
             "antiAlias": true,
             "loopStartSeconds": 0.093,
             "loopEndSeconds": 0.509,
@@ -11013,7 +11013,7 @@
             "loopStartSeconds": 0.646,
             "loopEndSeconds": 1.092,
             "loopCrossfadeSeconds": 0.02,
-            "gain": 0.311,
+            "gain": 0.278,
             "freq": 441,
             "duration": 1.092,
             "noise": {
@@ -11193,7 +11193,7 @@
             "highpass": 1000,
             "lowpass": 9000,
             "fadeOut": 0.08,
-            "loopStartSeconds": 0.0,
+            "loopStartSeconds": 0,
             "loopEndSeconds": 1.05,
             "loopCrossfadeSeconds": 0.02,
             "patchEnvelope": {
