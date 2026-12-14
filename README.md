@@ -276,6 +276,23 @@ php -S localhost:8000
 
 Then open **http://localhost:8000** in your browser.
 
+### Standalone Rust PAT Generator
+
+The Rust library in `JSGUS/rust` can load the shared preset files and generate
+GUS PAT data independently of the browser application. From that directory,
+run its test suite with:
+
+```bash
+cargo test
+```
+
+Add `jsgus-patch-generator` as a path dependency to a Rust program. Create a
+`ProjectPatchGenerator` using `GeneratorOptions::default()`, call
+`generate(GenerateOptions { program: 121, ..Default::default() })`, then pass
+the result to `encode_result()` and write the returned bytes as a `.pat` file.
+The default preset path points to the repository's `JSGUS/presets` directory;
+set `GeneratorOptions::preset_root` to use another preset directory.
+
 ### First Run
 
 1. Click **Demo** or **Create Demo** to generate a demo project with 128 melodic GM patches and 47 drum-note patches. Melodic patches use high, medium, or low precision with 19, 10, or 6 zones spanning MIDI pitches 0–127; the first generation can take longer than subsequent opens.

@@ -17,10 +17,11 @@ serta pengodean keluaran.
 
 Ruang lingkup teknis dokumen ini meliputi komponen berikut:
 
-- `JSGUS/ProjectPatchGenerator.js`, `JSGUS/ProjectPatchGenerator.py`,
-  `JSGUS/ProjectPatchGenerator.php`, `JSGUS/ProjectPatchGenerator.cpp`,
-  `JSGUS/ProjectPatchGenerator.hpp`, serta `JSGUS/ProjectPatchGenerator.go`,
-  sebagai implementasi generator dalam JavaScript, Python, PHP, C++17, dan Go;
+- `JSGUS/ProjectPatchGenerator.js`, `JSGUS/python/ProjectPatchGenerator.py`,
+  `JSGUS/php/ProjectPatchGenerator.php`, `JSGUS/cpp/ProjectPatchGenerator.cpp`,
+  `JSGUS/cpp/ProjectPatchGenerator.hpp`, `JSGUS/go/ProjectPatchGenerator.go`, serta
+  `JSGUS/rust/src/lib.rs`, sebagai implementasi generator dalam JavaScript,
+  Python, PHP, C++17, Go, dan Rust;
 - `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya, sebagai
   katalog serta sumber preset bersama bagi implementasi generator; dan
 - `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
@@ -30,7 +31,7 @@ Implementasi generator menggunakan struktur data preset yang sama.
 Katalog `preset.json` merujuk file JSON melodi dan drum; masing-masing file
 memuat koleksi preset, bank, dan data instrumen dengan susunan properti yang
 dijelaskan pada bagian 4. Dengan demikian, preset yang sama dapat digunakan
-oleh generator JavaScript, Python, PHP, C++, maupun Go.
+oleh generator JavaScript, Python, PHP, C++, Go, maupun Rust.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
 perangkat lunak yang dirujuk. Dokumen ini bukan spesifikasi resmi format GUS
@@ -90,16 +91,17 @@ dengan pemutaran audio.
 | File JSON yang dirujuk katalog | Menyediakan master gain dan daftar bank berisi instrumen untuk preset melodi atau drum. |
 | `JSGUS/app.js` | Memuat dan memvalidasi katalog, menyimpan `presetSetId` pada proyek, memilih library aktif, serta menampilkan `gmName` pada form preset. |
 | `JSGUS/ProjectPatchGenerator.js` | Memvalidasi dan merender data preset menjadi sampel, menyusun metadata patch, serta menyediakan `GusPatchEncoder` untuk menghasilkan berkas PAT. `InstrumentLibrary` menerima data preset eksplisit dan tetap mendukung sumber global lama. |
-| `JSGUS/ProjectPatchGenerator.py` | Implementasi generator Python yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
-| `JSGUS/ProjectPatchGenerator.php` | Implementasi generator PHP yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
-| `JSGUS/ProjectPatchGenerator.hpp` dan `JSGUS/ProjectPatchGenerator.cpp` | Library C++17 tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
-| `JSGUS/ProjectPatchGenerator.go` dan `JSGUS/go.mod` | Package Go tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
+| `JSGUS/python/ProjectPatchGenerator.py` | Implementasi generator Python yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
+| `JSGUS/php/ProjectPatchGenerator.php` | Implementasi generator PHP yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
+| `JSGUS/cpp/ProjectPatchGenerator.hpp` dan `JSGUS/cpp/ProjectPatchGenerator.cpp` | Library C++17 tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
+| `JSGUS/go/ProjectPatchGenerator.go` dan `JSGUS/go/go.mod` | Package Go tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
+| `JSGUS/rust/Cargo.toml` dan `JSGUS/rust/src/lib.rs` | Library Rust yang membaca preset JSON bersama, merender melodi/drum, serta mengodekan PAT. |
 | `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
 | `jszip/jszip.min.js` | Digunakan oleh versi JavaScript pada contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
 
-Implementasi JavaScript, Python, PHP, C++, dan Go menggunakan susunan koleksi,
-bank, serta properti instrumen yang sama pada file preset JSON. Uraian struktur
-tersebut pada bagian 4 berlaku untuk kelima bahasa; perbedaan bahasa
+Implementasi JavaScript, Python, PHP, C++, Go, dan Rust menggunakan susunan
+koleksi, bank, serta properti instrumen yang sama pada file preset JSON. Uraian
+struktur tersebut pada bagian 4 berlaku untuk keenam bahasa; perbedaan bahasa
 implementasi tidak mengharuskan preset disalin ke format terpisah.
 
 ### Library C++17
@@ -110,7 +112,7 @@ menggunakan pustaka standar C++17 saja. Dari root repositori, kompilasikan
 bersama program pemanggil, misalnya dengan MSVC:
 
 ```bat
-cl /nologo /std:c++17 /EHsc /I JSGUS ProgramSaya.cpp JSGUS\ProjectPatchGenerator.cpp
+cl /nologo /std:c++17 /EHsc /I JSGUS\cpp ProgramSaya.cpp JSGUS\cpp\ProjectPatchGenerator.cpp
 ```
 
 Atur `GeneratorOptions::presetRoot` ke direktori `JSGUS/presets`, buat objek
@@ -124,9 +126,9 @@ penulisan berkas.
 
 ### Package Go
 
-Package Go berada di `JSGUS/ProjectPatchGenerator.go` dengan module
+Package Go berada di `JSGUS/go/ProjectPatchGenerator.go` dengan module
 `github.com/Planetbiru/GUS/JSGUS`. Package memakai pustaka standar saja. Dari
-folder `JSGUS`, jalankan pengujian dengan `go test ./...`. Pemanggil membuat
+folder `JSGUS/go`, jalankan pengujian dengan `go test ./...`. Pemanggil membuat
 opsi melalui `DefaultGeneratorOptions()`, menginisialisasi generator dengan
 `NewProjectPatchGenerator()`, lalu memanggil `Generate()` dan
 `EncodeResult()`. Byte yang dikembalikan dapat ditulis sebagai berkas biner.
@@ -151,6 +153,39 @@ if err != nil {
     return err
 }
 return os.WriteFile("Breath-Noise.pat", pat, 0644)
+```
+
+### Library Rust
+
+Crate Rust berada di `JSGUS/rust` dengan nama package
+`jsgus-patch-generator`. Library memakai `serde_json` untuk membaca data
+preset JSON yang sama dengan implementasi lain. Dari folder tersebut, jalankan
+`cargo test` untuk menguji generator. Pemanggil membuat
+`ProjectPatchGenerator` dari `GeneratorOptions::default()`, memanggil
+`generate()`, lalu mengodekan hasil menggunakan `encode_result()`. Byte yang
+dikembalikan dapat ditulis sebagai berkas PAT. Secara default, crate mencari
+data preset di `JSGUS/presets`; isi `GeneratorOptions::preset_root` untuk
+menentukan direktori lain. Satu pemanggilan `generate()` menghasilkan satu
+zona sampel; gabungkan beberapa sampel pada `GeneratedPatch::samples` sebelum
+memanggil `encode_patch()` jika instrumen memerlukan beberapa zona.
+
+Contoh pembuatan PAT untuk program melodi 121:
+
+```rust
+use jsgus_patch_generator::{
+    encode_result, GenerateOptions, GeneratorOptions, ProjectPatchGenerator,
+};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let generator = ProjectPatchGenerator::new(GeneratorOptions::default())?;
+    let result = generator.generate(GenerateOptions {
+        program: 121,
+        ..GenerateOptions::default()
+    })?;
+    let pat = encode_result(&result)?;
+    std::fs::write("Breath-Noise.pat", pat)?;
+    Ok(())
+}
 ```
 
 Untuk menambah set genre pada generator proyek, tambahkan entri dengan
