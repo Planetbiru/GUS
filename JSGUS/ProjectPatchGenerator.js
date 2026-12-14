@@ -1595,20 +1595,23 @@ class DrumRenderer {
     _tones(t, tones) {
         let s = 0;
         for (const tn of tones) {
+            const delay = Number.isFinite(tn.delay) ? Math.max(0, tn.delay) : 0;
+            const elapsed = t - delay;
+            if (elapsed < 0) continue;
             let f;
             if (Number.isFinite(tn.fPeak)) {
                 const riseTime = Math.max(0.001, tn.riseTime || 0.1);
                 const fallTime = Math.max(0.001, tn.fallTime || 0.03);
-                if (t < riseTime) {
-                    const progress = t / riseTime;
+                if (elapsed < riseTime) {
+                    const progress = elapsed / riseTime;
                     const eased = progress * progress * (3 - 2 * progress);
                     f = tn.fStart + (tn.fPeak - tn.fStart) * eased;
                 } else {
-                    const progress = Math.min(1, (t - riseTime) / fallTime);
+                    const progress = Math.min(1, (elapsed - riseTime) / fallTime);
                     f = tn.fPeak + (tn.fEnd - tn.fPeak) * progress * progress;
                 }
             } else {
-                f = tn.fEnd + (tn.fStart - tn.fEnd) * Math.exp(-t / (tn.pitchDecay || 0.02));
+                f = tn.fEnd + (tn.fStart - tn.fEnd) * Math.exp(-elapsed / (tn.pitchDecay || 0.02));
             }
             tn.phase += f / this.SR;
             if (tn.phase >= 1) tn.phase -= Math.floor(tn.phase);
@@ -1622,7 +1625,7 @@ class DrumRenderer {
             } else {
                 val = Math.sin(Math.PI * 2 * tn.phase);
             }
-            s += val * (tn.amp || 1) * Math.exp(-t / (tn.decay || 0.3));
+            s += val * (tn.amp || 1) * Math.exp(-elapsed / (tn.decay || 0.3));
         }
         return s;
     }

@@ -831,19 +831,23 @@ class DrumRenderer:
     def _tones(self,t,tones):
         total=0
         for x in tones:
+            delay=x.get("delay",0)
+            if isinstance(delay,bool) or not isinstance(delay,(int,float)) or not math.isfinite(delay): delay=0
+            elapsed=t-max(0,delay)
+            if elapsed<0: continue
             if "fPeak" in x:
                 rise=max(.001,x.get("riseTime") or .1); fall=max(.001,x.get("fallTime") or .03)
-                if t<rise:
-                    u=t/rise; eased=u*u*(3-2*u); f=x["fStart"]+(x["fPeak"]-x["fStart"])*eased
+                if elapsed<rise:
+                    u=elapsed/rise; eased=u*u*(3-2*u); f=x["fStart"]+(x["fPeak"]-x["fStart"])*eased
                 else:
-                    u=min(1,(t-rise)/fall);f=x["fPeak"]+(x["fEnd"]-x["fPeak"])*u*u
-            else:f=x["fEnd"]+(x["fStart"]-x["fEnd"])*math.exp(-t/(x.get("pitchDecay") or .02))
+                    u=min(1,(elapsed-rise)/fall);f=x["fPeak"]+(x["fEnd"]-x["fPeak"])*u*u
+            else:f=x["fEnd"]+(x["fStart"]-x["fEnd"])*math.exp(-elapsed/(x.get("pitchDecay") or .02))
             x["phase"]=(x["phase"]+f/self.SR)%1
             if x.get("fm"):
                 fm=x["fm"];x["modPhase"]=(x["modPhase"]+f*fm["ratio"]/self.SR)%1
                 val=math.sin(math.tau*x["phase"]+math.sin(math.tau*x["modPhase"])*fm["index"])
             else:val=math.sin(math.tau*x["phase"])
-            total+=val*(x.get("amp") or 1)*math.exp(-t/(x.get("decay") or .3))
+            total+=val*(x.get("amp") or 1)*math.exp(-elapsed/(x.get("decay") or .3))
         return total
 
     def _setupMembrane(self,cfg,SR):
