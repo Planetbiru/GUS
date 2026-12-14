@@ -17,19 +17,20 @@ serta pengodean keluaran.
 
 Ruang lingkup teknis dokumen ini meliputi komponen berikut:
 
-- `JSGUS/ProjectPatchGenerator.js`, `JSGUS/ProjectPatchGenerator.py`, dan
-  `JSGUS/ProjectPatchGenerator.php`, sebagai implementasi generator dalam
-  JavaScript, Python, dan PHP;
+- `JSGUS/ProjectPatchGenerator.js`, `JSGUS/ProjectPatchGenerator.py`,
+  `JSGUS/ProjectPatchGenerator.php`, serta `JSGUS/ProjectPatchGenerator.cpp`
+  dan `JSGUS/ProjectPatchGenerator.hpp`, sebagai implementasi generator dalam
+  JavaScript, Python, PHP, dan C++17;
 - `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya, sebagai
   katalog serta sumber preset bersama bagi implementasi generator; dan
 - `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
   kompatibilitas untuk halaman pembuat instrumen lama dan contoh mandiri.
 
-Ketiga implementasi generator menggunakan struktur data preset yang sama.
+Implementasi generator menggunakan struktur data preset yang sama.
 Katalog `preset.json` merujuk file JSON melodi dan drum; masing-masing file
 memuat koleksi preset, bank, dan data instrumen dengan susunan properti yang
 dijelaskan pada bagian 4. Dengan demikian, preset yang sama dapat digunakan
-oleh generator JavaScript, Python, maupun PHP.
+oleh generator JavaScript, Python, PHP, maupun C++.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
 perangkat lunak yang dirujuk. Dokumen ini bukan spesifikasi resmi format GUS
@@ -91,13 +92,34 @@ dengan pemutaran audio.
 | `JSGUS/ProjectPatchGenerator.js` | Memvalidasi dan merender data preset menjadi sampel, menyusun metadata patch, serta menyediakan `GusPatchEncoder` untuk menghasilkan berkas PAT. `InstrumentLibrary` menerima data preset eksplisit dan tetap mendukung sumber global lama. |
 | `JSGUS/ProjectPatchGenerator.py` | Implementasi generator Python yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
 | `JSGUS/ProjectPatchGenerator.php` | Implementasi generator PHP yang membaca katalog dan data preset JSON yang sama, merender sampel, serta menyediakan pengodean PAT. |
+| `JSGUS/ProjectPatchGenerator.hpp` dan `JSGUS/ProjectPatchGenerator.cpp` | Library C++17 tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
 | `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
 | `jszip/jszip.min.js` | Digunakan oleh versi JavaScript pada contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
 
-Implementasi JavaScript, Python, dan PHP menggunakan susunan koleksi, bank,
+Implementasi JavaScript, Python, PHP, dan C++ menggunakan susunan koleksi, bank,
 serta properti instrumen yang sama pada file preset JSON. Uraian struktur
-tersebut pada bagian 4 berlaku untuk ketiga bahasa; perbedaan bahasa
+tersebut pada bagian 4 berlaku untuk keempat bahasa; perbedaan bahasa
 implementasi tidak mengharuskan preset disalin ke format terpisah.
+
+### Library C++17
+
+File `.hpp` mendefinisikan API publik di namespace `jsgus`; file `.cpp`
+mengimplementasikan pembacaan JSON, renderer, dan pengode PAT. Library ini
+menggunakan pustaka standar C++17 saja. Dari root repositori, kompilasikan
+bersama program pemanggil, misalnya dengan MSVC:
+
+```bat
+cl /nologo /std:c++17 /EHsc /I JSGUS ProgramSaya.cpp JSGUS\ProjectPatchGenerator.cpp
+```
+
+Atur `GeneratorOptions::presetRoot` ke direktori `JSGUS/presets`, buat objek
+`ProjectPatchGenerator`, lalu panggil `generate()`. Untuk drum, set
+`GenerateOptions::isDrum` dan isi `program` dengan nomor note MIDI. Hasilnya
+dapat dikodekan menjadi byte PAT dengan `GusPatchEncoder::encode()` dan
+ditulis sebagai berkas biner. Satu pemanggilan `generate()` menghasilkan satu
+zona sampel; beberapa zona dapat digabungkan ke `GeneratedPatch::samples`
+sebelum pengodean. Library ini tidak menyertakan executable CLI atau fungsi
+penulisan berkas.
 
 Untuk menambah set genre pada generator proyek, tambahkan entri dengan
 `presetId` unik, `name`, serta path relatif `melodic` dan `drum` pada array

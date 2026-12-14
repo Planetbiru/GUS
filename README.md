@@ -449,11 +449,32 @@ planetbiru-instrument-editor/
 ├── JSGUS/
 │   ├── melodic-presets.js             # Plain-object GM melodic preset data
 │   ├── drum-presets.js                # Plain-object GM drum preset data
-│   └── ProjectPatchGenerator.js       # Procedural instrument and demo patch generator
+│   ├── ProjectPatchGenerator.js       # Procedural instrument and demo patch generator
+│   ├── ProjectPatchGenerator.hpp      # C++17 generator API
+│   └── ProjectPatchGenerator.cpp      # C++17 renderers and PAT encoder
 └── timidity-player/
     ├── timidity-player.min.js         # LibTiMidityPlayer wrapper
     └── libtimidity.min.js             # LibTiMidity WASM loader
 ```
+
+### C++17 PAT generator
+
+`JSGUS/ProjectPatchGenerator.cpp` and `.hpp` provide a dependency-free C++17
+library that loads the shared JSON preset catalog, renders melodic or drum
+instruments, and encodes PAT bytes. Compile the source with your application,
+for example with MSVC from the repository root:
+
+```bat
+cl /nologo /std:c++17 /EHsc /I JSGUS YourApp.cpp JSGUS\ProjectPatchGenerator.cpp
+```
+
+Set `GeneratorOptions::presetRoot` to `JSGUS/presets` (or the deployed preset
+directory). Call `ProjectPatchGenerator::generate()` with a melodic program
+or set `GenerateOptions::isDrum` for a drum note, then pass the result to
+`GusPatchEncoder::encode()` and write the returned bytes in binary mode.
+Each generation call creates one sample zone; multiple zones can be combined
+in a `GeneratedPatch` before encoding. The library itself does not provide a
+command-line executable or file-writing wrapper.
 
 ## Preset Data Reference
 
