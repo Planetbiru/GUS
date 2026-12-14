@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "1.0",
   "lastModified": "2026-12-09T04:46:41Z",
-  "gain": 0.8525388121976119,
+  "gain": 0.8646438257582271,
   "banks": [
     {
       "bank": 0,
@@ -3310,7 +3310,7 @@
               "type": "pink",
               "bandpass": {
                 "center": 3900,
-                "q": 2.0
+                "q": 2
               }
             },
             "highpass": 1800,
