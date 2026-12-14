@@ -1533,7 +1533,11 @@ final class MelodicRenderer
             $voices[] = ['phases' => $phases, 'modPhase' => 0.0, 'ratio' => pow(2, (float)$c / 1200)];
         }
         $out = array_fill(0, $length, 0.0);
-        $noiseBuf = $isLoop && $noiseAmt > 0 && empty($p['noiseOnly']) ? $this->buildLoopNoise($cs, 'pink') : null;
+        $noiseLoopLength = $cs;
+        if ($isLoop && ($p['loopNoise'] ?? false) === true) {
+            $noiseLoopLength = max(2, $loopEnd - $loopStart);
+        }
+        $noiseBuf = $isLoop && $noiseAmt > 0 && empty($p['noiseOnly']) ? $this->buildLoopNoise($noiseLoopLength, 'pink') : null;
         $lowNoiseAmt = $isLoop && ($p['noiseOnly'] ?? false) ? (float)($p['lowNoise'] ?? 0) : 0;
         $lowNoiseBuf = $lowNoiseAmt > 0 ? $this->buildLoopNoise($cs, 'brown') : null;
         $fadeSamples = $isLoop && ($p['loopFadeIn'] ?? true) !== false ? $cs : 0;
@@ -1579,7 +1583,7 @@ final class MelodicRenderer
             }
             $sample /= count($voices);
             if ($noiseAmt > 0) {
-                $n = $noiseBuf ? $noiseBuf[$i % $cs] : GUSPatchGenerator::randomFloatForRender();
+                $n = $noiseBuf ? $noiseBuf[$i % $noiseLoopLength] : GUSPatchGenerator::randomFloatForRender();
                 $sample = $sample * (1 - $noiseAmt) + $n * $noiseAmt;
             }
             if ($lowNoiseBuf) {
@@ -1810,19 +1814,23 @@ final class DrumRenderer
     {
         $s = 0.0;
         foreach ($tones as &$tn) {
+            $delay = is_numeric($tn['delay'] ?? null) && is_finite((float)$tn['delay'])
+                ? max(0.0, (float)$tn['delay']) : 0.0;
+            $elapsed = $t - $delay;
+            if ($elapsed < 0) continue;
             if (is_numeric($tn['fPeak'] ?? null)) {
                 $rise = max(0.001, (float)($tn['riseTime'] ?? 0.1));
                 $fall = max(0.001, (float)($tn['fallTime'] ?? 0.03));
-                if ($t < $rise) {
-                    $progress = $t / $rise;
+                if ($elapsed < $rise) {
+                    $progress = $elapsed / $rise;
                     $eased = $progress * $progress * (3 - 2 * $progress);
                     $f = (float)$tn['fStart'] + ((float)$tn['fPeak'] - (float)$tn['fStart']) * $eased;
                 } else {
-                    $progress = min(1.0, ($t - $rise) / $fall);
+                    $progress = min(1.0, ($elapsed - $rise) / $fall);
                     $f = (float)$tn['fPeak'] + ((float)$tn['fEnd'] - (float)$tn['fPeak']) * $progress * $progress;
                 }
             } else {
-                $f = (float)$tn['fEnd'] + ((float)$tn['fStart'] - (float)$tn['fEnd']) * exp(-$t / (float)($tn['pitchDecay'] ?? 0.02));
+                $f = (float)$tn['fEnd'] + ((float)$tn['fStart'] - (float)$tn['fEnd']) * exp(-$elapsed / (float)($tn['pitchDecay'] ?? 0.02));
             }
             $tn['phase'] += $f / $this->SR;
             if ($tn['phase'] >= 1) $tn['phase'] -= floor($tn['phase']);
@@ -1834,7 +1842,7 @@ final class DrumRenderer
             } else {
                 $val = sin(2 * pi() * $tn['phase']);
             }
-            $s += $val * (float)($tn['amp'] ?? 1) * exp(-$t / (float)($tn['decay'] ?? 0.3));
+            $s += $val * (float)($tn['amp'] ?? 1) * exp(-$elapsed / (float)($tn['decay'] ?? 0.3));
         }
         unset($tn);
         return $s;

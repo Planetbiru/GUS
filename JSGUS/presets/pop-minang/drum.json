@@ -1071,7 +1071,7 @@
           "description": "Crisp closed hi-hat for steady pop subdivisions.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.1759249012,
             "duration": 0.14,
             "noiseLayers": [
               {
@@ -1196,7 +1196,7 @@
           "description": "Short pedal hi-hat accent for a light rhythmic pulse.",
           "preset": {
             "mute": false,
-            "gain": 0.175,
+            "gain": 0.1912227187,
             "duration": 0.13,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -1317,7 +1317,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.06999999999999999,
+            "gain": 0.0764890875,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -3160,40 +3160,40 @@
           "preset": {
             "mute": false,
             "gain": 0.5249999999999999,
-            "duration": 0.25,
+            "duration": 0.28,
             "tones": [
               {
-                "fStart": 3700,
-                "fEnd": 3700,
-                "pitchDecay": 20,
-                "decay": 10,
+                "fStart": 3980,
+                "fEnd": 3720,
+                "pitchDecay": 0.045,
+                "decay": 0.38,
                 "amp": 0.9
               },
               {
-                "fStart": 3740,
-                "fEnd": 3740,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.85
+                "fStart": 4060,
+                "fEnd": 3760,
+                "pitchDecay": 0.05,
+                "decay": 0.3,
+                "amp": 0.22
               },
               {
-                "fStart": 7400,
-                "fEnd": 7400,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.15
+                "fStart": 7960,
+                "fEnd": 7440,
+                "pitchDecay": 0.04,
+                "decay": 0.2,
+                "amp": 0.12
               }
             ],
             "noise": {
-              "amp": 0.06,
-              "decay": 0.05,
+              "amp": 0.075,
+              "decay": 0.045,
               "type": "pink",
               "bandpass": {
-                "center": 3720,
-                "q": 10
+                "center": 4100,
+                "q": 2.5
               }
             },
-            "highpass": 3200,
+            "highpass": 1800,
             "graphicEqualizer": [
               0,
               0,
@@ -3205,7 +3205,8 @@
               0,
               0,
               0
-            ]
+            ],
+            "lowpass": 10000
           }
         },
         {
@@ -3217,40 +3218,40 @@
           "preset": {
             "mute": false,
             "gain": 0.48999999999999994,
-            "duration": 0.55,
+            "duration": 0.72,
             "tones": [
               {
-                "fStart": 3700,
-                "fEnd": 3700,
-                "pitchDecay": 20,
-                "decay": 10,
+                "fStart": 3810,
+                "fEnd": 3720,
+                "pitchDecay": 0.08,
+                "decay": 1.2,
                 "amp": 0.9
               },
               {
-                "fStart": 3740,
-                "fEnd": 3740,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.85
+                "fStart": 3890,
+                "fEnd": 3760,
+                "pitchDecay": 0.09,
+                "decay": 0.9,
+                "amp": 0.2
               },
               {
-                "fStart": 7400,
-                "fEnd": 7400,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.2
+                "fStart": 7620,
+                "fEnd": 7440,
+                "pitchDecay": 0.08,
+                "decay": 0.55,
+                "amp": 0.14
               }
             ],
             "noise": {
-              "amp": 0.03,
-              "decay": 0.3,
+              "amp": 0.04,
+              "decay": 0.24,
               "type": "pink",
               "bandpass": {
-                "center": 3720,
-                "q": 12
+                "center": 3900,
+                "q": 2.0
               }
             },
-            "highpass": 3200,
+            "highpass": 1800,
             "graphicEqualizer": [
               0,
               0,
@@ -3262,7 +3263,8 @@
               0,
               0,
               0
-            ]
+            ],
+            "lowpass": 9500
           }
         },
         {

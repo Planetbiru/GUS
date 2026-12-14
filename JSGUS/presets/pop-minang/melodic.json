@@ -60,7 +60,7 @@
             },
             "attackBoost": {
               "duration": 0.0015,
-              "gain": 2
+              "gain": 1.7
             },
             "patchEnvelope": {
               "rates": [
@@ -160,13 +160,13 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 0.12,
+              "amp": 0.1,
               "duration": 0.007
             },
             "pluckTransient": {
               "freq": 3500,
               "q": 1,
-              "amp": 0.035,
+              "amp": 0.03,
               "duration": 0.01,
               "decay": 0.004,
               "type": "pink"
@@ -3259,7 +3259,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3336,7 +3336,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3413,7 +3413,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3489,7 +3489,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.539784,
+            "gain": 0.532227024,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3561,7 +3561,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3639,7 +3639,7 @@
             ],
             "mute": false,
             "defaultWaveform": "hammer",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3717,7 +3717,7 @@
             ],
             "mute": false,
             "defaultWaveform": "saw",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -3793,7 +3793,7 @@
             ],
             "mute": false,
             "defaultWaveform": "square",
-            "gain": 0.569772,
+            "gain": 0.5617951919999999,
             "freq": 220,
             "length": 33075,
             "loop": true,
@@ -4689,7 +4689,7 @@
           "name": "Strings 1",
           "shortName": "Strings 1",
           "gmName": "String Ensemble 1",
-          "description": "Smooth string bed supporting Pop Minang vocal melodies.",
+          "description": "Warm, dense orchestral strings with smooth sustain.",
           "preset": {
             "zones": [
               12,
@@ -4700,38 +4700,43 @@
               12,
               12,
               12,
-              12,
-              20
+              32
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
+              -3,
               -2,
               0,
+              1,
+              1,
+              1,
+              0.5,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              -1,
+              -2
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.196,
+            "gain": 0.20291879999999998,
             "loop": true,
-            "loopStartSeconds": 0.38,
-            "loopEndSeconds": 0.385,
-            "tailCycles": 4,
+            "loopStartSeconds": 0.36,
+            "loopEndSeconds": 0.365,
+            "loopAttack": 0.065,
+            "loopAttackNoise": {
+              "amp": 0.018,
+              "duration": 0.07
+            },
+            "loopFadeIn": true,
+            "tailCycles": 8,
             "env": {
-              "a": 0.24,
-              "d": 0.2,
-              "s": 0.95,
-              "r": 0.48
+              "a": 0.28,
+              "d": 0.32,
+              "s": 0.94,
+              "r": 0.65
             },
             "tremolo": {
-              "rate": 4.8,
-              "depth": 0.08,
-              "sweep": 0
+              "rate": 5.6,
+              "depth": 0.16,
+              "sweep": 8
             },
             "patchEnvelope": {
               "rates": [
@@ -4753,31 +4758,41 @@
             },
             "harm": [
               1,
-              0.601,
-              0.255,
-              0.084,
-              0.086,
-              0.111,
-              0.062,
-              0.037,
-              0.034,
-              0.009,
+              0.72,
+              0.44,
+              0.29,
+              0.21,
+              0.16,
+              0.12,
+              0.09,
+              0.072,
+              0.058,
+              0.046,
+              0.038,
+              0.031,
+              0.026,
+              0.021,
               0.018,
-              0.013,
-              0.006,
-              0.002,
-              0.002,
-              0.005,
-              0.003,
-              0.006,
-              0.003,
-              0.005
+              0.015,
+              0.012,
+              0.01,
+              0.008
             ],
+            "detune": [
+              -7,
+              -3,
+              0,
+              3,
+              7
+            ],
+            "noise": 0.018,
+            "lowNoise": 0.006,
+            "noiseOnly": false,
             "drive": 0,
             "brightness": {
-              "loopCutoff": 9000
+              "loopCutoff": 9800
             },
-            "highpass": 120,
+            "highpass": 95,
             "antiAlias": true
           }
         },
@@ -4787,7 +4802,7 @@
           "name": "Strings 2",
           "shortName": "Strings 2",
           "gmName": "String Ensemble 2",
-          "description": "Fuller sustained strings for melodic lifts and transitions.",
+          "description": "Warm, dense orchestral strings with smooth sustain.",
           "preset": {
             "zones": [
               12,
@@ -4798,38 +4813,43 @@
               12,
               12,
               12,
-              12,
-              20
+              32
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
+              -3,
               -2,
               0,
+              1,
+              1,
+              1,
+              0.5,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              -1,
+              -2
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.196,
+            "gain": 0.20291879999999998,
             "loop": true,
-            "loopStartSeconds": 0.38,
-            "loopEndSeconds": 0.385,
-            "tailCycles": 4,
+            "loopStartSeconds": 0.36,
+            "loopEndSeconds": 0.365,
+            "loopAttack": 0.065,
+            "loopAttackNoise": {
+              "amp": 0.018,
+              "duration": 0.07
+            },
+            "loopFadeIn": true,
+            "tailCycles": 8,
             "env": {
               "a": 0.28,
-              "d": 0.2,
-              "s": 0.95,
-              "r": 0.52
+              "d": 0.32,
+              "s": 0.94,
+              "r": 0.65
             },
             "tremolo": {
-              "rate": 4.8,
-              "depth": 0.07,
-              "sweep": 0
+              "rate": 5.6,
+              "depth": 0.16,
+              "sweep": 8
             },
             "patchEnvelope": {
               "rates": [
@@ -4851,31 +4871,41 @@
             },
             "harm": [
               1,
-              0.601,
-              0.255,
-              0.084,
-              0.086,
-              0.111,
-              0.062,
-              0.037,
-              0.034,
-              0.009,
+              0.72,
+              0.44,
+              0.29,
+              0.21,
+              0.16,
+              0.12,
+              0.09,
+              0.072,
+              0.058,
+              0.046,
+              0.038,
+              0.031,
+              0.026,
+              0.021,
               0.018,
-              0.013,
-              0.006,
-              0.002,
-              0.002,
-              0.005,
-              0.003,
-              0.006,
-              0.003,
-              0.005
+              0.015,
+              0.012,
+              0.01,
+              0.008
             ],
+            "detune": [
+              -7,
+              -3,
+              0,
+              3,
+              7
+            ],
+            "noise": 0.024,
+            "lowNoise": 0.006,
+            "noiseOnly": false,
             "drive": 0,
             "brightness": {
-              "loopCutoff": 8200
+              "loopCutoff": 9800
             },
-            "highpass": 120,
+            "highpass": 95,
             "antiAlias": true
           }
         },
@@ -7809,25 +7839,9 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              16,
-              6,
-              6,
-              6,
-              6,
-              6,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              6,
-              6,
-              6,
-              8,
-              16
+              52,
+              20,
+              56
             ],
             "graphicEqualizer": [
               0,
@@ -7845,40 +7859,63 @@
             "renderMode": "drum",
             "gain": 0.294,
             "freq": 3720,
-            "duration": 0.55,
+            "duration": 1.2,
             "tones": [
               {
-                "fStart": 3700,
-                "fEnd": 3700,
-                "pitchDecay": 20,
-                "decay": 10,
+                "fStart": 3810,
+                "fEnd": 3720,
+                "pitchDecay": 0.08,
+                "decay": 20,
                 "amp": 0.9
               },
               {
-                "fStart": 3740,
-                "fEnd": 3740,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.85
+                "fStart": 3890,
+                "fEnd": 3760,
+                "pitchDecay": 0.09,
+                "decay": 18,
+                "amp": 0.2
               },
               {
-                "fStart": 7400,
-                "fEnd": 7400,
-                "pitchDecay": 20,
-                "decay": 10,
-                "amp": 0.2
+                "fStart": 7620,
+                "fEnd": 7440,
+                "pitchDecay": 0.08,
+                "decay": 12,
+                "amp": 0.14
               }
             ],
             "noise": {
-              "amp": 0.03,
-              "decay": 0.3,
+              "amp": 0.025,
+              "decay": 3,
               "type": "pink",
               "bandpass": {
-                "center": 3720,
-                "q": 12
+                "center": 3900,
+                "q": 2
               }
             },
-            "highpass": 3200
+            "highpass": 1800,
+            "lowpass": 9500,
+            "loop": true,
+            "loopStartSeconds": 0.25,
+            "loopEndSeconds": 1.15,
+            "loopCrossfadeSeconds": 0.04,
+            "patchEnvelope": {
+              "rates": [
+                25,
+                63,
+                63,
+                138,
+                63,
+                63
+              ],
+              "offsets": [
+                246,
+                246,
+                246,
+                0,
+                0,
+                0
+              ]
+            }
           }
         },
         {
@@ -9281,12 +9318,8 @@
           "description": "An evolving synthetic texture with distinct.",
           "preset": {
             "zones": [
-              20,
-              20,
-              20,
-              20,
-              20,
-              28
+              84,
+              44
             ],
             "graphicEqualizer": [
               0,
@@ -9304,11 +9337,8 @@
             "defaultWaveform": null,
             "gain": 0.21,
             "freq": 441,
-            "length": 44100,
             "loop": true,
-            "cycles": 300,
-            "tailCycles": 180,
-            "loopSkip": 16,
+            "tailCycles": 1,
             "loopAttack": 0.02,
             "env": {
               "a": 0.05,
@@ -9320,8 +9350,33 @@
               0
             ],
             "noise": 1,
-            "noiseOnly": true,
-            "antiAlias": true
+            "antiAlias": true,
+            "loopStartSeconds": 0.093,
+            "loopEndSeconds": 0.509,
+            "loopNoise": true,
+            "loopAttackNoise": {
+              "duration": 0.025,
+              "amp": 0.05
+            },
+            "patchEnvelope": {
+              "rates": [
+                6,
+                63,
+                63,
+                137,
+                63,
+                63
+              ],
+              "offsets": [
+                246,
+                246,
+                246,
+                0,
+                0,
+                0
+              ]
+            },
+            "highpass": 500
           }
         },
         {
@@ -10525,7 +10580,13 @@
             ],
             "metallic": {
               "baseFreq": 441,
-              "partials": [1, 1.47, 2.03, 2.68, 3.41],
+              "partials": [
+                1,
+                1.47,
+                2.03,
+                2.68,
+                3.41
+              ],
               "decay": 0.055,
               "amp": 0.38,
               "randomPhase": true
@@ -10584,12 +10645,36 @@
               "pitchDecay": 0.018,
               "decay": 0.72,
               "modes": [
-                { "ratio": 1, "amp": 1, "decay": 1 },
-                { "ratio": 1.593, "amp": 0.58, "decay": 0.72 },
-                { "ratio": 2.136, "amp": 0.34, "decay": 0.58 },
-                { "ratio": 2.295, "amp": 0.22, "decay": 0.48 },
-                { "ratio": 2.653, "amp": 0.14, "decay": 0.38 },
-                { "ratio": 2.917, "amp": 0.09, "decay": 0.32 }
+                {
+                  "ratio": 1,
+                  "amp": 1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.593,
+                  "amp": 0.58,
+                  "decay": 0.72
+                },
+                {
+                  "ratio": 2.136,
+                  "amp": 0.34,
+                  "decay": 0.58
+                },
+                {
+                  "ratio": 2.295,
+                  "amp": 0.22,
+                  "decay": 0.48
+                },
+                {
+                  "ratio": 2.653,
+                  "amp": 0.14,
+                  "decay": 0.38
+                },
+                {
+                  "ratio": 2.917,
+                  "amp": 0.09,
+                  "decay": 0.32
+                }
               ]
             },
             "noise": {
@@ -10651,11 +10736,31 @@
               "pitchDecay": 0.025,
               "decay": 0.95,
               "modes": [
-                { "ratio": 1, "amp": 1, "decay": 1 },
-                { "ratio": 1.493, "amp": 0.42, "decay": 0.76 },
-                { "ratio": 2.11, "amp": 0.27, "decay": 0.58 },
-                { "ratio": 2.36, "amp": 0.18, "decay": 0.48 },
-                { "ratio": 2.82, "amp": 0.11, "decay": 0.38 }
+                {
+                  "ratio": 1,
+                  "amp": 1,
+                  "decay": 1
+                },
+                {
+                  "ratio": 1.493,
+                  "amp": 0.42,
+                  "decay": 0.76
+                },
+                {
+                  "ratio": 2.11,
+                  "amp": 0.27,
+                  "decay": 0.58
+                },
+                {
+                  "ratio": 2.36,
+                  "amp": 0.18,
+                  "decay": 0.48
+                },
+                {
+                  "ratio": 2.82,
+                  "amp": 0.11,
+                  "decay": 0.38
+                }
               ]
             },
             "noise": {
@@ -10907,25 +11012,37 @@
             "pitchInvariant": true,
             "loop": true,
             "sustainLoop": true,
-            "loopStartSeconds": 0.12,
-            "loopEndSeconds": 0.82,
+            "loopStartSeconds": 0.646,
+            "loopEndSeconds": 1.092,
             "loopCrossfadeSeconds": 0.02,
-            "gain": 0.21,
+            "gain": 0.278,
             "freq": 441,
-            "duration": 1,
+            "duration": 1.092,
             "noise": {
-              "amp": 0.85,
-              "attack": 0.1,
-              "decay": 100,
+              "amp": 0.7,
+              "attack": 0.18,
+              "decay": 0.45,
               "type": "pink",
               "bandpass": {
-                "center": 3200,
+                "center": 2400,
                 "q": 0.7
               }
             },
+            "noiseLayers": [
+              {
+                "amp": 0.25,
+                "attack": 0.18,
+                "decay": 100,
+                "type": "pink",
+                "bandpass": {
+                  "center": 3200,
+                  "q": 0.8
+                }
+              }
+            ],
             "highpass": 450,
             "lowpass": 9000,
-            "fadeOut": 0.18
+            "fadeOut": 0.01
           }
         },
         {
@@ -11012,9 +11129,10 @@
             "sustainLoop": true,
             "gain": 0.315,
             "freq": 441,
-            "duration": 0.32,
+            "duration": 1.15,
             "tones": [
               {
+                "delay": 0.03,
                 "fStart": 1750,
                 "fPeak": 3150,
                 "fEnd": 2250,
@@ -11022,20 +11140,150 @@
                 "fallTime": 0.075,
                 "decay": 0.06,
                 "amp": 0.7
+              },
+              {
+                "delay": 0.19,
+                "fStart": 1800,
+                "fPeak": 3300,
+                "fEnd": 2350,
+                "riseTime": 0.035,
+                "fallTime": 0.075,
+                "decay": 0.06,
+                "amp": 0.62
+              },
+              {
+                "delay": 0.33,
+                "fStart": 1650,
+                "fPeak": 3000,
+                "fEnd": 2150,
+                "riseTime": 0.035,
+                "fallTime": 0.075,
+                "decay": 0.06,
+                "amp": 0.68
+              },
+              {
+                "delay": 0.5,
+                "fStart": 1820,
+                "fPeak": 3400,
+                "fEnd": 2400,
+                "riseTime": 0.035,
+                "fallTime": 0.075,
+                "decay": 0.06,
+                "amp": 0.6
+              },
+              {
+                "delay": 0.65,
+                "fStart": 1700,
+                "fPeak": 3200,
+                "fEnd": 2250,
+                "riseTime": 0.035,
+                "fallTime": 0.075,
+                "decay": 0.06,
+                "amp": 0.66
+              },
+              {
+                "delay": 0.81,
+                "fStart": 1750,
+                "fPeak": 3150,
+                "fEnd": 2250,
+                "riseTime": 0.035,
+                "fallTime": 0.075,
+                "decay": 0.06,
+                "amp": 0.62
               }
             ],
-            "noise": {
-              "amp": 0.12,
-              "decay": 0.045,
-              "type": "pink",
-              "bandpass": {
-                "center": 6200,
-                "q": 1.2
-              }
-            },
             "highpass": 1000,
             "lowpass": 9000,
-            "fadeOut": 0.08
+            "fadeOut": 0.08,
+            "loopStartSeconds": 0,
+            "loopEndSeconds": 1.05,
+            "loopCrossfadeSeconds": 0.02,
+            "patchEnvelope": {
+              "rates": [
+                63,
+                63,
+                63,
+                157,
+                63,
+                63
+              ],
+              "offsets": [
+                246,
+                246,
+                246,
+                0,
+                0,
+                0
+              ]
+            },
+            "impacts": [
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.03,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              },
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.19,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              },
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.33,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              },
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.5,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              },
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.65,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              },
+              {
+                "type": "pink",
+                "amp": 0.12,
+                "delay": 0.81,
+                "duration": 0.06,
+                "decay": 0.045,
+                "bandpass": {
+                  "center": 6200,
+                  "q": 1.2
+                }
+              }
+            ]
           }
         },
         {

@@ -667,8 +667,50 @@ class MelodicRenderer:
             preset["tones"] = [{**t, "fStart":t["fStart"]*scale, "fEnd":t["fEnd"]*scale,
                                 **({"fPeak":t["fPeak"]*scale} if isinstance(t.get("fPeak"), (int,float)) else {})}
                                for t in p.get("tones", [])]
+            if isinstance(preset.get("noise"), dict) and isinstance(preset["noise"].get("bandpass"), dict):
+                preset["noise"] = {**preset["noise"], "bandpass": {
+                    **preset["noise"]["bandpass"],
+                    "center": preset["noise"]["bandpass"]["center"] * scale,
+                }}
+            for key in ("highpass", "lowpass"):
+                if isinstance(preset.get(key), (int, float)):
+                    preset[key] *= scale
             rendered = DrumRenderer(preset, sr).render()
-            return {**rendered, "naturalFreq":freq}
+            loop = p.get("loop") is True
+            pcm = rendered["pcm"]
+            loop_start = 0
+            loop_end = rendered["length"]
+            if loop:
+                loop_start = max(0, min(rendered["length"] - 1, round(p.get("loopStartSeconds", 0) * sr)))
+                loop_end = max(loop_start + 1, min(
+                    rendered["length"],
+                    round(p.get("loopEndSeconds", p.get("duration", .5)) * sr),
+                ))
+                cross = min(round(p.get("loopCrossfadeSeconds", 0) * sr), (loop_end - loop_start) // 4)
+                if cross > 1:
+                    loop_pcm = [0.0] * (loop_end - loop_start - cross)
+                    for i in range(cross):
+                        mix = i / (cross - 1)
+                        tail = pcm[loop_end - cross + i]
+                        head = pcm[loop_start + i]
+                        loop_pcm[i] = tail * (1 - mix) + head * mix
+                    for i in range(loop_start + cross, loop_end - cross):
+                        loop_pcm[i - loop_start] = pcm[i]
+                    pcm = (
+                        pcm[:loop_start]
+                        + loop_pcm
+                        + pcm[loop_end:rendered["length"]]
+                    )
+                    loop_end = loop_start + len(loop_pcm)
+            return {
+                **rendered,
+                "pcm": pcm,
+                "length": len(pcm),
+                "loop": loop,
+                "loopStart": loop_start if loop else rendered["loopStart"],
+                "loopEnd": loop_end if loop else rendered["loopEnd"],
+                "naturalFreq": freq,
+            }
         env = p.get("env", {"a":.005,"d":.5,"s":0,"r":.3})
         if loop:
             target = o.get("freq") or p.get("freq") or 441
@@ -692,7 +734,8 @@ class MelodicRenderer:
                    "mod":0,"ratio":2**(c/1200)} for c in detunes]
         if not voices: raise ValueError("Detune must define at least one voice.")
         out=[0.0]*length
-        noise_buf=self._buildLoopNoise(cs) if loop and noise_amt and not p.get("noiseOnly") else None
+        noise_loop_length=max(2,loop_end-loop_start) if loop and p.get("loopNoise") is True else cs
+        noise_buf=self._buildLoopNoise(noise_loop_length) if loop and noise_amt and not p.get("noiseOnly") else None
         low_amt=p.get("lowNoise",0) if loop and p.get("noiseOnly") else 0
         low_buf=self._buildLoopNoise(cs,"brown") if low_amt>0 else None
         fade=cs if loop and p.get("loopFadeIn") is not False else 0
@@ -723,7 +766,7 @@ class MelodicRenderer:
                         sample+=amp*math.sin(math.tau*voice["phases"][k])
             sample/=len(voices)
             if noise_amt:
-                n=noise_buf[i%cs] if noise_buf else random.random()*2-1
+                n=noise_buf[i%noise_loop_length] if noise_buf else random.random()*2-1
                 sample=sample*(1-noise_amt)+n*noise_amt
             if low_buf:
                 low=low_buf[i%cs]; sample=sample*(1-low_amt)+low*low_amt
@@ -830,19 +873,23 @@ class DrumRenderer:
     def _tones(self,t,tones):
         total=0
         for x in tones:
+            delay=x.get("delay",0)
+            if isinstance(delay,bool) or not isinstance(delay,(int,float)) or not math.isfinite(delay): delay=0
+            elapsed=t-max(0,delay)
+            if elapsed<0: continue
             if "fPeak" in x:
                 rise=max(.001,x.get("riseTime") or .1); fall=max(.001,x.get("fallTime") or .03)
-                if t<rise:
-                    u=t/rise; eased=u*u*(3-2*u); f=x["fStart"]+(x["fPeak"]-x["fStart"])*eased
+                if elapsed<rise:
+                    u=elapsed/rise; eased=u*u*(3-2*u); f=x["fStart"]+(x["fPeak"]-x["fStart"])*eased
                 else:
-                    u=min(1,(t-rise)/fall);f=x["fPeak"]+(x["fEnd"]-x["fPeak"])*u*u
-            else:f=x["fEnd"]+(x["fStart"]-x["fEnd"])*math.exp(-t/(x.get("pitchDecay") or .02))
+                    u=min(1,(elapsed-rise)/fall);f=x["fPeak"]+(x["fEnd"]-x["fPeak"])*u*u
+            else:f=x["fEnd"]+(x["fStart"]-x["fEnd"])*math.exp(-elapsed/(x.get("pitchDecay") or .02))
             x["phase"]=(x["phase"]+f/self.SR)%1
             if x.get("fm"):
                 fm=x["fm"];x["modPhase"]=(x["modPhase"]+f*fm["ratio"]/self.SR)%1
                 val=math.sin(math.tau*x["phase"]+math.sin(math.tau*x["modPhase"])*fm["index"])
             else:val=math.sin(math.tau*x["phase"])
-            total+=val*(x.get("amp") or 1)*math.exp(-t/(x.get("decay") or .3))
+            total+=val*(x.get("amp") or 1)*math.exp(-elapsed/(x.get("decay") or .3))
         return total
 
     def _setupMembrane(self,cfg,SR):

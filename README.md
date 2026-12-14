@@ -276,6 +276,23 @@ php -S localhost:8000
 
 Then open **http://localhost:8000** in your browser.
 
+### Standalone Rust PAT Generator
+
+The Rust library in `JSGUS/rust` can load the shared preset files and generate
+GUS PAT data independently of the browser application. From that directory,
+run its test suite with:
+
+```bash
+cargo test
+```
+
+Add `jsgus-patch-generator` as a path dependency to a Rust program. Create a
+`ProjectPatchGenerator` using `GeneratorOptions::default()`, call
+`generate(GenerateOptions { program: 121, ..Default::default() })`, then pass
+the result to `encode_result()` and write the returned bytes as a `.pat` file.
+The default preset path points to the repository's `JSGUS/presets` directory;
+set `GeneratorOptions::preset_root` to use another preset directory.
+
 ### First Run
 
 1. Click **Demo** or **Create Demo** to generate a demo project with 128 melodic GM patches and 47 drum-note patches. Melodic patches use high, medium, or low precision with 19, 10, or 6 zones spanning MIDI pitches 0–127; the first generation can take longer than subsequent opens.
@@ -449,10 +466,62 @@ planetbiru-instrument-editor/
 ├── JSGUS/
 │   ├── melodic-presets.js             # Plain-object GM melodic preset data
 │   ├── drum-presets.js                # Plain-object GM drum preset data
-│   └── ProjectPatchGenerator.js       # Procedural instrument and demo patch generator
+│   ├── ProjectPatchGenerator.js       # Procedural instrument and demo patch generator
+│   ├── ProjectPatchGenerator.hpp      # C++17 generator API
+│   ├── ProjectPatchGenerator.cpp      # C++17 renderers and PAT encoder
+│   ├── ProjectPatchGenerator.go       # Go renderers and PAT encoder
+│   ├── ProjectPatchGenerator_test.go  # Go renderer and encoder tests
+│   └── go.mod                         # Go module definition
 └── timidity-player/
     ├── timidity-player.min.js         # LibTiMidityPlayer wrapper
     └── libtimidity.min.js             # LibTiMidity WASM loader
+```
+
+### C++17 PAT generator
+
+`JSGUS/ProjectPatchGenerator.cpp` and `.hpp` provide a dependency-free C++17
+library that loads the shared JSON preset catalog, renders melodic or drum
+instruments, and encodes PAT bytes. Compile the source with your application,
+for example with MSVC from the repository root:
+
+```bat
+cl /nologo /std:c++17 /EHsc /I JSGUS YourApp.cpp JSGUS\ProjectPatchGenerator.cpp
+```
+
+Set `GeneratorOptions::presetRoot` to `JSGUS/presets` (or the deployed preset
+directory). Call `ProjectPatchGenerator::generate()` with a melodic program
+or set `GenerateOptions::isDrum` for a drum note, then pass the result to
+`GusPatchEncoder::encode()` and write the returned bytes in binary mode.
+Each generation call creates one sample zone; multiple zones can be combined
+in a `GeneratedPatch` before encoding. The library itself does not provide a
+command-line executable or file-writing wrapper.
+
+### Go PAT generator
+
+`JSGUS/ProjectPatchGenerator.go` is a standard-library-only Go package
+(`github.com/Planetbiru/GUS/JSGUS`) that reads the same preset catalog and
+generates melodic/drum samples and PAT bytes. From `JSGUS`, run its tests with
+`go test ./...`. A caller can use `DefaultGeneratorOptions`,
+`NewProjectPatchGenerator`, `Generate`, and `EncodeResult`; write the returned
+bytes with `os.WriteFile` or another binary file writer. Set `PresetRoot` when
+the preset directory is not beside the Go source package. For an explicit
+`UsePresetDuration: false`, also set `UsePresetDurationSet: true`.
+
+```go
+options := jsgus.DefaultGeneratorOptions()
+generator, err := jsgus.NewProjectPatchGenerator(options)
+if err != nil {
+    return err
+}
+result, err := generator.Generate(jsgus.GenerateOptions{Program: 121})
+if err != nil {
+    return err
+}
+pat, err := jsgus.EncodeResult(result)
+if err != nil {
+    return err
+}
+return os.WriteFile("Breath-Noise.pat", pat, 0644)
 ```
 
 ## Preset Data Reference
@@ -706,7 +775,7 @@ Drum `preset` properties are combined by `DrumRenderer`:
 | `membrane` | Tuned membrane sound with base `freq` in hertz, `pitchDecay` and base `decay` in seconds, and optional `modes`. Each mode has a frequency `ratio`, relative `amp`, optional `startRatio` (default 1.2), and a `decay` multiplier. |
 | `metallic` | Inharmonic ringing sound with `baseFreq` in hertz, partial frequency multipliers in `partials`, `amp`, and `decay` in seconds. Set `randomPhase: true` for randomized partial starting phases. |
 | `noise` | One noise layer with `amp`, `decay` in seconds, `type` (`white`, `pink`, or `brown`), and optional `bandpass: { center, q }`. Without `bandpass`, the noise is unfiltered. |
-| `noiseLayers` | Array of noise layers; each supports the same fields as `noise`. |
+| `noiseLayers` | Array of independent noise layers, each supporting the same fields as `noise` and mixed with it. Separate layers can shape a gradual breath onset and sustained filtered hiss; GM Breath Noise (program 121) uses this for a smooth onset without a sharp attack and a sustained texture. |
 | `noise.attack` | Optional noise attack time in seconds for `noise` or each `noiseLayers` entry. |
 | `noiseBursts` | Randomized band-filtered burst texture with optional `density`, `peak`, and `bands[]: { center, q, amp }`; without `bands`, the renderer uses its standard four-band bank. |
 | `impact` | One noise impact with `amp`, `duration`, `decay`, optional `delay`, `type`, and optional `bandpass`. |
