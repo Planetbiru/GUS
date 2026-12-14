@@ -11133,10 +11133,10 @@
             "sustainLoop": true,
             "gain": 0.315,
             "freq": 441,
-            "duration": 2.9,
+            "duration": 1.15,
             "tones": [
               {
-                "delay": 0.15,
+                "delay": 0.03,
                 "fStart": 1750,
                 "fPeak": 3150,
                 "fEnd": 2250,
@@ -11146,7 +11146,7 @@
                 "amp": 0.7
               },
               {
-                "delay": 0.59,
+                "delay": 0.19,
                 "fStart": 1800,
                 "fPeak": 3300,
                 "fEnd": 2350,
@@ -11156,7 +11156,7 @@
                 "amp": 0.62
               },
               {
-                "delay": 0.99,
+                "delay": 0.33,
                 "fStart": 1650,
                 "fPeak": 3000,
                 "fEnd": 2150,
@@ -11166,7 +11166,7 @@
                 "amp": 0.68
               },
               {
-                "delay": 1.45,
+                "delay": 0.5,
                 "fStart": 1820,
                 "fPeak": 3400,
                 "fEnd": 2400,
@@ -11176,7 +11176,7 @@
                 "amp": 0.6
               },
               {
-                "delay": 1.87,
+                "delay": 0.65,
                 "fStart": 1700,
                 "fPeak": 3200,
                 "fEnd": 2250,
@@ -11186,7 +11186,7 @@
                 "amp": 0.66
               },
               {
-                "delay": 2.31,
+                "delay": 0.81,
                 "fStart": 1750,
                 "fPeak": 3150,
                 "fEnd": 2250,
@@ -11200,7 +11200,7 @@
             "lowpass": 9000,
             "fadeOut": 0.08,
             "loopStartSeconds": 0.0,
-            "loopEndSeconds": 2.7,
+            "loopEndSeconds": 1.05,
             "loopCrossfadeSeconds": 0.02,
             "patchEnvelope": {
               "rates": [
@@ -11224,7 +11224,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 0.15,
+                "delay": 0.03,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
@@ -11235,7 +11235,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 0.59,
+                "delay": 0.19,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
@@ -11246,7 +11246,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 0.99,
+                "delay": 0.33,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
@@ -11257,7 +11257,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 1.45,
+                "delay": 0.5,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
@@ -11268,7 +11268,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 1.87,
+                "delay": 0.65,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
@@ -11279,7 +11279,7 @@
               {
                 "type": "pink",
                 "amp": 0.12,
-                "delay": 2.31,
+                "delay": 0.81,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
