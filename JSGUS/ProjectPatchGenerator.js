@@ -1306,7 +1306,10 @@ class MelodicRenderer {
             };
         });
         const out = new Float32Array(length);
-        const noiseBuf    = (isLoop && noiseAmt > 0 && !p.noiseOnly) ? this._buildLoopNoise(cs) : null;
+        const noiseLoopLength = isLoop && p.loopNoise === true
+            ? Math.max(2, loopEnd - loopStart)
+            : cs;
+        const noiseBuf    = (isLoop && noiseAmt > 0 && !p.noiseOnly) ? this._buildLoopNoise(noiseLoopLength) : null;
         const lowNoiseAmt = isLoop && p.noiseOnly ? (p.lowNoise || 0) : 0;
         const lowNoiseBuf = lowNoiseAmt > 0 ? this._buildLoopNoise(cs, 'brown') : null;
         const fadeSamples = isLoop && p.loopFadeIn !== false ? cs : 0;
@@ -1363,7 +1366,7 @@ class MelodicRenderer {
             sample /= voices.length;
 
             if (noiseAmt > 0) {
-                const n = noiseBuf ? noiseBuf[i % cs] : (Math.random() * 2 - 1);
+                const n = noiseBuf ? noiseBuf[i % noiseLoopLength] : (Math.random() * 2 - 1);
                 sample = sample * (1 - noiseAmt) + n * noiseAmt;
             }
             if (lowNoiseBuf) {

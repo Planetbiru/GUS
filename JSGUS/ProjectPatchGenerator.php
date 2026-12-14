@@ -1533,7 +1533,11 @@ final class MelodicRenderer
             $voices[] = ['phases' => $phases, 'modPhase' => 0.0, 'ratio' => pow(2, (float)$c / 1200)];
         }
         $out = array_fill(0, $length, 0.0);
-        $noiseBuf = $isLoop && $noiseAmt > 0 && empty($p['noiseOnly']) ? $this->buildLoopNoise($cs, 'pink') : null;
+        $noiseLoopLength = $cs;
+        if ($isLoop && ($p['loopNoise'] ?? false) === true) {
+            $noiseLoopLength = max(2, $loopEnd - $loopStart);
+        }
+        $noiseBuf = $isLoop && $noiseAmt > 0 && empty($p['noiseOnly']) ? $this->buildLoopNoise($noiseLoopLength, 'pink') : null;
         $lowNoiseAmt = $isLoop && ($p['noiseOnly'] ?? false) ? (float)($p['lowNoise'] ?? 0) : 0;
         $lowNoiseBuf = $lowNoiseAmt > 0 ? $this->buildLoopNoise($cs, 'brown') : null;
         $fadeSamples = $isLoop && ($p['loopFadeIn'] ?? true) !== false ? $cs : 0;
@@ -1579,7 +1583,7 @@ final class MelodicRenderer
             }
             $sample /= count($voices);
             if ($noiseAmt > 0) {
-                $n = $noiseBuf ? $noiseBuf[$i % $cs] : GUSPatchGenerator::randomFloatForRender();
+                $n = $noiseBuf ? $noiseBuf[$i % $noiseLoopLength] : GUSPatchGenerator::randomFloatForRender();
                 $sample = $sample * (1 - $noiseAmt) + $n * $noiseAmt;
             }
             if ($lowNoiseBuf) {

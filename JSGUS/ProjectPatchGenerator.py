@@ -692,7 +692,8 @@ class MelodicRenderer:
                    "mod":0,"ratio":2**(c/1200)} for c in detunes]
         if not voices: raise ValueError("Detune must define at least one voice.")
         out=[0.0]*length
-        noise_buf=self._buildLoopNoise(cs) if loop and noise_amt and not p.get("noiseOnly") else None
+        noise_loop_length=max(2,loop_end-loop_start) if loop and p.get("loopNoise") is True else cs
+        noise_buf=self._buildLoopNoise(noise_loop_length) if loop and noise_amt and not p.get("noiseOnly") else None
         low_amt=p.get("lowNoise",0) if loop and p.get("noiseOnly") else 0
         low_buf=self._buildLoopNoise(cs,"brown") if low_amt>0 else None
         fade=cs if loop and p.get("loopFadeIn") is not False else 0
@@ -723,7 +724,7 @@ class MelodicRenderer:
                         sample+=amp*math.sin(math.tau*voice["phases"][k])
             sample/=len(voices)
             if noise_amt:
-                n=noise_buf[i%cs] if noise_buf else random.random()*2-1
+                n=noise_buf[i%noise_loop_length] if noise_buf else random.random()*2-1
                 sample=sample*(1-noise_amt)+n*noise_amt
             if low_buf:
                 low=low_buf[i%cs]; sample=sample*(1-low_amt)+low*low_amt
