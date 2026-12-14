@@ -289,7 +289,7 @@ impl ProjectPatchGenerator {
     }
 
     pub fn generate(&self, options: GenerateOptions) -> Result<GenerationResult> {
-        self.generate(options)
+        generate(self, options)
     }
 }
 
@@ -343,10 +343,6 @@ fn rounded_size(value: f64) -> Result<usize> {
         ));
     }
     Ok(value.round_ties_even() as usize)
-}
-
-fn clamp(value: f64, low: f64, high: f64) -> f64 {
-    value.max(low).min(high)
 }
 
 fn random_unit() -> f64 {
@@ -1128,13 +1124,6 @@ fn array(value: &Value) -> &[Value] {
     value.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 
-fn object(value: &Value) -> &Map<String, Value> {
-    value.as_object().unwrap_or_else(|| {
-        static EMPTY: OnceLock<Map<String, Value>> = OnceLock::new();
-        EMPTY.get_or_init(Map::new)
-    })
-}
-
 fn field_true(value: &Value, key: &str) -> bool {
     field(value, key).as_bool().unwrap_or(false)
 }
@@ -1783,14 +1772,13 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             .min((loop_end - loop_start) / 4);
             if cross > 1 {
                 let mut loop_pcm = vec![0.0; loop_end - loop_start - cross];
-                for i in 0..cross {
+                for (i, sample) in loop_pcm.iter_mut().take(cross).enumerate() {
                     let mix = i as f64 / (cross - 1) as f64;
-                    loop_pcm[i] = rendered.pcm[loop_end - cross + i] * (1.0 - mix)
+                    *sample = rendered.pcm[loop_end - cross + i] * (1.0 - mix)
                         + rendered.pcm[loop_start + i] * mix;
                 }
-                for i in loop_start + cross..loop_end - cross {
-                    loop_pcm[i - loop_start] = rendered.pcm[i];
-                }
+                loop_pcm[cross..]
+                    .copy_from_slice(&rendered.pcm[loop_start + cross..loop_end - cross]);
                 let mut joined =
                     Vec::with_capacity(loop_start + loop_pcm.len() + rendered.length - loop_end);
                 joined.extend_from_slice(&rendered.pcm[..loop_start]);
@@ -1811,295 +1799,24 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         });
     }
 
-    fn generate(
-        generator: &ProjectPatchGenerator,
-        options: GenerateOptions,
-    ) -> Result<GenerationResult> {
-        if !(0..=127).contains(&options.program) {
-            let label = if options.is_drum { "drum" } else { "melodic" };
-            return Err(GeneratorError(format!(
-                "Unknown {label} instrument: {}.",
-                options.program
-            )));
-        }
-        if let Some(root) = options.root_frequency {
-            checked_number(root, "Root frequency", true, false)?;
-        }
-        let range = normalize_pitch_range(options.pitch_from, options.pitch_to)?;
-        let set = if options.is_drum {
-            &generator.drum
-        } else {
-            &generator.melodic
-        };
-        let set_value = Value::Object(set.clone());
-        let id_key = if options.is_drum { "note" } else { "program" };
-        let instrument = array(field(&set_value, "instruments"))
-            .iter()
-            .find(|item| field_number(item, id_key, -1.0) as i32 == options.program)
-            .ok_or_else(|| {
-                let label = if options.is_drum { "drum" } else { "melodic" };
-                GeneratorError(format!("Unknown {label} instrument: {}.", options.program))
-            })?;
-        let mut preset = field(instrument, "preset").clone();
-        let mut render_rate = generator.options.sample_rate;
-        let root_frequency;
-        let natural_frequency;
-        let mut patch_name = field(instrument, "name").as_str().unwrap_or("").to_string();
-        let short_name = field(instrument, "shortName")
-            .as_str()
-            .unwrap_or("")
-            .to_string();
-        let description = field(instrument, "description")
-            .as_str()
-            .unwrap_or("")
-            .to_string();
-        let mut applied_waveform = None;
-        let rendered;
-
-        if options.is_drum {
-            if let Some(rate) = number(preset.get("sampleRate").unwrap_or(&JSON_NULL)) {
-                if rate <= 0.0 || rate.fract() != 0.0 {
-                    return Err(GeneratorError(format!(
-                        "Invalid sample rate for drum instrument: {patch_name}."
-                    )));
-                }
-                render_rate = render_rate.max(rate as i32);
-            }
-            rendered = render_drum(&preset, render_rate)?;
-            root_frequency = options.root_frequency.unwrap_or_else(|| {
-                (440.0 * 2.0_f64.powf((options.program as f64 - 69.0) / 12.0)).round_ties_even()
-            });
-            natural_frequency = root_frequency;
-        } else {
-            let selected = match options.waveform.as_ref() {
-                Some(Value::String(name)) if name == "preset" => preset.get("defaultWaveform"),
-                Some(value) => Some(value),
-                None => preset.get("defaultWaveform"),
-            };
-            if let Some(selected) = selected.filter(|value| !value.is_null()) {
-                let harmonics = if let Some(items) = selected.as_array() {
-                    let mut harmonics = Vec::with_capacity(items.len());
-                    for item in items {
-                        let value = number(item).filter(|v| v.is_finite()).ok_or_else(|| {
-                            GeneratorError("Custom waveform must contain finite numbers.".into())
-                        })?;
-                        harmonics.push(value);
-                    }
-                    applied_waveform = Some("custom".to_string());
-                    harmonics
-                } else if let Some(name) = selected.as_str() {
-                    let count = array(field(&preset, "harm")).len().max(1);
-                    let harmonics = waveform_harmonics(name, count)
-                        .ok_or_else(|| GeneratorError(format!("Unknown waveform: {name}. Use a supported waveform name or harmonic array.")))?;
-                    applied_waveform = Some(name.to_string());
-                    harmonics
-                } else {
-                    return Err(GeneratorError(
-                        "Waveform must be a supported name or harmonic array.".into(),
-                    ));
-                };
-                let preset = preset
-                    .as_object_mut()
-                    .ok_or_else(|| GeneratorError("Melodic preset must be an object.".into()))?;
-                preset.insert(
-                    "harm".into(),
-                    Value::Array(harmonics.into_iter().map(Value::from).collect()),
-                );
-                preset.remove("renderMode");
-                patch_name.push_str(&format!(
-                    " ({})",
-                    applied_waveform.as_deref().unwrap_or("custom")
-                ));
-            }
-            let full_range = range.from == 0 && range.to == 127;
-            root_frequency = if let Some(root) = options.root_frequency {
-                root
-            } else if full_range {
-                field_number(&preset, "freq", 441.0)
-            } else {
-                midi_pitch_to_frequency(((range.from + range.to) as f64 / 2.0).round_ties_even())?
-            };
-            if root_frequency <= 0.0 {
-                return Err(GeneratorError("Root frequency must be positive.".into()));
-            }
-            if truthy(field(&preset, "loop")) && root_frequency > render_rate as f64 / 5.0 {
-                render_rate = (root_frequency * 5.0).ceil() as i32;
-            }
-            render_rate = get_sample_rate_for_fundamental(render_rate as f64, root_frequency)?;
-            let use_preset_duration = field(&preset, "renderMode").as_str() == Some("drum")
-                && generator.options.use_preset_duration;
-            let render_duration = if use_preset_duration {
-                field_number(&preset, "duration", 0.5)
-            } else {
-                generator.options.duration
-            };
-            let overrides =
-                json!({"sampleRate":render_rate,"freq":root_frequency,"duration":render_duration});
-            rendered = render_melodic(&preset, &overrides)?;
-            natural_frequency = if rendered.natural_frequency > 0.0 {
-                rendered.natural_frequency
-            } else {
-                root_frequency
-            };
-        }
-
-        let preset_gain = field_number(&preset, "gain", 1.0);
-        checked_number(preset_gain, "Instrument gain", false, true)?;
-        let gain = if field_true(&preset, "mute") {
-            0.0
-        } else {
-            field_number(&set_value, "gain", 0.0) * preset_gain
-        };
-        let mut sample_name = slugify(&patch_name);
-        sample_name.truncate(7);
-        if sample_name.is_empty() {
-            sample_name = "PATCH".to_string();
-        }
-        let full_range = !options.is_drum && range.from == 0 && range.to == 127;
-        let (low_frequency, high_frequency) = if options.is_drum || full_range {
-            (8176.0, 12543854.0)
-        } else {
-            (
-                (midi_pitch_to_frequency(range.from as f64)? * 1000.0).floor(),
-                (midi_pitch_to_frequency(range.to as f64)? * 1000.0).ceil(),
-            )
-        };
-        let scale_frequency = if options.is_drum {
-            options.program
-        } else if full_range {
-            frequency_to_midi_pitch((natural_frequency * 1000.0).round_ties_even()).unwrap_or(60)
-        } else {
-            ((range.from + range.to) as f64 / 2.0).round_ties_even() as i32
-        };
-        let mut sample = PatchSample {
-            name: sample_name,
-            pcm: rendered.pcm.iter().map(|value| value * gain).collect(),
-            looped: rendered.looped,
-            sustain_loop: field(&preset, "sustainLoop").as_bool().unwrap_or(true),
-            loop_start: if rendered.looped {
-                rendered.loop_start
-            } else {
-                0
-            },
-            loop_end: if rendered.looped {
-                rendered.loop_end
-            } else {
-                0
-            },
-            sample_rate: render_rate as f64,
-            root_frequency: (natural_frequency * 1000.0).round_ties_even(),
-            low_frequency,
-            high_frequency,
-            scale_frequency,
-            sample_rate_hz_in_header: (1_000_000_000.0 / render_rate as f64).round_ties_even()
-                > 65535.0,
-            envelope_rates: [9, 0, 0, 69, 0, 0],
-            envelope_offsets: [255, 255, 255, 0, 0, 0],
-            tremolo: [0; 3],
-            vibrato: [0; 3],
-        };
-        if rendered.looped || !options.is_drum {
-            let envelope = field(&preset, "patchEnvelope");
-            if envelope.is_object() {
-                if let Some(rates) = field(envelope, "rates").as_array() {
-                    if rates.len() != 6 {
-                        return Err(GeneratorError(
-                            "Patch envelopes must contain six rates and offsets.".into(),
-                        ));
-                    }
-                    for (i, value) in rates.iter().enumerate() {
-                        sample.envelope_rates[i] = rounded_size(number_or(value, 0.0))? as u8;
-                    }
-                }
-                if let Some(offsets) = field(envelope, "offsets").as_array() {
-                    if offsets.len() != 6 {
-                        return Err(GeneratorError(
-                            "Patch envelopes must contain six rates and offsets.".into(),
-                        ));
-                    }
-                    for (i, value) in offsets.iter().enumerate() {
-                        sample.envelope_offsets[i] = rounded_size(number_or(value, 0.0))? as u8;
-                    }
-                }
-            }
-        } else {
-            sample.envelope_rates = [0; 6];
-        }
-        let tremolo = field(&preset, "tremolo");
-        if !tremolo.is_null() {
-            if !tremolo.is_object() {
-                return Err(GeneratorError(format!(
-                    "Invalid tremolo settings for instrument: {patch_name}."
-                )));
-            }
-            let rate = field_number(tremolo, "rate", 0.0).clamp(0.0, 25.0);
-            let depth = field_number(tremolo, "depth", 0.0).clamp(0.0, 1.0);
-            let sweep = field_number(tremolo, "sweep", 0.0).clamp(0.0, 255.0);
-            sample.tremolo = [
-                sweep.round_ties_even() as u8,
-                (rate * 255.0 / 25.0).round_ties_even() as u8,
-                (depth * 255.0).round_ties_even() as u8,
-            ];
-        }
-        let vibrato = field(&preset, "vibrato");
-        if rendered.looped && vibrato.is_object() && field_number(vibrato, "rate", 0.0) > 0.0 {
-            let rate = field_number(vibrato, "rate", 0.0).clamp(0.0, 25.0);
-            let depth = field_number(vibrato, "depth", 0.005).clamp(0.0, 0.02);
-            let sweep = field_number(vibrato, "sweep", 0.0).clamp(0.0, 255.0);
-            sample.vibrato = [
-                sweep.round_ties_even() as u8,
-                (rate * 255.0 / 25.0).round_ties_even() as u8,
-                (depth * 500.0).round_ties_even() as u8,
-            ];
-        }
-        Ok(GenerationResult {
-            patch: GeneratedPatch {
-                name: short_name,
-                description,
-                samples: vec![sample],
-            },
-            name: patch_name,
-            program: options.program,
-            is_drum: options.is_drum,
-            waveform: applied_waveform,
-            pitch_range: range,
-        })
-    }
-
-    fn slugify(value: &str) -> String {
-        value
-            .bytes()
-            .map(|byte| {
-                if byte.is_ascii_alphanumeric() {
-                    byte as char
-                } else {
-                    '_'
-                }
-            })
-            .collect()
-    }
-
     let default_env = json!({"a":0.005,"d":0.5,"s":0.0,"r":0.3});
     let env = if preset.get("env").is_some() {
         field(preset, "env")
     } else {
         &default_env
     };
-    let (mut base, mut natural) = (0.0, 0.0);
-    let (mut cycle_samples, mut loop_start, mut loop_end, mut length) =
-        (50usize, 0usize, 0usize, 0usize);
-    if is_loop {
+    let (base, natural, cycle_samples, loop_start, loop_end, length) = if is_loop {
         let mut target = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
         if target == 0.0 {
             target = 441.0;
         }
-        cycle_samples =
+        let cycle_samples =
             if let Some(value) = number(preset.get("cycleSamples").unwrap_or(&JSON_NULL)) {
                 rounded_size(value)?
             } else {
                 rounded_size(sample_rate as f64 / target)?.max(2)
             };
-        natural = sample_rate as f64 / cycle_samples as f64;
+        let natural = sample_rate as f64 / cycle_samples as f64;
         let explicit =
             preset.get("loopStartSeconds").is_some() || preset.get("loopEndSeconds").is_some();
         let (start_seconds, end_seconds) = if explicit {
@@ -2139,25 +1856,32 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             } else {
                 rounded_size(target * nonzero_or(release, 0.3))?.max(4)
             };
-        loop_start = start_cycles * cycle_samples;
-        loop_end = cycles * cycle_samples;
-        length = loop_end + tail_cycles * cycle_samples;
-        base = natural;
+        let loop_start = start_cycles * cycle_samples;
+        let loop_end = cycles * cycle_samples;
+        let length = loop_end + tail_cycles * cycle_samples;
+        (
+            natural,
+            natural,
+            cycle_samples,
+            loop_start,
+            loop_end,
+            length,
+        )
     } else {
-        if let Some(value) =
+        let length = if let Some(value) =
             number(preset.get("length").unwrap_or(&JSON_NULL)).filter(|v| *v != 0.0)
         {
-            length = rounded_size(value * sample_rate as f64 / 22050.0)?;
+            rounded_size(value * sample_rate as f64 / 22050.0)?
         } else {
             let duration = nonzero_or(field_number(overrides, "duration", 0.25), 0.25);
-            length = rounded_size(sample_rate as f64 * duration)?;
-        }
-        base = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
+            rounded_size(sample_rate as f64 * duration)?
+        };
+        let mut base = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
         if base == 0.0 {
             base = 441.0;
         }
-        natural = base;
-    }
+        (base, base, 50, 0, 0, length)
+    };
     if length == 0 || length > MAX_RENDERED_SAMPLES {
         return Err(GeneratorError(
             "Rendered sample length is invalid or too large.".into(),
@@ -2476,4 +2200,272 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         sample_rate,
         natural_frequency: natural,
     })
+}
+
+fn generate(
+    generator: &ProjectPatchGenerator,
+    options: GenerateOptions,
+) -> Result<GenerationResult> {
+    if !(0..=127).contains(&options.program) {
+        let label = if options.is_drum { "drum" } else { "melodic" };
+        return Err(GeneratorError(format!(
+            "Unknown {label} instrument: {}.",
+            options.program
+        )));
+    }
+    if let Some(root) = options.root_frequency {
+        checked_number(root, "Root frequency", true, false)?;
+    }
+    let range = normalize_pitch_range(options.pitch_from, options.pitch_to)?;
+    let set = if options.is_drum {
+        &generator.drum
+    } else {
+        &generator.melodic
+    };
+    let set_value = Value::Object(set.clone());
+    let id_key = if options.is_drum { "note" } else { "program" };
+    let instrument = array(field(&set_value, "instruments"))
+        .iter()
+        .find(|item| field_number(item, id_key, -1.0) as i32 == options.program)
+        .ok_or_else(|| {
+            let label = if options.is_drum { "drum" } else { "melodic" };
+            GeneratorError(format!("Unknown {label} instrument: {}.", options.program))
+        })?;
+    let mut preset = field(instrument, "preset").clone();
+    let mut render_rate = generator.options.sample_rate;
+    let root_frequency;
+    let natural_frequency;
+    let mut patch_name = field(instrument, "name").as_str().unwrap_or("").to_string();
+    let short_name = field(instrument, "shortName")
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    let description = field(instrument, "description")
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    let mut applied_waveform = None;
+    let rendered;
+
+    if options.is_drum {
+        if let Some(rate) = number(preset.get("sampleRate").unwrap_or(&JSON_NULL)) {
+            if rate <= 0.0 || rate.fract() != 0.0 {
+                return Err(GeneratorError(format!(
+                    "Invalid sample rate for drum instrument: {patch_name}."
+                )));
+            }
+            render_rate = render_rate.max(rate as i32);
+        }
+        rendered = render_drum(&preset, render_rate)?;
+        root_frequency = options.root_frequency.unwrap_or_else(|| {
+            (440.0 * 2.0_f64.powf((options.program as f64 - 69.0) / 12.0)).round_ties_even()
+        });
+        natural_frequency = root_frequency;
+    } else {
+        let selected = match options.waveform.as_ref() {
+            Some(Value::String(name)) if name == "preset" => preset.get("defaultWaveform"),
+            Some(value) => Some(value),
+            None => preset.get("defaultWaveform"),
+        };
+        if let Some(selected) = selected.filter(|value| !value.is_null()) {
+            let harmonics = if let Some(items) = selected.as_array() {
+                let mut harmonics = Vec::with_capacity(items.len());
+                for item in items {
+                    let value = number(item).filter(|v| v.is_finite()).ok_or_else(|| {
+                        GeneratorError("Custom waveform must contain finite numbers.".into())
+                    })?;
+                    harmonics.push(value);
+                }
+                applied_waveform = Some("custom".to_string());
+                harmonics
+            } else if let Some(name) = selected.as_str() {
+                let count = array(field(&preset, "harm")).len().max(1);
+                let harmonics = waveform_harmonics(name, count)
+                    .ok_or_else(|| GeneratorError(format!("Unknown waveform: {name}. Use a supported waveform name or harmonic array.")))?;
+                applied_waveform = Some(name.to_string());
+                harmonics
+            } else {
+                return Err(GeneratorError(
+                    "Waveform must be a supported name or harmonic array.".into(),
+                ));
+            };
+            let preset = preset
+                .as_object_mut()
+                .ok_or_else(|| GeneratorError("Melodic preset must be an object.".into()))?;
+            preset.insert(
+                "harm".into(),
+                Value::Array(harmonics.into_iter().map(Value::from).collect()),
+            );
+            preset.remove("renderMode");
+            patch_name.push_str(&format!(
+                " ({})",
+                applied_waveform.as_deref().unwrap_or("custom")
+            ));
+        }
+        let full_range = range.from == 0 && range.to == 127;
+        root_frequency = if let Some(root) = options.root_frequency {
+            root
+        } else if full_range {
+            field_number(&preset, "freq", 441.0)
+        } else {
+            midi_pitch_to_frequency(((range.from + range.to) as f64 / 2.0).round_ties_even())?
+        };
+        if root_frequency <= 0.0 {
+            return Err(GeneratorError("Root frequency must be positive.".into()));
+        }
+        if truthy(field(&preset, "loop")) && root_frequency > render_rate as f64 / 5.0 {
+            render_rate = (root_frequency * 5.0).ceil() as i32;
+        }
+        render_rate = get_sample_rate_for_fundamental(render_rate as f64, root_frequency)?;
+        let use_preset_duration = field(&preset, "renderMode").as_str() == Some("drum")
+            && generator.options.use_preset_duration;
+        let render_duration = if use_preset_duration {
+            field_number(&preset, "duration", 0.5)
+        } else {
+            generator.options.duration
+        };
+        let overrides =
+            json!({"sampleRate":render_rate,"freq":root_frequency,"duration":render_duration});
+        rendered = render_melodic(&preset, &overrides)?;
+        natural_frequency = if rendered.natural_frequency > 0.0 {
+            rendered.natural_frequency
+        } else {
+            root_frequency
+        };
+    }
+
+    let preset_gain = field_number(&preset, "gain", 1.0);
+    checked_number(preset_gain, "Instrument gain", false, true)?;
+    let gain = if field_true(&preset, "mute") {
+        0.0
+    } else {
+        field_number(&set_value, "gain", 0.0) * preset_gain
+    };
+    let mut sample_name = slugify(&patch_name);
+    sample_name.truncate(7);
+    if sample_name.is_empty() {
+        sample_name = "PATCH".to_string();
+    }
+    let full_range = !options.is_drum && range.from == 0 && range.to == 127;
+    let (low_frequency, high_frequency) = if options.is_drum || full_range {
+        (8176.0, 12543854.0)
+    } else {
+        (
+            (midi_pitch_to_frequency(range.from as f64)? * 1000.0).floor(),
+            (midi_pitch_to_frequency(range.to as f64)? * 1000.0).ceil(),
+        )
+    };
+    let scale_frequency = if options.is_drum {
+        options.program
+    } else if full_range {
+        frequency_to_midi_pitch((natural_frequency * 1000.0).round_ties_even()).unwrap_or(60)
+    } else {
+        ((range.from + range.to) as f64 / 2.0).round_ties_even() as i32
+    };
+    let mut sample = PatchSample {
+        name: sample_name,
+        pcm: rendered.pcm.iter().map(|value| value * gain).collect(),
+        looped: rendered.looped,
+        sustain_loop: field(&preset, "sustainLoop").as_bool().unwrap_or(true),
+        loop_start: if rendered.looped {
+            rendered.loop_start
+        } else {
+            0
+        },
+        loop_end: if rendered.looped {
+            rendered.loop_end
+        } else {
+            0
+        },
+        sample_rate: render_rate as f64,
+        root_frequency: (natural_frequency * 1000.0).round_ties_even(),
+        low_frequency,
+        high_frequency,
+        scale_frequency,
+        sample_rate_hz_in_header: (1_000_000_000.0 / render_rate as f64).round_ties_even()
+            > 65535.0,
+        envelope_rates: [9, 0, 0, 69, 0, 0],
+        envelope_offsets: [255, 255, 255, 0, 0, 0],
+        tremolo: [0; 3],
+        vibrato: [0; 3],
+    };
+    if rendered.looped || !options.is_drum {
+        let envelope = field(&preset, "patchEnvelope");
+        if envelope.is_object() {
+            if let Some(rates) = field(envelope, "rates").as_array() {
+                if rates.len() != 6 {
+                    return Err(GeneratorError(
+                        "Patch envelopes must contain six rates and offsets.".into(),
+                    ));
+                }
+                for (i, value) in rates.iter().enumerate() {
+                    sample.envelope_rates[i] = rounded_size(number_or(value, 0.0))? as u8;
+                }
+            }
+            if let Some(offsets) = field(envelope, "offsets").as_array() {
+                if offsets.len() != 6 {
+                    return Err(GeneratorError(
+                        "Patch envelopes must contain six rates and offsets.".into(),
+                    ));
+                }
+                for (i, value) in offsets.iter().enumerate() {
+                    sample.envelope_offsets[i] = rounded_size(number_or(value, 0.0))? as u8;
+                }
+            }
+        }
+    } else {
+        sample.envelope_rates = [0; 6];
+    }
+    let tremolo = field(&preset, "tremolo");
+    if !tremolo.is_null() {
+        if !tremolo.is_object() {
+            return Err(GeneratorError(format!(
+                "Invalid tremolo settings for instrument: {patch_name}."
+            )));
+        }
+        let rate = field_number(tremolo, "rate", 0.0).clamp(0.0, 25.0);
+        let depth = field_number(tremolo, "depth", 0.0).clamp(0.0, 1.0);
+        let sweep = field_number(tremolo, "sweep", 0.0).clamp(0.0, 255.0);
+        sample.tremolo = [
+            sweep.round_ties_even() as u8,
+            (rate * 255.0 / 25.0).round_ties_even() as u8,
+            (depth * 255.0).round_ties_even() as u8,
+        ];
+    }
+    let vibrato = field(&preset, "vibrato");
+    if rendered.looped && vibrato.is_object() && field_number(vibrato, "rate", 0.0) > 0.0 {
+        let rate = field_number(vibrato, "rate", 0.0).clamp(0.0, 25.0);
+        let depth = field_number(vibrato, "depth", 0.005).clamp(0.0, 0.02);
+        let sweep = field_number(vibrato, "sweep", 0.0).clamp(0.0, 255.0);
+        sample.vibrato = [
+            sweep.round_ties_even() as u8,
+            (rate * 255.0 / 25.0).round_ties_even() as u8,
+            (depth * 500.0).round_ties_even() as u8,
+        ];
+    }
+    Ok(GenerationResult {
+        patch: GeneratedPatch {
+            name: short_name,
+            description,
+            samples: vec![sample],
+        },
+        name: patch_name,
+        program: options.program,
+        is_drum: options.is_drum,
+        waveform: applied_waveform,
+        pitch_range: range,
+    })
+}
+
+fn slugify(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| {
+            if byte.is_ascii_alphanumeric() {
+                byte as char
+            } else {
+                '_'
+            }
+        })
+        .collect()
 }
