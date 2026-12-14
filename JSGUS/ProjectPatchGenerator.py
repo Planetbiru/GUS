@@ -667,8 +667,50 @@ class MelodicRenderer:
             preset["tones"] = [{**t, "fStart":t["fStart"]*scale, "fEnd":t["fEnd"]*scale,
                                 **({"fPeak":t["fPeak"]*scale} if isinstance(t.get("fPeak"), (int,float)) else {})}
                                for t in p.get("tones", [])]
+            if isinstance(preset.get("noise"), dict) and isinstance(preset["noise"].get("bandpass"), dict):
+                preset["noise"] = {**preset["noise"], "bandpass": {
+                    **preset["noise"]["bandpass"],
+                    "center": preset["noise"]["bandpass"]["center"] * scale,
+                }}
+            for key in ("highpass", "lowpass"):
+                if isinstance(preset.get(key), (int, float)):
+                    preset[key] *= scale
             rendered = DrumRenderer(preset, sr).render()
-            return {**rendered, "naturalFreq":freq}
+            loop = p.get("loop") is True
+            pcm = rendered["pcm"]
+            loop_start = 0
+            loop_end = rendered["length"]
+            if loop:
+                loop_start = max(0, min(rendered["length"] - 1, round(p.get("loopStartSeconds", 0) * sr)))
+                loop_end = max(loop_start + 1, min(
+                    rendered["length"],
+                    round(p.get("loopEndSeconds", p.get("duration", .5)) * sr),
+                ))
+                cross = min(round(p.get("loopCrossfadeSeconds", 0) * sr), (loop_end - loop_start) // 4)
+                if cross > 1:
+                    loop_pcm = [0.0] * (loop_end - loop_start - cross)
+                    for i in range(cross):
+                        mix = i / (cross - 1)
+                        tail = pcm[loop_end - cross + i]
+                        head = pcm[loop_start + i]
+                        loop_pcm[i] = tail * (1 - mix) + head * mix
+                    for i in range(loop_start + cross, loop_end - cross):
+                        loop_pcm[i - loop_start] = pcm[i]
+                    pcm = (
+                        pcm[:loop_start]
+                        + loop_pcm
+                        + pcm[loop_end:rendered["length"]]
+                    )
+                    loop_end = loop_start + len(loop_pcm)
+            return {
+                **rendered,
+                "pcm": pcm,
+                "length": len(pcm),
+                "loop": loop,
+                "loopStart": loop_start if loop else rendered["loopStart"],
+                "loopEnd": loop_end if loop else rendered["loopEnd"],
+                "naturalFreq": freq,
+            }
         env = p.get("env", {"a":.005,"d":.5,"s":0,"r":.3})
         if loop:
             target = o.get("freq") or p.get("freq") or 441
