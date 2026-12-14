@@ -706,7 +706,7 @@ Drum `preset` properties are combined by `DrumRenderer`:
 | `membrane` | Tuned membrane sound with base `freq` in hertz, `pitchDecay` and base `decay` in seconds, and optional `modes`. Each mode has a frequency `ratio`, relative `amp`, optional `startRatio` (default 1.2), and a `decay` multiplier. |
 | `metallic` | Inharmonic ringing sound with `baseFreq` in hertz, partial frequency multipliers in `partials`, `amp`, and `decay` in seconds. Set `randomPhase: true` for randomized partial starting phases. |
 | `noise` | One noise layer with `amp`, `decay` in seconds, `type` (`white`, `pink`, or `brown`), and optional `bandpass: { center, q }`. Without `bandpass`, the noise is unfiltered. |
-| `noiseLayers` | Array of independent noise layers, each supporting the same fields as `noise` and mixed with it. Separate layers can shape a short breath puff and a sustained filtered hiss; GM Breath Noise (program 121) uses this for its sustain texture. |
+| `noiseLayers` | Array of independent noise layers, each supporting the same fields as `noise` and mixed with it. Separate layers can shape a gradual breath onset and sustained filtered hiss; GM Breath Noise (program 121) uses this for a smooth onset without a sharp attack and a sustained texture. |
 | `noise.attack` | Optional noise attack time in seconds for `noise` or each `noiseLayers` entry. |
 | `noiseBursts` | Randomized band-filtered burst texture with optional `density`, `peak`, and `bands[]: { center, q, amp }`; without `bands`, the renderer uses its standard four-band bank. |
 | `impact` | One noise impact with `amp`, `duration`, `decay`, optional `delay`, `type`, and optional `bandpass`. |

@@ -1016,7 +1016,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `membrane.modes[]` | Tiap mode memiliki `ratio` frekuensi, `amp` relatif, `startRatio` opsional (bawaan `1,2`), dan pengali `decay`. |
 | `metallic` | Dengung inharmonis dengan `baseFreq`. Gunakan `partials` bersama `amp` dan `decay` untuk mode dengan level/peluruhan otomatis, atau `modes[]` untuk menentukan tiap mode (`ratio`, `amp`, `decay`) secara terpisah. `randomPhase: true` mengacak fase awal mode. |
 | `noise` | Satu lapisan noise dengan `amp`, `decay` dalam detik, `type` (`white`, `pink`, atau `brown`), dan `bandpass: { center, q }` opsional. Tanpa `bandpass`, noise tidak difilter. |
-| `noiseLayers` | Array lapisan noise independen yang dicampur dengan `noise`; tiap elemen mendukung properti yang sama. Lapisan terpisah dapat membentuk hembusan pendek dan hiss sustain dengan filter/envelope masing-masing. Preset GM Breath Noise (program 121) memakai properti ini untuk tekstur sustain. |
+| `noiseLayers` | Array lapisan noise independen yang dicampur dengan `noise`; tiap elemen mendukung properti yang sama. Lapisan terpisah dapat membentuk onset napas yang gradual dan hiss sustain dengan filter/envelope masing-masing. Preset GM Breath Noise (program 121) memakainya untuk menghindari serangan tajam dan menjaga tekstur sustain. |
 | `noise.attack` | Lama attack noise dalam detik pada lapisan `noise` atau `noiseLayers`; jika tidak ada, attack langsung penuh. |
 | `noiseBursts` | Burst noise acak berlapis; mendukung `density` untuk jumlah event per detik, `peak` normalisasi, serta `bands[]: { center, q, amp }`. |
 | `impact` | Satu impact noise dengan `amp`, `duration`, `decay`, `delay` opsional, `type`, dan `bandpass` opsional. |
