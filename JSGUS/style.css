@@ -87,6 +87,59 @@ dialog.is-dragging .dialog-footer {
     font-size: 12px;
 }
 
+.midi-render-selection {
+    min-width: 0;
+    margin: 14px 0 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+}
+
+.midi-render-selection legend {
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+.midi-render-selection-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.midi-render-selection-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.dialog-content .midi-render-selection-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    color: var(--fg);
+}
+
+.midi-render-selection-item input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+}
+
+.midi-render-selection-item span {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.midi-render-selection .dialog-error {
+    margin: 8px 0 0;
+}
+
 .about-website-link,
 .about-website-link:hover {
     color: var(--accent);

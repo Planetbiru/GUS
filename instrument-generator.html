@@ -131,6 +131,19 @@
                     <option value="48000" selected>48000 Hz</option>
                     <option value="96000">96000 Hz</option>
                 </select>
+                <fieldset id="midiRenderSelection" class="midi-render-selection" hidden>
+                    <legend id="midiRenderSelectionTitle">MIDI parts to render</legend>
+                    <p id="midiRenderSelectionHelp"></p>
+                    <div class="midi-render-selection-actions">
+                        <button id="btnSelectAllMidiRenderItems" type="button">Select all</button>
+                        <button id="btnClearMidiRenderItems" type="button">Select none</button>
+                    </div>
+                    <div id="midiRenderSelectionList" class="midi-render-selection-list"
+                        role="group" aria-labelledby="midiRenderSelectionTitle"></div>
+                    <p id="midiRenderSelectionError" class="dialog-error" role="alert" hidden>
+                        Select at least one channel or track to render.
+                    </p>
+                </fieldset>
                 <label class="midi-render-trim-option" for="midiRenderTrim">
                     <input id="midiRenderTrim" type="checkbox">
                     <span>Trim MIDI after the last event (excluding End-of-Track)</span>
