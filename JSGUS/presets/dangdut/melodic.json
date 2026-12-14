@@ -60,7 +60,7 @@
             },
             "attackBoost": {
               "duration": 0.0015,
-              "gain": 2
+              "gain": 1.7
             },
             "patchEnvelope": {
               "rates": [
@@ -160,13 +160,13 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 0.12,
+              "amp": 0.10,
               "duration": 0.007
             },
             "pluckTransient": {
               "freq": 3500,
               "q": 1,
-              "amp": 0.035,
+              "amp": 0.03,
               "duration": 0.01,
               "decay": 0.004,
               "type": "pink"
