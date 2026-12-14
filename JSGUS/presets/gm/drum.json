@@ -451,40 +451,102 @@
           "description": "Dry crossed-stick click with a woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.175,
-            "duration": 0.18,
+            "gain": 0.282,
+            "duration": 0.2025,
             "tones": [
               {
-                "fStart": 1050,
-                "fEnd": 1050,
-                "decay": 0.035,
-                "amp": 0.48
+                "fStart": 1545,
+                "fEnd": 1545,
+                "decay": 0.018,
+                "amp": 0.35
               },
               {
-                "fStart": 1750,
-                "fEnd": 1750,
-                "decay": 0.025,
-                "amp": 0.24
+                "fStart": 3330,
+                "fEnd": 3330,
+                "decay": 0.022,
+                "amp": 0.55
               },
               {
-                "fStart": 2800,
-                "fEnd": 2800,
+                "fStart": 4480,
+                "fEnd": 4480,
+                "decay": 0.018,
+                "amp": 0.35
+              },
+              {
+                "fStart": 5500,
+                "fEnd": 5500,
                 "decay": 0.012,
-                "amp": 0.1
+                "amp": 0.15
               }
             ],
             "noise": {
-              "amp": 0.18,
-              "decay": 0.004,
+              "amp": 0.85,
+              "decay": 0.012,
               "type": "white",
               "bandpass": {
-                "center": 2000,
-                "q": 0.85
+                "center": 4000,
+                "q": 0.7
               }
             },
+            "noiseLayers": [
+              {
+                "amp": 0.45,
+                "attack": 0.001,
+                "decay": 0.04,
+                "type": "white",
+                "bandpass": {
+                  "center": 3300,
+                  "q": 0.7
+                }
+              },
+              {
+                "amp": 0.35,
+                "attack": 0.001,
+                "decay": 0.045,
+                "type": "white",
+                "bandpass": {
+                  "center": 4500,
+                  "q": 0.75
+                }
+              },
+              {
+                "amp": 0.2,
+                "attack": 0.001,
+                "decay": 0.035,
+                "type": "white",
+                "bandpass": {
+                  "center": 1550,
+                  "q": 0.8
+                }
+              }
+            ],
+            "impacts": [
+              {
+                "delay": 0.035,
+                "duration": 0.14,
+                "amp": 0.16,
+                "decay": 0.09,
+                "type": "white",
+                "bandpass": {
+                  "center": 3300,
+                  "q": 0.7
+                }
+              },
+              {
+                "delay": 0.045,
+                "duration": 0.12,
+                "amp": 0.09,
+                "decay": 0.07,
+                "type": "white",
+                "bandpass": {
+                  "center": 4500,
+                  "q": 0.8
+                }
+              }
+            ],
             "click": {
-              "duration": 0.0015,
-              "amp": 0.2
+              "duration": 0.002,
+              "amp": 0.45
             },
             "highpass": 250,
             "graphicEqualizer": [
@@ -499,7 +561,7 @@
               0,
               0
             ],
-            "lowpass": 7000
+            "lowpass": 8000
           }
         },
         {
