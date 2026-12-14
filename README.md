@@ -451,7 +451,10 @@ planetbiru-instrument-editor/
 │   ├── drum-presets.js                # Plain-object GM drum preset data
 │   ├── ProjectPatchGenerator.js       # Procedural instrument and demo patch generator
 │   ├── ProjectPatchGenerator.hpp      # C++17 generator API
-│   └── ProjectPatchGenerator.cpp      # C++17 renderers and PAT encoder
+│   ├── ProjectPatchGenerator.cpp      # C++17 renderers and PAT encoder
+│   ├── ProjectPatchGenerator.go       # Go renderers and PAT encoder
+│   ├── ProjectPatchGenerator_test.go  # Go renderer and encoder tests
+│   └── go.mod                         # Go module definition
 └── timidity-player/
     ├── timidity-player.min.js         # LibTiMidityPlayer wrapper
     └── libtimidity.min.js             # LibTiMidity WASM loader
@@ -475,6 +478,34 @@ or set `GenerateOptions::isDrum` for a drum note, then pass the result to
 Each generation call creates one sample zone; multiple zones can be combined
 in a `GeneratedPatch` before encoding. The library itself does not provide a
 command-line executable or file-writing wrapper.
+
+### Go PAT generator
+
+`JSGUS/ProjectPatchGenerator.go` is a standard-library-only Go package
+(`github.com/Planetbiru/GUS/JSGUS`) that reads the same preset catalog and
+generates melodic/drum samples and PAT bytes. From `JSGUS`, run its tests with
+`go test ./...`. A caller can use `DefaultGeneratorOptions`,
+`NewProjectPatchGenerator`, `Generate`, and `EncodeResult`; write the returned
+bytes with `os.WriteFile` or another binary file writer. Set `PresetRoot` when
+the preset directory is not beside the Go source package. For an explicit
+`UsePresetDuration: false`, also set `UsePresetDurationSet: true`.
+
+```go
+options := jsgus.DefaultGeneratorOptions()
+generator, err := jsgus.NewProjectPatchGenerator(options)
+if err != nil {
+    return err
+}
+result, err := generator.Generate(jsgus.GenerateOptions{Program: 121})
+if err != nil {
+    return err
+}
+pat, err := jsgus.EncodeResult(result)
+if err != nil {
+    return err
+}
+return os.WriteFile("Breath-Noise.pat", pat, 0644)
+```
 
 ## Preset Data Reference
 
