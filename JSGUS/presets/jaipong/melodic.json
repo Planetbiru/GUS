@@ -11028,25 +11028,37 @@
             "pitchInvariant": true,
             "loop": true,
             "sustainLoop": true,
-            "loopStartSeconds": 0.12,
-            "loopEndSeconds": 0.82,
+            "loopStartSeconds": 0.646,
+            "loopEndSeconds": 1.092,
             "loopCrossfadeSeconds": 0.02,
-            "gain": 0.21,
+            "gain": 0.311,
             "freq": 441,
-            "duration": 1,
+            "duration": 1.092,
             "noise": {
-              "amp": 0.85,
-              "attack": 0.1,
-              "decay": 100,
+              "amp": 0.7,
+              "attack": 0.18,
+              "decay": 0.45,
               "type": "pink",
               "bandpass": {
-                "center": 3200,
+                "center": 2400,
                 "q": 0.7
               }
             },
+            "noiseLayers": [
+              {
+                "amp": 0.25,
+                "attack": 0.18,
+                "decay": 100,
+                "type": "pink",
+                "bandpass": {
+                  "center": 3200,
+                  "q": 0.8
+                }
+              }
+            ],
             "highpass": 450,
             "lowpass": 9000,
-            "fadeOut": 0.18
+            "fadeOut": 0.01
           }
         },
         {
