@@ -1,0 +1,11 @@
+[package]
+name = "jsgus-patch-generator"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "jsgus_patch_generator"
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"
