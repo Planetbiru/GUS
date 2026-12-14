@@ -1078,7 +1078,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.595,
+            "gain": 0.655928,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1202,7 +1202,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.574,
+            "gain": 0.632778,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1322,7 +1322,7 @@
           "description": "Dry Dhut slap with a brief low body and soft attack.",
           "preset": {
             "mute": false,
-            "gain": 0.5389999999999999,
+            "gain": 0.594194,
             "duration": 0.24,
             "membrane": {
               "freq": 110,
@@ -1433,7 +1433,7 @@
           "description": "Dry low-mid Dhut slap with a sharper filtered attack.",
           "preset": {
             "mute": false,
-            "gain": 0.5389999999999999,
+            "gain": 0.594194,
             "duration": 0.24,
             "membrane": {
               "freq": 140,
@@ -1505,7 +1505,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.5389999999999999,
+            "gain": 0.594194,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1658,7 +1658,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.5389999999999999,
+            "gain": 0.594194,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
