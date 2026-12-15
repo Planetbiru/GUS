@@ -3,15 +3,15 @@
 
 // Read all presets
 
-//$masterGainFactor = 0.986;
-//$instrumentGainFactor = 1;
+$masterGainFactor = 0.986;
+$instrumentGainFactor = 1;
 
 //$masterGainFactor = 0.7;
 //$instrumentGainFactor = 0.7;
 
-$masterGainFactor = 1;
-$instrumentGainFactor = 0.95;
-$instruments = [48, 49];
+//$masterGainFactor = 1;
+//$instrumentGainFactor = 0.95;
+//$instruments = [48, 49];
 
 
 $genres = json_decode(file_get_contents(__DIR__ . '/preset.json'), true);
@@ -61,7 +61,9 @@ foreach ($genres['presets'] as $data) {
                 foreach ($melodicData['banks'] as &$bank) {
                     if (isset($bank['instruments'])) {
                         foreach ($bank['instruments'] as &$instrument) {
-                            if (isset($instrument['preset']['gain']) && in_array($instrument['program'], $instruments) ) {
+                            if (isset($instrument['preset']['gain'])
+                                // && in_array($instrument['program'], $instruments) 
+                            ) {
                                 $instrument['preset']['gain'] *= $instrumentGainFactor;
                             }
                         }
@@ -72,7 +74,7 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-    /*
+
 
     // Update the gain for drum presets
     if (isset($data['drum'])) {
@@ -96,5 +98,5 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-        */
+
 }
