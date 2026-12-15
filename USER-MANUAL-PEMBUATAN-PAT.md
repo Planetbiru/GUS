@@ -2,8 +2,8 @@
 
 | Metadata | Nilai |
 | --- | --- |
-| Versi dokumen | 1.2 |
-| Tanggal | 14 Desember 2026 |
+| Versi dokumen | 1.3 |
+| Tanggal | 15 Desember 2026 |
 
 ## 1. Pendahuluan, Tujuan, dan Ruang Lingkup
 
@@ -1862,20 +1862,70 @@ GUS ditetapkan di tengah (`7`).
 
 ### 4.5 Metode Tuning dan Pengujian Karakter Suara
 
+#### Dua Fase Pengembangan Preset dan Synthesizer
+
+Dalam penelitian dan pengembangan synthesizer maupun sound bank yang
+dilakukan, proses penyempurnaan suara berlangsung dalam dua fase yang
+berurutan.
+
+**Fase 1 — Menemukan model suara**
+
+Pada fase pertama, arsitektur sintesis yang dibangun belum sepenuhnya
+memadai untuk merepresentasikan karakter instrumen target. Pengembang
+kemungkinan perlu menambahkan komponen atau properti baru agar model dapat
+menghasilkan perilaku suara yang belum tersedia sebelumnya. Contoh
+penambahan properti mencakup:
+
+- `attackNoise`;
+- `pitchScoop`;
+- `formants`;
+- `brightness`;
+- atau komponen lain yang diperlukan oleh karakter instrumen tertentu.
+
+Fase ini bersifat eksploratif. Penambahan properti bertujuan memperluas
+kemampuan model untuk membentuk attack, transien, resonansi, warna
+spektral, atau peluruhan yang lebih akurat.
+
+**Fase 2 — Refinement**
+
+Setelah arsitektur sintesis yang dikembangkan cukup matang, pengembangan
+beralih ke fase refinement. Pada fase ini, MIDI atau preset yang dievaluasi
+tidak lagi menuntut penambahan jenis kemampuan sintetis yang baru.
+Sebaliknya, penyesuaian difokuskan pada parameter yang sudah tersedia,
+misalnya:
+
+- “Attack terlalu panjang”;
+- “Gain terlalu besar”;
+- “Decay terlalu cepat”;
+- “Harmonik ke-5 terlalu kuat”.
+
+Dengan kata lain, kebutuhan pada fase refinement dinyatakan sebagai
+penyesuaian kuantitatif atau koreksi karakter suara, bukan penambahan
+properti baru. Peralihan ini menandakan bahwa model sintesis telah memiliki
+komponen dasar yang cukup memadai. Pengembangan selanjutnya difokuskan pada
+penyetelan, keseimbangan, stabilitas lintas zona nada, serta konsistensi
+antarbank dan antargenre.
+
+#### Metode Pengujian Suara
+
 Pembuatan preset tidak cukup dinilai hanya dari bentuk gelombang atau
-parameter numerik. Suara harus didengar dalam konteks instrumen yang akan
-ditirukan dan dalam konteks lagu atau penyusunan MIDI yang sesungguhnya.
-Ada dua metode referensi yang saling melengkapi:
+parameter numerik. Suara harus didengar dalam konteks instrumen yang
+ditirukan serta dalam konteks lagu atau susunan MIDI yang sesungguhnya.
+
+Setelah model sintesis mencapai tahap refinement, pengujian dilakukan
+terutama untuk memvalidasi parameter yang sudah tersedia. Dua metode
+referensi dapat digunakan secara saling melengkapi:
 
 1. membandingkan patch sintesis dengan instrumen akustik untuk menguji
    karakter, pitch, transien, dan peluruhan; dan
-2. membandingkan hasil lagu MIDI populer dengan lagu aslinya untuk menguji
-   gain, balance bank, artikulasi, dan kompatibilitas mix.
+2. membandingkan hasil lagu MIDI populer dengan rekaman aslinya untuk
+   menguji gain, keseimbangan bank, artikulasi, dan kompatibilitas mix.
 
-Kedua metode harus dilakukan pada lingkungan yang tetap. Gunakan volume
-monitor, equalizer, headphone atau speaker, dan jarak pendengar yang sama
-untuk setiap percobaan. Ubah satu grup parameter pada satu waktu agar
-perbedaan yang terdengar dapat ditelusuri kembali ke preset.
+Metode pengujian perlu dilakukan pada lingkungan yang tetap. Volume
+monitor, equalizer, headphone atau speaker, dan jarak pendengar perlu
+dipertahankan sama untuk setiap percobaan. Satu kelompok parameter
+sebaiknya diubah pada satu waktu agar perbedaan yang terdengar dapat
+ditelusuri kembali ke preset.
 
 #### 4.5.1 Perbandingan dengan Instrumen Akustik
 

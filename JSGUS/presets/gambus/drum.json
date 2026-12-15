@@ -1064,7 +1064,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.655928,
+            "gain": 0.669047,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1189,7 +1189,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.632778,
+            "gain": 0.645434,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1310,7 +1310,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.594194,
+            "gain": 0.606078,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -1418,7 +1418,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.594194,
+            "gain": 0.606078,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -1487,7 +1487,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.594194,
+            "gain": 0.606078,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1641,7 +1641,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.594194,
+            "gain": 0.606078,
             "duration": 0.55,
             "membrane": {
               "freq": 240,

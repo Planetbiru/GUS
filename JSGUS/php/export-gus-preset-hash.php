@@ -126,6 +126,7 @@ function gus_export_instrument_hash(
     float $masterGain,
     float $instrumentGain
 ): string {
+    unset($instrumentPreset['pan']);
     $payload = gus_export_sort_object_keys([
         'bank' => $bankNumber,
         'type' => $type,
