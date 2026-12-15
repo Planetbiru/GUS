@@ -10,7 +10,7 @@
 //$instrumentGainFactor = 0.7;
 
 $masterGainFactor = 1;
-$instrumentGainFactor = 2.546;
+$instrumentGainFactor = 0.95;
 $instruments = [48, 49];
 
 
