@@ -2682,7 +2682,7 @@
             ],
             "mute": false,
             "defaultWaveform": "pluck",
-            "gain": 0.238,
+            "gain": 0.761,
             "freq": 441,
             "length": 44100,
             "loop": false,
