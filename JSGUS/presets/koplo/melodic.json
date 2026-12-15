@@ -4711,7 +4711,7 @@
           "name": "Strings 2",
           "shortName": "Strings 2",
           "gmName": "String Ensemble 2",
-          "description": "Warm, dense orchestral strings with smooth sustain.",
+          "description": "Brighter strings with a quick attack and clear harmonics.",
           "preset": {
             "zones": [
               12,
@@ -4725,16 +4725,16 @@
               32
             ],
             "graphicEqualizer": [
-              -3,
               -2,
-              0,
-              1,
-              1,
-              1,
-              0.5,
-              0,
               -1,
-              -2
+              0,
+              0.5,
+              1,
+              1.5,
+              2,
+              2,
+              1,
+              -1
             ],
             "mute": false,
             "defaultWaveform": null,
@@ -4742,10 +4742,10 @@
             "loop": true,
             "loopStartSeconds": 0.36,
             "loopEndSeconds": 0.365,
-            "loopAttack": 0.065,
+            "loopAttack": 0.04,
             "loopAttackNoise": {
               "amp": 0.018,
-              "duration": 0.07
+              "duration": 0.05
             },
             "loopFadeIn": true,
             "tailCycles": 8,
@@ -4757,7 +4757,7 @@
             },
             "tremolo": {
               "rate": 5.6,
-              "depth": 0.16,
+              "depth": 0.12,
               "sweep": 8
             },
             "patchEnvelope": {
@@ -4780,25 +4780,25 @@
             },
             "harm": [
               1,
-              0.72,
-              0.44,
-              0.29,
-              0.21,
-              0.16,
+              0.68,
+              0.5,
+              0.38,
+              0.3,
+              0.24,
+              0.19,
+              0.15,
               0.12,
-              0.09,
-              0.072,
-              0.058,
-              0.046,
-              0.038,
+              0.1,
+              0.08,
+              0.066,
+              0.054,
+              0.045,
+              0.037,
               0.031,
               0.026,
-              0.021,
+              0.022,
               0.018,
-              0.015,
-              0.012,
-              0.01,
-              0.008
+              0.015
             ],
             "detune": [
               -7,
@@ -4812,7 +4812,7 @@
             "noiseOnly": false,
             "drive": 0,
             "brightness": {
-              "loopCutoff": 9800
+              "loopCutoff": 11500
             },
             "highpass": 95,
             "antiAlias": true
