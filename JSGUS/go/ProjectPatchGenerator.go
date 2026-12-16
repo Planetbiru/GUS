@@ -13,6 +13,8 @@ import (
 )
 
 const tau = 2 * math.Pi
+const lowRegisterLayerStart = 130.81278265
+const lowRegisterLayerEnd = 261.6255653
 
 var eqBands = [...]float64{31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000}
 
@@ -872,6 +874,64 @@ func fieldNumber(value any, key string, fallback float64) float64 {
 	return numberOr(get(value, key), fallback)
 }
 
+func lowRegisterLayerGain(preset Object) (float64, error) {
+	value, exists := preset["lowRegisterLayer"]
+	if !exists || value == nil {
+		return 0, nil
+	}
+	gain, ok := numberValue(value)
+	if !ok || math.IsNaN(gain) || math.IsInf(gain, 0) || gain < 0 || gain > 1 {
+		return 0, errors.New("Low-register layer gain must be a number from 0 to 1.")
+	}
+	return gain, nil
+}
+
+func lowRegisterLayerWeight(frequency float64) float64 {
+	if frequency <= lowRegisterLayerStart {
+		return 1
+	}
+	if frequency >= lowRegisterLayerEnd {
+		return 0
+	}
+	position := math.Log2(frequency / lowRegisterLayerStart)
+	return 1 - smoothstep(position)
+}
+
+func lowRegisterHarmonics(preset Object, fallback []float64, weight float64) ([]float64, error) {
+	value, exists := preset["lowRegisterHarmonics"]
+	if !exists || value == nil {
+		return fallback, nil
+	}
+	values, ok := value.([]any)
+	if !ok || len(values) == 0 {
+		return nil, errors.New("Low-register harmonics must be a non-empty array of non-negative numbers.")
+	}
+	harmonics := make([]float64, len(values))
+	for i, value := range values {
+		amplitude, ok := numberValue(value)
+		if !ok || math.IsNaN(amplitude) || math.IsInf(amplitude, 0) || amplitude < 0 {
+			return nil, errors.New("Low-register harmonics must be a non-empty array of non-negative numbers.")
+		}
+		harmonics[i] = amplitude
+	}
+	if weight >= 1 {
+		return harmonics, nil
+	}
+	length := maxInt(len(fallback), len(harmonics))
+	blended := make([]float64, length)
+	for i := range blended {
+		base, tuned := 0.0, 0.0
+		if i < len(fallback) {
+			base = fallback[i]
+		}
+		if i < len(harmonics) {
+			tuned = harmonics[i]
+		}
+		blended[i] = base*(1-weight) + tuned*weight
+	}
+	return blended, nil
+}
+
 func fieldTrue(value any, key string) bool { return boolField(value, key) }
 
 func smoothstep(value float64) float64 {
@@ -1503,6 +1563,15 @@ func EstimateMelodicLength(preset, overrides Object) (int, error) {
 		} else {
 			cycles, _ = roundedSize(fieldNumber(preset, "cycles", 12))
 		}
+		layerGain, err := lowRegisterLayerGain(preset)
+		if err != nil {
+			return 0, err
+		}
+		if layerGain > 0 && lowRegisterLayerWeight(natural) > 0 {
+			startCycles -= startCycles % 2
+			cycles += cycles % 2
+			cycles = maxInt(startCycles+2, cycles)
+		}
 		release := fieldNumber(get(preset, "env"), "r", .3)
 		tail := 0
 		if v, ok := numberValue(get(preset, "tailCycles")); ok {
@@ -1649,6 +1718,15 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 			startCycles, _ = roundedSize(fieldNumber(preset, "loopSkip", 3))
 			cycles, _ = roundedSize(fieldNumber(preset, "cycles", 12))
 		}
+		layerGain, err := lowRegisterLayerGain(preset)
+		if err != nil {
+			return RenderedSample{}, err
+		}
+		if layerGain > 0 && lowRegisterLayerWeight(natural) > 0 {
+			startCycles -= startCycles % 2
+			cycles += cycles % 2
+			cycles = maxInt(startCycles+2, cycles)
+		}
 		release := fieldNumber(env, "r", .3)
 		tailCycles := 0
 		if value, ok := numberValue(get(preset, "tailCycles")); ok {
@@ -1698,7 +1776,21 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		ratio, ok := numberValue(get(fm, "ratio"))
 		useFM = ok && math.Trunc(ratio) == ratio
 	}
-	harmonics := numericArray(get(preset, "harm"), []float64{1})
+	lowLayerGain, layerErr := lowRegisterLayerGain(preset)
+	if layerErr != nil {
+		return RenderedSample{}, layerErr
+	}
+	layerWeight := lowRegisterLayerWeight(natural)
+	lowLayerGain *= layerWeight
+	lowLayerActive := lowLayerGain > 0
+	baseHarmonics := numericArray(get(preset, "harm"), []float64{1})
+	harmonics := baseHarmonics
+	if lowLayerActive {
+		harmonics, layerErr = lowRegisterHarmonics(preset, baseHarmonics, layerWeight)
+		if layerErr != nil {
+			return RenderedSample{}, layerErr
+		}
+	}
 	inharmonicity := fieldNumber(preset, "inharmonicity", 0)
 	if isLoop {
 		inharmonicity = 0
@@ -1716,9 +1808,13 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		}
 	}
 	voicePhases := make([][]float64, len(detuneRatios))
+	layerPhases := make([][]float64, len(detuneRatios))
 	modPhases := make([]float64, len(detuneRatios))
 	for i := range voicePhases {
 		voicePhases[i] = append([]float64(nil), phases...)
+		if lowLayerActive {
+			layerPhases[i] = make([]float64, len(harmonics))
+		}
 	}
 	output := make([]float64, length)
 
@@ -1816,6 +1912,14 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 						amplitude *= math.Exp(-time / decay)
 					}
 					sample += amplitude * math.Sin(tau*voicePhases[voice][k])
+					if lowLayerActive {
+						layerFrequency := frequency * .5 * float64(k+1)
+						layerPhases[voice][k] = math.Mod(
+							layerPhases[voice][k]+layerFrequency/float64(sampleRate), 1)
+						if !fieldTrue(preset, "antiAlias") || layerFrequency < float64(sampleRate)*.49 {
+							sample += lowLayerGain * harmonic * math.Sin(tau*layerPhases[voice][k])
+						}
+					}
 				}
 			}
 		}

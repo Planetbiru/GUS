@@ -12,6 +12,8 @@ namespace jsgus {
 namespace {
 
 constexpr double kTau = 6.283185307179586476925286766559;
+constexpr double kLowRegisterLayerStart = 130.81278265;
+constexpr double kLowRegisterLayerEnd = 261.6255653;
 constexpr std::array<double, 10> kEqBands{{31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000}};
 
 class JsonParser {
@@ -697,6 +699,16 @@ double fieldNumber(const Json& object, const std::string& key, double fallback =
     return numberOr(get(object, key), fallback);
 }
 
+double lowRegisterLayerGain(const Json& preset) {
+    const Json& value = get(preset, "lowRegisterLayer");
+    if (value.isNull()) return 0;
+    if (!value.isNumber() || !std::isfinite(value.number()) ||
+        value.number() < 0 || value.number() > 1) {
+        throw std::invalid_argument("Low-register layer gain must be a number from 0 to 1.");
+    }
+    return value.number();
+}
+
 bool fieldTrue(const Json& object, const std::string& key) {
     const Json* value = object.find(key);
     return value && value->isBool() && value->boolean();
@@ -708,6 +720,39 @@ std::vector<double> arrayNumbersOr(const Json& value, const std::vector<double>&
     result.reserve(value.array().size());
     for (const Json& item : value.array()) result.push_back(numberOr(item));
     return result;
+}
+
+double lowRegisterLayerWeight(double frequency) {
+    if (frequency <= kLowRegisterLayerStart) return 1;
+    if (frequency >= kLowRegisterLayerEnd) return 0;
+    const double position = std::log2(frequency / kLowRegisterLayerStart);
+    const double fade = position * position * (3 - 2 * position);
+    return 1 - fade;
+}
+
+std::vector<double> lowRegisterHarmonics(
+    const Json& preset, const std::vector<double>& fallback, double weight) {
+    const Json& value = get(preset, "lowRegisterHarmonics");
+    if (value.isNull()) return fallback;
+    if (!value.isArray() || value.array().empty()) {
+        throw std::invalid_argument("Low-register harmonics must be a non-empty array of non-negative numbers.");
+    }
+    std::vector<double> result;
+    result.reserve(value.array().size());
+    for (const Json& item : value.array()) {
+        if (!item.isNumber() || !std::isfinite(item.number()) || item.number() < 0) {
+            throw std::invalid_argument("Low-register harmonics must be a non-empty array of non-negative numbers.");
+        }
+        result.push_back(item.number());
+    }
+    if (weight >= 1) return result;
+    std::vector<double> blended(std::max(fallback.size(), result.size()), 0);
+    for (std::size_t i = 0; i < blended.size(); ++i) {
+        const double base = i < fallback.size() ? fallback[i] : 0;
+        const double tuned = i < result.size() ? result[i] : 0;
+        blended[i] = base * (1 - weight) + tuned * weight;
+    }
+    return blended;
 }
 
 double smoothstep(double value) {
@@ -1060,12 +1105,17 @@ std::size_t MelodicRenderer::estimateLength(const Json& preset, const Json& over
                 throw std::invalid_argument("Loop start and end times must be valid, increasing seconds values.");
             }
         }
-        const std::size_t start = explicitTiming
+        std::size_t start = explicitTiming
             ? roundedSize(get(preset, "loopStartSeconds").number() * natural)
             : roundedSize(fieldNumber(preset, "loopSkip", 3));
-        const std::size_t cycles = explicitTiming
+        std::size_t cycles = explicitTiming
             ? std::max(start + 1, roundedSize(get(preset, "loopEndSeconds").number() * natural))
             : roundedSize(fieldNumber(preset, "cycles", 12));
+        if (lowRegisterLayerGain(preset) > 0 && lowRegisterLayerWeight(natural) > 0) {
+            start -= start % 2;
+            cycles += cycles % 2;
+            cycles = std::max(start + 2, cycles);
+        }
         const double release = fieldNumber(env, "r", .3);
         const std::size_t tail = get(preset, "tailCycles").isNumber()
             ? roundedSize(get(preset, "tailCycles").number())
@@ -1174,12 +1224,17 @@ RenderedSample MelodicRenderer::render() const {
                 throw std::invalid_argument("Loop start and end times must be valid, increasing seconds values.");
             }
         }
-        const std::size_t startCycles = explicitTiming
+        std::size_t startCycles = explicitTiming
             ? roundedSize(fieldNumber(p, "loopStartSeconds") * natural)
             : roundedSize(fieldNumber(p, "loopSkip", 3));
-        const std::size_t cycles = explicitTiming
+        std::size_t cycles = explicitTiming
             ? std::max(startCycles + 1, roundedSize(fieldNumber(p, "loopEndSeconds") * natural))
             : roundedSize(fieldNumber(p, "cycles", 12));
+        if (lowRegisterLayerGain(p) > 0 && lowRegisterLayerWeight(natural) > 0) {
+            startCycles -= startCycles % 2;
+            cycles += cycles % 2;
+            cycles = std::max(startCycles + 2, cycles);
+        }
         const double release = fieldNumber(env, "r", .3);
         const std::size_t tailCycles = get(p, "tailCycles").isNumber()
             ? roundedSize(get(p, "tailCycles").number())
@@ -1215,7 +1270,12 @@ RenderedSample MelodicRenderer::render() const {
         const Json& ratio = get(fm, "ratio");
         useFm = ratio.isNumber() && std::floor(ratio.number()) == ratio.number();
     }
-    const std::vector<double> harmonics = arrayNumbersOr(get(p, "harm"), {1});
+    const double layerWeight = lowRegisterLayerWeight(natural);
+    const double layerGain = lowRegisterLayerGain(p) * layerWeight;
+    const bool layerActive = layerGain > 0;
+    const std::vector<double> baseHarmonics = arrayNumbersOr(get(p, "harm"), {1});
+    const std::vector<double> harmonics = layerActive
+        ? lowRegisterHarmonics(p, baseHarmonics, layerWeight) : baseHarmonics;
     const double inharmonicity = isLoop_ ? 0 : fieldNumber(p, "inharmonicity");
     std::vector<double> detuneRatios;
     for (double cents : detunes) detuneRatios.push_back(std::pow(2.0, cents / 1200));
@@ -1228,6 +1288,10 @@ RenderedSample MelodicRenderer::render() const {
         }
     }
     std::vector<std::vector<double>> voicePhases(detuneRatios.size(), phases);
+    std::vector<std::vector<double>> layerPhases;
+    if (layerActive) {
+        layerPhases.assign(detuneRatios.size(), std::vector<double>(harmonics.size(), 0));
+    }
     std::vector<double> modPhases(detuneRatios.size(), 0);
     std::vector<double> output(length, 0);
 
@@ -1299,6 +1363,15 @@ RenderedSample MelodicRenderer::render() const {
                         amplitude *= std::exp(-time / decay);
                     }
                     sample += amplitude * std::sin(kTau * voicePhases[voice][k]);
+                    if (layerActive) {
+                        const double layerFrequency = frequency * .5 * (k + 1);
+                        layerPhases[voice][k] = std::fmod(
+                            layerPhases[voice][k] + layerFrequency / sr, 1.0);
+                        if (!fieldTrue(p, "antiAlias") || layerFrequency < sr * .49) {
+                            sample += layerGain * harmonic
+                                * std::sin(kTau * layerPhases[voice][k]);
+                        }
+                    }
                 }
             }
         }

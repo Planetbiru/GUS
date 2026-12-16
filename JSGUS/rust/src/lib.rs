@@ -8,6 +8,8 @@ use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const TAU: f64 = std::f64::consts::TAU;
+const LOW_REGISTER_LAYER_START: f64 = 130.81278265;
+const LOW_REGISTER_LAYER_END: f64 = 261.6255653;
 const EQ_BANDS: [f64; 10] = [
     31.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0,
 ];
@@ -301,6 +303,81 @@ fn field<'a>(value: &'a Value, key: &str) -> &'a Value {
 
 fn number(value: &Value) -> Option<f64> {
     value.as_f64()
+}
+
+fn low_register_layer_gain(preset: &Value) -> Result<f64> {
+    let value = field(preset, "lowRegisterLayer");
+    if value.is_null() {
+        return Ok(0.0);
+    }
+    let Some(gain) = number(value) else {
+        return Err(GeneratorError(
+            "Low-register layer gain must be a number from 0 to 1.".into(),
+        ));
+    };
+    if !gain.is_finite() || !(0.0..=1.0).contains(&gain) {
+        return Err(GeneratorError(
+            "Low-register layer gain must be a number from 0 to 1.".into(),
+        ));
+    }
+    Ok(gain)
+}
+
+fn low_register_layer_weight(frequency: f64) -> f64 {
+    if frequency <= LOW_REGISTER_LAYER_START {
+        return 1.0;
+    }
+    if frequency >= LOW_REGISTER_LAYER_END {
+        return 0.0;
+    }
+    let position = (frequency / LOW_REGISTER_LAYER_START).log2();
+    1.0 - smoothstep(position)
+}
+
+fn low_register_harmonics(preset: &Value, fallback: &[f64], weight: f64) -> Result<Vec<f64>> {
+    let value = field(preset, "lowRegisterHarmonics");
+    if value.is_null() {
+        return Ok(fallback.to_vec());
+    }
+    let Some(values) = value.as_array() else {
+        return Err(GeneratorError(
+            "Low-register harmonics must be a non-empty array of non-negative numbers.".into(),
+        ));
+    };
+    if values.is_empty() {
+        return Err(GeneratorError(
+            "Low-register harmonics must be a non-empty array of non-negative numbers.".into(),
+        ));
+    }
+    let harmonics = values
+        .iter()
+        .map(|value| {
+            let Some(amplitude) = number(value) else {
+                return Err(GeneratorError(
+                    "Low-register harmonics must be a non-empty array of non-negative numbers."
+                        .into(),
+                ));
+            };
+            if !amplitude.is_finite() || amplitude < 0.0 {
+                return Err(GeneratorError(
+                    "Low-register harmonics must be a non-empty array of non-negative numbers."
+                        .into(),
+                ));
+            }
+            Ok(amplitude)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    if weight >= 1.0 {
+        return Ok(harmonics);
+    }
+    let length = fallback.len().max(harmonics.len());
+    Ok((0..length)
+        .map(|index| {
+            let base = fallback.get(index).copied().unwrap_or(0.0);
+            let tuned = harmonics.get(index).copied().unwrap_or(0.0);
+            base * (1.0 - weight) + tuned * weight
+        })
+        .collect())
 }
 
 fn number_or(value: &Value, fallback: f64) -> f64 {
@@ -1839,16 +1916,22 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         } else {
             (0.0, 0.0)
         };
-        let start_cycles = if explicit {
+        let mut start_cycles = if explicit {
             rounded_size(start_seconds * natural)?
         } else {
             rounded_size(field_number(preset, "loopSkip", 3.0))?
         };
-        let cycles = if explicit {
+        let mut cycles = if explicit {
             rounded_size(end_seconds * natural)?.max(start_cycles + 1)
         } else {
             rounded_size(field_number(preset, "cycles", 12.0))?
         };
+        let layer_gain = low_register_layer_gain(preset)?;
+        if layer_gain > 0.0 && low_register_layer_weight(natural) > 0.0 {
+            start_cycles -= start_cycles % 2;
+            cycles += cycles % 2;
+            cycles = cycles.max(start_cycles + 2);
+        }
         let release = field_number(env, "r", 0.3);
         let tail_cycles =
             if let Some(value) = number(preset.get("tailCycles").unwrap_or(&JSON_NULL)) {
@@ -1911,7 +1994,15 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             .map(|ratio| ratio.fract() == 0.0)
             .unwrap_or(false);
     }
-    let harmonics = numeric_array(field(preset, "harm"), &[1.0]);
+    let layer_weight = low_register_layer_weight(natural);
+    let layer_gain = low_register_layer_gain(preset)? * layer_weight;
+    let layer_active = layer_gain > 0.0;
+    let base_harmonics = numeric_array(field(preset, "harm"), &[1.0]);
+    let harmonics = if layer_active {
+        low_register_harmonics(preset, &base_harmonics, layer_weight)?
+    } else {
+        base_harmonics
+    };
     if use_fm && harmonics.is_empty() {
         return Err(GeneratorError(
             "FM rendering requires at least one harmonic.".into(),
@@ -1937,6 +2028,11 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         }
     }
     let mut voice_phases = vec![phases; detune_ratios.len()];
+    let mut layer_phases = if layer_active {
+        vec![vec![0.0; harmonics.len()]; detune_ratios.len()]
+    } else {
+        Vec::new()
+    };
     let mut mod_phases = vec![0.0; detune_ratios.len()];
     let mut output = vec![0.0; length];
     let noise_loop_length = if is_loop && field_true(preset, "loopNoise") {
@@ -2039,6 +2135,17 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
                         amplitude *= (-time / decay).exp();
                     }
                     sample += amplitude * (TAU * voice_phases[voice][k]).sin();
+                    if layer_active {
+                        let layer_frequency = frequency * 0.5 * (k + 1) as f64;
+                        layer_phases[voice][k] = (layer_phases[voice][k]
+                            + layer_frequency / sample_rate as f64)
+                            .rem_euclid(1.0);
+                        if !field_true(preset, "antiAlias")
+                            || layer_frequency < sample_rate as f64 * 0.49
+                        {
+                            sample += layer_gain * harmonic * (TAU * layer_phases[voice][k]).sin();
+                        }
+                    }
                 }
             }
         }

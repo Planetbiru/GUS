@@ -1336,6 +1336,9 @@ final class GusPatchEncoder
  */
 final class MelodicRenderer
 {
+    private const LOW_REGISTER_LAYER_START = 130.81278265;
+    private const LOW_REGISTER_LAYER_END = 261.6255653;
+
     /**
      * The preset configuration for rendering.
      *
@@ -1363,6 +1366,49 @@ final class MelodicRenderer
      * @var bool
      */
     public bool $isLoop;
+
+    private static function lowRegisterLayerGain(array $preset): float
+    {
+        if (!array_key_exists('lowRegisterLayer', $preset) || $preset['lowRegisterLayer'] === null) return 0.0;
+        if (!is_numeric($preset['lowRegisterLayer']) || !is_finite((float)$preset['lowRegisterLayer']) ||
+            (float)$preset['lowRegisterLayer'] < 0 || (float)$preset['lowRegisterLayer'] > 1) {
+            throw new InvalidArgumentException('Low-register layer gain must be a number from 0 to 1.');
+        }
+        return (float)$preset['lowRegisterLayer'];
+    }
+
+    private static function lowRegisterLayerWeight(float $frequency): float
+    {
+        if ($frequency <= self::LOW_REGISTER_LAYER_START) return 1.0;
+        if ($frequency >= self::LOW_REGISTER_LAYER_END) return 0.0;
+        $position = log($frequency / self::LOW_REGISTER_LAYER_START, 2);
+        $fade = $position * $position * (3 - 2 * $position);
+        return 1 - $fade;
+    }
+
+    private static function lowRegisterHarmonics(array $preset, array $fallback, float $weight): array
+    {
+        if (!array_key_exists('lowRegisterHarmonics', $preset) || $preset['lowRegisterHarmonics'] === null) return $fallback;
+        $harmonics = $preset['lowRegisterHarmonics'];
+        if (!is_array($harmonics) || $harmonics === []) {
+            throw new InvalidArgumentException('Low-register harmonics must be a non-empty array of non-negative numbers.');
+        }
+        foreach ($harmonics as $amplitude) {
+            if (!is_numeric($amplitude) || !is_finite((float)$amplitude) || (float)$amplitude < 0) {
+                throw new InvalidArgumentException('Low-register harmonics must be a non-empty array of non-negative numbers.');
+            }
+        }
+        $harmonics = array_map('floatval', $harmonics);
+        if ($weight >= 1) return $harmonics;
+        $length = max(count($fallback), count($harmonics));
+        $blended = [];
+        for ($i = 0; $i < $length; $i++) {
+            $base = $fallback[$i] ?? 0.0;
+            $tuned = $harmonics[$i] ?? 0.0;
+            $blended[] = $base * (1 - $weight) + $tuned * $weight;
+        }
+        return $blended;
+    }
 
     /**
      * Constructor for the MelodicRenderer class.
@@ -1408,6 +1454,11 @@ final class MelodicRenderer
             if ($explicit && (!is_numeric($p['loopStartSeconds'] ?? null) || $p['loopStartSeconds'] < 0 || !is_numeric($p['loopEndSeconds'] ?? null) || $p['loopEndSeconds'] <= ($p['loopStartSeconds'] ?? 0))) throw new InvalidArgumentException('Loop start and end times must be valid, increasing seconds values.');
             $loopStart = $explicit ? (int)round($p['loopStartSeconds'] * $natural) : (int)($p['loopSkip'] ?? 3);
             $cycles = $explicit ? max($loopStart + 1, (int)round($p['loopEndSeconds'] * $natural)) : (int)($p['cycles'] ?? 12);
+            if (self::lowRegisterLayerGain($p) > 0 && self::lowRegisterLayerWeight($natural) > 0) {
+                $loopStart -= $loopStart % 2;
+                $cycles += $cycles % 2;
+                $cycles = max($loopStart + 2, $cycles);
+            }
             $release = is_numeric($env['r'] ?? null) && $env['r'] > 0 ? $env['r'] : .3;
             $tail = (int)($p['tailCycles'] ?? max(4, ceil($target * $release)));
             return $cs * ($cycles + $tail);
@@ -1493,6 +1544,11 @@ final class MelodicRenderer
             if ($explicit && (!is_numeric($p['loopStartSeconds'] ?? null) || $p['loopStartSeconds'] < 0 || !is_numeric($p['loopEndSeconds'] ?? null) || $p['loopEndSeconds'] <= ($p['loopStartSeconds'] ?? 0))) throw new InvalidArgumentException('Loop start and end times must be valid, increasing seconds values.');
             $loopStartCycles = $explicit ? (int)round($p['loopStartSeconds'] * $naturalFreq) : (int)($p['loopSkip'] ?? 3);
             $cycles = $explicit ? max($loopStartCycles + 1, (int)round($p['loopEndSeconds'] * $naturalFreq)) : (int)($p['cycles'] ?? 12);
+            if (self::lowRegisterLayerGain($p) > 0 && self::lowRegisterLayerWeight($naturalFreq) > 0) {
+                $loopStartCycles -= $loopStartCycles % 2;
+                $cycles += $cycles % 2;
+                $cycles = max($loopStartCycles + 2, $cycles);
+            }
             $release = is_numeric($env['r'] ?? null) && $env['r'] > 0 ? $env['r'] : .3;
             $tail = (int)($p['tailCycles'] ?? max(4, ceil($target * $release)));
             $loopStart = $loopStartCycles * $cs;
@@ -1509,7 +1565,13 @@ final class MelodicRenderer
         $detunes = $isLoop ? [0] : ($p['detune'] ?? [0]);
         $noiseAmt = (float)($p['noise'] ?? 0);
         $fm = ($p['fm'] ?? null) && (!$isLoop || is_int($p['fm']['ratio'] ?? null)) ? $p['fm'] : null;
-        $harm = $p['harm'] ?? [1];
+        $lowLayerWeight = self::lowRegisterLayerWeight($naturalFreq);
+        $lowLayerGain = self::lowRegisterLayerGain($p) * $lowLayerWeight;
+        $lowLayerActive = $lowLayerGain > 0;
+        $baseHarm = $p['harm'] ?? [1];
+        $harm = $lowLayerActive
+            ? self::lowRegisterHarmonics($p, $baseHarm, $lowLayerWeight)
+            : $baseHarm;
         $inharm = $isLoop ? 0 : (float)($p['inharmonicity'] ?? 0);
         $atk = $isLoop ? ($p['loopAttackNoise'] ?? null) : ($p['attackNoise'] ?? null);
         $pluck = $isLoop ? null : ($p['pluckTransient'] ?? null);
@@ -1530,7 +1592,7 @@ final class MelodicRenderer
                     $phases[$k] = is_numeric($x) ? $x - floor($x) : 0;
                 }
             }
-            $voices[] = ['phases' => $phases, 'modPhase' => 0.0, 'ratio' => pow(2, (float)$c / 1200)];
+            $voices[] = ['phases' => $phases, 'lowLayerPhases' => $lowLayerActive ? array_fill(0, $nP, 0.0) : [], 'modPhase' => 0.0, 'ratio' => pow(2, (float)$c / 1200)];
         }
         $out = array_fill(0, $length, 0.0);
         $noiseLoopLength = $cs;
@@ -1578,6 +1640,14 @@ final class MelodicRenderer
                         }
                         if ($pDecay) $pAmp *= exp(-$t / ($pDecay[$k] ?? 1));
                         $sample += $pAmp * sin(2 * pi() * $v['phases'][$k]);
+                        if ($lowLayerActive) {
+                            $layerFrequency = $f0 * .5 * ($k + 1);
+                            $v['lowLayerPhases'][$k] += $layerFrequency / $SR;
+                            $v['lowLayerPhases'][$k] -= floor($v['lowLayerPhases'][$k]);
+                            if (empty($p['antiAlias']) || $layerFrequency < $SR * .49) {
+                                $sample += $lowLayerGain * $a * sin(2 * pi() * $v['lowLayerPhases'][$k]);
+                            }
+                        }
                     }
                 }
             }

@@ -21,6 +21,8 @@ from pathlib import Path
 
 
 _EQ_BANDS = (31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
+_LOW_REGISTER_LAYER_START = 130.81278265
+_LOW_REGISTER_LAYER_END = 261.6255653
 
 
 def _number(value, label, *, positive=False, nonnegative=False):
@@ -31,6 +33,41 @@ def _number(value, label, *, positive=False, nonnegative=False):
     if nonnegative and value < 0:
         raise ValueError(f"{label} must be non-negative.")
     return value
+
+
+def _low_register_layer_gain(preset):
+    if "lowRegisterLayer" not in preset or preset["lowRegisterLayer"] is None:
+        return 0.0
+    gain = _number(preset["lowRegisterLayer"], "Low-register layer gain", nonnegative=True)
+    if gain > 1:
+        raise ValueError("Low-register layer gain must be a number from 0 to 1.")
+    return gain
+
+
+def _low_register_layer_weight(frequency):
+    if frequency <= _LOW_REGISTER_LAYER_START:
+        return 1.0
+    if frequency >= _LOW_REGISTER_LAYER_END:
+        return 0.0
+    position = math.log2(frequency / _LOW_REGISTER_LAYER_START)
+    fade = position * position * (3 - 2 * position)
+    return 1 - fade
+
+
+def _low_register_harmonics(preset, fallback, weight):
+    if "lowRegisterHarmonics" not in preset or preset["lowRegisterHarmonics"] is None:
+        return fallback
+    harmonics = preset["lowRegisterHarmonics"]
+    if not isinstance(harmonics, list) or not harmonics:
+        raise ValueError("Low-register harmonics must be a non-empty array of non-negative numbers.")
+    harmonics = [_number(value, "Low-register harmonic", nonnegative=True) for value in harmonics]
+    if weight >= 1:
+        return harmonics
+    return [
+        (fallback[index] if index < len(fallback) else 0) * (1 - weight)
+        + (harmonics[index] if index < len(harmonics) else 0) * weight
+        for index in range(max(len(fallback), len(harmonics)))
+    ]
 
 
 def _pcm16(samples):
@@ -649,6 +686,10 @@ class MelodicRenderer:
                 raise ValueError("Loop start and end times must be valid, increasing seconds values.")
             start = round(preset["loopStartSeconds"]*natural) if explicit else preset.get("loopSkip",3)
             cycles = max(start+1, round(preset["loopEndSeconds"]*natural)) if explicit else preset.get("cycles",12)
+            if _low_register_layer_gain(preset) > 0 and _low_register_layer_weight(natural) > 0:
+                start -= start % 2
+                cycles += cycles % 2
+                cycles = max(start + 2, cycles)
             tail = preset.get("tailCycles") or max(4, math.ceil(target * (env.get("r") or .3)))
             return cs*(cycles+tail)
         return round(preset["length"]*sr/22050) if preset.get("length") else round(sr*(o.get("duration") or .25))
@@ -721,6 +762,10 @@ class MelodicRenderer:
                 raise ValueError("Loop start and end times must be valid, increasing seconds values.")
             start_cycles = round(p["loopStartSeconds"]*natural) if explicit else p.get("loopSkip",3)
             cycles = max(start_cycles+1, round(p["loopEndSeconds"]*natural)) if explicit else p.get("cycles",12)
+            if _low_register_layer_gain(p) > 0 and _low_register_layer_weight(natural) > 0:
+                start_cycles -= start_cycles % 2
+                cycles += cycles % 2
+                cycles = max(start_cycles + 2, cycles)
             tail_cycles = p.get("tailCycles") or max(4, math.ceil(target*(env.get("r") or .3)))
             loop_start, loop_end, length, base = start_cycles*cs, cs*cycles, cs*(cycles+tail_cycles), natural
         else:
@@ -729,9 +774,14 @@ class MelodicRenderer:
         if length <= 0 or length > 20_000_000: raise ValueError("Rendered sample length is invalid or too large.")
         vib = None if loop else p.get("vibrato"); detunes = [0] if loop else p.get("detune", [0])
         noise_amt = p.get("noise",0); fm = p.get("fm") if p.get("fm") and (not loop or isinstance(p["fm"].get("ratio"),int)) else None
-        harm = p.get("harm",[1]); inharm = 0 if loop else p.get("inharmonicity",0)
+        base_harm = p.get("harm",[1])
+        low_layer_weight = _low_register_layer_weight(natural)
+        low_layer_gain = _low_register_layer_gain(p) * low_layer_weight
+        low_layer_active = low_layer_gain > 0
+        harm = _low_register_harmonics(p, base_harm, low_layer_weight) if low_layer_active else base_harm
+        inharm = 0 if loop else p.get("inharmonicity",0)
         voices = [{"phases":[float(v)%1 for v in p.get("phases",[])[:len(harm)]]+[0]*max(0,len(harm)-len(p.get("phases",[]))),
-                   "mod":0,"ratio":2**(c/1200)} for c in detunes]
+                   "lowLayerPhases":[0.0]*len(harm) if low_layer_active else [],"mod":0,"ratio":2**(c/1200)} for c in detunes]
         if not voices: raise ValueError("Detune must define at least one voice.")
         out=[0.0]*length
         noise_loop_length=max(2,loop_end-loop_start) if loop and p.get("loopNoise") is True else cs
@@ -764,6 +814,11 @@ class MelodicRenderer:
                         decay=p.get("partialDecay")
                         if decay: amp*=math.exp(-t/(decay[k] or 1))
                         sample+=amp*math.sin(math.tau*voice["phases"][k])
+                        if low_layer_active:
+                            layer_frequency=f0*.5*(k+1)
+                            voice["lowLayerPhases"][k]=(voice["lowLayerPhases"][k]+layer_frequency/sr)%1
+                            if not p.get("antiAlias") or layer_frequency<sr*.49:
+                                sample+=low_layer_gain*a*math.sin(math.tau*voice["lowLayerPhases"][k])
             sample/=len(voices)
             if noise_amt:
                 n=noise_buf[i%noise_loop_length] if noise_buf else random.random()*2-1
