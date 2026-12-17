@@ -389,7 +389,6 @@ function gus_export_build_timidity_config(array $banks, array $patches, string $
         '# Samples are generated algorithmically from the supplied presets.',
         '# No samples from third-party sources',
         '# Visit: https://composer.planetbiru.com',
-        "# Sample rate: {$sampleRateLabel}",
         '',
         'dir .',
         '',

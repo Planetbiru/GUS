@@ -158,13 +158,13 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 0.1,
+              "amp": 0.07,
               "duration": 0.007
             },
             "pluckTransient": {
               "freq": 3500,
               "q": 1,
-              "amp": 0.03,
+              "amp": 0.02,
               "duration": 0.01,
               "decay": 0.004,
               "type": "pink"
