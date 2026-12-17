@@ -1,7 +1,8 @@
-# Dokumentasi Teknis Pembentukan Berkas GUS Patch (PAT)
+# Planetbiru Instrument Generator — Dokumentasi Teknis Pembentukan Berkas GUS Patch (PAT)
 
 | Metadata | Nilai |
 | --- | --- |
+| Nama aplikasi/perangkat lunak | Planetbiru Instrument Generator |
 | Versi dokumen | 1.3 |
 | Tanggal | 15 Desember 2026 |
 

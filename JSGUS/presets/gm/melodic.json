@@ -33,11 +33,11 @@
               31
             ],
             "graphicEqualizer": [
-              -4,
-              -3,
-              -1.5,
-              -0.3,
-              -0.3,
+              0,
+              0,
+              0,
+              -0.1,
+              -0.1,
               0,
               1.2,
               3.2,
@@ -10593,7 +10593,7 @@
             "mute": false,
             "renderMode": "drum",
             "pitchInvariant": false,
-            "gain": 0.2304,
+            "gain": 0.235008,
             "freq": 330,
             "duration": 2.49,
             "membrane": {
