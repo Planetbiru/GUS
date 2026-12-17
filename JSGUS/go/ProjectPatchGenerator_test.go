@@ -78,6 +78,107 @@ func TestDrumAndMultizoneEncoding(t *testing.T) {
 	}
 }
 
+func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
+	preset := Object{
+		"freq":             110.0,
+		"loop":             true,
+		"loopStartSeconds": 0.03,
+		"loopEndSeconds":   0.035,
+		"tailCycles":       4,
+		"harm":             []any{1.0, 0.5},
+		"lowRegisterLayer": 0.18,
+		"lowRegisterHarmonics": []any{
+			0.19, 0.2, 0.77, 1.0, 0.04, 0.5, 0.35, 0.25, 0.2,
+			0.15, 0.06, 0.0, 0.08, 0.06, 0.05, 0.04, 0.03, 0.025,
+		},
+	}
+	plainPreset := Object{}
+	for key, value := range preset {
+		plainPreset[key] = value
+	}
+	delete(plainPreset, "lowRegisterLayer")
+
+	lowOverrides := Object{"sampleRate": 22050, "freq": 110.0}
+	layeredLow, err := RenderMelodic(preset, lowOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plainLow, err := RenderMelodic(plainPreset, lowOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cycleSamples := int(math.Round(float64(layeredLow.SampleRate) / layeredLow.NaturalFrequency))
+	if loopCycles := (layeredLow.LoopEnd - layeredLow.LoopStart) / cycleSamples; loopCycles%2 != 0 {
+		t.Fatalf("low-register loop contains %d base cycles, want an even count", loopCycles)
+	}
+	if layeredLow.Length != mustEstimateMelodicLength(t, preset, lowOverrides) {
+		t.Fatal("estimated and rendered low-layer sample lengths differ")
+	}
+	if equalFloatSamples(layeredLow.PCM, plainLow.PCM) {
+		t.Fatal("low-register layer did not change low-note audio")
+	}
+
+	highOverrides := Object{"sampleRate": 22050, "freq": 220.0}
+	layeredHigh, err := RenderMelodic(preset, highOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plainHigh, err := RenderMelodic(plainPreset, highOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if equalFloatSamples(layeredHigh.PCM, plainHigh.PCM) {
+		t.Fatal("configured octave layer did not affect higher-pitch audio")
+	}
+
+	aboveTransition := Object{"sampleRate": 22050, "freq": 440.0}
+	plainAbove, err := RenderMelodic(plainPreset, aboveTransition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layeredAbove, err := RenderMelodic(preset, aboveTransition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalFloatSamples(layeredAbove.PCM, plainAbove.PCM) {
+		t.Fatal("octave layer remained active above its transition range")
+	}
+}
+
+func TestLowRegisterLayerWeightFadesAcrossOneOctave(t *testing.T) {
+	midpoint := math.Sqrt(lowRegisterLayerStart * lowRegisterLayerEnd)
+	if got := lowRegisterLayerWeight(lowRegisterLayerStart); got != 1 {
+		t.Fatalf("weight at C3 = %v, want 1", got)
+	}
+	if got := lowRegisterLayerWeight(midpoint); math.Abs(got-0.5) > 1e-12 {
+		t.Fatalf("weight at transition midpoint = %v, want 0.5", got)
+	}
+	if got := lowRegisterLayerWeight(lowRegisterLayerEnd); got != 0 {
+		t.Fatalf("weight at C4 = %v, want 0", got)
+	}
+}
+
+func mustEstimateMelodicLength(t *testing.T, preset, overrides Object) int {
+	t.Helper()
+	length, err := EstimateMelodicLength(preset, overrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return length
+}
+
+func equalFloatSamples(a, b []float64) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func TestAllPresetSetsLoadAndRender(t *testing.T) {
 	for _, id := range []string{"gm", "keroncong", "gambus", "pop-minang", "jaipong", "koplo", "dangdut", "campursari"} {
 		t.Run(id, func(t *testing.T) {

@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "2.0",
   "lastModified": "2026-12-10T08:03:10.818Z",
-  "gain": 0.876920715779135,
+  "gain": 0.7706906373001056,
   "banks": [
     {
       "bank": 0,
@@ -18,7 +18,7 @@
           "description": "Rapid, evenly spaced snare-wire strokes.",
           "preset": {
             "mute": false,
-            "gain": 0.35,
+            "gain": 0.4535999999999999,
             "duration": 0.52,
             "noiseLayers": [
               {
@@ -75,7 +75,7 @@
           "description": "Dry, crisp finger snap with a brief resonant tail.",
           "preset": {
             "mute": false,
-            "gain": 0.238,
+            "gain": 0.308448,
             "duration": 0.075,
             "tones": [
               {
@@ -156,7 +156,7 @@
           "description": "Bright, articulate short percussion hit.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.16,
             "tones": [
               {
@@ -206,7 +206,7 @@
           "description": "Dry hand slap with a sharp broadband attack and a woody body",
           "preset": {
             "mute": false,
-            "gain": 0.238,
+            "gain": 0.308448,
             "duration": 0.265,
             "tones": [
               {
@@ -303,7 +303,7 @@
           "description": "Rough, low turntable scrape with a descending, gritty pitch.",
           "preset": {
             "mute": false,
-            "gain": 0.238,
+            "gain": 0.308448,
             "duration": 0.42,
             "tones": [
               {
@@ -375,7 +375,7 @@
           "description": "Short, brighter turntable scrape",
           "preset": {
             "mute": false,
-            "gain": 0.21,
+            "gain": 0.27216,
             "duration": 0.28,
             "tones": [
               {
@@ -451,7 +451,7 @@
           "description": "Dry crossed-stick click with a woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.282,
+            "gain": 0.3654719999999999,
             "duration": 0.2025,
             "tones": [
               {
@@ -572,7 +572,7 @@
           "description": "Short, electronic metronome-like pulse.",
           "preset": {
             "mute": false,
-            "gain": 0.26599999999999996,
+            "gain": 0.3447359999999999,
             "duration": 0.1,
             "tones": [
               {
@@ -618,7 +618,7 @@
           "description": "Short metallic tick.",
           "preset": {
             "mute": false,
-            "gain": 0.154,
+            "gain": 0.19958399999999998,
             "duration": 0.08,
             "metallic": {
               "baseFreq": 1400,
@@ -658,7 +658,7 @@
           "description": "Bright single timing bell.",
           "preset": {
             "mute": false,
-            "gain": 0.154,
+            "gain": 0.19958399999999998,
             "duration": 0.45,
             "metallic": {
               "baseFreq": 1750,
@@ -695,7 +695,7 @@
           "description": "Deep kick thump with a short beater click.",
           "preset": {
             "mute": false,
-            "gain": 0.23099999999999998,
+            "gain": 0.299376,
             "duration": 0.55,
             "membrane": {
               "freq": 46,
@@ -770,7 +770,7 @@
           "description": "Punchy kick with a focused low end.",
           "preset": {
             "mute": false,
-            "gain": 0.24499999999999997,
+            "gain": 0.3175199999999999,
             "duration": 0.55,
             "membrane": {
               "freq": 52,
@@ -845,7 +845,7 @@
           "description": "Dry rim click with a woody snap.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.11,
             "noiseLayers": [
               {
@@ -904,7 +904,7 @@
           "description": "Crisp snare crack with a broad noise burst.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.28,
             "membrane": {
               "freq": 180,
@@ -964,7 +964,7 @@
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
             "mute": false,
-            "gain": 0.39899999999999997,
+            "gain": 0.5171039999999999,
             "duration": 0.3,
             "noise": {
               "amp": 0.85,
@@ -1004,7 +1004,7 @@
           "description": "Bright snare snap with a tight noisy tail.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.28,
             "membrane": {
               "freq": 195,
@@ -1064,7 +1064,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.669047,
+            "gain": 0.90176830848,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1133,7 +1133,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.1759249012,
+            "gain": 0.2279986719552,
             "duration": 0.14,
             "noiseLayers": [
               {
@@ -1189,7 +1189,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.645434,
+            "gain": 0.86994176256,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1258,7 +1258,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.1912227187,
+            "gain": 0.2478246434352,
             "duration": 0.13,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -1310,7 +1310,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -1379,7 +1379,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.0764890875,
+            "gain": 0.0991298574,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -1418,7 +1418,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -1487,7 +1487,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1556,7 +1556,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.217,
+            "gain": 0.281232,
             "duration": 2,
             "fadeOut": 1,
             "impact": {
@@ -1641,7 +1641,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
@@ -1710,7 +1710,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -1905,7 +1905,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.13299999999999998,
+            "gain": 0.17236799999999994,
             "duration": 1.8,
             "fadeOut": 0.65,
             "noiseLayers": [
@@ -1970,7 +1970,7 @@
           "description": "Bright ride strike with a clear, ringing sustain.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 1.1,
             "fadeOut": 0.3,
             "metallic": {
@@ -2058,7 +2058,7 @@
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 0.06,
             "fadeOut": 0.01,
             "metallic": {
@@ -2154,7 +2154,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "duration": 0.9,
             "fadeOut": 0.3,
             "noiseLayers": [
@@ -2219,7 +2219,7 @@
           "description": "Pitched metal strike with a hollow bell-like ring.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.5,
             "tones": [
               {
@@ -2260,7 +2260,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.217,
+            "gain": 0.281232,
             "duration": 2,
             "fadeOut": 0.95,
             "impact": {
@@ -2345,7 +2345,7 @@
           "description": "Springy slap with a rattling, noisy decay.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.9,
             "fadeOut": 0.24,
             "impact": {
@@ -2419,7 +2419,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,
@@ -2600,7 +2600,7 @@
           "description": "Skin-drum strike with a crisp, woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.294,
+            "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
               "freq": 400,
@@ -2655,7 +2655,7 @@
           "description": "Skin-drum strike with a crisp, woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.294,
+            "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
               "freq": 280,
@@ -2710,7 +2710,7 @@
           "description": "Short, dry high conga strike with a bright, muted skin tone.",
           "preset": {
             "mute": false,
-            "gain": 0.22399999999999998,
+            "gain": 0.290304,
             "duration": 0.12,
             "membrane": {
               "freq": 297,
@@ -2770,7 +2770,7 @@
           "description": "Conga strike with a rounded, resonant skin.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
               "freq": 280,
@@ -2830,7 +2830,7 @@
           "description": "Conga strike with a rounded, resonant skin tone.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
               "freq": 200,
@@ -2890,7 +2890,7 @@
           "description": "Bright, sharp, resonant metal drum.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.28,
             "membrane": {
               "freq": 340,
@@ -2980,7 +2980,7 @@
           "description": "Bright, resonant metal drum with a full tone.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.35,
             "membrane": {
               "freq": 270,
@@ -3070,7 +3070,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.5,
             "tones": [
               {
@@ -3111,7 +3111,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.5,
             "tones": [
               {
@@ -3152,7 +3152,7 @@
           "description": "Dry shaker rattle with a fine, gritty texture.",
           "preset": {
             "mute": false,
-            "gain": 0.24499999999999997,
+            "gain": 0.3175199999999999,
             "duration": 0.16,
             "noise": {
               "amp": 1,
@@ -3186,7 +3186,7 @@
           "description": "Crisp shaker rattle with a short, bright tail.",
           "preset": {
             "mute": false,
-            "gain": 0.07769999999999999,
+            "gain": 0.10069919999999999,
             "duration": 0.13,
             "noise": {
               "amp": 1,
@@ -3221,7 +3221,7 @@
           "description": "Breathy whistle tone with a clear sustained.",
           "preset": {
             "mute": false,
-            "gain": 0.5249999999999999,
+            "gain": 0.6803999999999999,
             "duration": 0.28,
             "tones": [
               {
@@ -3279,7 +3279,7 @@
           "description": "Breathy whistle tone with a clear sustained.",
           "preset": {
             "mute": false,
-            "gain": 0.48999999999999994,
+            "gain": 0.6350399999999998,
             "duration": 0.72,
             "tones": [
               {
@@ -3337,7 +3337,7 @@
           "description": "Short guiro scrape with the same bright, rattling texture.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 0.16,
             "fadeOut": 0.025,
             "impacts": [
@@ -3420,7 +3420,7 @@
           "description": "Raspy guiro scrape with a textured, rattling.",
           "preset": {
             "mute": false,
-            "gain": 0.147,
+            "gain": 0.19051200000000001,
             "duration": 0.3,
             "fadeOut": 0.05,
             "impacts": [
@@ -3536,7 +3536,7 @@
           "description": "Sharp clave click with a dry, woody attack.",
           "preset": {
             "mute": false,
-            "gain": 0.11199999999999999,
+            "gain": 0.145152,
             "duration": 0.13,
             "tones": [
               {
@@ -3577,7 +3577,7 @@
           "description": "Woodblock knock with a firm, hollow.",
           "preset": {
             "mute": false,
-            "gain": 0.049,
+            "gain": 0.063504,
             "duration": 0.13,
             "tones": [
               {
@@ -3616,7 +3616,7 @@
           "description": "Woodblock knock with a firm, hollow.",
           "preset": {
             "mute": false,
-            "gain": 0.049,
+            "gain": 0.063504,
             "duration": 0.13,
             "tones": [
               {
@@ -3655,7 +3655,7 @@
           "description": "Nasal cuica squeak with a sliding pitched.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.18,
             "tones": [
               {
@@ -3693,7 +3693,7 @@
           "description": "Nasal cuica squeak with a sliding pitched.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.4,
             "tones": [
               {
@@ -3731,7 +3731,7 @@
           "description": "Short, subdued metallic tick.",
           "preset": {
             "mute": false,
-            "gain": 0.027999999999999997,
+            "gain": 0.036288,
             "duration": 0.12,
             "metallic": {
               "baseFreq": 3600,
@@ -3773,7 +3773,7 @@
           "description": "Metal triangle strike with a bright ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.027999999999999997,
+            "gain": 0.036288,
             "duration": 1,
             "metallic": {
               "baseFreq": 5200,
@@ -3809,7 +3809,7 @@
           "description": "Soft maracas-like shaker with a gentle, airy attack.",
           "preset": {
             "mute": false,
-            "gain": 0.034999999999999996,
+            "gain": 0.04536,
             "duration": 0.26,
             "noiseLayers": [
               {
@@ -3856,7 +3856,7 @@
           "description": "Upward squeak with a breathy edge.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.42,
             "tones": [
               {
@@ -3903,7 +3903,7 @@
           "description": "Cascading metallic chime with a long shimmer.",
           "preset": {
             "mute": false,
-            "gain": 0.21,
+            "gain": 0.27216,
             "duration": 1.1,
             "metallic": {
               "baseFreq": 1900,
@@ -3943,7 +3943,7 @@
           "description": "Dry, sharp wooden clacks with a pair of bright resonances.",
           "preset": {
             "mute": false,
-            "gain": 0.154,
+            "gain": 0.19958399999999998,
             "duration": 0.18,
             "tones": [
               {
@@ -4009,7 +4009,7 @@
           "description": "Short, damped low surdo thump with a soft beater attack.",
           "preset": {
             "mute": false,
-            "gain": 0.392,
+            "gain": 0.508032,
             "duration": 0.3,
             "membrane": {
               "freq": 118,
@@ -4075,7 +4075,7 @@
           "description": "Deep, resonant surdo note with a rounded attack and decay.",
           "preset": {
             "mute": false,
-            "gain": 0.252,
+            "gain": 0.32659199999999994,
             "duration": 1.3,
             "fadeOut": 0.15,
             "membrane": {
@@ -4154,7 +4154,7 @@
           "description": "Deep kick thump with a short beater click.",
           "preset": {
             "mute": false,
-            "gain": 0.23099999999999998,
+            "gain": 0.299376,
             "duration": 0.55,
             "membrane": {
               "freq": 46,
@@ -4253,7 +4253,7 @@
           "description": "Punchy kick with a focused low end.",
           "preset": {
             "mute": false,
-            "gain": 0.24499999999999997,
+            "gain": 0.3175199999999999,
             "duration": 0.55,
             "membrane": {
               "freq": 52,
@@ -4352,7 +4352,7 @@
           "description": "Dry rim click with a woody snap.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.15,
             "noiseLayers": [
               {
@@ -4435,7 +4435,7 @@
           "description": "Crisp snare crack with a broad noise burst.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.4,
             "membrane": {
               "freq": 180,
@@ -4519,7 +4519,7 @@
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
             "mute": false,
-            "gain": 0.39899999999999997,
+            "gain": 0.5171039999999999,
             "duration": 0.3,
             "noise": {
               "amp": 0.85,
@@ -4583,7 +4583,7 @@
           "description": "Bright snare snap with a tight noisy tail.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.4,
             "membrane": {
               "freq": 195,
@@ -4667,7 +4667,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.669047,
+            "gain": 0.90176830848,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -4760,7 +4760,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.1759249012,
+            "gain": 0.2279986719552,
             "duration": 0.15,
             "noiseLayers": [
               {
@@ -4840,7 +4840,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.645434,
+            "gain": 0.86994176256,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -4933,7 +4933,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.1912227187,
+            "gain": 0.2478246434352,
             "duration": 0.15,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -5009,7 +5009,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -5102,7 +5102,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.0764890875,
+            "gain": 0.0991298574,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -5165,7 +5165,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -5258,7 +5258,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -5351,7 +5351,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.217,
+            "gain": 0.281232,
             "duration": 2,
             "fadeOut": 1,
             "noiseLayers": [
@@ -5460,7 +5460,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
@@ -5553,7 +5553,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -5772,7 +5772,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.13299999999999998,
+            "gain": 0.17236799999999994,
             "duration": 1.8,
             "fadeOut": 0.65,
             "noiseLayers": [
@@ -5861,7 +5861,7 @@
           "description": "Bright ride strike with a clear, ringing sustain.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 1.1,
             "fadeOut": 0.3,
             "metallic": {
@@ -5973,7 +5973,7 @@
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 0.15,
             "fadeOut": 0.01,
             "metallic": {
@@ -6093,7 +6093,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "duration": 0.9,
             "fadeOut": 0.3,
             "noiseLayers": [
@@ -6182,7 +6182,7 @@
           "description": "Pitched metal strike with a hollow bell-like ring.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.5,
             "tones": [
               {
@@ -6247,7 +6247,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.217,
+            "gain": 0.281232,
             "duration": 2,
             "fadeOut": 0.95,
             "noiseLayers": [
@@ -6356,7 +6356,7 @@
           "description": "Springy slap with a rattling, noisy decay.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.9,
             "fadeOut": 0.24,
             "noiseBursts": {
@@ -6454,7 +6454,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.126,
+            "gain": 0.16329599999999997,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,
@@ -6659,7 +6659,7 @@
           "description": "Skin-drum strike with a crisp, woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.294,
+            "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
               "freq": 400,
@@ -6738,7 +6738,7 @@
           "description": "Skin-drum strike with a crisp, woody tone.",
           "preset": {
             "mute": false,
-            "gain": 0.294,
+            "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
               "freq": 280,
@@ -6817,7 +6817,7 @@
           "description": "Short, dry high conga strike with a bright, muted skin tone.",
           "preset": {
             "mute": false,
-            "gain": 0.22399999999999998,
+            "gain": 0.290304,
             "duration": 0.15,
             "membrane": {
               "freq": 297,
@@ -6901,7 +6901,7 @@
           "description": "Conga strike with a rounded, resonant skin.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
               "freq": 280,
@@ -6985,7 +6985,7 @@
           "description": "Conga strike with a rounded, resonant skin tone.",
           "preset": {
             "mute": false,
-            "gain": 0.385,
+            "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
               "freq": 200,
@@ -7069,7 +7069,7 @@
           "description": "Bright, sharp, resonant metal drum.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.28,
             "membrane": {
               "freq": 340,
@@ -7183,7 +7183,7 @@
           "description": "Bright, resonant metal drum with a full tone.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.35,
             "membrane": {
               "freq": 270,
@@ -7297,7 +7297,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.5,
             "tones": [
               {
@@ -7362,7 +7362,7 @@
           "description": "Pitched bell strike with a clear metallic ring.",
           "preset": {
             "mute": false,
-            "gain": 0.315,
+            "gain": 0.40824,
             "duration": 0.5,
             "tones": [
               {
@@ -7427,7 +7427,7 @@
           "description": "Dry shaker rattle with a fine, gritty texture.",
           "preset": {
             "mute": false,
-            "gain": 0.24499999999999997,
+            "gain": 0.3175199999999999,
             "duration": 0.16,
             "noise": {
               "amp": 1,
@@ -7485,7 +7485,7 @@
           "description": "Crisp shaker rattle with a short, bright tail.",
           "preset": {
             "mute": false,
-            "gain": 0.07769999999999999,
+            "gain": 0.10069919999999999,
             "duration": 0.15,
             "noise": {
               "amp": 1,
@@ -7544,7 +7544,7 @@
           "description": "Breathy whistle tone with a clear sustained.",
           "preset": {
             "mute": false,
-            "gain": 0.5249999999999999,
+            "gain": 0.6803999999999999,
             "duration": 0.28,
             "tones": [
               {
@@ -7626,7 +7626,7 @@
           "description": "Breathy whistle tone with a clear sustained.",
           "preset": {
             "mute": false,
-            "gain": 0.48999999999999994,
+            "gain": 0.6350399999999998,
             "duration": 0.72,
             "tones": [
               {
@@ -7708,7 +7708,7 @@
           "description": "Short guiro scrape with the same bright, rattling texture.",
           "preset": {
             "mute": false,
-            "gain": 0.161,
+            "gain": 0.20865599999999998,
             "duration": 0.16,
             "fadeOut": 0.025,
             "impacts": [
@@ -7813,7 +7813,7 @@
           "description": "Raspy guiro scrape with a textured, rattling.",
           "preset": {
             "mute": false,
-            "gain": 0.147,
+            "gain": 0.19051200000000001,
             "duration": 0.3,
             "fadeOut": 0.05,
             "impacts": [
@@ -7951,7 +7951,7 @@
           "description": "Sharp clave click with a dry, woody attack.",
           "preset": {
             "mute": false,
-            "gain": 0.11199999999999999,
+            "gain": 0.145152,
             "duration": 0.15,
             "tones": [
               {
@@ -8016,7 +8016,7 @@
           "description": "Woodblock knock with a firm, hollow.",
           "preset": {
             "mute": false,
-            "gain": 0.049,
+            "gain": 0.063504,
             "duration": 0.15,
             "tones": [
               {
@@ -8079,7 +8079,7 @@
           "description": "Woodblock knock with a firm, hollow.",
           "preset": {
             "mute": false,
-            "gain": 0.049,
+            "gain": 0.063504,
             "duration": 0.15,
             "tones": [
               {
@@ -8142,7 +8142,7 @@
           "description": "Nasal cuica squeak with a sliding pitched.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.18,
             "tones": [
               {
@@ -8204,7 +8204,7 @@
           "description": "Nasal cuica squeak with a sliding pitched.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.4,
             "tones": [
               {
@@ -8266,7 +8266,7 @@
           "description": "Short, subdued metallic tick.",
           "preset": {
             "mute": false,
-            "gain": 0.027999999999999997,
+            "gain": 0.036288,
             "duration": 0.15,
             "metallic": {
               "baseFreq": 3600,
@@ -8332,7 +8332,7 @@
           "description": "Metal triangle strike with a bright ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.027999999999999997,
+            "gain": 0.036288,
             "duration": 1,
             "metallic": {
               "baseFreq": 5200,
@@ -8392,7 +8392,7 @@
           "description": "Soft maracas-like shaker with a gentle, airy attack.",
           "preset": {
             "mute": false,
-            "gain": 0.034999999999999996,
+            "gain": 0.04536,
             "duration": 0.26,
             "noiseLayers": [
               {
@@ -8463,7 +8463,7 @@
           "description": "Upward squeak with a breathy edge.",
           "preset": {
             "mute": false,
-            "gain": 0.105,
+            "gain": 0.13608,
             "duration": 0.42,
             "tones": [
               {
@@ -8534,7 +8534,7 @@
           "description": "Cascading metallic chime with a long shimmer.",
           "preset": {
             "mute": false,
-            "gain": 0.21,
+            "gain": 0.27216,
             "duration": 1.1,
             "metallic": {
               "baseFreq": 1900,
@@ -8598,7 +8598,7 @@
           "description": "Dry, sharp wooden clacks with a pair of bright resonances.",
           "preset": {
             "mute": false,
-            "gain": 0.154,
+            "gain": 0.19958399999999998,
             "duration": 0.18,
             "tones": [
               {
@@ -8686,7 +8686,7 @@
           "description": "Short, damped low surdo thump with a soft beater attack.",
           "preset": {
             "mute": false,
-            "gain": 0.392,
+            "gain": 0.508032,
             "duration": 0.3,
             "membrane": {
               "freq": 118,
@@ -8776,7 +8776,7 @@
           "description": "Deep, resonant surdo note with a rounded attack and decay.",
           "preset": {
             "mute": false,
-            "gain": 0.252,
+            "gain": 0.32659199999999994,
             "duration": 1.3,
             "fadeOut": 0.15,
             "membrane": {
@@ -8879,7 +8879,7 @@
           "description": "Deep power kick with an extended low-end body.",
           "preset": {
             "mute": false,
-            "gain": 0.23099999999999998,
+            "gain": 0.299376,
             "duration": 0.65,
             "membrane": {
               "freq": 40,
@@ -8954,7 +8954,7 @@
           "description": "Punchy power kick with deeper, longer resonance.",
           "preset": {
             "mute": false,
-            "gain": 0.24499999999999997,
+            "gain": 0.3175199999999999,
             "duration": 0.63,
             "membrane": {
               "freq": 45,
@@ -9029,7 +9029,7 @@
           "description": "Thick acoustic snare with a fuller low-mid body.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.34,
             "membrane": {
               "freq": 160,
@@ -9089,7 +9089,7 @@
           "description": "Thick electric snare with a lower, fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.616,
+            "gain": 0.7983359999999999,
             "duration": 0.34,
             "membrane": {
               "freq": 175,
@@ -9149,7 +9149,7 @@
           "description": "Aggressive low floor tom with a stronger, longer resonance.",
           "preset": {
             "mute": false,
-            "gain": 0.669047,
+            "gain": 0.90176830848,
             "duration": 0.728,
             "membrane": {
               "freq": 73,
@@ -9218,7 +9218,7 @@
           "description": "Aggressive high floor tom with a stronger, longer resonance.",
           "preset": {
             "mute": false,
-            "gain": 0.645434,
+            "gain": 0.86994176256,
             "duration": 0.672,
             "membrane": {
               "freq": 85,
@@ -9287,7 +9287,7 @@
           "description": "Aggressive low tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.616,
             "membrane": {
               "freq": 113,
@@ -9356,7 +9356,7 @@
           "description": "Aggressive low-mid tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.616,
             "membrane": {
               "freq": 146,
@@ -9425,7 +9425,7 @@
           "description": "Aggressive hi-mid tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.616,
             "membrane": {
               "freq": 179,
@@ -9494,7 +9494,7 @@
           "description": "Aggressive high tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.606078,
+            "gain": 0.81689617152,
             "duration": 0.616,
             "membrane": {
               "freq": 226,

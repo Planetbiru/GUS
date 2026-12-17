@@ -1,6 +1,9 @@
 /**
  * Generates instrument sample data and patch files from presets.
  */
+const LOW_REGISTER_LAYER_START = 130.81278265;
+const LOW_REGISTER_LAYER_END = 261.6255653;
+
 class ProjectPatchGenerator {
   static MODE_16BIT         = 0x01;
   static MODE_UNSIGNED_PCM  = 0x02;
@@ -1090,6 +1093,39 @@ class MelodicRenderer {
         this.isLoop = preset.loop && !override.forceNoLoop;
     }
 
+    static lowRegisterLayerGain(preset) {
+        const gain = preset.lowRegisterLayer;
+        if (gain == null) return 0;
+        if (typeof gain !== 'number' || !Number.isFinite(gain) || gain < 0 || gain > 1) {
+            throw new RangeError('Low-register layer gain must be a number from 0 to 1.');
+        }
+        return gain;
+    }
+
+    static lowRegisterLayerWeight(frequency) {
+        if (frequency <= LOW_REGISTER_LAYER_START) return 1;
+        if (frequency >= LOW_REGISTER_LAYER_END) return 0;
+        const position = Math.log2(frequency / LOW_REGISTER_LAYER_START);
+        const fade = position * position * (3 - 2 * position);
+        return 1 - fade;
+    }
+
+    static lowRegisterHarmonics(preset, fallback, weight) {
+        const harmonics = preset.lowRegisterHarmonics;
+        if (harmonics == null) return fallback;
+        if (!Array.isArray(harmonics) || harmonics.length === 0
+            || harmonics.some(amplitude =>
+                typeof amplitude !== 'number' || !Number.isFinite(amplitude) || amplitude < 0
+            )) {
+            throw new TypeError('Low-register harmonics must be a non-empty array of non-negative numbers.');
+        }
+            if (weight >= 1) return harmonics;
+            const length = Math.max(fallback.length, harmonics.length);
+            return Array.from({length}, (_, index) =>
+                (fallback[index] ?? 0) * (1 - weight) + (harmonics[index] ?? 0) * weight
+            );
+    }
+
     static estimateLength(preset, override = {}) {
         const sampleRate = override.sampleRate || preset.sampleRate || 22050;
         if (preset.renderMode === 'drum') {
@@ -1126,12 +1162,18 @@ class MelodicRenderer {
                     || preset.loopEndSeconds <= preset.loopStartSeconds)) {
                 throw new Error('Loop start and end times must be valid, increasing seconds values.');
             }
-            const loopStartCycles = hasExplicitLoopTiming
+            let loopStartCycles = hasExplicitLoopTiming
                 ? Math.round(preset.loopStartSeconds * naturalFreq)
                 : (preset.loopSkip || 3);
-            const cycles = hasExplicitLoopTiming
+            let cycles = hasExplicitLoopTiming
                 ? Math.max(loopStartCycles + 1, Math.round(preset.loopEndSeconds * naturalFreq))
                 : (preset.cycles || 12);
+            if (MelodicRenderer.lowRegisterLayerGain(preset) > 0
+                && MelodicRenderer.lowRegisterLayerWeight(naturalFreq) > 0) {
+                loopStartCycles -= loopStartCycles % 2;
+                cycles += cycles % 2;
+                cycles = Math.max(loopStartCycles + 2, cycles);
+            }
             const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
             const tailCycles = preset.tailCycles
                 || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
@@ -1251,12 +1293,18 @@ class MelodicRenderer {
                     || p.loopEndSeconds <= p.loopStartSeconds)) {
                 throw new Error('Loop start and end times must be valid, increasing seconds values.');
             }
-            const loopStartCycles = hasExplicitLoopTiming
+            let loopStartCycles = hasExplicitLoopTiming
                 ? Math.round(p.loopStartSeconds * naturalFreq)
                 : (p.loopSkip || 3);
-            const cycles = hasExplicitLoopTiming
+            let cycles = hasExplicitLoopTiming
                 ? Math.max(loopStartCycles + 1, Math.round(p.loopEndSeconds * naturalFreq))
                 : (p.cycles || 12);
+            if (MelodicRenderer.lowRegisterLayerGain(p) > 0
+                && MelodicRenderer.lowRegisterLayerWeight(naturalFreq) > 0) {
+                loopStartCycles -= loopStartCycles % 2;
+                cycles += cycles % 2;
+                cycles = Math.max(loopStartCycles + 2, cycles);
+            }
             const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
             const tailCycles = p.tailCycles || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
             loopStart = loopStartCycles * cs;
@@ -1276,7 +1324,13 @@ class MelodicRenderer {
         const detunes   = isLoop ? [0]  : (p.detune || [0]);
         const noiseAmt  = p.noise || 0;
         const fm        = p.fm && (!isLoop || Number.isInteger(p.fm.ratio)) ? p.fm : null;
-        const harm      = p.harm || [1];
+        const lowRegisterLayerWeight = MelodicRenderer.lowRegisterLayerWeight(naturalFreq);
+        const lowRegisterLayerGain = MelodicRenderer.lowRegisterLayerGain(p) * lowRegisterLayerWeight;
+        const lowRegisterLayerActive = lowRegisterLayerGain > 0;
+        const baseHarm = p.harm || [1];
+        const harm = lowRegisterLayerActive
+            ? MelodicRenderer.lowRegisterHarmonics(p, baseHarm, lowRegisterLayerWeight)
+            : baseHarm;
         const inharmB   = isLoop ? 0    : (p.inharmonicity || 0);
         const atk       = isLoop ? (p.loopAttackNoise || null) : (p.attackNoise || null);
         const pluck     = isLoop ? null : (p.pluckTransient || null);
@@ -1301,6 +1355,7 @@ class MelodicRenderer {
             }
             return {
                 phases,
+                lowRegisterLayerPhases: lowRegisterLayerActive ? new Float32Array(nP) : null,
                 modPhase: 0,
                 ratio: Math.pow(2, c / 1200),
             };
@@ -1360,6 +1415,15 @@ class MelodicRenderer {
                         }
                         if (pDecay) pAmp *= Math.exp(-t / (pDecay[k] || 1));
                         sample += pAmp * Math.sin(Math.PI * 2 * v.phases[k]);
+                        if (lowRegisterLayerActive) {
+                            const layerFrequency = f0 * 0.5 * (k + 1);
+                            v.lowRegisterLayerPhases[k] += layerFrequency / SR;
+                            v.lowRegisterLayerPhases[k] -= Math.floor(v.lowRegisterLayerPhases[k]);
+                            if (!p.antiAlias || layerFrequency < SR * 0.49) {
+                                sample += lowRegisterLayerGain * a
+                                    * Math.sin(Math.PI * 2 * v.lowRegisterLayerPhases[k]);
+                            }
+                        }
                     }
                 }
             }

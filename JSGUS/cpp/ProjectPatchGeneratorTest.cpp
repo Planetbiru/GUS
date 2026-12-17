@@ -9,7 +9,7 @@
 int main() {
     try {
         jsgus::GeneratorOptions config;
-        config.presetRoot = std::filesystem::path(__FILE__).parent_path() / "presets";
+        config.presetRoot = std::filesystem::path(__FILE__).parent_path().parent_path() / "presets";
         jsgus::ProjectPatchGenerator generator(config);
 
         jsgus::GenerateOptions breath;
@@ -61,6 +61,29 @@ int main() {
         multiZonePatch.samples.push_back(generator.generate(highZone).patch.samples.front());
         const auto encodedMultiZone = jsgus::GusPatchEncoder::encode(multiZonePatch);
         assert(encodedMultiZone[85] == 2 && encodedMultiZone[86] == 0);
+
+        auto layerPreset = jsgus::Json::parse(
+            R"({"freq":110,"loop":true,"loopStartSeconds":0.03,"loopEndSeconds":0.035,"tailCycles":4,"harm":[1,0.5],"lowRegisterLayer":0.18,"lowRegisterHarmonics":[0.19,0.2,0.77,1,0.04,0.5,0.35,0.25,0.2,0.15,0.06,0,0.08,0.06,0.05,0.04,0.03,0.025]})");
+        auto noLayerPreset = layerPreset;
+        noLayerPreset.object().erase("lowRegisterLayer");
+        const auto lowOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":110})");
+        const auto layeredLow = jsgus::MelodicRenderer(layerPreset, lowOverrides).render();
+        const auto plainLow = jsgus::MelodicRenderer(noLayerPreset, lowOverrides).render();
+        const auto cycleSamples = static_cast<std::size_t>(
+            std::round(layeredLow.sampleRate / layeredLow.naturalFrequency));
+        assert((layeredLow.loopEnd - layeredLow.loopStart) / cycleSamples % 2 == 0);
+        assert(layeredLow.length == jsgus::MelodicRenderer::estimateLength(layerPreset, lowOverrides));
+        assert(layeredLow.pcm != plainLow.pcm);
+
+        const auto highOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":220})");
+        const auto layeredHigh = jsgus::MelodicRenderer(layerPreset, highOverrides).render();
+        const auto plainHigh = jsgus::MelodicRenderer(noLayerPreset, highOverrides).render();
+        assert(layeredHigh.pcm != plainHigh.pcm);
+
+        const auto aboveTransitionOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":440})");
+        const auto layeredAboveTransition = jsgus::MelodicRenderer(layerPreset, aboveTransitionOverrides).render();
+        const auto plainAboveTransition = jsgus::MelodicRenderer(noLayerPreset, aboveTransitionOverrides).render();
+        assert(layeredAboveTransition.pcm == plainAboveTransition.pcm);
 
         for (const char* presetSetId : {"gm", "keroncong", "gambus", "pop-minang",
                                         "jaipong", "koplo", "dangdut", "campursari"}) {

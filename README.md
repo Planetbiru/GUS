@@ -598,6 +598,8 @@ Supported melodic `preset` properties:
 | `length` | One-shot sample length in samples at the 22,050 Hz reference rate; scaled for other sample rates. Ignored for loops. |
 | `duration` | Duration in seconds for `renderMode: "drum"` one-shots. Ordinary melodic one-shots use `length` or the generator duration. |
 | `harm` | Relative amplitude of each partial, starting with the fundamental at index 0. |
+| `lowRegisterLayer` | Optional linear gain from `0` to `1` for an octave-down harmonic layer. It is at full strength through C3 (`130.81 Hz`), then smoothly fades out to C4 (`261.63 Hz`). |
+| `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it smoothly blends back to `harm` between C3 and C4. |
 | `phases` | Optional starting phase for each partial, expressed in cycles; missing entries start at zero. |
 | `phaseScale` | Present in some preset data, but currently not read by the renderer and has no effect. Use `phases` to set partial phases. |
 | `antiAlias` | When `true`, skips harmonic partials at or above 49% of the render sample rate. |
@@ -638,6 +640,30 @@ Supported melodic `preset` properties:
 | `loopStartSeconds`, `loopEndSeconds` | Start and end of the sustain loop for `renderMode: "drum"` presets, in seconds. `loopEndSeconds` defaults to `duration`. |
 | `loopCrossfadeSeconds` | Loop-seam overlap/crossfade length in seconds for `renderMode: "drum"` loops; capped at one quarter of the loop span. |
 | `noiseBursts` | Randomized noise-clap bursts for `renderMode: "drum"` presets, supporting `density`, `peak`, and optional `bands[]: { center, q, amp }`. |
+
+#### Low-register layer
+
+`lowRegisterLayer` adds an adjustable copy of each harmonic one octave below the
+main tone. Its linear gain is limited to `0–1`; omitting the property or setting
+it to `0` preserves the existing sound. The layer is at full strength at or
+below C3 (`130.81 Hz`) and smoothly fades to zero by C4 (`261.63 Hz`) using a
+smoothstep curve over one octave, avoiding an abrupt switch at a note boundary.
+For looped presets, the renderer aligns cycle counts while the layer is active
+to keep its phase consistent across repetitions.
+
+Use `lowRegisterHarmonics` to provide a partial-amplitude profile for the lower
+register. It blends with the regular `harm` profile using the same smooth
+transition and returns to `harm` above C4. If omitted, the existing `harm`
+profile is reused. Both properties are optional and supported by the
+JavaScript, Python, PHP, C++, Go, and Rust generators.
+
+```json
+{
+  "harm": [1, 0.3, 0.1],
+  "lowRegisterLayer": 0.18,
+  "lowRegisterHarmonics": [0.2, 0.5, 0.25]
+}
+```
 
 #### Guitar amplifier stage
 

@@ -3,7 +3,7 @@
 
 // Read all presets
 
-$masterGainFactor = 0.986;
+$masterGainFactor = 0.98;
 $instrumentGainFactor = 1;
 
 //$masterGainFactor = 0.7;
@@ -49,6 +49,8 @@ function writePresetFile($file, $data)
 
 
 foreach ($genres['presets'] as $data) {
+
+
     // Update the gain for melodic presets
     if (isset($data['melodic'])) {
         $melodicFile = __DIR__ . '/' . $data['melodic'];
@@ -74,6 +76,7 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
+
 
 
     // Update the gain for drum presets

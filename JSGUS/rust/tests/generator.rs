@@ -1,6 +1,8 @@
 use jsgus_patch_generator::{
-    encode_patch, encode_result, GenerateOptions, GeneratorOptions, ProjectPatchGenerator,
+    encode_patch, encode_result, render_melodic, GenerateOptions, GeneratorOptions,
+    ProjectPatchGenerator,
 };
+use serde_json::json;
 use std::convert::TryInto;
 
 #[test]
@@ -64,6 +66,55 @@ fn generates_drums_and_encodes_multiple_zones() {
     let data = encode_patch(&patch).unwrap();
     let sample_count = u16::from_le_bytes(data[85..87].try_into().unwrap());
     assert_eq!(sample_count, 2);
+}
+
+#[test]
+fn low_register_layer_fades_across_pitch_range() {
+    let preset = json!({
+        "freq": 110,
+        "loop": true,
+        "loopStartSeconds": 0.03,
+        "loopEndSeconds": 0.035,
+        "tailCycles": 4,
+        "harm": [1, 0.5],
+        "lowRegisterLayer": 0.18,
+        "lowRegisterHarmonics": [
+             0.19, 0.2, 0.77, 1.0, 0.04, 0.5, 0.35, 0.25, 0.2,
+             0.15, 0.06, 0.0, 0.08, 0.06, 0.05, 0.04, 0.03, 0.025
+        ]
+    });
+    let mut plain_preset = preset.clone();
+    plain_preset
+        .as_object_mut()
+        .unwrap()
+        .remove("lowRegisterLayer");
+    let low_overrides = json!({"sampleRate": 22050, "freq": 110});
+    let layered_low = render_melodic(&preset, &low_overrides).unwrap();
+    let plain_low = render_melodic(&plain_preset, &low_overrides).unwrap();
+    let cycle_samples =
+        (layered_low.sample_rate as f64 / layered_low.natural_frequency).round() as usize;
+    let loop_cycles = (layered_low.loop_end - layered_low.loop_start) / cycle_samples;
+    assert_eq!(
+        loop_cycles % 2,
+        0,
+        "low-register loop must span whole sub-octave cycles"
+    );
+    assert_eq!(
+        layered_low.length,
+        jsgus_patch_generator::estimate_melodic_length(&preset, &low_overrides).unwrap()
+    );
+    assert_ne!(layered_low.pcm, plain_low.pcm);
+
+    let high_overrides = json!({"sampleRate": 22050, "freq": 220});
+    let layered_high = render_melodic(&preset, &high_overrides).unwrap();
+    let plain_high = render_melodic(&plain_preset, &high_overrides).unwrap();
+    assert_ne!(layered_high.pcm, plain_high.pcm);
+
+    let above_transition_overrides = json!({"sampleRate": 22050, "freq": 440});
+    let layered_above_transition = render_melodic(&preset, &above_transition_overrides).unwrap();
+    let plain_above_transition =
+        render_melodic(&plain_preset, &above_transition_overrides).unwrap();
+    assert_eq!(layered_above_transition.pcm, plain_above_transition.pcm);
 }
 
 #[test]
