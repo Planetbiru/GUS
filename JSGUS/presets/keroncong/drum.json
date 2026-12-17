@@ -844,6 +844,7 @@
           "gmName": "Side Stick",
           "description": "Light woody rim tap for a restrained 4\/4 backbeat.",
           "preset": {
+            "pan": 58,
             "mute": false,
             "gain": 0.290304,
             "duration": 0.09,
@@ -903,6 +904,7 @@
           "gmName": "Acoustic Snare",
           "description": "Soft snare color for occasional restrained accents.",
           "preset": {
+            "pan": 60,
             "mute": false,
             "gain": 0.471744,
             "duration": 0.28,
@@ -963,6 +965,7 @@
           "gmName": "Hand Clap",
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
+            "pan": 70,
             "mute": false,
             "gain": 0.5171039999999999,
             "duration": 0.3,
@@ -1003,6 +1006,7 @@
           "gmName": "Electric Snare",
           "description": "Compact electric snare accent with a softened transient.",
           "preset": {
+            "pan": 68,
             "mute": false,
             "gain": 0.41731199999999996,
             "duration": 0.28,
@@ -1122,7 +1126,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 84
+            "pan": 88
           }
         },
         {
@@ -1178,7 +1182,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 80
           }
         },
         {
@@ -1247,7 +1251,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -1368,7 +1372,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 68
+            "pan": 72
           }
         },
         {
@@ -1407,7 +1411,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -1476,7 +1480,7 @@
             ],
             "lowpass": 6000,
             "fadeOut": 0.05,
-            "pan": 56
+            "pan": 52
           }
         },
         {
@@ -1545,7 +1549,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -1630,7 +1634,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 40
+            "pan": 36
           }
         },
         {
@@ -1699,7 +1703,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 40
+            "pan": 36
           }
         },
         {
@@ -1894,7 +1898,7 @@
               "amp": 0.018
             },
             "lowpass": 16000,
-            "pan": 92
+            "pan": 96
           }
         },
         {
@@ -1959,7 +1963,7 @@
               0,
               0
             ],
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -2047,7 +2051,7 @@
               0
             ],
             "lowpass": 11000,
-            "pan": 100
+            "pan": 104
           }
         },
         {
@@ -2057,6 +2061,7 @@
           "gmName": "Tambourine",
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
+            "pan": 72,
             "mute": false,
             "gain": 0.20865599999999998,
             "duration": 0.06,
@@ -2208,7 +2213,7 @@
               1.48,
               0
             ],
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -2218,6 +2223,7 @@
           "gmName": "Cowbell",
           "description": "Pitched metal strike with a hollow bell-like ring.",
           "preset": {
+            "pan": 56,
             "mute": false,
             "gain": 0.4989599999999999,
             "duration": 0.5,
@@ -2334,7 +2340,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 92
           }
         },
         {
@@ -2589,7 +2595,7 @@
             },
             "highpass": 120,
             "lowpass": 13000,
-            "pan": 104
+            "pan": 108
           }
         },
         {
@@ -3210,7 +3216,7 @@
               0,
               0
             ],
-            "pan": 72
+            "pan": 76
           }
         },
         {
@@ -3845,7 +3851,7 @@
               0
             ],
             "lowpass": 11500,
-            "pan": 84
+            "pan": 88
           }
         },
         {

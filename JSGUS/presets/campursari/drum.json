@@ -840,6 +840,7 @@
           "gmName": "Side Stick",
           "description": "Dry wooden keprak accent for Campursari subdivisions.",
           "preset": {
+            "pan": 58,
             "mute": false,
             "gain": 0.435456,
             "duration": 0.085,
@@ -915,6 +916,7 @@
           "gmName": "Acoustic Snare",
           "description": "Rounded midrange kendang slap with a soft, woody edge.",
           "preset": {
+            "pan": 60,
             "mute": false,
             "gain": 0.5171039999999999,
             "duration": 0.2,
@@ -976,6 +978,7 @@
           "gmName": "Hand Clap",
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
+            "pan": 70,
             "mute": false,
             "gain": 0.5171039999999999,
             "duration": 0.3,
@@ -1016,6 +1019,7 @@
           "gmName": "Electric Snare",
           "description": "Compact low-mid kendang slap for a muted dhut stroke.",
           "preset": {
+            "pan": 68,
             "mute": false,
             "gain": 0.489888,
             "duration": 0.16,
@@ -1135,7 +1139,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 40
+            "pan": 36
           }
         },
         {
@@ -1191,7 +1195,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 80
           }
         },
         {
@@ -1259,7 +1263,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -1383,7 +1387,7 @@
             ],
             "lowpass": 3500,
             "fadeOut": 0.025,
-            "pan": 56
+            "pan": 52
           }
         },
         {
@@ -1422,7 +1426,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -1494,7 +1498,7 @@
             ],
             "lowpass": 3700,
             "fadeOut": 0.025,
-            "pan": 68
+            "pan": 72
           }
         },
         {
@@ -1562,7 +1566,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -1642,7 +1646,7 @@
               0
             ],
             "lowpass": 7500,
-            "pan": 64
+            "pan": 60
           }
         },
         {
@@ -1710,7 +1714,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 84
+            "pan": 88
           }
         },
         {
@@ -1905,7 +1909,7 @@
               "amp": 0.018
             },
             "lowpass": 16000,
-            "pan": 92
+            "pan": 96
           }
         },
         {
@@ -1970,7 +1974,7 @@
               0,
               0
             ],
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -2058,7 +2062,7 @@
               0
             ],
             "lowpass": 11000,
-            "pan": 100
+            "pan": 104
           }
         },
         {
@@ -2068,6 +2072,7 @@
           "gmName": "Tambourine",
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
+            "pan": 72,
             "mute": false,
             "gain": 0.20865599999999998,
             "duration": 0.06,
@@ -2219,7 +2224,7 @@
               1.48,
               0
             ],
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -2229,6 +2234,7 @@
           "gmName": "Cowbell",
           "description": "Short, hollow pitched metal tap for a ketuk accent.",
           "preset": {
+            "pan": 56,
             "mute": false,
             "gain": 0.41731199999999996,
             "duration": 0.32,
@@ -2345,7 +2351,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 92
           }
         },
         {
@@ -2600,7 +2606,7 @@
             },
             "highpass": 120,
             "lowpass": 13000,
-            "pan": 104
+            "pan": 108
           }
         },
         {
@@ -3221,7 +3227,7 @@
               0,
               0
             ],
-            "pan": 72
+            "pan": 76
           }
         },
         {
@@ -3856,7 +3862,7 @@
               0
             ],
             "lowpass": 11500,
-            "pan": 84
+            "pan": 88
           }
         },
         {
