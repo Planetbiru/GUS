@@ -1082,7 +1082,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.90176830848,
+            "gain": 0.9198036746496,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1206,7 +1206,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.86994176256,
+            "gain": 0.8873405978112,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1326,7 +1326,7 @@
           "description": "Short Dhut low slap tuned for fast Koplo accents.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.2,
             "membrane": {
               "freq": 110,
@@ -1437,7 +1437,7 @@
           "description": "Short low-mid Dhut slap with a sharp Koplo attack.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.2,
             "membrane": {
               "freq": 140,
@@ -1509,7 +1509,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1662,7 +1662,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 240,

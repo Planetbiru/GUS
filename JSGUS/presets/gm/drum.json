@@ -1068,7 +1068,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.90176830848,
+            "gain": 0.9198036746496,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1193,7 +1193,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.86994176256,
+            "gain": 0.8873405978112,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1314,7 +1314,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -1422,7 +1422,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -1491,7 +1491,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1645,7 +1645,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
@@ -4677,7 +4677,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.90176830848,
+            "gain": 0.9198036746496,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -4850,7 +4850,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.86994176256,
+            "gain": 0.8873405978112,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -5019,7 +5019,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -5175,7 +5175,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -5268,7 +5268,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -5470,7 +5470,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
@@ -9163,7 +9163,7 @@
           "description": "Aggressive low floor tom with a stronger, longer resonance.",
           "preset": {
             "mute": false,
-            "gain": 0.90176830848,
+            "gain": 0.9198036746496,
             "duration": 0.728,
             "membrane": {
               "freq": 73,
@@ -9232,7 +9232,7 @@
           "description": "Aggressive high floor tom with a stronger, longer resonance.",
           "preset": {
             "mute": false,
-            "gain": 0.86994176256,
+            "gain": 0.8873405978112,
             "duration": 0.672,
             "membrane": {
               "freq": 85,
@@ -9301,7 +9301,7 @@
           "description": "Aggressive low tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.616,
             "membrane": {
               "freq": 113,
@@ -9370,7 +9370,7 @@
           "description": "Aggressive low-mid tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.616,
             "membrane": {
               "freq": 146,
@@ -9439,7 +9439,7 @@
           "description": "Aggressive hi-mid tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.616,
             "membrane": {
               "freq": 179,
@@ -9508,7 +9508,7 @@
           "description": "Aggressive high tom with a harder attack and fuller body.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8332340949504,
             "duration": 0.616,
             "membrane": {
               "freq": 226,
