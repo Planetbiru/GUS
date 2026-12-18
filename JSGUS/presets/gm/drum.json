@@ -2221,7 +2221,7 @@
           "name": "Cowbell",
           "shortName": "Cowbell",
           "gmName": "Cowbell",
-          "description": "Pitched metal strike with a hollow bell-like ring.",
+          "description": "Short, muted metallic strike with a quick, damped decay.",
           "preset": {
             "pan": 56,
             "mute": false,
@@ -2233,50 +2233,50 @@
                 "fStart": 470,
                 "fEnd": 492,
                 "pitchDecay": 0.004,
-                "decay": 0.02,
+                "decay": 0.026,
                 "amp": 0.8
               },
               {
                 "fStart": 970,
                 "fEnd": 1019,
                 "pitchDecay": 0.005,
-                "decay": 0.012,
-                "amp": 0.12
+                "decay": 0.018,
+                "amp": 0.16
               },
               {
                 "fStart": 1400,
                 "fEnd": 1418,
                 "pitchDecay": 0.004,
-                "decay": 0.01,
-                "amp": 0.08
+                "decay": 0.014,
+                "amp": 0.18
               },
               {
                 "fStart": 1880,
                 "fEnd": 1910,
                 "pitchDecay": 0.004,
-                "decay": 0.009,
-                "amp": 0.05
+                "decay": 0.012,
+                "amp": 0.15
               },
               {
                 "fStart": 2700,
                 "fEnd": 2742,
                 "pitchDecay": 0.004,
-                "decay": 0.009,
-                "amp": 0.06
+                "decay": 0.012,
+                "amp": 0.27
               },
               {
                 "fStart": 3400,
                 "fEnd": 3504,
                 "pitchDecay": 0.004,
-                "decay": 0.01,
-                "amp": 0.12
+                "decay": 0.013,
+                "amp": 0.32
               },
               {
                 "fStart": 4200,
                 "fEnd": 4313,
                 "pitchDecay": 0.004,
-                "decay": 0.008,
-                "amp": 0.06
+                "decay": 0.011,
+                "amp": 0.27
               }
             ],
             "highpass": 400,
@@ -6238,7 +6238,7 @@
           "name": "Cowbell",
           "shortName": "Cowbell",
           "gmName": "Cowbell",
-          "description": "Pitched metal strike with a hollow bell-like ring.",
+          "description": "Short, muted metallic strike with a quick, damped decay.",
           "preset": {
             "pan": 56,
             "mute": false,
@@ -6250,50 +6250,50 @@
                 "fStart": 470,
                 "fEnd": 492,
                 "pitchDecay": 0.004,
-                "decay": 0.02,
+                "decay": 0.026,
                 "amp": 0.8
               },
               {
                 "fStart": 970,
                 "fEnd": 1019,
                 "pitchDecay": 0.005,
-                "decay": 0.012,
-                "amp": 0.12
+                "decay": 0.018,
+                "amp": 0.16
               },
               {
                 "fStart": 1400,
                 "fEnd": 1418,
                 "pitchDecay": 0.004,
-                "decay": 0.01,
-                "amp": 0.08
+                "decay": 0.014,
+                "amp": 0.18
               },
               {
                 "fStart": 1880,
                 "fEnd": 1910,
                 "pitchDecay": 0.004,
-                "decay": 0.009,
-                "amp": 0.05
+                "decay": 0.012,
+                "amp": 0.15
               },
               {
                 "fStart": 2700,
                 "fEnd": 2742,
                 "pitchDecay": 0.004,
-                "decay": 0.009,
-                "amp": 0.06
+                "decay": 0.012,
+                "amp": 0.27
               },
               {
                 "fStart": 3400,
                 "fEnd": 3504,
                 "pitchDecay": 0.004,
-                "decay": 0.01,
-                "amp": 0.12
+                "decay": 0.013,
+                "amp": 0.32
               },
               {
                 "fStart": 4200,
                 "fEnd": 4313,
                 "pitchDecay": 0.004,
-                "decay": 0.008,
-                "amp": 0.06
+                "decay": 0.011,
+                "amp": 0.27
               }
             ],
             "highpass": 400,
