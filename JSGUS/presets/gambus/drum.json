@@ -844,6 +844,7 @@
           "gmName": "Side Stick",
           "description": "Dry rim click with a woody snap.",
           "preset": {
+            "pan": 58,
             "mute": false,
             "gain": 0.40824,
             "duration": 0.11,
@@ -903,6 +904,7 @@
           "gmName": "Acoustic Snare",
           "description": "Restrained snare accent that leaves room for darbuka.",
           "preset": {
+            "pan": 60,
             "mute": false,
             "gain": 0.508032,
             "duration": 0.28,
@@ -963,6 +965,7 @@
           "gmName": "Hand Clap",
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
+            "pan": 70,
             "mute": false,
             "gain": 0.5171039999999999,
             "duration": 0.3,
@@ -1003,6 +1006,7 @@
           "gmName": "Electric Snare",
           "description": "Compact alternate snare accent for modern arrangements.",
           "preset": {
+            "pan": 68,
             "mute": false,
             "gain": 0.4535999999999999,
             "duration": 0.28,
@@ -1064,7 +1068,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.90176830848,
+            "gain": 0.938199748142592,
             "duration": 0.65,
             "membrane": {
               "freq": 78,
@@ -1122,7 +1126,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 84
+            "pan": 88
           }
         },
         {
@@ -1173,12 +1177,12 @@
               0,
               0,
               0,
-              0,
-              0,
+              2,
+              6,
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 80
           }
         },
         {
@@ -1189,7 +1193,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.86994176256,
+            "gain": 0.905087409767424,
             "duration": 0.6,
             "membrane": {
               "freq": 90,
@@ -1247,7 +1251,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -1294,8 +1298,8 @@
               0,
               0,
               0,
-              0,
-              0,
+              2,
+              6,
               0
             ],
             "lowpass": 12000,
@@ -1310,7 +1314,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
               "freq": 120,
@@ -1368,7 +1372,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 68
+            "pan": 72
           }
         },
         {
@@ -1402,12 +1406,12 @@
               0,
               0,
               0,
-              0,
-              0,
+              2,
+              6,
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -1418,7 +1422,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
               "freq": 155,
@@ -1476,7 +1480,7 @@
             ],
             "lowpass": 6000,
             "fadeOut": 0.05,
-            "pan": 56
+            "pan": 52
           }
         },
         {
@@ -1487,7 +1491,7 @@
           "description": "Pitched tom strike with a rounded, resonant.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
               "freq": 190,
@@ -1545,7 +1549,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -1630,7 +1634,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 40
+            "pan": 36
           }
         },
         {
@@ -1641,7 +1645,7 @@
           "description": "Pitched tom strike with a rounded, resonant decay.",
           "preset": {
             "mute": false,
-            "gain": 0.81689617152,
+            "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
               "freq": 240,
@@ -1699,7 +1703,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 40
+            "pan": 36
           }
         },
         {
@@ -1894,7 +1898,7 @@
               "amp": 0.018
             },
             "lowpass": 16000,
-            "pan": 92
+            "pan": 96
           }
         },
         {
@@ -1959,7 +1963,7 @@
               0,
               0
             ],
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -2047,7 +2051,7 @@
               0
             ],
             "lowpass": 11000,
-            "pan": 100
+            "pan": 104
           }
         },
         {
@@ -2057,8 +2061,9 @@
           "gmName": "Tambourine",
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
+            "pan": 72,
             "mute": false,
-            "gain": 0.20865599999999998,
+            "gain": 0.231,
             "duration": 0.06,
             "fadeOut": 0.01,
             "metallic": {
@@ -2208,7 +2213,7 @@
               1.48,
               0
             ],
-            "pan": 48
+            "pan": 44
           }
         },
         {
@@ -2218,6 +2223,7 @@
           "gmName": "Cowbell",
           "description": "Pitched metal strike with a hollow bell-like ring.",
           "preset": {
+            "pan": 56,
             "mute": false,
             "gain": 0.4989599999999999,
             "duration": 0.5,
@@ -2334,7 +2340,7 @@
               0
             ],
             "lowpass": 12000,
-            "pan": 88
+            "pan": 92
           }
         },
         {
@@ -2589,7 +2595,7 @@
             },
             "highpass": 120,
             "lowpass": 13000,
-            "pan": 104
+            "pan": 108
           }
         },
         {
@@ -3210,7 +3216,7 @@
               0,
               0
             ],
-            "pan": 72
+            "pan": 76
           }
         },
         {
@@ -3845,7 +3851,7 @@
               0
             ],
             "lowpass": 11500,
-            "pan": 84
+            "pan": 88
           }
         },
         {

@@ -1,7 +1,8 @@
-# Dokumentasi Teknis Pembentukan Berkas GUS Patch (PAT)
+# Planetbiru Instrument Generator — Dokumentasi Teknis Pembentukan Berkas GUS Patch (PAT)
 
 | Metadata | Nilai |
 | --- | --- |
+| Nama aplikasi/perangkat lunak | Planetbiru Instrument Generator |
 | Versi dokumen | 1.3 |
 | Tanggal | 15 Desember 2026 |
 
@@ -279,6 +280,14 @@ tipe, dan nomor instrumen tersebut yang berubah; instrumen lain tidak perlu
 dirender ulang. Instrumen tanpa properti gain harus memakai gain efektif
 bawaan `1.0` sebagai nilai komponen hash.
 
+Properti `pan` instrumen tidak termasuk dalam komponen hash untuk menentukan
+apakah PAT perlu dirender ulang, karena pan tidak mengubah data sampel PAT
+yang dihasilkan oleh proses ini. Namun, nilai pan digunakan sebagai metadata
+pada `timidity.cfg`. Jika pan berubah pada preset, buat ulang seluruh
+`timidity.cfg` dari preset terbaru agar semua pemetaan pan di dalamnya
+mutakhir. Pada ekspor berbasis hash, file konfigurasi ini dibuat ulang secara
+penuh setiap kali proses ekspor dijalankan, terlepas dari apakah PAT berubah.
+
 ## 4. Struktur dan Komponen Preset
 
 ### 4.1 Struktur Umum
@@ -311,8 +320,8 @@ harus unik dan mencakup program General MIDI `0–127`; nomor program ditentukan
 dari nilai `program`, bukan posisi entri di array.
 
 Setiap entri preset drum memiliki bentuk
-`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 64 entri
-dengan nomor nada MIDI `25–84` yang tidak berurutan; tidak seluruh nomor pada
+`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 63 entri
+dengan nomor nada MIDI `25–87` yang tidak berurutan; tidak seluruh nomor pada
 rentang tersebut tersedia. Nilai `note` wajib unik dan berada pada rentang
 MIDI `0–127`.
 
@@ -1959,6 +1968,11 @@ dipertahankan sama untuk setiap percobaan. Satu kelompok parameter
 sebaiknya diubah pada satu waktu agar perbedaan yang terdengar dapat
 ditelusuri kembali ke preset.
 
+Pengujian pemutaran menggunakan speaker dengan respons frekuensi datar
+(flat), tanpa penguatan khusus pada rentang frekuensi tertentu, misalnya
+bass atau treble. Karakter speaker yang netral membantu penilaian suara
+lebih mencerminkan keluaran patch, bukan pewarnaan dari perangkat pemutar.
+
 #### 4.5.1 Perbandingan dengan Instrumen Akustik
 
 Metode ini menilai apakah preset mempunyai karakter yang mendekati instrumen
@@ -2316,7 +2330,7 @@ Manfaat praktisnya meliputi:
   untuk membentuk genre tertentu.
 
   Pembuatan genre tidak selalu memerlukan perubahan pada seluruh 128
-  instrumen melodi maupun 64 nada drum yang tersedia. Sebagian besar perbedaan
+  instrumen melodi maupun 63 nada drum yang tersedia. Sebagian besar perbedaan
   dapat dicapai dengan mengubah instrumen yang menjadi ciri khas genre
   tersebut. Misalnya, jenis kendang, perkusi logam, gong, suling, rebana,
   gitar akustik, atau drum kit dapat menerima karakter baru melalui preset
@@ -2543,7 +2557,7 @@ Catatan untuk implementasi batch:
 - Generasi diselingi dengan `requestAnimationFrame()` agar browser dapat
   memperbarui progress bar dan status selama proses berjalan.
 - Jumlah drum mengikuti preset yang tersedia pada data GM, bukan diasumsikan
-  selalu mencapai 64 identitas nada.
+  selalu mencapai 63 identitas nada.
 
 Contoh batch dalam kode disederhanakan menjadi pola berikut:
 

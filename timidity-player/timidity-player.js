@@ -516,8 +516,8 @@ class TimidityPlayer {
                 throw new Error(`Cannot resolve bank, drum status, and program for patch: ${file}`);
             }
 
+            let promise = this.loadedPatches.get(file);
             try {
-                let promise = this.loadedPatches.get(file);
                 if (promise) {
                     if (!this.loadedPatchFiles.has(file)) {
                         this.emit('onInstrumentStatus', file, 'loading');
@@ -588,17 +588,33 @@ class TimidityPlayer {
             return bytes.byteLength;
         }
 
+        if (this.Module.FS.analyzePath(fullVirtualPath).exists) {
+            return 0;
+        }
+
         return new Promise((resolve, reject) => {
+            const rejectUnlessPatchExists = error => {
+                if (this.Module.FS.analyzePath(fullVirtualPath).exists) {
+                    resolve(0);
+                    return;
+                }
+                console.warn("Patch loading error:", file, error);
+                reject(error);
+            };
+
             try {
                 const url = `${this.patchUrlBase}/${file}`;
-                this.Module.FS.createPreloadedFile(directory, filename, url, true, true, resolve, reject);
+                this.Module.FS.createPreloadedFile(
+                    directory,
+                    filename,
+                    url,
+                    true,
+                    true,
+                    resolve,
+                    rejectUnlessPatchExists
+                );
             } catch (e) {
-                if (e.name === 'ErrnoError' || (e.message && e.message.includes('File exists'))) {
-                    resolve();
-                } else {
-                    console.warn("Patch loading error:", file, e);
-                    reject(e);
-                }
+                rejectUnlessPatchExists(e);
             }
         });
     }
@@ -2524,7 +2540,7 @@ class TimidityPlayer {
      * Yields to the main thread periodically and emits 'onRenderProgress'.
      * @param {Object} [options={}] - Options for rendering.
      * @param {number} [options.sampleRate=44100] - The target sample rate.
-     * @param {boolean} [options.isMono=false] - If true, outputs 1 channel and centers pan.
+     * @param {boolean} [options.isMono=false] - If true, outputs 1 channel and centers channel and instrument pan.
      * @param {boolean} [options.isSpatial=false] - If true, applies 3D spatial audio (overrides isMono to false).
      * @param {boolean} [options.isSpatialInterpolation=false] - If true, interpolates spatial coordinates smoothly.
      * @param {boolean} [options.monoToStereo=false] - If true, applies stereo widening (Spectral Panning / EQ) to the final output.
@@ -2618,7 +2634,7 @@ class TimidityPlayer {
             }
         }
 
-        if (isMono && this.c.forceMonoPan) { // Optional C function we added
+        if (isMono && this.c.forceMonoPan) { // Center both channel and instrument panning.
             this.c.forceMonoPan(renderSongPtr);
         }
 
