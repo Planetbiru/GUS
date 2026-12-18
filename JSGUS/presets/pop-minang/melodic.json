@@ -6576,7 +6576,7 @@
             ],
             "mute": false,
             "defaultWaveform": "reed",
-            "gain": 0.18228,
+            "gain": 0.1859256,
             "freq": 460,
             "loop": true,
             "cycles": 14,
