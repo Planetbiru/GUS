@@ -69,11 +69,15 @@ int main() {
         const auto lowOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":110})");
         const auto layeredLow = jsgus::MelodicRenderer(layerPreset, lowOverrides).render();
         const auto plainLow = jsgus::MelodicRenderer(noLayerPreset, lowOverrides).render();
+        auto basePreset = noLayerPreset;
+        basePreset.object().erase("lowRegisterHarmonics");
+        const auto baseLow = jsgus::MelodicRenderer(basePreset, lowOverrides).render();
         const auto cycleSamples = static_cast<std::size_t>(
             std::round(layeredLow.sampleRate / layeredLow.naturalFrequency));
         assert((layeredLow.loopEnd - layeredLow.loopStart) / cycleSamples % 2 == 0);
         assert(layeredLow.length == jsgus::MelodicRenderer::estimateLength(layerPreset, lowOverrides));
         assert(layeredLow.pcm != plainLow.pcm);
+        assert(plainLow.pcm != baseLow.pcm);
 
         const auto highOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":220})");
         const auto layeredHigh = jsgus::MelodicRenderer(layerPreset, highOverrides).render();

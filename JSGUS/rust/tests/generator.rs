@@ -91,6 +91,12 @@ fn low_register_layer_fades_across_pitch_range() {
     let low_overrides = json!({"sampleRate": 22050, "freq": 110});
     let layered_low = render_melodic(&preset, &low_overrides).unwrap();
     let plain_low = render_melodic(&plain_preset, &low_overrides).unwrap();
+    let mut base_preset = plain_preset.clone();
+    base_preset
+        .as_object_mut()
+        .unwrap()
+        .remove("lowRegisterHarmonics");
+    let base_low = render_melodic(&base_preset, &low_overrides).unwrap();
     let cycle_samples =
         (layered_low.sample_rate as f64 / layered_low.natural_frequency).round() as usize;
     let loop_cycles = (layered_low.loop_end - layered_low.loop_start) / cycle_samples;
@@ -104,6 +110,7 @@ fn low_register_layer_fades_across_pitch_range() {
         jsgus_patch_generator::estimate_melodic_length(&preset, &low_overrides).unwrap()
     );
     assert_ne!(layered_low.pcm, plain_low.pcm);
+    assert_ne!(plain_low.pcm, base_low.pcm);
 
     let high_overrides = json!({"sampleRate": 22050, "freq": 220});
     let layered_high = render_melodic(&preset, &high_overrides).unwrap();

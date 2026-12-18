@@ -778,7 +778,7 @@ class MelodicRenderer:
         low_layer_weight = _low_register_layer_weight(natural)
         low_layer_gain = _low_register_layer_gain(p) * low_layer_weight
         low_layer_active = low_layer_gain > 0
-        harm = _low_register_harmonics(p, base_harm, low_layer_weight) if low_layer_active else base_harm
+        harm = _low_register_harmonics(p, base_harm, low_layer_weight) if low_layer_weight > 0 else base_harm
         inharm = 0 if loop else p.get("inharmonicity",0)
         voices = [{"phases":[float(v)%1 for v in p.get("phases",[])[:len(harm)]]+[0]*max(0,len(harm)-len(p.get("phases",[]))),
                    "lowLayerPhases":[0.0]*len(harm) if low_layer_active else [],"mod":0,"ratio":2**(c/1200)} for c in detunes]
