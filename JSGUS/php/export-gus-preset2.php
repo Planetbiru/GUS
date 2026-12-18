@@ -444,7 +444,6 @@ function gus_export_build_readme(string $sampleRateLabel, array $banks, int $pat
         'GUS Patch Generator - Output Package',
         '=====================================',
         '',
-        "Sample rate : {$sampleRateLabel}",
         'Format      : Gravis Ultrasound Patch (.pat, 16-bit signed PCM, little-endian)',
         "PAT files   : {$patchCount}",
         '',
