@@ -280,6 +280,14 @@ tipe, dan nomor instrumen tersebut yang berubah; instrumen lain tidak perlu
 dirender ulang. Instrumen tanpa properti gain harus memakai gain efektif
 bawaan `1.0` sebagai nilai komponen hash.
 
+Properti `pan` instrumen tidak termasuk dalam komponen hash untuk menentukan
+apakah PAT perlu dirender ulang, karena pan tidak mengubah data sampel PAT
+yang dihasilkan oleh proses ini. Namun, nilai pan digunakan sebagai metadata
+pada `timidity.cfg`. Jika pan berubah pada preset, buat ulang seluruh
+`timidity.cfg` dari preset terbaru agar semua pemetaan pan di dalamnya
+mutakhir. Pada ekspor berbasis hash, file konfigurasi ini dibuat ulang secara
+penuh setiap kali proses ekspor dijalankan, terlepas dari apakah PAT berubah.
+
 ## 4. Struktur dan Komponen Preset
 
 ### 4.1 Struktur Umum
@@ -1959,6 +1967,11 @@ monitor, equalizer, headphone atau speaker, dan jarak pendengar perlu
 dipertahankan sama untuk setiap percobaan. Satu kelompok parameter
 sebaiknya diubah pada satu waktu agar perbedaan yang terdengar dapat
 ditelusuri kembali ke preset.
+
+Pengujian pemutaran menggunakan speaker dengan respons frekuensi datar
+(flat), tanpa penguatan khusus pada rentang frekuensi tertentu, misalnya
+bass atau treble. Karakter speaker yang netral membantu penilaian suara
+lebih mencerminkan keluaran patch, bukan pewarnaan dari perangkat pemutar.
 
 #### 4.5.1 Perbandingan dengan Instrumen Akustik
 
