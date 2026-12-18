@@ -312,8 +312,8 @@ harus unik dan mencakup program General MIDI `0–127`; nomor program ditentukan
 dari nilai `program`, bukan posisi entri di array.
 
 Setiap entri preset drum memiliki bentuk
-`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 64 entri
-dengan nomor nada MIDI `25–84` yang tidak berurutan; tidak seluruh nomor pada
+`{ note, name, shortName, gmName, description, preset }`. Saat ini tersedia 63 entri
+dengan nomor nada MIDI `25–87` yang tidak berurutan; tidak seluruh nomor pada
 rentang tersebut tersedia. Nilai `note` wajib unik dan berada pada rentang
 MIDI `0–127`.
 
@@ -2317,7 +2317,7 @@ Manfaat praktisnya meliputi:
   untuk membentuk genre tertentu.
 
   Pembuatan genre tidak selalu memerlukan perubahan pada seluruh 128
-  instrumen melodi maupun 64 nada drum yang tersedia. Sebagian besar perbedaan
+  instrumen melodi maupun 63 nada drum yang tersedia. Sebagian besar perbedaan
   dapat dicapai dengan mengubah instrumen yang menjadi ciri khas genre
   tersebut. Misalnya, jenis kendang, perkusi logam, gong, suling, rebana,
   gitar akustik, atau drum kit dapat menerima karakter baru melalui preset
@@ -2544,7 +2544,7 @@ Catatan untuk implementasi batch:
 - Generasi diselingi dengan `requestAnimationFrame()` agar browser dapat
   memperbarui progress bar dan status selama proses berjalan.
 - Jumlah drum mengikuti preset yang tersedia pada data GM, bukan diasumsikan
-  selalu mencapai 64 identitas nada.
+  selalu mencapai 63 identitas nada.
 
 Contoh batch dalam kode disederhanakan menjadi pola berikut:
 
