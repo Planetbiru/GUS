@@ -695,7 +695,7 @@
           "description": "Deep kick thump with a short beater click.",
           "preset": {
             "mute": false,
-            "gain": 0.299376,
+            "gain": 0.312,
             "duration": 0.55,
             "membrane": {
               "freq": 46,
@@ -770,7 +770,7 @@
           "description": "Punchy kick with a focused low end.",
           "preset": {
             "mute": false,
-            "gain": 0.3175199999999999,
+            "gain": 0.332,
             "duration": 0.55,
             "membrane": {
               "freq": 52,
