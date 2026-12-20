@@ -2220,7 +2220,7 @@ canvas {
 
 /* ---- Preset form ---- */
 .preset-form {
-    max-height: min(50dvh, 250px);
+    max-height: min(50dvh, 220px);
     overflow-y: auto;
     padding: 8px 12px 12px;
     background: var(--bg);
