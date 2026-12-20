@@ -349,7 +349,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `duration` | Durasi dalam detik untuk one-shot dengan `renderMode: "drum"`. One-shot melodi biasa menggunakan `length` atau durasi generator. |
 | `harm` | Array amplitudo relatif parsial/harmonik; indeks `0` adalah fundamental. Lihat bagian [Cara kerja dan pembuatan `harm`](#cara-kerja-dan-pembuatan-harm). |
 | `lowRegisterLayer` | Gain linear opsional `0`–`1` untuk lapisan harmonik satu oktaf di bawah nada utama. Efek penuh hingga C3 (`130,81 Hz`), lalu memudar halus dan menjadi nol di C4 (`261,63 Hz`). Tidak diisi atau `0` berarti nonaktif. Lihat bagian [Cara kerja dan pembuatan `lowRegisterLayer`](#cara-kerja-dan-pembuatan-lowregisterlayer). |
-| `lowRegisterHarmonics` | Array amplitudo parsial alternatif untuk register rendah saat `lowRegisterLayer` aktif; profil ini bercampur halus kembali ke `harm` antara C3 dan C4. Jika tidak diisi, renderer memakai `harm`; setiap nilai harus berupa angka finite dan tidak negatif. |
+| `lowRegisterHarmonics` | Array amplitudo parsial alternatif untuk register rendah, tidak bergantung pada aktif atau tidaknya `lowRegisterLayer`; profil ini bercampur halus kembali ke `harm` antara C3 dan C4. Jika tidak diisi, renderer memakai `harm`; setiap nilai harus berupa angka finite dan tidak negatif. |
 | `phases` | Fase awal opsional tiap harmonik dalam satuan siklus. Elemen yang tidak diisi menggunakan fase nol. |
 | `phaseScale` | Terdapat pada sebagian data preset, tetapi belum dibaca renderer sehingga tidak berpengaruh. Pengaturan fase harmonik dilakukan melalui `phases`. |
 | `antiAlias` | Jika `true`, harmonik pada atau di atas 49% sample rate render tidak disertakan. |
@@ -1033,9 +1033,13 @@ lapisan tidak mengubah karakter register tinggi. Gain adalah pengali amplitudo
 linear `0`–`1`; jika properti tidak ada atau bernilai `0`, lapisan nonaktif.
 
 Secara opsional, `lowRegisterHarmonics` menentukan amplitudo parsial pada
-register rendah. Profil ini digunakan penuh sampai C3 dan bercampur secara
-halus kembali ke `harm` hingga C4, sekaligus membentuk spektrum lapisan oktaf
-bawah. Tanpa properti ini, renderer memakai `harm` yang sudah ada.
+register rendah secara independen dari `lowRegisterLayer`. Profil ini digunakan
+penuh sampai C3 dan bercampur kembali ke `harm` dengan kurva smoothstep hingga
+C4. Bobot transisi memiliki kemiringan nol pada kedua ujungnya, sehingga tidak
+ada perpindahan mendadak saat melewati cutoff. Properti ini hanya mengubah
+spektrum nada utama; lapisan oktaf bawah hanya ditambahkan jika
+`lowRegisterLayer` bernilai lebih dari nol. Tanpa `lowRegisterHarmonics`,
+renderer memakai `harm` yang sudah ada.
 
 Contoh:
 
@@ -1069,7 +1073,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum PCM dikonversi ke signed 16-bit. |
 | `defaultWaveform` | `ProjectPatchGenerator.generate()` memilih profil waveform; `ProjectPatchGenerator.waveformHarmonics()` membentuk amplitudo harmoniknya. |
 | `freq` | `ProjectPatchGenerator.generate()` memilih frekuensi root; `MelodicRenderer.render()` menggunakannya sebagai frekuensi dasar atau frekuensi referensi. |
-| `lowRegisterLayer`, `lowRegisterHarmonics` | `MelodicRenderer.render()` memvalidasi gain dan profil opsional, memudarkan lapisan serta profil harmonik dari C3 ke C4, dan menyesuaikan jumlah siklus loop saat lapisan aktif untuk kesinambungan fase. |
+| `lowRegisterLayer`, `lowRegisterHarmonics` | `MelodicRenderer.render()` memvalidasi gain dan profil opsional, memudarkan lapisan oktaf dan profil harmonik dari C3 ke C4 secara independen, serta menyesuaikan jumlah siklus loop saat lapisan aktif untuk kesinambungan fase. |
 | `sampleRate` | Properti ini tidak dipakai dari preset melodi oleh jalur `generate()`. Opsi generator ditetapkan oleh `ProjectPatchGenerator.constructor()` dan diteruskan ke `MelodicRenderer.constructor()`. |
 | `length`, `duration` | `MelodicRenderer.render()` menentukan panjang one-shot melodi; `ProjectPatchGenerator.generate()` meneruskan durasi efektif. Untuk `renderMode: "drum"`, `DrumRenderer.constructor()` menghitung panjang dari `duration`. |
 | `harm`, `phases`, `antiAlias`, `inharmonicity`, `partialDecay`, `pluckPosition` | `MelodicRenderer.render()` membentuk parsial, fase awal, penyaringan alias, peregangan parsial, peluruhan harmonik, dan spektrum posisi petikan. |

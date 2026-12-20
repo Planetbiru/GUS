@@ -2225,22 +2225,58 @@
           "preset": {
             "pan": 56,
             "mute": false,
-            "gain": 0.4989599999999999,
-            "duration": 0.5,
+            "gain": 0.281,
+            "duration": 0.063,
+            "fadeOut": 0.008,
             "tones": [
               {
-                "fStart": 800,
-                "fEnd": 800,
-                "pitchDecay": 1,
-                "decay": 0.35,
-                "amp": 0.55
+                "fStart": 470,
+                "fEnd": 492,
+                "pitchDecay": 0.004,
+                "decay": 0.02,
+                "amp": 0.8
               },
               {
-                "fStart": 540,
-                "fEnd": 540,
-                "pitchDecay": 1,
-                "decay": 0.35,
-                "amp": 0.5
+                "fStart": 970,
+                "fEnd": 1019,
+                "pitchDecay": 0.005,
+                "decay": 0.012,
+                "amp": 0.12
+              },
+              {
+                "fStart": 1400,
+                "fEnd": 1418,
+                "pitchDecay": 0.004,
+                "decay": 0.01,
+                "amp": 0.08
+              },
+              {
+                "fStart": 1880,
+                "fEnd": 1910,
+                "pitchDecay": 0.004,
+                "decay": 0.009,
+                "amp": 0.05
+              },
+              {
+                "fStart": 2700,
+                "fEnd": 2742,
+                "pitchDecay": 0.004,
+                "decay": 0.009,
+                "amp": 0.06
+              },
+              {
+                "fStart": 3400,
+                "fEnd": 3504,
+                "pitchDecay": 0.004,
+                "decay": 0.01,
+                "amp": 0.12
+              },
+              {
+                "fStart": 4200,
+                "fEnd": 4313,
+                "pitchDecay": 0.004,
+                "decay": 0.008,
+                "amp": 0.06
               }
             ],
             "highpass": 400,
@@ -2255,6 +2291,18 @@
               0,
               0,
               0
+            ],
+            "impacts": [
+              {
+                "duration": 0.008,
+                "decay": 0.003,
+                "amp": 0.025,
+                "type": "pink",
+                "bandpass": {
+                  "center": 1900,
+                  "q": 0.5
+                }
+              }
             ]
           }
         },

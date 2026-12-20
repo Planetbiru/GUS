@@ -1785,7 +1785,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 	lowLayerActive := lowLayerGain > 0
 	baseHarmonics := numericArray(get(preset, "harm"), []float64{1})
 	harmonics := baseHarmonics
-	if lowLayerActive {
+	if layerWeight > 0 {
 		harmonics, layerErr = lowRegisterHarmonics(preset, baseHarmonics, layerWeight)
 		if layerErr != nil {
 			return RenderedSample{}, layerErr

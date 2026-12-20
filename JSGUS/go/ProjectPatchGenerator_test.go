@@ -107,6 +107,18 @@ func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	basePreset := Object{}
+	for key, value := range plainPreset {
+		basePreset[key] = value
+	}
+	delete(basePreset, "lowRegisterHarmonics")
+	baseLow, err := RenderMelodic(basePreset, lowOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if equalFloatSamples(plainLow.PCM, baseLow.PCM) {
+		t.Fatal("low-register harmonics did not affect audio without an octave layer")
+	}
 	cycleSamples := int(math.Round(float64(layeredLow.SampleRate) / layeredLow.NaturalFrequency))
 	if loopCycles := (layeredLow.LoopEnd - layeredLow.LoopStart) / cycleSamples; loopCycles%2 != 0 {
 		t.Fatalf("low-register loop contains %d base cycles, want an even count", loopCycles)
@@ -147,11 +159,19 @@ func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 
 func TestLowRegisterLayerWeightFadesAcrossOneOctave(t *testing.T) {
 	midpoint := math.Sqrt(lowRegisterLayerStart * lowRegisterLayerEnd)
+	nearStart := lowRegisterLayerWeight(lowRegisterLayerStart * math.Pow(2, 1e-3))
+	nearEnd := lowRegisterLayerWeight(lowRegisterLayerEnd * math.Pow(2, -1e-3))
 	if got := lowRegisterLayerWeight(lowRegisterLayerStart); got != 1 {
 		t.Fatalf("weight at C3 = %v, want 1", got)
 	}
+	if 1-nearStart > 5e-6 {
+		t.Fatalf("weight changes abruptly after C3: %v", nearStart)
+	}
 	if got := lowRegisterLayerWeight(midpoint); math.Abs(got-0.5) > 1e-12 {
 		t.Fatalf("weight at transition midpoint = %v, want 0.5", got)
+	}
+	if nearEnd > 5e-6 {
+		t.Fatalf("weight changes abruptly before C4: %v", nearEnd)
 	}
 	if got := lowRegisterLayerWeight(lowRegisterLayerEnd); got != 0 {
 		t.Fatalf("weight at C4 = %v, want 0", got)

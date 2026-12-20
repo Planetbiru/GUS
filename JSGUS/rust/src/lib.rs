@@ -1998,7 +1998,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
     let layer_gain = low_register_layer_gain(preset)? * layer_weight;
     let layer_active = layer_gain > 0.0;
     let base_harmonics = numeric_array(field(preset, "harm"), &[1.0]);
-    let harmonics = if layer_active {
+    let harmonics = if layer_weight > 0.0 {
         low_register_harmonics(preset, &base_harmonics, layer_weight)?
     } else {
         base_harmonics

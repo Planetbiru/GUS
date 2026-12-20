@@ -1569,7 +1569,7 @@ final class MelodicRenderer
         $lowLayerGain = self::lowRegisterLayerGain($p) * $lowLayerWeight;
         $lowLayerActive = $lowLayerGain > 0;
         $baseHarm = $p['harm'] ?? [1];
-        $harm = $lowLayerActive
+        $harm = $lowLayerWeight > 0
             ? self::lowRegisterHarmonics($p, $baseHarm, $lowLayerWeight)
             : $baseHarm;
         $inharm = $isLoop ? 0 : (float)($p['inharmonicity'] ?? 0);

@@ -1274,7 +1274,7 @@ RenderedSample MelodicRenderer::render() const {
     const double layerGain = lowRegisterLayerGain(p) * layerWeight;
     const bool layerActive = layerGain > 0;
     const std::vector<double> baseHarmonics = arrayNumbersOr(get(p, "harm"), {1});
-    const std::vector<double> harmonics = layerActive
+    const std::vector<double> harmonics = layerWeight > 0
         ? lowRegisterHarmonics(p, baseHarmonics, layerWeight) : baseHarmonics;
     const double inharmonicity = isLoop_ ? 0 : fieldNumber(p, "inharmonicity");
     std::vector<double> detuneRatios;

@@ -1328,7 +1328,7 @@ class MelodicRenderer {
         const lowRegisterLayerGain = MelodicRenderer.lowRegisterLayerGain(p) * lowRegisterLayerWeight;
         const lowRegisterLayerActive = lowRegisterLayerGain > 0;
         const baseHarm = p.harm || [1];
-        const harm = lowRegisterLayerActive
+        const harm = lowRegisterLayerWeight > 0
             ? MelodicRenderer.lowRegisterHarmonics(p, baseHarm, lowRegisterLayerWeight)
             : baseHarm;
         const inharmB   = isLoop ? 0    : (p.inharmonicity || 0);

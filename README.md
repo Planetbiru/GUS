@@ -599,7 +599,7 @@ Supported melodic `preset` properties:
 | `duration` | Duration in seconds for `renderMode: "drum"` one-shots. Ordinary melodic one-shots use `length` or the generator duration. |
 | `harm` | Relative amplitude of each partial, starting with the fundamental at index 0. |
 | `lowRegisterLayer` | Optional linear gain from `0` to `1` for an octave-down harmonic layer. It is at full strength through C3 (`130.81 Hz`), then smoothly fades out to C4 (`261.63 Hz`). |
-| `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it smoothly blends back to `harm` between C3 and C4. |
+| `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it blends back to `harm` between C3 and C4, whether or not `lowRegisterLayer` is enabled. |
 | `phases` | Optional starting phase for each partial, expressed in cycles; missing entries start at zero. |
 | `phaseScale` | Present in some preset data, but currently not read by the renderer and has no effect. Use `phases` to set partial phases. |
 | `antiAlias` | When `true`, skips harmonic partials at or above 49% of the render sample rate. |
@@ -652,10 +652,12 @@ For looped presets, the renderer aligns cycle counts while the layer is active
 to keep its phase consistent across repetitions.
 
 Use `lowRegisterHarmonics` to provide a partial-amplitude profile for the lower
-register. It blends with the regular `harm` profile using the same smooth
-transition and returns to `harm` above C4. If omitted, the existing `harm`
-profile is reused. Both properties are optional and supported by the
-JavaScript, Python, PHP, C++, Go, and Rust generators.
+register. It blends with the regular `harm` profile using the same smoothstep
+transition, with no abrupt switch at C3 or C4, and returns to `harm` above C4.
+This profile works independently of `lowRegisterLayer`; the octave-down layer
+remains controlled only by that property. If omitted, the existing `harm`
+profile is reused. Both properties are optional and supported by the JavaScript,
+Python, PHP, C++, Go, and Rust generators.
 
 ```json
 {
