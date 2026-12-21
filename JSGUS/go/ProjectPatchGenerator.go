@@ -762,7 +762,7 @@ func applyFormants(buffer []float64, value any, sampleRate int) error {
 		return errors.New("Formants must be an array.")
 	}
 	for _, formant := range formants {
-		peakFilter(buffer, fieldNumber(formant, "freq", 0), fieldNumber(formant, "q", 0),
+		peakFilter(buffer, fieldNumber(formant, "frequency", 0), fieldNumber(formant, "qualityFactor", 0),
 			fieldNumber(formant, "gain", 0), sampleRate)
 	}
 	return nil
@@ -797,17 +797,17 @@ func softClip(buffer []float64, drive float64) {
 	}
 }
 
-func guitarAmp(buffer []float64, config any, sampleRate int) error {
+func guitarAmplifier(buffer []float64, config any, sampleRate int) error {
 	p, ok := config.(map[string]any)
 	if !ok {
-		return errors.New("Guitar amp configuration must be an object.")
+		return errors.New("Guitar amplifier configuration must be an object.")
 	}
 	if enabled, ok := p["enabled"].(bool); ok && !enabled {
 		return nil
 	}
 	character := fieldNumber(p, "character", .5)
 	if character < 0 || character > 1 {
-		return errors.New("Guitar amp character must be a number from 0 to 1.")
+		return errors.New("Guitar amplifier character must be a number from 0 to 1.")
 	}
 	r := (character - .5) * 2
 	preamp := fieldNumber(p, "preampCutoff", 0) * math.Pow(2, r*.55)
@@ -1141,7 +1141,7 @@ func buildNoise(config map[string]any, count, sampleRate int) []float64 {
 	bandpass, _ := get(config, "bandpass").(map[string]any)
 	if truthy(bandpass) {
 		return bandpassNoise(count, fieldNumber(bandpass, "center", 0),
-			fieldNumber(bandpass, "q", 1), sampleRate, kind)
+			fieldNumber(bandpass, "qualityFactor", 1), sampleRate, kind)
 	}
 	switch kind {
 	case "pink":
@@ -1183,7 +1183,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	var membrane []membraneMode
 	membraneConfig := get(preset, "membrane")
 	if truthy(membraneConfig) {
-		base := fieldNumber(membraneConfig, "freq", 200)
+		base := fieldNumber(membraneConfig, "frequency", 200)
 		pitchDecay := valueOr(fieldNumber(membraneConfig, "pitchDecay", .05), .05)
 		decay := valueOr(fieldNumber(membraneConfig, "decay", .4), .4)
 		ratios := [...]float64{1, 1.593, 2.136, 2.295, 2.653, 2.917, 3.156}
@@ -1197,7 +1197,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 				membrane = append(membrane, membraneMode{
 					fStart:     base * fieldNumber(mode, "ratio", 0) * startRatio,
 					fEnd:       base * fieldNumber(mode, "ratio", 0),
-					pitchDecay: pitchDecay, amp: fieldNumber(mode, "amp", 0),
+					pitchDecay: pitchDecay, amp: fieldNumber(mode, "amplitude", 0),
 					decay: decay * fieldNumber(mode, "decay", 1),
 				})
 			}
@@ -1214,7 +1214,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	if truthy(metallicConfig) {
 		base := fieldNumber(metallicConfig, "baseFreq", 400)
 		decay := fieldNumber(metallicConfig, "decay", .3)
-		amp := fieldNumber(metallicConfig, "amp", .5)
+		amp := fieldNumber(metallicConfig, "amplitude", .5)
 		randomPhase := fieldTrue(metallicConfig, "randomPhase")
 		ratios := numericArray(get(metallicConfig, "partials"), []float64{1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68})
 		modes := array(get(metallicConfig, "modes"))
@@ -1226,7 +1226,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 					phase = randomUnit()
 				}
 				metallic = append(metallic, metallicMode{frequency: base * fieldNumber(mode, "ratio", 0),
-					phase: phase, amp: fieldNumber(mode, "amp", 0), decay: fieldNumber(mode, "decay", 0)})
+					phase: phase, amp: fieldNumber(mode, "amplitude", 0), decay: fieldNumber(mode, "decay", 0)})
 			}
 		} else {
 			for i, ratio := range ratios {
@@ -1268,10 +1268,10 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 		bands, ok := get(burstConfig, "bands").([]any)
 		if !ok {
 			bands = []any{
-				Object{"center": 900.0, "q": .7, "amp": .31},
-				Object{"center": 1800.0, "q": .75, "amp": .69},
-				Object{"center": 3400.0, "q": .8, "amp": .60},
-				Object{"center": 6500.0, "q": .7, "amp": .24},
+				Object{"center": 900.0, "qualityFactor": .7, "amplitude": .31},
+				Object{"center": 1800.0, "qualityFactor": .75, "amplitude": .69},
+				Object{"center": 3400.0, "qualityFactor": .8, "amplitude": .60},
+				Object{"center": 6500.0, "qualityFactor": .7, "amplitude": .24},
 			}
 		}
 		banks := make([]burstBand, 0, len(bands))
@@ -1280,7 +1280,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 		for _, value := range bands {
 			band := object(value)
 			buffer := bandpassNoise(burstLength, fieldNumber(band, "center", 0),
-				fieldNumber(band, "q", .7), sampleRate, "white")
+				fieldNumber(band, "qualityFactor", .7), sampleRate, "white")
 			rms := 0.0
 			for _, x := range buffer {
 				rms += x * x
@@ -1291,7 +1291,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 					buffer[i] /= rms
 				}
 			}
-			banks = append(banks, burstBand{buffer: buffer, amp: fieldNumber(band, "amp", 0)})
+			banks = append(banks, burstBand{buffer: buffer, amp: fieldNumber(band, "amplitude", 0)})
 		}
 		var addClap func(int, float64)
 		addClap = func(start int, intensity float64) {
@@ -1343,32 +1343,32 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 				continue
 			}
 			var frequency float64
-			if _, isNumber := numberValue(get(tone.config, "fPeak")); isNumber {
+			if _, isNumber := numberValue(get(tone.config, "peakFrequency")); isNumber {
 				rise := math.Max(.001, fieldNumber(tone.config, "riseTime", .1))
 				fall := math.Max(.001, fieldNumber(tone.config, "fallTime", .03))
 				if elapsed < rise {
 					progress := elapsed / rise
 					eased := progress * progress * (3 - 2*progress)
-					frequency = fieldNumber(tone.config, "fStart", 0) +
-						(fieldNumber(tone.config, "fPeak", 0)-fieldNumber(tone.config, "fStart", 0))*eased
+					frequency = fieldNumber(tone.config, "startFrequency", 0) +
+						(fieldNumber(tone.config, "peakFrequency", 0)-fieldNumber(tone.config, "startFrequency", 0))*eased
 				} else {
 					progress := math.Min(1, (elapsed-rise)/fall)
-					frequency = fieldNumber(tone.config, "fPeak", 0) +
-						(fieldNumber(tone.config, "fEnd", 0)-fieldNumber(tone.config, "fPeak", 0))*progress*progress
+					frequency = fieldNumber(tone.config, "peakFrequency", 0) +
+						(fieldNumber(tone.config, "endFrequency", 0)-fieldNumber(tone.config, "peakFrequency", 0))*progress*progress
 				}
 			} else {
 				pitchDecay := valueOr(fieldNumber(tone.config, "pitchDecay", .02), .02)
-				frequency = fieldNumber(tone.config, "fEnd", 0) +
-					(fieldNumber(tone.config, "fStart", 0)-fieldNumber(tone.config, "fEnd", 0))*math.Exp(-elapsed/pitchDecay)
+				frequency = fieldNumber(tone.config, "endFrequency", 0) +
+					(fieldNumber(tone.config, "startFrequency", 0)-fieldNumber(tone.config, "endFrequency", 0))*math.Exp(-elapsed/pitchDecay)
 			}
 			tone.phase = math.Mod(tone.phase+frequency/float64(sampleRate), 1)
 			value := math.Sin(tau * tone.phase)
-			fm := get(tone.config, "fm")
+			fm := get(tone.config, "frequencyModulation")
 			if truthy(fm) {
 				tone.modPhase = math.Mod(tone.modPhase+frequency*fieldNumber(fm, "ratio", 0)/float64(sampleRate), 1)
 				value = math.Sin(tau*tone.phase + math.Sin(tau*tone.modPhase)*fieldNumber(fm, "index", 0))
 			}
-			amp := valueOr(fieldNumber(tone.config, "amp", 1), 1)
+			amp := valueOr(fieldNumber(tone.config, "amplitude", 1), 1)
 			decay := valueOr(fieldNumber(tone.config, "decay", .3), .3)
 			total += value * amp * math.Exp(-elapsed/decay)
 		}
@@ -1376,7 +1376,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	}
 
 	noiseAt := func(time float64, layer noiseLayer) float64 {
-		amp := fieldNumber(layer.config, "amp", 0)
+		amp := fieldNumber(layer.config, "amplitude", 0)
 		if amp == 0 || len(layer.buffer) == 0 {
 			return 0
 		}
@@ -1415,7 +1415,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 			return 0
 		}
 		index := minInt(len(layer.buffer)-1, int(math.Floor(elapsed*float64(sampleRate))))
-		amp := valueOr(fieldNumber(layer.config, "amp", 1), 1)
+		amp := valueOr(fieldNumber(layer.config, "amplitude", 1), 1)
 		decay := valueOr(fieldNumber(layer.config, "decay", .015), .015)
 		return layer.buffer[index] * amp * math.Exp(-elapsed/decay)
 	}
@@ -1440,7 +1440,7 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 		if truthy(click) {
 			clickDuration := fieldNumber(click, "duration", 0)
 			if clickDuration > 0 && time < clickDuration {
-				sample += (randomUnit()*2 - 1) * fieldNumber(click, "amp", 0) * (1 - time/clickDuration)
+				sample += (randomUnit()*2 - 1) * fieldNumber(click, "amplitude", 0) * (1 - time/clickDuration)
 			}
 		}
 		for _, value := range burstTimes {
@@ -1528,7 +1528,7 @@ func EstimateMelodicLength(preset, overrides Object) (int, error) {
 		return length, nil
 	}
 	if truthy(get(preset, "loop")) && !fieldTrue(overrides, "forceNoLoop") {
-		target := fieldNumber(overrides, "freq", fieldNumber(preset, "freq", 441))
+		target := fieldNumber(overrides, "frequency", fieldNumber(preset, "frequency", 441))
 		if target <= 0 {
 			return 0, errors.New("Loop frequency must be positive.")
 		}
@@ -1572,7 +1572,7 @@ func EstimateMelodicLength(preset, overrides Object) (int, error) {
 			cycles += cycles % 2
 			cycles = maxInt(startCycles+2, cycles)
 		}
-		release := fieldNumber(get(preset, "env"), "r", .3)
+		release := fieldNumber(get(preset, "envelope"), "release", .3)
 		tail := 0
 		if v, ok := numberValue(get(preset, "tailCycles")); ok {
 			tail, _ = roundedSize(v)
@@ -1603,14 +1603,14 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 	isLoop := truthy(get(preset, "loop")) && !fieldTrue(overrides, "forceNoLoop")
 
 	if stringValue(get(preset, "renderMode"), "") == "drum" {
-		reference := fieldNumber(preset, "freq", 0)
+		reference := fieldNumber(preset, "frequency", 0)
 		if reference <= 0 {
 			tones := array(get(preset, "tones"))
 			if len(tones) > 0 {
-				reference = fieldNumber(tones[0], "fEnd", 0)
+				reference = fieldNumber(tones[0], "endFrequency", 0)
 			}
 		}
-		frequency := fieldNumber(overrides, "freq", reference)
+		frequency := fieldNumber(overrides, "frequency", reference)
 		if reference <= 0 || frequency <= 0 {
 			return RenderedSample{}, errors.New("One-shot melodic presets require a positive reference frequency.")
 		}
@@ -1623,10 +1623,10 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		tones := make([]any, 0, len(array(get(preset, "tones"))))
 		for _, value := range array(get(preset, "tones")) {
 			tone := cloneObject(object(value))
-			tone["fStart"] = fieldNumber(value, "fStart", 0) * scale
-			tone["fEnd"] = fieldNumber(value, "fEnd", 0) * scale
-			if peak, ok := numberValue(get(value, "fPeak")); ok {
-				tone["fPeak"] = peak * scale
+			tone["startFrequency"] = fieldNumber(value, "startFrequency", 0) * scale
+			tone["endFrequency"] = fieldNumber(value, "endFrequency", 0) * scale
+			if peak, ok := numberValue(get(value, "peakFrequency")); ok {
+				tone["peakFrequency"] = peak * scale
 			}
 			tones = append(tones, tone)
 		}
@@ -1683,14 +1683,14 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 			LoopEnd: loopEnd, SampleRate: sampleRate, NaturalFrequency: frequency}, nil
 	}
 
-	env := get(preset, "env")
-	if !hasKey(preset, "env") {
-		env = Object{"a": .005, "d": .5, "s": 0.0, "r": .3}
+	env := get(preset, "envelope")
+	if !hasKey(preset, "envelope") {
+		env = Object{"attack": .005, "decay": .5, "sustain": 0.0, "release": .3}
 	}
 	base, natural := 0.0, 0.0
 	cycleSamples, loopStart, loopEnd, length := 50, 0, 0, 0
 	if isLoop {
-		target := fieldNumber(overrides, "freq", fieldNumber(preset, "freq", 441))
+		target := fieldNumber(overrides, "frequency", fieldNumber(preset, "frequency", 441))
 		if target == 0 {
 			target = 441
 		}
@@ -1727,7 +1727,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 			cycles += cycles % 2
 			cycles = maxInt(startCycles+2, cycles)
 		}
-		release := fieldNumber(env, "r", .3)
+		release := fieldNumber(env, "release", .3)
 		tailCycles := 0
 		if value, ok := numberValue(get(preset, "tailCycles")); ok {
 			tailCycles, _ = roundedSize(value)
@@ -1748,7 +1748,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 			}
 			length, _ = roundedSize(float64(sampleRate) * duration)
 		}
-		base = fieldNumber(overrides, "freq", fieldNumber(preset, "freq", 441))
+		base = fieldNumber(overrides, "frequency", fieldNumber(preset, "frequency", 441))
 		if base == 0 {
 			base = 441
 		}
@@ -1770,7 +1770,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		return RenderedSample{}, errors.New("Detune must define at least one voice.")
 	}
 	noiseAmount := fieldNumber(preset, "noise", 0)
-	fm := get(preset, "fm")
+	fm := get(preset, "frequencyModulation")
 	useFM := truthy(fm)
 	if useFM && isLoop {
 		ratio, ok := numberValue(get(fm, "ratio"))
@@ -1783,7 +1783,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 	layerWeight := lowRegisterLayerWeight(natural)
 	lowLayerGain *= layerWeight
 	lowLayerActive := lowLayerGain > 0
-	baseHarmonics := numericArray(get(preset, "harm"), []float64{1})
+	baseHarmonics := numericArray(get(preset, "harmonics"), []float64{1})
 	harmonics := baseHarmonics
 	if layerWeight > 0 {
 		harmonics, layerErr = lowRegisterHarmonics(preset, baseHarmonics, layerWeight)
@@ -1950,10 +1950,10 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 				envelope = float64(i) / float64(fade)
 			}
 		} else {
-			attack := fieldNumber(env, "a", .005)
-			decay := fieldNumber(env, "d", .5)
-			sustain := fieldNumber(env, "s", 0)
-			release := fieldNumber(env, "r", .3)
+			attack := fieldNumber(env, "attack", .005)
+			decay := fieldNumber(env, "decay", .5)
+			sustain := fieldNumber(env, "sustain", 0)
+			release := fieldNumber(env, "release", .3)
 			if time < attack {
 				envelope = 1 - math.Exp(-time/math.Max(attack/3, .001))
 			} else if time < attack+decay {
@@ -1984,7 +1984,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		}
 		burst := pinkNoise(count)
 		for i := range burst {
-			output[i] += burst[i] * fieldNumber(attackConfig, "amp", .1) *
+			output[i] += burst[i] * fieldNumber(attackConfig, "amplitude", .1) *
 				math.Exp(-float64(i)/(float64(sampleRate)*duration*.3))
 		}
 	}
@@ -1994,14 +1994,14 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		count, _ := roundedSize(float64(sampleRate) * duration)
 		count = minInt(length, maxInt(1, count))
 		duration = float64(count) / float64(sampleRate)
-		burst := bandpassNoise(count, fieldNumber(pluck, "freq", 2500),
-			fieldNumber(pluck, "q", 1), sampleRate, stringValue(get(pluck, "type"), "pink"))
+		burst := bandpassNoise(count, fieldNumber(pluck, "frequency", 2500),
+			fieldNumber(pluck, "qualityFactor", 1), sampleRate, stringValue(get(pluck, "type"), "pink"))
 		decay := fieldNumber(pluck, "decay", duration*.45)
 		if decay == 0 {
 			decay = duration * .45
 		}
 		for i := 0; i < count; i++ {
-			output[i] += burst[i] * fieldNumber(pluck, "amp", .03) *
+			output[i] += burst[i] * fieldNumber(pluck, "amplitude", .03) *
 				math.Exp(-(float64(i)/float64(sampleRate))/decay)
 		}
 	}
@@ -2034,8 +2034,8 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 				fieldNumber(brightness, "end", 1200), sampleRate)
 		}
 	}
-	if amp := get(preset, "guitarAmp"); truthy(amp) {
-		if err := guitarAmp(output, amp, sampleRate); err != nil {
+	if amp := get(preset, "guitarAmplifier"); truthy(amp) {
+		if err := guitarAmplifier(output, amp, sampleRate); err != nil {
 			return RenderedSample{}, err
 		}
 	}
@@ -2170,7 +2170,7 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 				}
 				waveformName, hasWaveform = "custom", true
 			case string:
-				count := len(array(get(preset, "harm")))
+				count := len(array(get(preset, "harmonics")))
 				if count == 0 {
 					count = 1
 				}
@@ -2187,7 +2187,7 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 			for i, value := range harmonics {
 				values[i] = value
 			}
-			preset["harm"] = values
+			preset["harmonics"] = values
 			delete(preset, "renderMode")
 			patchName += " (" + waveformName + ")"
 		}
@@ -2195,7 +2195,7 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 		if options.RootFrequency != nil {
 			rootFrequency = *options.RootFrequency
 		} else if fullRange {
-			rootFrequency = fieldNumber(preset, "freq", 441)
+			rootFrequency = fieldNumber(preset, "frequency", 441)
 		} else {
 			rootFrequency, err = MIDIPitchToFrequency(math.RoundToEven(float64(rangeValue.From+rangeValue.To) / 2))
 			if err != nil {
@@ -2218,7 +2218,7 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 		if usePresetDuration {
 			renderDuration = fieldNumber(preset, "duration", .5)
 		}
-		overrides := Object{"sampleRate": renderRate, "freq": rootFrequency, "duration": renderDuration}
+		overrides := Object{"sampleRate": renderRate, "frequency": rootFrequency, "duration": renderDuration}
 		rendered, err = RenderMelodic(preset, overrides)
 		if err != nil {
 			return GenerationResult{}, err

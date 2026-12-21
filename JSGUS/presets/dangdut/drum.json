@@ -22,21 +22,21 @@
             "duration": 0.52,
             "noiseLayers": [
               {
-                "amp": 0.6,
+                "amplitude": 0.6,
                 "decay": 0.012,
                 "type": "white",
                 "bandpass": {
                   "center": 2600,
-                  "q": 0.75
+                  "qualityFactor": 0.75
                 }
               },
               {
-                "amp": 0.38,
+                "amplitude": 0.38,
                 "decay": 0.025,
                 "type": "pink",
                 "bandpass": {
                   "center": 4800,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               }
             ],
@@ -79,18 +79,18 @@
             "duration": 0.075,
             "tones": [
               {
-                "fStart": 4200,
-                "fEnd": 3300,
+                "startFrequency": 4200,
+                "endFrequency": 3300,
                 "pitchDecay": 0.002,
                 "decay": 0.004,
-                "amp": 0.12
+                "amplitude": 0.12
               },
               {
-                "fStart": 5200,
-                "fEnd": 3900,
+                "startFrequency": 5200,
+                "endFrequency": 3900,
                 "pitchDecay": 0.001,
                 "decay": 0.0028,
-                "amp": 0.038
+                "amplitude": 0.038
               }
             ],
             "impacts": [
@@ -98,39 +98,39 @@
                 "delay": 0,
                 "duration": 0.003,
                 "decay": 0.0008,
-                "amp": 1,
+                "amplitude": 1,
                 "type": "white",
                 "bandpass": {
                   "center": 4100,
-                  "q": 1.25
+                  "qualityFactor": 1.25
                 }
               },
               {
                 "delay": 0.0015,
                 "duration": 0.006,
                 "decay": 0.0015,
-                "amp": 0.38,
+                "amplitude": 0.38,
                 "type": "white",
                 "bandpass": {
                   "center": 2400,
-                  "q": 1.35
+                  "qualityFactor": 1.35
                 }
               },
               {
                 "delay": 0.0025,
                 "duration": 0.008,
                 "decay": 0.0022,
-                "amp": 0.24,
+                "amplitude": 0.24,
                 "type": "white",
                 "bandpass": {
                   "center": 5600,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
             "click": {
               "duration": 0.0008,
-              "amp": 0.28
+              "amplitude": 0.28
             },
             "highpass": 900,
             "graphicEqualizer": [
@@ -160,28 +160,28 @@
             "duration": 0.16,
             "tones": [
               {
-                "fStart": 720,
-                "fEnd": 620,
+                "startFrequency": 720,
+                "endFrequency": 620,
                 "pitchDecay": 0.012,
                 "decay": 0.045,
-                "amp": 0.65
+                "amplitude": 0.65
               },
               {
-                "fStart": 1450,
-                "fEnd": 1200,
+                "startFrequency": 1450,
+                "endFrequency": 1200,
                 "pitchDecay": 0.01,
                 "decay": 0.028,
-                "amp": 0.28
+                "amplitude": 0.28
               }
             ],
             "noise": {
-              "amp": 0.16,
+              "amplitude": 0.16,
               "decay": 0.009,
               "type": "pink"
             },
             "click": {
               "duration": 0.002,
-              "amp": 0.18
+              "amplitude": 0.18
             },
             "highpass": 180,
             "graphicEqualizer": [
@@ -210,44 +210,44 @@
             "duration": 0.265,
             "tones": [
               {
-                "fStart": 210,
-                "fEnd": 150,
+                "startFrequency": 210,
+                "endFrequency": 150,
                 "pitchDecay": 0.014,
                 "decay": 0.09,
-                "amp": 0.38
+                "amplitude": 0.38
               },
               {
-                "fStart": 650,
-                "fEnd": 360,
+                "startFrequency": 650,
+                "endFrequency": 360,
                 "pitchDecay": 0.007,
                 "decay": 0.042,
-                "amp": 0.28
+                "amplitude": 0.28
               },
               {
-                "fStart": 1350,
-                "fEnd": 760,
+                "startFrequency": 1350,
+                "endFrequency": 760,
                 "pitchDecay": 0.004,
                 "decay": 0.022,
-                "amp": 0.16
+                "amplitude": 0.16
               }
             ],
             "noiseLayers": [
               {
-                "amp": 0.82,
+                "amplitude": 0.82,
                 "decay": 0.008,
                 "type": "white",
                 "bandpass": {
                   "center": 1450,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
-                "amp": 0.42,
+                "amplitude": 0.42,
                 "decay": 0.012,
                 "type": "pink",
                 "bandpass": {
                   "center": 2800,
-                  "q": 0.68
+                  "qualityFactor": 0.68
                 }
               }
             ],
@@ -256,28 +256,28 @@
                 "delay": 0,
                 "duration": 0.012,
                 "decay": 0.0025,
-                "amp": 0.92,
+                "amplitude": 0.92,
                 "type": "white",
                 "bandpass": {
                   "center": 950,
-                  "q": 1
+                  "qualityFactor": 1
                 }
               },
               {
                 "delay": 0.003,
                 "duration": 0.018,
                 "decay": 0.004,
-                "amp": 0.36,
+                "amplitude": 0.36,
                 "type": "pink",
                 "bandpass": {
                   "center": 3900,
-                  "q": 0.72
+                  "qualityFactor": 0.72
                 }
               }
             ],
             "click": {
               "duration": 0.0012,
-              "amp": 0.2
+              "amplitude": 0.2
             },
             "highpass": 70,
             "graphicEqualizer": [
@@ -307,23 +307,23 @@
             "duration": 0.42,
             "tones": [
               {
-                "fStart": 1750,
-                "fEnd": 410,
+                "startFrequency": 1750,
+                "endFrequency": 410,
                 "pitchDecay": 0.11,
                 "decay": 0.19,
-                "amp": 0.22,
-                "fm": {
+                "amplitude": 0.22,
+                "frequencyModulation": {
                   "ratio": 2.4,
                   "index": 0.9
                 }
               },
               {
-                "fStart": 920,
-                "fEnd": 260,
+                "startFrequency": 920,
+                "endFrequency": 260,
                 "pitchDecay": 0.075,
                 "decay": 0.12,
-                "amp": 0.13,
-                "fm": {
+                "amplitude": 0.13,
+                "frequencyModulation": {
                   "ratio": 1.73,
                   "index": 0.6
                 }
@@ -331,23 +331,23 @@
             ],
             "noiseLayers": [
               {
-                "amp": 0.62,
+                "amplitude": 0.62,
                 "attack": 0.004,
                 "decay": 0.17,
                 "type": "brown",
                 "bandpass": {
                   "center": 1350,
-                  "q": 0.58
+                  "qualityFactor": 0.58
                 }
               },
               {
-                "amp": 0.3,
+                "amplitude": 0.3,
                 "attack": 0.002,
                 "decay": 0.075,
                 "type": "white",
                 "bandpass": {
                   "center": 3600,
-                  "q": 0.68
+                  "qualityFactor": 0.68
                 }
               }
             ],
@@ -379,23 +379,23 @@
             "duration": 0.24,
             "tones": [
               {
-                "fStart": 2300,
-                "fEnd": 420,
+                "startFrequency": 2300,
+                "endFrequency": 420,
                 "pitchDecay": 0.055,
                 "decay": 0.12,
-                "amp": 0.17,
-                "fm": {
+                "amplitude": 0.17,
+                "frequencyModulation": {
                   "ratio": 1.5,
                   "index": 0.4
                 }
               },
               {
-                "fStart": 3400,
-                "fEnd": 720,
+                "startFrequency": 3400,
+                "endFrequency": 720,
                 "pitchDecay": 0.032,
                 "decay": 0.065,
-                "amp": 0.08,
-                "fm": {
+                "amplitude": 0.08,
+                "frequencyModulation": {
                   "ratio": 1.7,
                   "index": 0.25
                 }
@@ -403,23 +403,23 @@
             ],
             "noiseLayers": [
               {
-                "amp": 0.5,
+                "amplitude": 0.5,
                 "attack": 0.001,
                 "decay": 0.085,
                 "type": "white",
                 "bandpass": {
                   "center": 2700,
-                  "q": 0.72
+                  "qualityFactor": 0.72
                 }
               },
               {
-                "amp": 0.28,
+                "amplitude": 0.28,
                 "attack": 0.003,
                 "decay": 0.11,
                 "type": "pink",
                 "bandpass": {
                   "center": 1150,
-                  "q": 0.78
+                  "qualityFactor": 0.78
                 }
               }
             ],
@@ -451,68 +451,68 @@
             "duration": 0.2025,
             "tones": [
               {
-                "fStart": 1545,
-                "fEnd": 1545,
+                "startFrequency": 1545,
+                "endFrequency": 1545,
                 "decay": 0.018,
-                "amp": 0.35
+                "amplitude": 0.35
               },
               {
-                "fStart": 3330,
-                "fEnd": 3330,
+                "startFrequency": 3330,
+                "endFrequency": 3330,
                 "decay": 0.022,
-                "amp": 0.55
+                "amplitude": 0.55
               },
               {
-                "fStart": 4480,
-                "fEnd": 4480,
+                "startFrequency": 4480,
+                "endFrequency": 4480,
                 "decay": 0.018,
-                "amp": 0.35
+                "amplitude": 0.35
               },
               {
-                "fStart": 5500,
-                "fEnd": 5500,
+                "startFrequency": 5500,
+                "endFrequency": 5500,
                 "decay": 0.012,
-                "amp": 0.15
+                "amplitude": 0.15
               }
             ],
             "noise": {
-              "amp": 0.85,
+              "amplitude": 0.85,
               "decay": 0.012,
               "type": "white",
               "bandpass": {
                 "center": 4000,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "noiseLayers": [
               {
-                "amp": 0.45,
+                "amplitude": 0.45,
                 "attack": 0.001,
                 "decay": 0.04,
                 "type": "white",
                 "bandpass": {
                   "center": 3300,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.35,
+                "amplitude": 0.35,
                 "attack": 0.001,
                 "decay": 0.045,
                 "type": "white",
                 "bandpass": {
                   "center": 4500,
-                  "q": 0.75
+                  "qualityFactor": 0.75
                 }
               },
               {
-                "amp": 0.2,
+                "amplitude": 0.2,
                 "attack": 0.001,
                 "decay": 0.035,
                 "type": "white",
                 "bandpass": {
                   "center": 1550,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -520,29 +520,29 @@
               {
                 "delay": 0.035,
                 "duration": 0.14,
-                "amp": 0.16,
+                "amplitude": 0.16,
                 "decay": 0.09,
                 "type": "white",
                 "bandpass": {
                   "center": 3300,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
                 "delay": 0.045,
                 "duration": 0.12,
-                "amp": 0.09,
+                "amplitude": 0.09,
                 "decay": 0.07,
                 "type": "white",
                 "bandpass": {
                   "center": 4500,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
             "click": {
               "duration": 0.002,
-              "amp": 0.45
+              "amplitude": 0.45
             },
             "highpass": 250,
             "graphicEqualizer": [
@@ -572,23 +572,23 @@
             "duration": 0.1,
             "tones": [
               {
-                "fStart": 1050,
-                "fEnd": 950,
+                "startFrequency": 1050,
+                "endFrequency": 950,
                 "pitchDecay": 0.006,
                 "decay": 0.018,
-                "amp": 0.65
+                "amplitude": 0.65
               },
               {
-                "fStart": 3150,
-                "fEnd": 2850,
+                "startFrequency": 3150,
+                "endFrequency": 2850,
                 "pitchDecay": 0.006,
                 "decay": 0.012,
-                "amp": 0.25
+                "amplitude": 0.25
               }
             ],
             "click": {
               "duration": 0.0015,
-              "amp": 0.22
+              "amplitude": 0.22
             },
             "highpass": 300,
             "graphicEqualizer": [
@@ -624,11 +624,11 @@
                 3.8
               ],
               "decay": 0.018,
-              "amp": 0.48
+              "amplitude": 0.48
             },
             "click": {
               "duration": 0.0015,
-              "amp": 0.15
+              "amplitude": 0.15
             },
             "highpass": 250,
             "graphicEqualizer": [
@@ -665,7 +665,7 @@
                 5.2
               ],
               "decay": 0.32,
-              "amp": 0.48
+              "amplitude": 0.48
             },
             "highpass": 500,
             "graphicEqualizer": [
@@ -694,51 +694,51 @@
             "gain": 0.38102400000000003,
             "duration": 0.32,
             "membrane": {
-              "freq": 46,
+              "frequency": 46,
               "pitchDecay": 0.035,
               "decay": 0.18,
               "modes": [
                 {
                   "ratio": 1,
                   "startRatio": 2.5,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
                   "startRatio": 1.8,
-                  "amp": 0.38,
+                  "amplitude": 0.38,
                   "decay": 0.48
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.16,
+                  "amplitude": 0.16,
                   "decay": 0.28
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.08,
+                  "amplitude": 0.08,
                   "decay": 0.2
                 }
               ]
             },
             "click": {
               "duration": 0.0024,
-              "amp": 0.16
+              "amplitude": 0.16
             },
             "noise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "decay": 0.014,
               "type": "brown"
             },
             "noiseLayers": [
               {
-                "amp": 0.14,
+                "amplitude": 0.14,
                 "decay": 0.009,
                 "type": "white",
                 "bandpass": {
                   "center": 1100,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -769,51 +769,51 @@
             "gain": 0.38102400000000003,
             "duration": 0.48,
             "membrane": {
-              "freq": 54,
+              "frequency": 54,
               "pitchDecay": 0.05,
               "decay": 0.32,
               "modes": [
                 {
                   "ratio": 1,
                   "startRatio": 2.3,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
                   "startRatio": 1.7,
-                  "amp": 0.4,
+                  "amplitude": 0.4,
                   "decay": 0.62
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.18,
+                  "amplitude": 0.18,
                   "decay": 0.42
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.09,
+                  "amplitude": 0.09,
                   "decay": 0.3
                 }
               ]
             },
             "click": {
               "duration": 0.002,
-              "amp": 0.1
+              "amplitude": 0.1
             },
             "noise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "decay": 0.015,
               "type": "brown"
             },
             "noiseLayers": [
               {
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "decay": 0.009,
                 "type": "white",
                 "bandpass": {
                   "center": 1450,
-                  "q": 0.85
+                  "qualityFactor": 0.85
                 }
               }
             ],
@@ -846,52 +846,52 @@
             "duration": 0.1,
             "tones": [
               {
-                "fStart": 1050,
-                "fEnd": 720,
+                "startFrequency": 1050,
+                "endFrequency": 720,
                 "pitchDecay": 0.006,
                 "decay": 0.035,
-                "amp": 0.2
+                "amplitude": 0.2
               },
               {
-                "fStart": 1750,
-                "fEnd": 1120,
+                "startFrequency": 1750,
+                "endFrequency": 1120,
                 "pitchDecay": 0.004,
                 "decay": 0.022,
-                "amp": 0.11
+                "amplitude": 0.11
               }
             ],
             "noiseLayers": [
               {
-                "amp": 0.78,
+                "amplitude": 0.78,
                 "decay": 0.006,
                 "type": "white",
                 "bandpass": {
                   "center": 2300,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
-                "amp": 0.58,
+                "amplitude": 0.58,
                 "decay": 0.014,
                 "type": "pink",
                 "bandpass": {
                   "center": 1150,
-                  "q": 0.78
+                  "qualityFactor": 0.78
                 }
               },
               {
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "decay": 0.003,
                 "type": "white",
                 "bandpass": {
                   "center": 5400,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
             "click": {
               "duration": 0.0012,
-              "amp": 0.2
+              "amplitude": 0.2
             },
             "highpass": 280,
             "graphicEqualizer": [
@@ -921,38 +921,38 @@
             "gain": 0.562464,
             "duration": 0.23,
             "membrane": {
-              "freq": 215,
+              "frequency": 215,
               "pitchDecay": 0.03,
               "decay": 0.095,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.9
                 },
                 {
                   "ratio": 1.83,
-                  "amp": 0.28,
+                  "amplitude": 0.28,
                   "decay": 0.72
                 },
                 {
                   "ratio": 2.13,
-                  "amp": 0.12,
+                  "amplitude": 0.12,
                   "decay": 0.5
                 }
               ]
             },
             "click": {
               "duration": 0.004,
-              "amp": 0.22
+              "amplitude": 0.22
             },
             "noise": {
-              "amp": 0.28,
+              "amplitude": 0.28,
               "decay": 0.05,
               "type": "pink",
               "bandpass": {
                 "center": 2600,
-                "q": 0.78
+                "qualityFactor": 0.78
               }
             },
             "highpass": 180,
@@ -983,12 +983,12 @@
             "gain": 0.5171039999999999,
             "duration": 0.3,
             "noise": {
-              "amp": 0.85,
+              "amplitude": 0.85,
               "decay": 0.13,
               "type": "pink",
               "bandpass": {
                 "center": 1400,
-                "q": 0.6
+                "qualityFactor": 0.6
               }
             },
             "highpass": 900,
@@ -1024,38 +1024,38 @@
             "gain": 0.526176,
             "duration": 0.19,
             "membrane": {
-              "freq": 145,
+              "frequency": 145,
               "pitchDecay": 0.035,
               "decay": 0.06,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.45,
+                  "amplitude": 0.45,
                   "decay": 0.8
                 },
                 {
                   "ratio": 1.83,
-                  "amp": 0.22,
+                  "amplitude": 0.22,
                   "decay": 0.65
                 },
                 {
                   "ratio": 2.13,
-                  "amp": 0.1,
+                  "amplitude": 0.1,
                   "decay": 0.44
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.18
+              "amplitude": 0.18
             },
             "noise": {
-              "amp": 0.2,
+              "amplitude": 0.2,
               "decay": 0.03,
               "type": "pink",
               "bandpass": {
                 "center": 1750,
-                "q": 0.82
+                "qualityFactor": 0.82
               }
             },
             "highpass": 100,
@@ -1085,43 +1085,43 @@
             "gain": 0.938199748142592,
             "duration": 0.65,
             "membrane": {
-              "freq": 78,
+              "frequency": 78,
               "pitchDecay": 0.025,
               "decay": 0.26,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.75
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
+                  "amplitude": 0.25,
                   "decay": 0.55
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
+                  "amplitude": 0.15,
                   "decay": 0.42
                 }
               ]
             },
             "click": {
               "duration": 0.004,
-              "amp": 0.3
+              "amplitude": 0.3
             },
             "noise": {
-              "amp": 0.34,
+              "amplitude": 0.34,
               "decay": 0.018,
               "type": "pink",
               "bandpass": {
                 "center": 2200,
-                "q": 0.75
+                "qualityFactor": 0.75
               }
             },
             "highpass": 55,
@@ -1154,30 +1154,30 @@
             "duration": 0.14,
             "noiseLayers": [
               {
-                "amp": 0.95,
+                "amplitude": 0.95,
                 "decay": 0.009,
                 "type": "white",
                 "bandpass": {
                   "center": 9600,
-                  "q": 0.52
+                  "qualityFactor": 0.52
                 }
               },
               {
-                "amp": 0.48,
+                "amplitude": 0.48,
                 "decay": 0.017,
                 "type": "pink",
                 "bandpass": {
                   "center": 7600,
-                  "q": 0.58
+                  "qualityFactor": 0.58
                 }
               },
               {
-                "amp": 0.24,
+                "amplitude": 0.24,
                 "decay": 0.014,
                 "type": "white",
                 "bandpass": {
                   "center": 11000,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               }
             ],
@@ -1209,43 +1209,43 @@
             "gain": 0.905087409767424,
             "duration": 0.6,
             "membrane": {
-              "freq": 90,
+              "frequency": 90,
               "pitchDecay": 0.035,
               "decay": 0.32,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.75
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
+                  "amplitude": 0.25,
                   "decay": 0.55
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
+                  "amplitude": 0.15,
                   "decay": 0.42
                 }
               ]
             },
             "click": {
               "duration": 0.004,
-              "amp": 0.26
+              "amplitude": 0.26
             },
             "noise": {
-              "amp": 0.29,
+              "amplitude": 0.29,
               "decay": 0.018,
               "type": "pink",
               "bandpass": {
                 "center": 1800,
-                "q": 0.75
+                "qualityFactor": 0.75
               }
             },
             "highpass": 55,
@@ -1279,27 +1279,27 @@
             "fadeOut": 0.04,
             "noiseLayers": [
               {
-                "amp": 0.72,
+                "amplitude": 0.72,
                 "decay": 0.008,
                 "type": "white",
                 "bandpass": {
                   "center": 9200,
-                  "q": 0.62
+                  "qualityFactor": 0.62
                 }
               },
               {
-                "amp": 0.4,
+                "amplitude": 0.4,
                 "decay": 0.015,
                 "type": "pink",
                 "bandpass": {
                   "center": 5200,
-                  "q": 0.72
+                  "qualityFactor": 0.72
                 }
               }
             ],
             "click": {
               "duration": 0.002,
-              "amp": 0.12
+              "amplitude": 0.12
             },
             "highpass": 2800,
             "graphicEqualizer": [
@@ -1329,47 +1329,47 @@
             "gain": 0.8498987768494081,
             "duration": 0.24,
             "membrane": {
-              "freq": 110,
+              "frequency": 110,
               "pitchDecay": 0.012,
               "decay": 0.05,
               "modes": [
                 {
                   "ratio": 1,
                   "startRatio": 1.25,
-                  "amp": 0.35,
+                  "amplitude": 0.35,
                   "decay": 0.7
                 },
                 {
                   "ratio": 1.593,
                   "startRatio": 1.2,
-                  "amp": 0.16,
+                  "amplitude": 0.16,
                   "decay": 0.45
                 },
                 {
                   "ratio": 2.136,
                   "startRatio": 1.1,
-                  "amp": 0.07,
+                  "amplitude": 0.07,
                   "decay": 0.28
                 },
                 {
                   "ratio": 2.296,
                   "startRatio": 1.08,
-                  "amp": 0.035,
+                  "amplitude": 0.035,
                   "decay": 0.18
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.2
+              "amplitude": 0.2
             },
             "noise": {
-              "amp": 0.5,
+              "amplitude": 0.5,
               "decay": 0.018,
               "type": "pink",
               "bandpass": {
                 "center": 1450,
-                "q": 0.85
+                "qualityFactor": 0.85
               }
             },
             "highpass": 85,
@@ -1403,12 +1403,12 @@
             "fadeOut": 0.18,
             "noiseLayers": [
               {
-                "amp": 0.32,
+                "amplitude": 0.32,
                 "decay": 0.24,
                 "type": "pink",
                 "bandpass": {
                   "center": 7600,
-                  "q": 0.5
+                  "qualityFactor": 0.5
                 }
               }
             ],
@@ -1440,47 +1440,47 @@
             "gain": 0.8498987768494081,
             "duration": 0.24,
             "membrane": {
-              "freq": 140,
+              "frequency": 140,
               "pitchDecay": 0.012,
               "decay": 0.05,
               "modes": [
                 {
                   "ratio": 1,
                   "startRatio": 1.25,
-                  "amp": 0.35,
+                  "amplitude": 0.35,
                   "decay": 0.7
                 },
                 {
                   "ratio": 1.593,
                   "startRatio": 1.2,
-                  "amp": 0.16,
+                  "amplitude": 0.16,
                   "decay": 0.45
                 },
                 {
                   "ratio": 2.136,
                   "startRatio": 1.1,
-                  "amp": 0.07,
+                  "amplitude": 0.07,
                   "decay": 0.28
                 },
                 {
                   "ratio": 2.296,
                   "startRatio": 1.08,
-                  "amp": 0.035,
+                  "amplitude": 0.035,
                   "decay": 0.18
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.2
+              "amplitude": 0.2
             },
             "noise": {
-              "amp": 0.5,
+              "amplitude": 0.5,
               "decay": 0.018,
               "type": "pink",
               "bandpass": {
                 "center": 1600,
-                "q": 0.85
+                "qualityFactor": 0.85
               }
             },
             "highpass": 100,
@@ -1512,43 +1512,43 @@
             "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
-              "freq": 190,
+              "frequency": 190,
               "pitchDecay": 0.035,
               "decay": 0.32,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.75
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
+                  "amplitude": 0.25,
                   "decay": 0.55
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
+                  "amplitude": 0.15,
                   "decay": 0.42
                 }
               ]
             },
             "click": {
               "duration": 0.004,
-              "amp": 0.28
+              "amplitude": 0.28
             },
             "noise": {
-              "amp": 0.29,
+              "amplitude": 0.29,
               "decay": 0.014,
               "type": "pink",
               "bandpass": {
                 "center": 2400,
-                "q": 0.75
+                "qualityFactor": 0.75
               }
             },
             "highpass": 115,
@@ -1581,59 +1581,59 @@
             "duration": 2,
             "fadeOut": 1,
             "impact": {
-              "amp": 0.45,
+              "amplitude": 0.45,
               "duration": 0.045,
               "decay": 0.02,
               "type": "white",
               "bandpass": {
                 "center": 5200,
-                "q": 0.55
+                "qualityFactor": 0.55
               }
             },
             "noiseLayers": [
               {
-                "amp": 0.7,
+                "amplitude": 0.7,
                 "decay": 0.09,
                 "type": "white",
                 "bandpass": {
                   "center": 9200,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.5,
+                "amplitude": 0.5,
                 "decay": 0.14,
                 "type": "white",
                 "bandpass": {
                   "center": 9800,
-                  "q": 0.75
+                  "qualityFactor": 0.75
                 }
               },
               {
-                "amp": 0.85,
+                "amplitude": 0.85,
                 "decay": 2,
                 "type": "pink",
                 "bandpass": {
                   "center": 6800,
-                  "q": 0.65
+                  "qualityFactor": 0.65
                 }
               },
               {
-                "amp": 0.6,
+                "amplitude": 0.6,
                 "decay": 1.5,
                 "type": "pink",
                 "bandpass": {
                   "center": 8600,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.5,
+                "amplitude": 0.5,
                 "decay": 3,
                 "type": "pink",
                 "bandpass": {
                   "center": 5200,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -1665,43 +1665,43 @@
             "gain": 0.8498987768494081,
             "duration": 0.55,
             "membrane": {
-              "freq": 240,
+              "frequency": 240,
               "pitchDecay": 0.035,
               "decay": 0.32,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.75
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.25,
+                  "amplitude": 0.25,
                   "decay": 0.55
                 },
                 {
                   "ratio": 2.296,
-                  "amp": 0.15,
+                  "amplitude": 0.15,
                   "decay": 0.42
                 }
               ]
             },
             "click": {
               "duration": 0.004,
-              "amp": 0.28
+              "amplitude": 0.28
             },
             "noise": {
-              "amp": 0.29,
+              "amplitude": 0.29,
               "decay": 0.013,
               "type": "pink",
               "bandpass": {
                 "center": 2700,
-                "q": 0.75
+                "qualityFactor": 0.75
               }
             },
             "highpass": 145,
@@ -1739,102 +1739,102 @@
               "modes": [
                 {
                   "ratio": 0.58,
-                  "amp": 0.018,
+                  "amplitude": 0.018,
                   "decay": 0.1
                 },
                 {
                   "ratio": 0.662,
-                  "amp": 0.055,
+                  "amplitude": 0.055,
                   "decay": 0.12
                 },
                 {
                   "ratio": 0.703,
-                  "amp": 0.075,
+                  "amplitude": 0.075,
                   "decay": 0.26
                 },
                 {
                   "ratio": 1.342,
-                  "amp": 0.035,
+                  "amplitude": 0.035,
                   "decay": 0.22
                 },
                 {
                   "ratio": 0.41,
-                  "amp": 0.012,
+                  "amplitude": 0.012,
                   "decay": 0.15
                 },
                 {
                   "ratio": 0.867,
-                  "amp": 0.014,
+                  "amplitude": 0.014,
                   "decay": 0.14
                 },
                 {
                   "ratio": 1.482,
-                  "amp": 0.009,
+                  "amplitude": 0.009,
                   "decay": 0.12
                 },
                 {
                   "ratio": 3.604,
-                  "amp": 0.018,
+                  "amplitude": 0.018,
                   "decay": 0.09
                 },
                 {
                   "ratio": 3.732,
-                  "amp": 0.014,
+                  "amplitude": 0.014,
                   "decay": 0.08
                 },
                 {
                   "ratio": 4.74,
-                  "amp": 0.015,
+                  "amplitude": 0.015,
                   "decay": 0.1
                 },
                 {
                   "ratio": 5.859,
-                  "amp": 0.045,
+                  "amplitude": 0.045,
                   "decay": 0.13
                 },
                 {
                   "ratio": 7.195,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.13
                 },
                 {
                   "ratio": 7.81,
-                  "amp": 0.027,
+                  "amplitude": 0.027,
                   "decay": 0.13
                 },
                 {
                   "ratio": 8.701,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.14
                 },
                 {
                   "ratio": 9.258,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.14
                 },
                 {
                   "ratio": 9.99,
-                  "amp": 0.0375,
+                  "amplitude": 0.0375,
                   "decay": 0.15
                 },
                 {
                   "ratio": 10.219,
-                  "amp": 0.027,
+                  "amplitude": 0.027,
                   "decay": 0.14
                 },
                 {
                   "ratio": 10.582,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.14
                 },
                 {
                   "ratio": 11.01,
-                  "amp": 0.027,
+                  "amplitude": 0.027,
                   "decay": 0.13
                 },
                 {
                   "ratio": 11.742,
-                  "amp": 0.0375,
+                  "amplitude": 0.0375,
                   "decay": 0.14
                 }
               ],
@@ -1842,57 +1842,57 @@
             },
             "noiseLayers": [
               {
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "decay": 0.006,
                 "type": "white",
                 "bandpass": {
                   "center": 9800,
-                  "q": 5
+                  "qualityFactor": 5
                 }
               },
               {
-                "amp": 0.08,
+                "amplitude": 0.08,
                 "decay": 0.009,
                 "type": "white",
                 "bandpass": {
                   "center": 6200,
-                  "q": 1
+                  "qualityFactor": 1
                 }
               },
               {
-                "amp": 0.008,
+                "amplitude": 0.008,
                 "decay": 0.012,
                 "type": "pink",
                 "bandpass": {
                   "center": 4500,
-                  "q": 2
+                  "qualityFactor": 2
                 }
               },
               {
-                "amp": 0.004,
+                "amplitude": 0.004,
                 "decay": 0.015,
                 "type": "pink",
                 "bandpass": {
                   "center": 3000,
-                  "q": 2
+                  "qualityFactor": 2
                 }
               },
               {
-                "amp": 0.05,
+                "amplitude": 0.05,
                 "decay": 0.01,
                 "type": "white",
                 "bandpass": {
                   "center": 10900,
-                  "q": 5
+                  "qualityFactor": 5
                 }
               },
               {
-                "amp": 0.008,
+                "amplitude": 0.008,
                 "decay": 0.018,
                 "type": "white",
                 "bandpass": {
                   "center": 680,
-                  "q": 1.1
+                  "qualityFactor": 1.1
                 }
               }
             ],
@@ -1911,7 +1911,7 @@
             ],
             "click": {
               "duration": 0.002,
-              "amp": 0.018
+              "amplitude": 0.018
             },
             "lowpass": 16000,
             "pan": 96
@@ -1930,39 +1930,39 @@
             "fadeOut": 0.65,
             "noiseLayers": [
               {
-                "amp": 0.9,
+                "amplitude": 0.9,
                 "decay": 1,
                 "type": "white",
                 "bandpass": {
                   "center": 8500,
-                  "q": 0.45
+                  "qualityFactor": 0.45
                 }
               },
               {
-                "amp": 0.7,
+                "amplitude": 0.7,
                 "decay": 0.8,
                 "type": "white",
                 "bandpass": {
                   "center": 6200,
-                  "q": 0.5
+                  "qualityFactor": 0.5
                 }
               },
               {
-                "amp": 0.45,
+                "amplitude": 0.45,
                 "decay": 0.55,
                 "type": "pink",
                 "bandpass": {
                   "center": 3900,
-                  "q": 0.6
+                  "qualityFactor": 0.6
                 }
               },
               {
-                "amp": 0.3,
+                "amplitude": 0.3,
                 "decay": 0.35,
                 "type": "white",
                 "bandpass": {
                   "center": 10200,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               }
             ],
@@ -2008,48 +2008,48 @@
                 9.54
               ],
               "decay": 0.42,
-              "amp": 0.32,
+              "amplitude": 0.32,
               "randomPhase": true
             },
             "click": {
               "duration": 0.002,
-              "amp": 0.22
+              "amplitude": 0.22
             },
             "noiseLayers": [
               {
-                "amp": 0.55,
+                "amplitude": 0.55,
                 "decay": 0.02,
                 "type": "white",
                 "bandpass": {
                   "center": 9000,
-                  "q": 0.5
+                  "qualityFactor": 0.5
                 }
               },
               {
-                "amp": 0.4,
+                "amplitude": 0.4,
                 "decay": 0.3,
                 "type": "white",
                 "bandpass": {
                   "center": 6500,
-                  "q": 0.48
+                  "qualityFactor": 0.48
                 }
               },
               {
-                "amp": 0.28,
+                "amplitude": 0.28,
                 "decay": 0.24,
                 "type": "pink",
                 "bandpass": {
                   "center": 4200,
-                  "q": 0.6
+                  "qualityFactor": 0.6
                 }
               },
               {
-                "amp": 0.16,
+                "amplitude": 0.16,
                 "decay": 0.16,
                 "type": "white",
                 "bandpass": {
                   "center": 10200,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               }
             ],
@@ -2099,55 +2099,55 @@
                 2.83
               ],
               "decay": 0.03,
-              "amp": 0.5,
+              "amplitude": 0.5,
               "randomPhase": true
             },
             "noiseLayers": [
               {
-                "amp": 0.35,
+                "amplitude": 0.35,
                 "decay": 0.045,
                 "type": "white",
                 "bandpass": {
                   "center": 10000,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.7,
+                "amplitude": 0.7,
                 "decay": 0.05,
                 "type": "white",
                 "attack": 0.012,
                 "bandpass": {
                   "center": 7200,
-                  "q": 2.2
+                  "qualityFactor": 2.2
                 }
               },
               {
-                "amp": 0.05,
+                "amplitude": 0.05,
                 "decay": 0.06,
                 "type": "pink",
                 "bandpass": {
                   "center": 5000,
-                  "q": 1
+                  "qualityFactor": 1
                 }
               },
               {
-                "amp": 0.9,
+                "amplitude": 0.9,
                 "decay": 0.05,
                 "type": "white",
                 "bandpass": {
                   "center": 16000,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
-                "amp": 3.3,
+                "amplitude": 3.3,
                 "decay": 0.045,
                 "type": "white",
                 "attack": 0.012,
                 "bandpass": {
                   "center": 7300,
-                  "q": 2.2
+                  "qualityFactor": 2.2
                 }
               }
             ],
@@ -2180,39 +2180,39 @@
             "fadeOut": 0.3,
             "noiseLayers": [
               {
-                "amp": 0.9,
+                "amplitude": 0.9,
                 "decay": 0.525,
                 "type": "white",
                 "bandpass": {
                   "center": 8500,
-                  "q": 0.45
+                  "qualityFactor": 0.45
                 }
               },
               {
-                "amp": 0.7,
+                "amplitude": 0.7,
                 "decay": 0.42,
                 "type": "white",
                 "bandpass": {
                   "center": 6200,
-                  "q": 0.5
+                  "qualityFactor": 0.5
                 }
               },
               {
-                "amp": 0.45,
+                "amplitude": 0.45,
                 "decay": 0.28875,
                 "type": "pink",
                 "bandpass": {
                   "center": 3900,
-                  "q": 0.6
+                  "qualityFactor": 0.6
                 }
               },
               {
-                "amp": 0.3,
+                "amplitude": 0.3,
                 "decay": 0.18375,
                 "type": "white",
                 "bandpass": {
                   "center": 10200,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               }
             ],
@@ -2245,18 +2245,18 @@
             "duration": 0.5,
             "tones": [
               {
-                "fStart": 800,
-                "fEnd": 800,
+                "startFrequency": 800,
+                "endFrequency": 800,
                 "pitchDecay": 1,
                 "decay": 0.35,
-                "amp": 0.55
+                "amplitude": 0.55
               },
               {
-                "fStart": 540,
-                "fEnd": 540,
+                "startFrequency": 540,
+                "endFrequency": 540,
                 "pitchDecay": 1,
                 "decay": 0.35,
-                "amp": 0.5
+                "amplitude": 0.5
               }
             ],
             "highpass": 400,
@@ -2286,59 +2286,59 @@
             "duration": 2,
             "fadeOut": 0.95,
             "impact": {
-              "amp": 0.42,
+              "amplitude": 0.42,
               "duration": 0.04,
               "decay": 0.018,
               "type": "white",
               "bandpass": {
                 "center": 5400,
-                "q": 0.55
+                "qualityFactor": 0.55
               }
             },
             "noiseLayers": [
               {
-                "amp": 0.72,
+                "amplitude": 0.72,
                 "decay": 0.09,
                 "type": "white",
                 "bandpass": {
                   "center": 9400,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.48,
+                "amplitude": 0.48,
                 "decay": 0.14,
                 "type": "white",
                 "bandpass": {
                   "center": 10000,
-                  "q": 0.75
+                  "qualityFactor": 0.75
                 }
               },
               {
-                "amp": 0.82,
+                "amplitude": 0.82,
                 "decay": 1.85,
                 "type": "pink",
                 "bandpass": {
                   "center": 7000,
-                  "q": 0.65
+                  "qualityFactor": 0.65
                 }
               },
               {
-                "amp": 0.58,
+                "amplitude": 0.58,
                 "decay": 1.4,
                 "type": "pink",
                 "bandpass": {
                   "center": 8800,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
-                "amp": 0.45,
+                "amplitude": 0.45,
                 "decay": 2.8,
                 "type": "pink",
                 "bandpass": {
                   "center": 5300,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -2371,13 +2371,13 @@
             "duration": 0.9,
             "fadeOut": 0.24,
             "impact": {
-              "amp": 0.42,
+              "amplitude": 0.42,
               "duration": 0.035,
               "decay": 0.008,
               "type": "white",
               "bandpass": {
                 "center": 1100,
-                "q": 0.5
+                "qualityFactor": 0.5
               }
             },
             "noiseBursts": {
@@ -2386,24 +2386,24 @@
               "bands": [
                 {
                   "center": 550,
-                  "q": 0.5,
-                  "amp": 0.3
+                  "qualityFactor": 0.5,
+                  "amplitude": 0.3
                 },
                 {
                   "center": 1050,
-                  "q": 0.55,
-                  "amp": 0.42
+                  "qualityFactor": 0.55,
+                  "amplitude": 0.42
                 },
                 {
                   "center": 1950,
-                  "q": 0.6,
-                  "amp": 0.18
+                  "qualityFactor": 0.6,
+                  "amplitude": 0.18
                 }
               ]
             },
             "click": {
               "duration": 0.0015,
-              "amp": 0.08
+              "amplitude": 0.08
             },
             "highpass": 100,
             "graphicEqualizer": [
@@ -2450,112 +2450,112 @@
               "modes": [
                 {
                   "ratio": 1.394,
-                  "amp": 0.0065,
+                  "amplitude": 0.0065,
                   "decay": 0.35
                 },
                 {
                   "ratio": 2.051,
-                  "amp": 0.006,
+                  "amplitude": 0.006,
                   "decay": 0.35
                 },
                 {
                   "ratio": 2.067,
-                  "amp": 0.004,
+                  "amplitude": 0.004,
                   "decay": 0.35
                 },
                 {
                   "ratio": 3.434,
-                  "amp": 0.022,
+                  "amplitude": 0.022,
                   "decay": 0.14
                 },
                 {
                   "ratio": 3.451,
-                  "amp": 0.022,
+                  "amplitude": 0.022,
                   "decay": 0.18
                 },
                 {
                   "ratio": 3.456,
-                  "amp": 0.022,
+                  "amplitude": 0.022,
                   "decay": 0.14
                 },
                 {
                   "ratio": 4.016,
-                  "amp": 0.065,
+                  "amplitude": 0.065,
                   "decay": 0.11
                 },
                 {
                   "ratio": 4.737,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.13
                 },
                 {
                   "ratio": 4.802,
-                  "amp": 0.025,
+                  "amplitude": 0.025,
                   "decay": 0.12
                 },
                 {
                   "ratio": 4.91,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.1
                 },
                 {
                   "ratio": 5.243,
-                  "amp": 0.03,
+                  "amplitude": 0.03,
                   "decay": 0.06
                 },
                 {
                   "ratio": 6.115,
-                  "amp": 0.02,
+                  "amplitude": 0.02,
                   "decay": 0.1
                 },
                 {
                   "ratio": 6.288,
-                  "amp": 0.02,
+                  "amplitude": 0.02,
                   "decay": 0.1
                 },
                 {
                   "ratio": 7.58,
-                  "amp": 0.018,
+                  "amplitude": 0.018,
                   "decay": 0.1
                 },
                 {
                   "ratio": 8.958,
-                  "amp": 0.014,
+                  "amplitude": 0.014,
                   "decay": 0.1
                 },
                 {
                   "ratio": 9.97,
-                  "amp": 0.05,
+                  "amplitude": 0.05,
                   "decay": 0.11
                 },
                 {
                   "ratio": 10.013,
-                  "amp": 0.018,
+                  "amplitude": 0.018,
                   "decay": 0.1
                 },
                 {
                   "ratio": 10.384,
-                  "amp": 0.035,
+                  "amplitude": 0.035,
                   "decay": 0.12
                 },
                 {
                   "ratio": 10.605,
-                  "amp": 0.025,
+                  "amplitude": 0.025,
                   "decay": 0.11
                 },
                 {
                   "ratio": 11.295,
-                  "amp": 0.02,
+                  "amplitude": 0.02,
                   "decay": 0.09
                 },
                 {
                   "ratio": 11.445,
-                  "amp": 0.04,
+                  "amplitude": 0.04,
                   "decay": 0.11
                 },
                 {
                   "ratio": 12.129,
-                  "amp": 0.005,
+                  "amplitude": 0.005,
                   "decay": 0.07
                 }
               ],
@@ -2563,50 +2563,50 @@
             },
             "noiseLayers": [
               {
-                "amp": 0.035,
+                "amplitude": 0.035,
                 "decay": 0.025,
                 "type": "white",
                 "bandpass": {
                   "center": 8200,
-                  "q": 0.5
+                  "qualityFactor": 0.5
                 }
               },
               {
-                "amp": 0.025,
+                "amplitude": 0.025,
                 "decay": 0.22,
                 "type": "white",
                 "bandpass": {
                   "center": 6100,
-                  "q": 0.55
+                  "qualityFactor": 0.55
                 }
               },
               {
-                "amp": 0.021,
+                "amplitude": 0.021,
                 "decay": 0.27,
                 "type": "pink",
                 "bandpass": {
                   "center": 3900,
-                  "q": 0.65
+                  "qualityFactor": 0.65
                 }
               },
               {
-                "amp": 0.014,
+                "amplitude": 0.014,
                 "decay": 0.3,
                 "type": "pink",
                 "bandpass": {
                   "center": 2900,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
             "impact": {
-              "amp": 0.05,
+              "amplitude": 0.05,
               "duration": 0.05,
               "decay": 0.01,
               "type": "white",
               "bandpass": {
                 "center": 7000,
-                "q": 0.55
+                "qualityFactor": 0.55
               }
             },
             "highpass": 120,
@@ -2625,33 +2625,33 @@
             "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
-              "freq": 400,
+              "frequency": 400,
               "pitchDecay": 0.018,
               "decay": 0.06,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.52,
+                  "amplitude": 0.52,
                   "decay": 0.72
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.3,
+                  "amplitude": 0.3,
                   "decay": 0.45
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.24
+              "amplitude": 0.24
             },
             "noise": {
-              "amp": 0.16,
+              "amplitude": 0.16,
               "decay": 0.008,
               "type": "pink",
               "bandpass": {
                 "center": 1700,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "highpass": 260,
@@ -2680,33 +2680,33 @@
             "gain": 0.38102400000000003,
             "duration": 0.27,
             "membrane": {
-              "freq": 280,
+              "frequency": 280,
               "pitchDecay": 0.018,
               "decay": 0.07,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.56,
+                  "amplitude": 0.56,
                   "decay": 0.72
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.32,
+                  "amplitude": 0.32,
                   "decay": 0.45
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.22
+              "amplitude": 0.22
             },
             "noise": {
-              "amp": 0.16,
+              "amplitude": 0.16,
               "decay": 0.008,
               "type": "pink",
               "bandpass": {
                 "center": 1400,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "highpass": 220,
@@ -2735,38 +2735,38 @@
             "gain": 0.290304,
             "duration": 0.12,
             "membrane": {
-              "freq": 297,
+              "frequency": 297,
               "pitchDecay": 0.008,
               "decay": 0.045,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.55,
+                  "amplitude": 0.55,
                   "decay": 0.75
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.32,
+                  "amplitude": 0.32,
                   "decay": 0.48
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.15,
+                  "amplitude": 0.15,
                   "decay": 0.3
                 }
               ]
             },
             "click": {
               "duration": 0.002,
-              "amp": 0.3
+              "amplitude": 0.3
             },
             "noise": {
-              "amp": 0.19,
+              "amplitude": 0.19,
               "decay": 0.012,
               "type": "pink",
               "bandpass": {
                 "center": 2200,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "lowpass": 4600,
@@ -2795,38 +2795,38 @@
             "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
-              "freq": 280,
+              "frequency": 280,
               "pitchDecay": 0.02,
               "decay": 0.12,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.62,
+                  "amplitude": 0.62,
                   "decay": 0.8
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.38,
+                  "amplitude": 0.38,
                   "decay": 0.54
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.18,
+                  "amplitude": 0.18,
                   "decay": 0.35
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.22
+              "amplitude": 0.22
             },
             "noise": {
-              "amp": 0.16,
+              "amplitude": 0.16,
               "decay": 0.01,
               "type": "pink",
               "bandpass": {
                 "center": 1550,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "lowpass": 2400,
@@ -2855,38 +2855,38 @@
             "gain": 0.4989599999999999,
             "duration": 0.42,
             "membrane": {
-              "freq": 200,
+              "frequency": 200,
               "pitchDecay": 0.02,
               "decay": 0.09,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.6,
+                  "amplitude": 0.6,
                   "decay": 0.78
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.35,
+                  "amplitude": 0.35,
                   "decay": 0.52
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.16,
+                  "amplitude": 0.16,
                   "decay": 0.34
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.2
+              "amplitude": 0.2
             },
             "noise": {
-              "amp": 0.15,
+              "amplitude": 0.15,
               "decay": 0.009,
               "type": "pink",
               "bandpass": {
                 "center": 1200,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "lowpass": 2000,
@@ -2915,67 +2915,67 @@
             "gain": 0.40824,
             "duration": 0.28,
             "membrane": {
-              "freq": 340,
+              "frequency": 340,
               "pitchDecay": 0.015,
               "decay": 0.18,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 0.58,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 0.518,
-                  "amp": 0.72,
+                  "amplitude": 0.72,
                   "decay": 0.48,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 1.447,
-                  "amp": 0.53,
+                  "amplitude": 0.53,
                   "decay": 0.48,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 1.965,
-                  "amp": 0.52,
+                  "amplitude": 0.52,
                   "decay": 0.44,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 2.447,
-                  "amp": 0.64,
+                  "amplitude": 0.64,
                   "decay": 0.62,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 2.829,
-                  "amp": 0.4,
+                  "amplitude": 0.4,
                   "decay": 0.42,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 4.068,
-                  "amp": 0.54,
+                  "amplitude": 0.54,
                   "decay": 0.38,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 5.067,
-                  "amp": 0.32,
+                  "amplitude": 0.32,
                   "decay": 0.32,
                   "startRatio": 1.04
                 }
               ]
             },
             "noise": {
-              "amp": 0.22,
+              "amplitude": 0.22,
               "decay": 0.012,
               "type": "white",
               "bandpass": {
                 "center": 2500,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "highpass": 110,
@@ -3005,67 +3005,67 @@
             "gain": 0.40824,
             "duration": 0.35,
             "membrane": {
-              "freq": 270,
+              "frequency": 270,
               "pitchDecay": 0.018,
               "decay": 0.22,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 0.6,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 0.522,
-                  "amp": 0.72,
+                  "amplitude": 0.72,
                   "decay": 0.48,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 1.389,
-                  "amp": 0.51,
+                  "amplitude": 0.51,
                   "decay": 0.5,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 1.911,
-                  "amp": 0.55,
+                  "amplitude": 0.55,
                   "decay": 0.44,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 2.39,
-                  "amp": 0.64,
+                  "amplitude": 0.64,
                   "decay": 0.58,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 2.91,
-                  "amp": 0.32,
+                  "amplitude": 0.32,
                   "decay": 0.38,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 3.95,
-                  "amp": 0.5,
+                  "amplitude": 0.5,
                   "decay": 0.35,
                   "startRatio": 1.04
                 },
                 {
                   "ratio": 4.25,
-                  "amp": 0.54,
+                  "amplitude": 0.54,
                   "decay": 0.32,
                   "startRatio": 1.04
                 }
               ]
             },
             "noise": {
-              "amp": 0.2,
+              "amplitude": 0.2,
               "decay": 0.012,
               "type": "white",
               "bandpass": {
                 "center": 2300,
-                "q": 0.72
+                "qualityFactor": 0.72
               }
             },
             "highpass": 90,
@@ -3096,18 +3096,18 @@
             "duration": 0.5,
             "tones": [
               {
-                "fStart": 1200,
-                "fEnd": 1200,
+                "startFrequency": 1200,
+                "endFrequency": 1200,
                 "pitchDecay": 1,
                 "decay": 0.3,
-                "amp": 0.6
+                "amplitude": 0.6
               },
               {
-                "fStart": 2280,
-                "fEnd": 2280,
+                "startFrequency": 2280,
+                "endFrequency": 2280,
                 "pitchDecay": 1,
                 "decay": 0.2,
-                "amp": 0.3
+                "amplitude": 0.3
               }
             ],
             "highpass": 500,
@@ -3137,18 +3137,18 @@
             "duration": 0.5,
             "tones": [
               {
-                "fStart": 800,
-                "fEnd": 800,
+                "startFrequency": 800,
+                "endFrequency": 800,
                 "pitchDecay": 1,
                 "decay": 0.3,
-                "amp": 0.6
+                "amplitude": 0.6
               },
               {
-                "fStart": 1520,
-                "fEnd": 1520,
+                "startFrequency": 1520,
+                "endFrequency": 1520,
                 "pitchDecay": 1,
                 "decay": 0.2,
-                "amp": 0.3
+                "amplitude": 0.3
               }
             ],
             "highpass": 500,
@@ -3177,12 +3177,12 @@
             "gain": 0.3175199999999999,
             "duration": 0.16,
             "noise": {
-              "amp": 1,
+              "amplitude": 1,
               "decay": 0.06,
               "type": "pink",
               "bandpass": {
                 "center": 7500,
-                "q": 0.6
+                "qualityFactor": 0.6
               }
             },
             "highpass": 6000,
@@ -3211,12 +3211,12 @@
             "gain": 0.10069919999999999,
             "duration": 0.13,
             "noise": {
-              "amp": 1,
+              "amplitude": 1,
               "decay": 0.04,
               "type": "pink",
               "bandpass": {
                 "center": 8000,
-                "q": 0.6
+                "qualityFactor": 0.6
               }
             },
             "highpass": 7000,
@@ -3247,34 +3247,34 @@
             "duration": 0.28,
             "tones": [
               {
-                "fStart": 3980,
-                "fEnd": 3720,
+                "startFrequency": 3980,
+                "endFrequency": 3720,
                 "pitchDecay": 0.045,
                 "decay": 0.38,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 4060,
-                "fEnd": 3760,
+                "startFrequency": 4060,
+                "endFrequency": 3760,
                 "pitchDecay": 0.05,
                 "decay": 0.3,
-                "amp": 0.22
+                "amplitude": 0.22
               },
               {
-                "fStart": 7960,
-                "fEnd": 7440,
+                "startFrequency": 7960,
+                "endFrequency": 7440,
                 "pitchDecay": 0.04,
                 "decay": 0.2,
-                "amp": 0.12
+                "amplitude": 0.12
               }
             ],
             "noise": {
-              "amp": 0.075,
+              "amplitude": 0.075,
               "decay": 0.045,
               "type": "pink",
               "bandpass": {
                 "center": 4100,
-                "q": 2.5
+                "qualityFactor": 2.5
               }
             },
             "highpass": 1800,
@@ -3305,34 +3305,34 @@
             "duration": 0.72,
             "tones": [
               {
-                "fStart": 3810,
-                "fEnd": 3720,
+                "startFrequency": 3810,
+                "endFrequency": 3720,
                 "pitchDecay": 0.08,
                 "decay": 1.2,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 3890,
-                "fEnd": 3760,
+                "startFrequency": 3890,
+                "endFrequency": 3760,
                 "pitchDecay": 0.09,
                 "decay": 0.9,
-                "amp": 0.2
+                "amplitude": 0.2
               },
               {
-                "fStart": 7620,
-                "fEnd": 7440,
+                "startFrequency": 7620,
+                "endFrequency": 7440,
                 "pitchDecay": 0.08,
                 "decay": 0.55,
-                "amp": 0.14
+                "amplitude": 0.14
               }
             ],
             "noise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "decay": 0.24,
               "type": "pink",
               "bandpass": {
                 "center": 3900,
-                "q": 2
+                "qualityFactor": 2
               }
             },
             "highpass": 1800,
@@ -3367,55 +3367,55 @@
                 "delay": 0,
                 "duration": 0.045,
                 "decay": 0.03,
-                "amp": 0.04,
+                "amplitude": 0.04,
                 "type": "white",
                 "bandpass": {
                   "center": 2900,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.022,
                 "duration": 0.045,
                 "decay": 0.03,
-                "amp": 0.06,
+                "amplitude": 0.06,
                 "type": "white",
                 "bandpass": {
                   "center": 3700,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.045,
                 "duration": 0.045,
                 "decay": 0.03,
-                "amp": 0.08,
+                "amplitude": 0.08,
                 "type": "white",
                 "bandpass": {
                   "center": 4700,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.068,
                 "duration": 0.045,
                 "decay": 0.03,
-                "amp": 0.1,
+                "amplitude": 0.1,
                 "type": "white",
                 "bandpass": {
                   "center": 5900,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.091,
                 "duration": 0.05,
                 "decay": 0.02,
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "type": "white",
                 "bandpass": {
                   "center": 7100,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -3450,88 +3450,88 @@
                 "delay": 0,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.035,
+                "amplitude": 0.035,
                 "type": "white",
                 "bandpass": {
                   "center": 3000,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.025,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.05,
+                "amplitude": 0.05,
                 "type": "white",
                 "bandpass": {
                   "center": 3500,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.05,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.075,
+                "amplitude": 0.075,
                 "type": "white",
                 "bandpass": {
                   "center": 4000,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.075,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.09,
+                "amplitude": 0.09,
                 "type": "white",
                 "bandpass": {
                   "center": 4700,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.1,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.11,
+                "amplitude": 0.11,
                 "type": "white",
                 "bandpass": {
                   "center": 5300,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.125,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.13,
+                "amplitude": 0.13,
                 "type": "white",
                 "bandpass": {
                   "center": 6000,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.15,
                 "duration": 0.05,
                 "decay": 0.035,
-                "amp": 0.15,
+                "amplitude": 0.15,
                 "type": "white",
                 "bandpass": {
                   "center": 7000,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               },
               {
                 "delay": 0.18,
                 "duration": 0.12,
                 "decay": 0.018,
-                "amp": 0.2,
+                "amplitude": 0.2,
                 "type": "white",
                 "bandpass": {
                   "center": 8000,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -3562,18 +3562,18 @@
             "duration": 0.13,
             "tones": [
               {
-                "fStart": 2400,
-                "fEnd": 2000,
+                "startFrequency": 2400,
+                "endFrequency": 2000,
                 "pitchDecay": 0.005,
                 "decay": 0.05,
-                "amp": 0.8
+                "amplitude": 0.8
               },
               {
-                "fStart": 3600,
-                "fEnd": 3200,
+                "startFrequency": 3600,
+                "endFrequency": 3200,
                 "pitchDecay": 0.005,
                 "decay": 0.04,
-                "amp": 0.5
+                "amplitude": 0.5
               }
             ],
             "highpass": 1500,
@@ -3603,15 +3603,15 @@
             "duration": 0.13,
             "tones": [
               {
-                "fStart": 900,
-                "fEnd": 810,
+                "startFrequency": 900,
+                "endFrequency": 810,
                 "pitchDecay": 0.01,
                 "decay": 0.05,
-                "amp": 1
+                "amplitude": 1
               }
             ],
             "noise": {
-              "amp": 0.18,
+              "amplitude": 0.18,
               "decay": 0.006,
               "type": "pink"
             },
@@ -3642,15 +3642,15 @@
             "duration": 0.13,
             "tones": [
               {
-                "fStart": 550,
-                "fEnd": 495,
+                "startFrequency": 550,
+                "endFrequency": 495,
                 "pitchDecay": 0.01,
                 "decay": 0.05,
-                "amp": 1
+                "amplitude": 1
               }
             ],
             "noise": {
-              "amp": 0.18,
+              "amplitude": 0.18,
               "decay": 0.006,
               "type": "pink"
             },
@@ -3681,12 +3681,12 @@
             "duration": 0.18,
             "tones": [
               {
-                "fStart": 400,
-                "fEnd": 700,
+                "startFrequency": 400,
+                "endFrequency": 700,
                 "pitchDecay": 0.15,
                 "decay": 0.18,
-                "amp": 1,
-                "fm": {
+                "amplitude": 1,
+                "frequencyModulation": {
                   "ratio": 2.3,
                   "index": 1
                 }
@@ -3719,12 +3719,12 @@
             "duration": 0.4,
             "tones": [
               {
-                "fStart": 400,
-                "fEnd": 700,
+                "startFrequency": 400,
+                "endFrequency": 700,
                 "pitchDecay": 0.15,
                 "decay": 0.4,
-                "amp": 1,
-                "fm": {
+                "amplitude": 1,
+                "frequencyModulation": {
                   "ratio": 2.3,
                   "index": 1
                 }
@@ -3764,12 +3764,12 @@
                 2.3
               ],
               "decay": 0.045,
-              "amp": 0.3,
+              "amplitude": 0.3,
               "randomPhase": true
             },
             "click": {
               "duration": 0.002,
-              "amp": 0.1
+              "amplitude": 0.1
             },
             "highpass": 2200,
             "graphicEqualizer": [
@@ -3806,7 +3806,7 @@
                 4.62
               ],
               "decay": 1,
-              "amp": 0.55
+              "amplitude": 0.55
             },
             "highpass": 3000,
             "graphicEqualizer": [
@@ -3835,21 +3835,21 @@
             "duration": 0.26,
             "noiseLayers": [
               {
-                "amp": 0.62,
+                "amplitude": 0.62,
                 "decay": 0.12,
                 "type": "pink",
                 "bandpass": {
                   "center": 8800,
-                  "q": 0.6
+                  "qualityFactor": 0.6
                 }
               },
               {
-                "amp": 0.28,
+                "amplitude": 0.28,
                 "decay": 0.17,
                 "type": "pink",
                 "bandpass": {
                   "center": 10200,
-                  "q": 0.56
+                  "qualityFactor": 0.56
                 }
               }
             ],
@@ -3882,24 +3882,24 @@
             "duration": 0.42,
             "tones": [
               {
-                "fStart": 420,
-                "fEnd": 820,
+                "startFrequency": 420,
+                "endFrequency": 820,
                 "pitchDecay": 0.09,
                 "decay": 0.34,
-                "amp": 0.78,
-                "fm": {
+                "amplitude": 0.78,
+                "frequencyModulation": {
                   "ratio": 2.1,
                   "index": 0.8
                 }
               }
             ],
             "noise": {
-              "amp": 0.16,
+              "amplitude": 0.16,
               "decay": 0.22,
               "type": "pink",
               "bandpass": {
                 "center": 1300,
-                "q": 1.2
+                "qualityFactor": 1.2
               }
             },
             "highpass": 220,
@@ -3939,7 +3939,7 @@
                 3.27
               ],
               "decay": 0.85,
-              "amp": 0.42
+              "amplitude": 0.42
             },
             "highpass": 650,
             "graphicEqualizer": [
@@ -3969,18 +3969,18 @@
             "duration": 0.18,
             "tones": [
               {
-                "fStart": 1850,
-                "fEnd": 1450,
+                "startFrequency": 1850,
+                "endFrequency": 1450,
                 "pitchDecay": 0.004,
                 "decay": 0.032,
-                "amp": 0.54
+                "amplitude": 0.54
               },
               {
-                "fStart": 3150,
-                "fEnd": 2600,
+                "startFrequency": 3150,
+                "endFrequency": 2600,
                 "pitchDecay": 0.003,
                 "decay": 0.021,
-                "amp": 0.3
+                "amplitude": 0.3
               }
             ],
             "impacts": [
@@ -3988,22 +3988,22 @@
                 "delay": 0,
                 "duration": 0.022,
                 "decay": 0.006,
-                "amp": 0.38,
+                "amplitude": 0.38,
                 "type": "white",
                 "bandpass": {
                   "center": 3600,
-                  "q": 0.72
+                  "qualityFactor": 0.72
                 }
               },
               {
                 "delay": 0.014,
                 "duration": 0.018,
                 "decay": 0.005,
-                "amp": 0.2,
+                "amplitude": 0.2,
                 "type": "white",
                 "bandpass": {
                   "center": 4700,
-                  "q": 0.68
+                  "qualityFactor": 0.68
                 }
               }
             ],
@@ -4034,43 +4034,43 @@
             "gain": 0.508032,
             "duration": 0.3,
             "membrane": {
-              "freq": 118,
+              "frequency": 118,
               "pitchDecay": 0.018,
               "decay": 0.16,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 0.9,
+                  "amplitude": 0.9,
                   "decay": 1
                 },
                 {
                   "ratio": 1.62,
-                  "amp": 0.34,
+                  "amplitude": 0.34,
                   "decay": 0.58
                 },
                 {
                   "ratio": 2.18,
-                  "amp": 0.16,
+                  "amplitude": 0.16,
                   "decay": 0.38
                 },
                 {
                   "ratio": 2.76,
-                  "amp": 0.07,
+                  "amplitude": 0.07,
                   "decay": 0.25
                 }
               ]
             },
             "click": {
               "duration": 0.003,
-              "amp": 0.16
+              "amplitude": 0.16
             },
             "noise": {
-              "amp": 0.13,
+              "amplitude": 0.13,
               "decay": 0.022,
               "type": "pink",
               "bandpass": {
                 "center": 460,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "highpass": 35,
@@ -4101,48 +4101,48 @@
             "duration": 1.3,
             "fadeOut": 0.15,
             "membrane": {
-              "freq": 92,
+              "frequency": 92,
               "pitchDecay": 0.022,
               "decay": 0.42,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.58,
-                  "amp": 0.42,
+                  "amplitude": 0.42,
                   "decay": 0.78
                 },
                 {
                   "ratio": 2.12,
-                  "amp": 0.2,
+                  "amplitude": 0.2,
                   "decay": 0.55
                 },
                 {
                   "ratio": 2.68,
-                  "amp": 0.12,
+                  "amplitude": 0.12,
                   "decay": 0.4
                 },
                 {
                   "ratio": 3.16,
-                  "amp": 0.07,
+                  "amplitude": 0.07,
                   "decay": 0.3
                 }
               ]
             },
             "click": {
               "duration": 0.007,
-              "amp": 0.28
+              "amplitude": 0.28
             },
             "noise": {
-              "amp": 0.18,
+              "amplitude": 0.18,
               "decay": 0.025,
               "type": "pink",
               "bandpass": {
                 "center": 380,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "highpass": 45,

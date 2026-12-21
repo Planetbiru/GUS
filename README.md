@@ -570,8 +570,8 @@ Each entry has `program`, `family`, `name`, `shortName`, `description`, and a
   description: "Warm, rounded pluck with a soft decay.",
   preset: {
     gain: 0.51,
-    freq: 441,
-    harm: [1, 0.3, 0.18, 0.14, 0.12, 0.1, 0.085, 0.075,
+    frequency: 441,
+    harmonics: [1, 0.3, 0.18, 0.14, 0.12, 0.1, 0.085, 0.075,
       0.065, 0.057, 0.05, 0.044, 0.039, 0.034, 0.03, 0.026],
     partialDecay: [2.4, 1.6, 1.1, 0.9, 0.8, 0.75, 0.7, 0.65,
       0.6, 0.55, 0.5, 0.46, 0.42, 0.39, 0.36, 0.33],
@@ -588,45 +588,53 @@ Each entry has `program`, `family`, `name`, `shortName`, `description`, and a
 
 Supported melodic `preset` properties:
 
+Preset JSON uses full property names in every generator. The former abbreviated
+keys are not accepted: `harm` is now `harmonics`, `freq` is `frequency`,
+`env` is `envelope`, `amp` is `amplitude`, `q` is `qualityFactor`, and `fm` is
+`frequencyModulation`. Pitch-ramp fields are `startFrequency`,
+`endFrequency`, and `peakFrequency`. Inside `envelope`, use `attack`, `decay`,
+`sustain`, and `release`; the former envelope fields `a`, `d`, `s`, and `r` map
+to those four names in order.
+
 | Property | Meaning |
 | --- | --- |
 | `mute` | Set to `true` to set the patch output gain to zero. |
 | `gain` | Non-negative per-instrument level multiplier, multiplied by the data-set master `gain`; high levels can saturate during 16-bit patch encoding. |
-| `defaultWaveform` | Default harmonic profile: `sine`, `triangle`, `square`, `saw`, `pulse`, `organ`, `flute`, `clarinet`, `reed`, `string`, `bell`, `pluck`, `hammer`, `bow`, or `breath`. A harmonic-amplitude array can also be supplied. A selected non-preset waveform replaces `harm`. |
-| `freq` | Default/root frequency in hertz. Pitch-zone generation may choose a different root. |
+| `defaultWaveform` | Default harmonic profile: `sine`, `triangle`, `square`, `saw`, `pulse`, `organ`, `flute`, `clarinet`, `reed`, `string`, `bell`, `pluck`, `hammer`, `bow`, or `breath`. A harmonic-amplitude array can also be supplied. A selected non-preset waveform replaces `harmonics`. |
+| `frequency` | Default/root frequency in hertz. Pitch-zone generation may choose a different root. |
 | `sampleRate` | Not read on melodic presets; rendering is controlled by the `ProjectPatchGenerator` `sampleRate` option. |
 | `length` | One-shot sample length in samples at the 22,050 Hz reference rate; scaled for other sample rates. Ignored for loops. |
 | `duration` | Duration in seconds for `renderMode: "drum"` one-shots. Ordinary melodic one-shots use `length` or the generator duration. |
-| `harm` | Relative amplitude of each partial, starting with the fundamental at index 0. |
+| `harmonics` | Relative amplitude of each partial, starting with the fundamental at index 0. |
 | `lowRegisterLayer` | Optional linear gain from `0` to `1` for an octave-down harmonic layer. It is at full strength through C3 (`130.81 Hz`), then smoothly fades out to C4 (`261.63 Hz`). |
-| `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it blends back to `harm` between C3 and C4, whether or not `lowRegisterLayer` is enabled. |
+| `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it blends back to `harmonics` between C3 and C4, whether or not `lowRegisterLayer` is enabled. |
 | `phases` | Optional starting phase for each partial, expressed in cycles; missing entries start at zero. |
 | `phaseScale` | Present in some preset data, but currently not read by the renderer and has no effect. Use `phases` to set partial phases. |
 | `antiAlias` | When `true`, skips harmonic partials at or above 49% of the render sample rate. |
-| `env` | One-shot envelope: attack `a`, decay `d`, and release `r` in seconds; sustain `s` is a level from 0 to 1. Loops use the GUS patch envelope instead. |
+| `envelope` | One-shot envelope: attack `attack`, decay `decay`, and release `release` in seconds; sustain `sustain` is a level from 0 to 1. Loops use the GUS patch envelope instead. |
 | `loop` | Enable periodic sample rendering when truthy. |
 | `cycleSamples` | Explicit samples per loop cycle. Otherwise derived from root frequency and sample rate. |
-| `cycles`, `loopSkip`, `tailCycles` | Number of cycles through the loop end (default 12), cycles before the loop starts (default 3), and release-tail cycles. The default tail length is derived from frequency and `env.r`. |
+| `cycles`, `loopSkip`, `tailCycles` | Number of cycles through the loop end (default 12), cycles before the loop starts (default 3), and release-tail cycles. The default tail length is derived from frequency and `envelope.release`. |
 | `loopAttack` | Fade-in time in seconds, applied before the loop region. |
-| `loopAttackNoise` | `{ amp, duration }` noise transient placed before the loop start; use instead of `attackNoise` for looped presets. |
+| `loopAttackNoise` | `{ amplitude, duration }` noise transient placed before the loop start; use instead of `attackNoise` for looped presets. |
 | `sustainLoop` | Set to `false` to omit the GUS sustain-loop flag while retaining the loop. |
 | `patchEnvelope` | Optional GUS envelope with six raw `rates` and six `offsets`, written to the patch header. |
 | `noise` | For ordinary melodic presets, a blend amount for oscillator noise (white noise for one-shots; a repeating pink-noise cycle for loops). For `renderMode: "drum"`, an object with the same shape as the drum `noise` component. |
-| `fm` | Frequency modulation: `ratio` is modulator/carrier ratio and `index` is modulation depth. Looped FM is used only for integer ratios. |
+| `frequencyModulation` | Frequency modulation: `ratio` is modulator/carrier ratio and `index` is modulation depth. Looped FM is used only for integer ratios. |
 | `detune` | Array of voice detuning values in cents; ignored for loops. |
 | `tremolo` | Optional `{ rate, sweep, depth }`: `rate` is in hertz (`0–25`, mapped to a GUS byte `0–255`), `sweep` is a raw GUS byte (`0–255`), and `depth` is normalized (`0–1`, mapped to a byte `0–255`). It is encoded in the PAT sample header, not applied to PCM; omitted settings produce zero values. No built-in melodic preset enables it. |
 | `vibrato` | `{ rate, sweep, depth }`: `rate` is in hertz, `sweep` is a GUS byte (`0–255`) for onset, and `depth` is a pitch fraction (clamped to `0–0.02` when mapped to GUS). Vibrato can be rendered into one-shot PCM; loop values are not currently written by the PAT encoder. |
 | `vibratoOnset` | Time in seconds for one-shot vibrato to reach full depth. |
 | `inharmonicity` | Inharmonic partial-stretch coefficient; ignored for loops. |
-| `attackNoise` | One-shot pink-noise attack transient with `amp` and `duration` in seconds. |
-| `pluckTransient` | One-shot band-pass-noise transient with center `freq`, `q`, `amp`, `duration`, `decay`, and optional noise `type`. |
+| `attackNoise` | One-shot pink-noise attack transient with `amplitude` and `duration` in seconds. |
+| `pluckTransient` | One-shot band-pass-noise transient with center `frequency`, `qualityFactor`, `amplitude`, `duration`, `decay`, and optional noise `type`. |
 | `pluckPosition` | String pluck position as a fraction from 0.01 to 0.49; changes the relative partial amplitudes. |
 | `pitchScoop` | One-shot pitch-onset bend with `time` in seconds and fractional `depth`. |
 | `partialDecay` | Per-partial decay times in seconds; ignored for loops. |
 | `brightness` | For one-shots, a low-pass sweep from `start` to `end` cutoff frequencies in hertz. For loops, `loopCutoff` applies a static low-pass filter. |
-| `formants` | Array of peaking filters `{ freq, q, gain }`; frequency in hertz, `gain` in decibels. |
+| `formants` | Array of peaking filters `{ frequency, qualityFactor, gain }`; frequency in hertz, `gain` in decibels. |
 | `drive` | Optional soft-saturation amount, applied after formants. |
-| `guitarAmp` | Optional configurable guitar stage: `enabled` toggles the complete effect, `preampCutoff`/`cabinetCutoff` set filter cutoffs in hertz, `drive` controls saturation, `bias` adds asymmetry, `mix` blends dry and distorted signals, and `clip` blends soft and hard clipping. |
+| `guitarAmplifier` | Optional configurable guitar stage: `enabled` toggles the complete effect, `preampCutoff`/`cabinetCutoff` set filter cutoffs in hertz, `drive` controls saturation, `bias` adds asymmetry, `mix` blends dry and distorted signals, and `clip` blends soft and hard clipping. |
 | `renderMode` | Set to `"drum"` to render a melodic program as a pitch-scaled one-shot using drum components. |
 | `tones` | Used by `renderMode: "drum"`; see the drum `tones` row for supported tone fields. |
 | `membrane`, `metallic`, `noiseLayers`, `impact`, `impacts`, `click`, `bursts` | Additional DrumRenderer components allowed by melodic presets with `renderMode: "drum"`; their fields and behavior match the drum preset component documentation below. |
@@ -639,7 +647,7 @@ Supported melodic `preset` properties:
 | `lowNoise` | Brown-noise level used as a supplemental layer by a loop with `noiseOnly: true`. |
 | `loopStartSeconds`, `loopEndSeconds` | Start and end of the sustain loop for `renderMode: "drum"` presets, in seconds. `loopEndSeconds` defaults to `duration`. |
 | `loopCrossfadeSeconds` | Loop-seam overlap/crossfade length in seconds for `renderMode: "drum"` loops; capped at one quarter of the loop span. |
-| `noiseBursts` | Randomized noise-clap bursts for `renderMode: "drum"` presets, supporting `density`, `peak`, and optional `bands[]: { center, q, amp }`. |
+| `noiseBursts` | Randomized noise-clap bursts for `renderMode: "drum"` presets, supporting `density`, `peak`, and optional `bands[]: { center, qualityFactor, amplitude }`. |
 
 #### Low-register layer
 
@@ -652,30 +660,30 @@ For looped presets, the renderer aligns cycle counts while the layer is active
 to keep its phase consistent across repetitions.
 
 Use `lowRegisterHarmonics` to provide a partial-amplitude profile for the lower
-register. It blends with the regular `harm` profile using the same smoothstep
-transition, with no abrupt switch at C3 or C4, and returns to `harm` above C4.
+register. It blends with the regular `harmonics` profile using the same smoothstep
+transition, with no abrupt switch at C3 or C4, and returns to `harmonics` above C4.
 This profile works independently of `lowRegisterLayer`; the octave-down layer
-remains controlled only by that property. If omitted, the existing `harm`
+remains controlled only by that property. If omitted, the existing `harmonics`
 profile is reused. Both properties are optional and supported by the JavaScript,
 Python, PHP, C++, Go, and Rust generators.
 
 ```json
 {
-  "harm": [1, 0.3, 0.1],
+  "harmonics": [1, 0.3, 0.1],
   "lowRegisterLayer": 0.18,
   "lowRegisterHarmonics": [0.2, 0.5, 0.25]
 }
 ```
 
-#### Guitar amplifier stage
+#### Guitar Amplifier stage
 
-The optional `guitarAmp` object emulates a preamp, distortion stage, and
+The optional `guitarAmplifier` object emulates a preamp, distortion stage, and
 cabinet filter for melodic guitar synthesis. The effect is applied to rendered
 PCM before PAT/SF2 encoding, so it becomes part of the exported sample.
 
 | Parameter | Behavior |
 | --- | --- |
-| `enabled` | Set `false` to bypass the complete guitar amplifier stage. It is enabled by default when `guitarAmp` exists. |
+| `enabled` | Set `false` to bypass the complete guitar amplifier stage. It is enabled by default when `guitarAmplifier` exists. |
 | `preampCutoff` | Pre-distortion high-pass cutoff in hertz. `0` disables it. |
 | `drive` | Input gain to the saturation stage. Higher values add more saturation and upper harmonics. The preset editor range is `0.1–10`. |
 | `bias` | DC-like offset before saturation. It creates an asymmetric waveform; the preset editor range is `-1–1`. |
@@ -687,7 +695,7 @@ The GM electric guitar presets use these configurations:
 
 ```json
 // Program 27: Electric Clean Guitar
-"guitarAmp": {
+"guitarAmplifier": {
   "enabled": true,
   "drive": 1,
   "bias": 0,
@@ -698,7 +706,7 @@ The GM electric guitar presets use these configurations:
 }
 
 // Program 29: Overdriven Guitar
-"guitarAmp": {
+"guitarAmplifier": {
   "enabled": true,
   "drive": 1.05,
   "bias": 0,
@@ -709,7 +717,7 @@ The GM electric guitar presets use these configurations:
 }
 
 // Program 30: Distortion Guitar
-"guitarAmp": {
+"guitarAmplifier": {
   "enabled": true,
   "drive": 3,
   "bias": 0,
@@ -720,26 +728,26 @@ The GM electric guitar presets use these configurations:
 }
 ```
 
-After `guitarAmp`, the renderer applies `formants`, then optional `drive`
+After `guitarAmplifier`, the renderer applies `formants`, then optional `drive`
 soft clipping and graphic equalization. `enabled: false` disables only
-`guitarAmp`; it does not disable these separate preset stages.
+`guitarAmplifier`; it does not disable these separate preset stages.
 
 When `loop` is enabled, sample length comes from the loop period, `cycles`,
 and `tailCycles`; `length` is ignored. The looped waveform disables
 time-varying one-shot features such as pitch scoop, detune, inharmonicity, and
-per-partial decay to keep the cycle stable. The `env` attack, decay, and sustain
-are not applied to loop samples; `env.r` can determine the default tail length,
+per-partial decay to keep the cycle stable. The `envelope` attack, decay, and sustain
+are not applied to loop samples; `envelope.release` can determine the default tail length,
 while release behavior comes from the GUS patch envelope. `loopAttackNoise` is
 added before the loop region. If `tremolo` is configured, its settings are
 stored in the GUS sample header for compatible PAT players; the renderer does
 not modulate the generated PCM. No built-in preset currently configures it.
 
-For `renderMode: "drum"`, `freq` is the reference pitch and the generated MIDI
+For `renderMode: "drum"`, `frequency` is the reference pitch and the generated MIDI
 pitch scales the tone frequencies and filter cutoffs. `tones` entries support
-`fStart` and `fEnd` in hertz; optional `fPeak`, `riseTime`, and `fallTime`
-define a shaped pitch rise/fall. Without `fPeak`, `pitchDecay` controls the
-exponential pitch slide. `decay` controls the amplitude tail, `amp` the level,
-and optional `fm: { ratio, index }` adds frequency modulation.
+`startFrequency` and `endFrequency` in hertz; optional `peakFrequency`, `riseTime`, and `fallTime`
+define a shaped pitch rise/fall. Without `peakFrequency`, `pitchDecay` controls the
+exponential pitch slide. `decay` controls the amplitude tail, `amplitude` the level,
+and optional `frequencyModulation: { ratio, index }` adds frequency modulation.
 
 Melodic render sample rate is controlled by the `ProjectPatchGenerator`
 `sampleRate` option; a `sampleRate` field on a melodic preset is not read.
@@ -779,10 +787,10 @@ characters. Set `GUS_DRUM_PRESETS.gain` to adjust the drum master level.
     gain: 0.15,
     duration: 0.14,
     noiseLayers: [
-      { amp: 0.95, decay: 0.009, type: "white",
-        bandpass: { center: 8400, q: 0.52 } },
-      { amp: 0.48, decay: 0.017, type: "pink",
-        bandpass: { center: 6500, q: 0.58 } }
+      { amplitude: 0.95, decay: 0.009, type: "white",
+        bandpass: { center: 8400, qualityFactor: 0.52 } },
+      { amplitude: 0.48, decay: 0.017, type: "pink",
+        bandpass: { center: 6500, qualityFactor: 0.58 } }
     ],
     highpass: 3900,
     graphicEqualizer: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -799,16 +807,16 @@ Drum `preset` properties are combined by `DrumRenderer`:
 | `gain` | Non-negative output multiplier, multiplied by the drum master `gain`; high levels can saturate during 16-bit patch encoding. |
 | `duration` | Render length in seconds. |
 | `sampleRate` | Optional positive integer minimum render sample rate in hertz; the effective rate is at least the generator's requested rate. |
-| `tones` | Array of sine tones. Each supports `fStart`/`fEnd` in hertz, optional `fPeak`/`riseTime`/`fallTime` for a shaped pitch bend, `pitchDecay` for an exponential pitch slide, `decay` in seconds, `amp`, and optional `fm: { ratio, index }`. |
-| `membrane` | Tuned membrane sound with base `freq` in hertz, `pitchDecay` and base `decay` in seconds, and optional `modes`. Each mode has a frequency `ratio`, relative `amp`, optional `startRatio` (default 1.2), and a `decay` multiplier. |
-| `metallic` | Inharmonic ringing sound with `baseFreq` in hertz, partial frequency multipliers in `partials`, `amp`, and `decay` in seconds. Set `randomPhase: true` for randomized partial starting phases. |
-| `noise` | One noise layer with `amp`, `decay` in seconds, `type` (`white`, `pink`, or `brown`), and optional `bandpass: { center, q }`. Without `bandpass`, the noise is unfiltered. |
+| `tones` | Array of sine tones. Each supports `startFrequency`/`endFrequency` in hertz, optional `peakFrequency`/`riseTime`/`fallTime` for a shaped pitch bend, `pitchDecay` for an exponential pitch slide, `decay` in seconds, `amplitude`, and optional `frequencyModulation: { ratio, index }`. |
+| `membrane` | Tuned membrane sound with base `frequency` in hertz, `pitchDecay` and base `decay` in seconds, and optional `modes`. Each mode has a frequency `ratio`, relative `amplitude`, optional `startRatio` (default 1.2), and a `decay` multiplier. |
+| `metallic` | Inharmonic ringing sound with `baseFreq` in hertz, partial frequency multipliers in `partials`, `amplitude`, and `decay` in seconds. Set `randomPhase: true` for randomized partial starting phases. |
+| `noise` | One noise layer with `amplitude`, `decay` in seconds, `type` (`white`, `pink`, or `brown`), and optional `bandpass: { center, qualityFactor }`. Without `bandpass`, the noise is unfiltered. |
 | `noiseLayers` | Array of independent noise layers, each supporting the same fields as `noise` and mixed with it. Separate layers can shape a gradual breath onset and sustained filtered hiss; GM Breath Noise (program 121) uses this for a smooth onset without a sharp attack and a sustained texture. |
 | `noise.attack` | Optional noise attack time in seconds for `noise` or each `noiseLayers` entry. |
-| `noiseBursts` | Randomized band-filtered burst texture with optional `density`, `peak`, and `bands[]: { center, q, amp }`; without `bands`, the renderer uses its standard four-band bank. |
-| `impact` | One noise impact with `amp`, `duration`, `decay`, optional `delay`, `type`, and optional `bandpass`. |
+| `noiseBursts` | Randomized band-filtered burst texture with optional `density`, `peak`, and `bands[]: { center, qualityFactor, amplitude }`; without `bands`, the renderer uses its standard four-band bank. |
+| `impact` | One noise impact with `amplitude`, `duration`, `decay`, optional `delay`, `type`, and optional `bandpass`. |
 | `impacts` | Array of impact layers with the same fields as `impact`; use this to combine multiple hits. |
-| `click` | Short random-noise attack click with `duration` in seconds and `amp`. |
+| `click` | Short random-noise attack click with `duration` in seconds and `amplitude`. |
 | `bursts` | Array of noise-burst start times in seconds; each burst lasts about 12 ms. |
 | `highpass`, `lowpass` | Optional high-pass and low-pass cutoff frequencies in hertz. |
 | `graphicEqualizer` | Optional array of exactly 10 finite dB gains, ordered for `[31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]` Hz bands. Each value must be between `-12` and `+12` dB; the UI uses `0.1` dB steps and built-in presets default to ten zeroes. Sequential peaking filters (`Q=1.4`) apply directly to rendered PCM before normalization, so the effect is baked into PAT/SF2 samples rather than stored as a patch-header effect. Bands at or above 49% of the render sample rate are skipped. |

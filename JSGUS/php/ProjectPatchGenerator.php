@@ -517,7 +517,7 @@ final class ProjectPatchGenerator
                     $harm = array_map(fn($v) => (float)$v, array_values($selectedWaveform));
                     $appliedWaveform = 'custom';
                 } else {
-                    $harmLen = count($preset['harm'] ?? [1]);
+                    $harmLen = count($preset['harmonics'] ?? [1]);
                     $harm = self::waveformHarmonics((string)$selectedWaveform, $harmLen);
                     $appliedWaveform = (string)$selectedWaveform;
                 }
@@ -526,21 +526,21 @@ final class ProjectPatchGenerator
                     throw new InvalidArgumentException('Unknown waveform: ' . (is_string($selectedWaveform) ? $selectedWaveform : 'custom') . '. Use one of: ' . implode(', ', $names) . ', or an array of harmonic amplitudes.');
                 }
                 $preset = $preset + [];
-                $preset['harm'] = $harm;
+                $preset['harmonics'] = $harm;
                 unset($preset['renderMode']);
                 $name .= ' (' . $appliedWaveform . ')';
             }
             $isFullPitchRange = $pitchFrom === 0 && $pitchTo === 127;
             $rootNote = (int)round(($pitchFrom + $pitchTo) / 2);
             $rootFreq = $rootFrequency !== null ? (float)$rootFrequency
-                : ($isFullPitchRange ? (float)($preset['freq'] ?? 441) : self::midiPitchToFrequency($rootNote));
+                : ($isFullPitchRange ? (float)($preset['frequency'] ?? 441) : self::midiPitchToFrequency($rootNote));
             if (($preset['loop'] ?? false) && $rootFreq > $renderSampleRate / 5) $renderSampleRate = (float)ceil($rootFreq * 5);
             $renderSampleRate = self::getSampleRateForFundamental($renderSampleRate, $rootFreq);
             $duration = (($preset['renderMode'] ?? null) === 'drum' && $this->usePresetDuration)
                 ? (float)($preset['duration'] ?? 0.5) : $this->duration;
             $rendered = (new MelodicRenderer($preset, [
                 'sampleRate' => (int)$renderSampleRate,
-                'freq' => $rootFreq,
+                'frequency' => $rootFreq,
                 'duration' => $duration
             ]))->render();
         }
@@ -1057,7 +1057,7 @@ final class GUSPatchGenerator
     {
         foreach (gus_array($formants) as $f) {
             $f = gus_array($f);
-            self::peakFilter($buf, (float)$f['freq'], (float)$f['q'], (float)$f['gain'], $SR);
+            self::peakFilter($buf, (float)$f['frequency'], (float)$f['qualityFactor'], (float)$f['gain'], $SR);
         }
     }
 
@@ -1105,19 +1105,19 @@ final class GUSPatchGenerator
      * Apply a guitar amplifier effect to the audio buffer, including preamp filtering, drive, bias, mix, and cabinet filtering.
      *
      * @param array &$buf The audio buffer to apply the guitar amplifier effect.
-     * @param array|object $config An array or object containing configuration parameters for the guitar amp effect.
+     * @param array|object $config An array or object containing configuration parameters for the guitar amplifier effect.
      * @param float $SR The sample rate in Hertz.
      * @return void
      * @throws InvalidArgumentException If the character parameter is invalid.
      */
-    public static function guitarAmp(array &$buf, array|object $config, float $SR): void
+    public static function guitarAmplifier(array &$buf, array|object $config, float $SR): void
     {
         $c = gus_array($config);
         if (($c['enabled'] ?? null) === false) return;
         $character = array_key_exists('character', $c) ? $c['character'] : 0.5;
         if ((!is_int($character) && !is_float($character)) || !is_finite((float)$character)
             || (float)$character < 0 || (float)$character > 1) {
-            throw new InvalidArgumentException('Guitar amp character must be a number from 0 to 1.');
+            throw new InvalidArgumentException('Guitar amplifier character must be a number from 0 to 1.');
         }
         $characterRange = ((float)$character - 0.5) * 2;
         $preamp = (float)($c['preampCutoff'] ?? 0) * (2 ** ($characterRange * 0.55));
@@ -1446,10 +1446,10 @@ final class MelodicRenderer
             return $cross > 1 ? $length - $cross : $length;
         }
         if (($p['loop'] ?? false) && !($o['forceNoLoop'] ?? false)) {
-            $target = (float)($o['freq'] ?? $p['freq'] ?? 441);
+            $target = (float)($o['frequency'] ?? $p['frequency'] ?? 441);
             $cs = (int)($p['cycleSamples'] ?? max(2, (int)round($SR / $target)));
             $natural = $SR / $cs;
-            $env = $p['env'] ?? ['r' => .3];
+            $env = $p['envelope'] ?? ['release' => .3];
             $explicit = isset($p['loopStartSeconds']) || isset($p['loopEndSeconds']);
             if ($explicit && (!is_numeric($p['loopStartSeconds'] ?? null) || $p['loopStartSeconds'] < 0 || !is_numeric($p['loopEndSeconds'] ?? null) || $p['loopEndSeconds'] <= ($p['loopStartSeconds'] ?? 0))) throw new InvalidArgumentException('Loop start and end times must be valid, increasing seconds values.');
             $loopStart = $explicit ? (int)round($p['loopStartSeconds'] * $natural) : (int)($p['loopSkip'] ?? 3);
@@ -1459,7 +1459,7 @@ final class MelodicRenderer
                 $cycles += $cycles % 2;
                 $cycles = max($loopStart + 2, $cycles);
             }
-            $release = is_numeric($env['r'] ?? null) && $env['r'] > 0 ? $env['r'] : .3;
+            $release = is_numeric($env['release'] ?? null) && $env['release'] > 0 ? $env['release'] : .3;
             $tail = (int)($p['tailCycles'] ?? max(4, ceil($target * $release)));
             return $cs * ($cycles + $tail);
         }
@@ -1479,17 +1479,17 @@ final class MelodicRenderer
         $SR = $this->SR;
         $isLoop = $this->isLoop;
         if (($p['renderMode'] ?? null) === 'drum') {
-            $reference = is_numeric($p['freq'] ?? null) && $p['freq'] > 0 ? $p['freq'] : ($p['tones'][0]['fEnd'] ?? null);
-            $renderFreq = is_numeric($o['freq'] ?? null) && $o['freq'] > 0 ? $o['freq'] : ($reference ?? null);
+            $reference = is_numeric($p['frequency'] ?? null) && $p['frequency'] > 0 ? $p['frequency'] : ($p['tones'][0]['endFrequency'] ?? null);
+            $renderFreq = is_numeric($o['frequency'] ?? null) && $o['frequency'] > 0 ? $o['frequency'] : ($reference ?? null);
             if (!is_numeric($reference) || $reference <= 0 || !is_numeric($renderFreq) || $renderFreq <= 0) throw new InvalidArgumentException('One-shot melodic presets require a positive reference frequency.');
             $scale = ($p['pitchInvariant'] ?? false) ? 1 : (float)$renderFreq / (float)$reference;
             $preset = $p;
             $preset['duration'] = $o['duration'] ?? $p['duration'] ?? .5;
             $preset['tones'] = [];
             foreach ($p['tones'] ?? [] as $tone) {
-                $tone['fStart'] = (float)$tone['fStart'] * $scale;
-                $tone['fEnd'] = (float)$tone['fEnd'] * $scale;
-                if (is_numeric($tone['fPeak'] ?? null)) $tone['fPeak'] = (float)$tone['fPeak'] * $scale;
+                $tone['startFrequency'] = (float)$tone['startFrequency'] * $scale;
+                $tone['endFrequency'] = (float)$tone['endFrequency'] * $scale;
+                if (is_numeric($tone['peakFrequency'] ?? null)) $tone['peakFrequency'] = (float)$tone['peakFrequency'] * $scale;
                 $preset['tones'][] = $tone;
             }
             if (isset($p['noise']['bandpass']['center'])) $preset['noise']['bandpass']['center'] = $p['noise']['bandpass']['center'] * $scale;
@@ -1535,9 +1535,9 @@ final class MelodicRenderer
         $loopEnd = 0;
         $cs = 50;
         $naturalFreq = 0.0;
-        $env = $p['env'] ?? ['a' => .005, 'd' => .5, 's' => 0, 'r' => .3];
+        $env = $p['envelope'] ?? ['attack' => .005, 'decay' => .5, 'sustain' => 0, 'release' => .3];
         if ($isLoop) {
-            $target = (float)($o['freq'] ?? $p['freq'] ?? 441);
+            $target = (float)($o['frequency'] ?? $p['frequency'] ?? 441);
             $cs = (int)($p['cycleSamples'] ?? max(2, (int)round($SR / $target)));
             $naturalFreq = $SR / $cs;
             $explicit = isset($p['loopStartSeconds']) || isset($p['loopEndSeconds']);
@@ -1549,7 +1549,7 @@ final class MelodicRenderer
                 $cycles += $cycles % 2;
                 $cycles = max($loopStartCycles + 2, $cycles);
             }
-            $release = is_numeric($env['r'] ?? null) && $env['r'] > 0 ? $env['r'] : .3;
+            $release = is_numeric($env['release'] ?? null) && $env['release'] > 0 ? $env['release'] : .3;
             $tail = (int)($p['tailCycles'] ?? max(4, ceil($target * $release)));
             $loopStart = $loopStartCycles * $cs;
             $loopEnd = $cs * $cycles;
@@ -1557,18 +1557,18 @@ final class MelodicRenderer
             $baseFreq = $naturalFreq;
         } else {
             $length = !empty($p['length']) ? (int)round($p['length'] * $SR / 22050) : (int)round($SR * (($o['duration'] ?? .25)));
-            $baseFreq = (float)($o['freq'] ?? $p['freq'] ?? 441);
+            $baseFreq = (float)($o['frequency'] ?? $p['frequency'] ?? 441);
             $naturalFreq = $baseFreq;
         }
 
         $vib = $isLoop ? null : ($p['vibrato'] ?? null);
         $detunes = $isLoop ? [0] : ($p['detune'] ?? [0]);
         $noiseAmt = (float)($p['noise'] ?? 0);
-        $fm = ($p['fm'] ?? null) && (!$isLoop || is_int($p['fm']['ratio'] ?? null)) ? $p['fm'] : null;
+        $fm = ($p['frequencyModulation'] ?? null) && (!$isLoop || is_int($p['frequencyModulation']['ratio'] ?? null)) ? $p['frequencyModulation'] : null;
         $lowLayerWeight = self::lowRegisterLayerWeight($naturalFreq);
         $lowLayerGain = self::lowRegisterLayerGain($p) * $lowLayerWeight;
         $lowLayerActive = $lowLayerGain > 0;
-        $baseHarm = $p['harm'] ?? [1];
+        $baseHarm = $p['harmonics'] ?? [1];
         $harm = $lowLayerWeight > 0
             ? self::lowRegisterHarmonics($p, $baseHarm, $lowLayerWeight)
             : $baseHarm;
@@ -1673,7 +1673,7 @@ final class MelodicRenderer
             $dur = max(1, (int)round($SR * (($atk['duration'] ?? .015))));
             $L = min($length, $dur, $isLoop ? $loopStart : $length);
             $burst = GUSPatchGenerator::pinkNoise($L);
-            $amp = (float)($atk['amp'] ?? .1);
+            $amp = (float)($atk['amplitude'] ?? .1);
             for ($i = 0; $i < $L; $i++) {
                 $e = exp(-$i / ($SR * (($atk['duration'] ?? .015)) * .3));
                 $out[$i] += $burst[$i] * $amp * $e;
@@ -1682,8 +1682,8 @@ final class MelodicRenderer
         if ($pluck && !$isLoop) {
             $dur = max(1, (int)round($SR * (($pluck['duration'] ?? .012))));
             $L = min($length, $dur);
-            $burst = GUSPatchGenerator::bandpassNoise($L, (float)($pluck['freq'] ?? 2500), (float)($pluck['q'] ?? 1), $SR, (string)($pluck['type'] ?? 'pink'));
-            $amp = (float)($pluck['amp'] ?? .03);
+            $burst = GUSPatchGenerator::bandpassNoise($L, (float)($pluck['frequency'] ?? 2500), (float)($pluck['qualityFactor'] ?? 1), $SR, (string)($pluck['type'] ?? 'pink'));
+            $amp = (float)($pluck['amplitude'] ?? .03);
             for ($i = 0; $i < $L; $i++) {
                 $t = $i / $SR;
                 $envExp = exp(-$t / (($pluck['decay'] ?? $dur / $SR * .45)));
@@ -1715,7 +1715,7 @@ final class MelodicRenderer
                 GUSPatchGenerator::brightnessSweep($out, (float)((($p['brightness']['start'] ?? 0) ?: 8000)), (float)((($p['brightness']['end'] ?? 0) ?: 1200)), $SR);
             }
         }
-        if (isset($p['guitarAmp'])) GUSPatchGenerator::guitarAmp($out, $p['guitarAmp'], $SR);
+        if (isset($p['guitarAmplifier'])) GUSPatchGenerator::guitarAmplifier($out, $p['guitarAmplifier'], $SR);
         if (isset($p['formants'])) GUSPatchGenerator::applyFormants($out, $p['formants'], $SR);
         if (isset($p['drive'])) GUSPatchGenerator::softClip($out, (float)$p['drive']);
         if (isset($p['graphicEqualizer'])) GUSPatchGenerator::applyGraphicEqualizer($out, array_map('floatval', $p['graphicEqualizer']), $SR);
@@ -1747,19 +1747,19 @@ final class MelodicRenderer
             return $i < $fade ? $i / $fade : 1.0;
         }
         $e = 0.0;
-        if ($t < $env['a']) {
-            $tau = max($env['a'] / 3, .001);
+        if ($t < $env['attack']) {
+            $tau = max($env['attack'] / 3, .001);
             $e = 1 - exp(-$t / $tau);
-        } elseif ($t < $env['a'] + $env['d']) {
-            $dt = $t - $env['a'];
-            $tau = max($env['d'] / 3, .001);
-            $e = $env['s'] + (1 - $env['s']) * exp(-$dt / $tau);
+        } elseif ($t < $env['attack'] + $env['decay']) {
+            $dt = $t - $env['attack'];
+            $tau = max($env['decay'] / 3, .001);
+            $e = $env['sustain'] + (1 - $env['sustain']) * exp(-$dt / $tau);
         } else {
-            $e = $env['s'];
+            $e = $env['sustain'];
         }
-        if (($env['r'] ?? 0) > 0) {
-            $rel = $length / $this->SR - $env['r'];
-            if ($t > $rel) $e *= exp(-3 * (($t - $rel) / $env['r']));
+        if (($env['release'] ?? 0) > 0) {
+            $rel = $length / $this->SR - $env['release'];
+            if ($t > $rel) $e *= exp(-3 * (($t - $rel) / $env['release']));
         }
         return $e;
     }
@@ -1888,31 +1888,31 @@ final class DrumRenderer
                 ? max(0.0, (float)$tn['delay']) : 0.0;
             $elapsed = $t - $delay;
             if ($elapsed < 0) continue;
-            if (is_numeric($tn['fPeak'] ?? null)) {
+            if (is_numeric($tn['peakFrequency'] ?? null)) {
                 $rise = max(0.001, (float)($tn['riseTime'] ?? 0.1));
                 $fall = max(0.001, (float)($tn['fallTime'] ?? 0.03));
                 if ($elapsed < $rise) {
                     $progress = $elapsed / $rise;
                     $eased = $progress * $progress * (3 - 2 * $progress);
-                    $f = (float)$tn['fStart'] + ((float)$tn['fPeak'] - (float)$tn['fStart']) * $eased;
+                    $f = (float)$tn['startFrequency'] + ((float)$tn['peakFrequency'] - (float)$tn['startFrequency']) * $eased;
                 } else {
                     $progress = min(1.0, ($elapsed - $rise) / $fall);
-                    $f = (float)$tn['fPeak'] + ((float)$tn['fEnd'] - (float)$tn['fPeak']) * $progress * $progress;
+                    $f = (float)$tn['peakFrequency'] + ((float)$tn['endFrequency'] - (float)$tn['peakFrequency']) * $progress * $progress;
                 }
             } else {
-                $f = (float)$tn['fEnd'] + ((float)$tn['fStart'] - (float)$tn['fEnd']) * exp(-$elapsed / (float)($tn['pitchDecay'] ?? 0.02));
+                $f = (float)$tn['endFrequency'] + ((float)$tn['startFrequency'] - (float)$tn['endFrequency']) * exp(-$elapsed / (float)($tn['pitchDecay'] ?? 0.02));
             }
             $tn['phase'] += $f / $this->SR;
             if ($tn['phase'] >= 1) $tn['phase'] -= floor($tn['phase']);
-            if (isset($tn['fm'])) {
-                $mf = $f * (float)$tn['fm']['ratio'];
+            if (isset($tn['frequencyModulation'])) {
+                $mf = $f * (float)$tn['frequencyModulation']['ratio'];
                 $tn['modPhase'] += $mf / $this->SR;
                 if ($tn['modPhase'] >= 1) $tn['modPhase'] -= floor($tn['modPhase']);
-                $val = sin(2 * pi() * $tn['phase'] + sin(2 * pi() * $tn['modPhase']) * (float)$tn['fm']['index']);
+                $val = sin(2 * pi() * $tn['phase'] + sin(2 * pi() * $tn['modPhase']) * (float)$tn['frequencyModulation']['index']);
             } else {
                 $val = sin(2 * pi() * $tn['phase']);
             }
-            $s += $val * (float)($tn['amp'] ?? 1) * exp(-$elapsed / (float)($tn['decay'] ?? 0.3));
+            $s += $val * (float)($tn['amplitude'] ?? 1) * exp(-$elapsed / (float)($tn['decay'] ?? 0.3));
         }
         unset($tn);
         return $s;
@@ -1927,18 +1927,18 @@ final class DrumRenderer
      */
     private function setupMembrane(array $cfg, int $SR): array
     {
-        $base = (float)($cfg['freq'] ?? 200);
+        $base = (float)($cfg['frequency'] ?? 200);
         $ratios = [1.0, 1.593, 2.136, 2.295, 2.653, 2.917, 3.156];
         $amps = [1.0, .55, .30, .20, .13, .08, .05];
         $decays = [1.0, .75, .55, .45, .35, .28, .22];
         $list = $cfg['modes'] ?? [];
-        if (!$list) foreach ($ratios as $i => $r) $list[] = ['ratio' => $r, 'amp' => $amps[$i] ?? .1, 'decay' => $decays[$i] ?? .3];
+        if (!$list) foreach ($ratios as $i => $r) $list[] = ['ratio' => $r, 'amplitude' => $amps[$i] ?? .1, 'decay' => $decays[$i] ?? .3];
         $out = [];
         foreach ($list as $m) $out[] = [
-            'fStart' => $base * (float)$m['ratio'] * (float)($m['startRatio'] ?? 1.2),
-            'fEnd' => $base * (float)$m['ratio'],
+            'startFrequency' => $base * (float)$m['ratio'] * (float)($m['startRatio'] ?? 1.2),
+            'endFrequency' => $base * (float)$m['ratio'],
             'pitchDecay' => (float)($cfg['pitchDecay'] ?? .05),
-            'amp' => (float)$m['amp'],
+            'amplitude' => (float)$m['amplitude'],
             'decay' => (float)($cfg['decay'] ?? .4) * (float)$m['decay'],
             'phase' => 0.0
         ];
@@ -1956,10 +1956,10 @@ final class DrumRenderer
     {
         $s = 0.0;
         foreach ($modes as &$m) {
-            $f = $m['fEnd'] + ($m['fStart'] - $m['fEnd']) * exp(-$t / $m['pitchDecay']);
+            $f = $m['endFrequency'] + ($m['startFrequency'] - $m['endFrequency']) * exp(-$t / $m['pitchDecay']);
             $m['phase'] += (float)$f / $this->SR;
             if ($m['phase'] >= 1) $m['phase'] -= floor($m['phase']);
-            $s += sin(2 * pi() * $m['phase']) * $m['amp'] * exp(-$t / $m['decay']);
+            $s += sin(2 * pi() * $m['phase']) * $m['amplitude'] * exp(-$t / $m['decay']);
         }
         unset($m);
         return $s;
@@ -1976,13 +1976,13 @@ final class DrumRenderer
         $base = (float)($cfg['baseFreq'] ?? 400);
         $ratios = $cfg['partials'] ?? [1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68];
         $decay = (float)($cfg['decay'] ?? .3);
-        $amp = (float)($cfg['amp'] ?? .5);
+        $amp = (float)($cfg['amplitude'] ?? .5);
         $out = [];
         $modes = $cfg['modes'] ?? null;
         if (!$modes) {
-            foreach ($ratios as $i => $ratio) $modes[] = ['ratio' => $ratio, 'amp' => $amp / (1 + $i * .35), 'decay' => $decay / (1 + $i * .25)];
+            foreach ($ratios as $i => $ratio) $modes[] = ['ratio' => $ratio, 'amplitude' => $amp / (1 + $i * .35), 'decay' => $decay / (1 + $i * .25)];
         }
-        foreach ($modes as $mode) $out[] = ['freq' => $base * (float)$mode['ratio'], 'phase' => ($cfg['randomPhase'] ?? false) ? mt_rand() / mt_getrandmax() : 0.0, 'amp' => (float)$mode['amp'], 'decay' => (float)$mode['decay']];
+        foreach ($modes as $mode) $out[] = ['frequency' => $base * (float)$mode['ratio'], 'phase' => ($cfg['randomPhase'] ?? false) ? mt_rand() / mt_getrandmax() : 0.0, 'amplitude' => (float)$mode['amplitude'], 'decay' => (float)$mode['decay']];
         return $out;
     }
 
@@ -1997,9 +1997,9 @@ final class DrumRenderer
     {
         $s = 0.0;
         foreach ($partials as &$pt) {
-            $pt['phase'] += (float)$pt['freq'] / ($this->SR);
+            $pt['phase'] += (float)$pt['frequency'] / ($this->SR);
             if ($pt['phase'] >= 1) $pt['phase'] -= floor($pt['phase']);
-            $s += sin(2 * pi() * $pt['phase']) * $pt['amp'] * exp(-$t / $pt['decay']);
+            $s += sin(2 * pi() * $pt['phase']) * $pt['amplitude'] * exp(-$t / $pt['decay']);
         }
         unset($pt);
         return $s;
@@ -2016,7 +2016,7 @@ final class DrumRenderer
     private function buildNoise(array $cfg, int $length, int $SR): array
     {
         $type = $cfg['type'] ?? 'white';
-        if (isset($cfg['bandpass'])) return GUSPatchGenerator::bandpassNoise($length, (float)$cfg['bandpass']['center'], (float)($cfg['bandpass']['q'] ?? 1), $SR, $type);
+        if (isset($cfg['bandpass'])) return GUSPatchGenerator::bandpassNoise($length, (float)$cfg['bandpass']['center'], (float)($cfg['bandpass']['qualityFactor'] ?? 1), $SR, $type);
         return $type === 'pink' ? GUSPatchGenerator::pinkNoise($length) : ($type === 'brown' ? GUSPatchGenerator::brownNoise($length) : array_map(fn() => GUSPatchGenerator::randomFloatForRender(), array_fill(0, $length, null)));
     }
 
@@ -2030,11 +2030,11 @@ final class DrumRenderer
      */
     private function noise(float $t, array $buf, array $cfg): float
     {
-        if (!($cfg['amp'] ?? 0)) return 0.0;
+        if (!($cfg['amplitude'] ?? 0)) return 0.0;
         $idx = min(count($buf) - 1, (int)floor($t * $this->SR));
         $attack = is_numeric($cfg['attack'] ?? null) && $cfg['attack'] > 0 ? min(1, $t / (float)$cfg['attack']) : 1;
         $attack = $attack * $attack * (3 - 2 * $attack);
-        return $buf[$idx] * (float)$cfg['amp'] * $attack * exp(-$t / (float)($cfg['decay'] ?? .1));
+        return $buf[$idx] * (float)$cfg['amplitude'] * $attack * exp(-$t / (float)($cfg['decay'] ?? .1));
     }
 
     /**
@@ -2048,16 +2048,16 @@ final class DrumRenderer
     private function buildNoiseBursts(array $cfg, int $length, int $SR): array
     {
         $out = array_fill(0, $length, 0.0);
-        $bands = $cfg['bands'] ?? [['center' => 900, 'q' => .7, 'amp' => .31], ['center' => 1800, 'q' => .75, 'amp' => .69], ['center' => 3400, 'q' => .8, 'amp' => .60], ['center' => 6500, 'q' => .7, 'amp' => .24]];
+        $bands = $cfg['bands'] ?? [['center' => 900, 'qualityFactor' => .7, 'amplitude' => .31], ['center' => 1800, 'qualityFactor' => .75, 'amplitude' => .69], ['center' => 3400, 'qualityFactor' => .8, 'amplitude' => .60], ['center' => 6500, 'qualityFactor' => .7, 'amplitude' => .24]];
         $bankLength = max(256, (int)round($SR * .08));
         $noiseBanks = [];
         foreach ($bands as $band) {
-            $noise = GUSPatchGenerator::bandpassNoise($bankLength, (float)$band['center'], (float)$band['q'], $SR);
+            $noise = GUSPatchGenerator::bandpassNoise($bankLength, (float)$band['center'], (float)$band['qualityFactor'], $SR);
             $energy = 0.0;
             foreach ($noise as $v) $energy += $v * $v;
             $rms = sqrt($energy / count($noise));
             if ($rms > 0) foreach ($noise as $i => $v) $noise[$i] = $v / $rms;
-            $noiseBanks[] = ['noise' => $noise, 'amp' => (float)$band['amp']];
+            $noiseBanks[] = ['noise' => $noise, 'amplitude' => (float)$band['amplitude']];
         }
         $density = max(1, (float)($cfg['density'] ?? 155));
         $addClap = static function (int $start, float $intensity) use (&$out, $noiseBanks, $SR, $length): void {
@@ -2069,7 +2069,7 @@ final class DrumRenderer
             foreach ($noiseBanks as $band) {
                 $sources[] = [
                     'noise' => $band['noise'],
-                    'amp' => $band['amp'],
+                    'amplitude' => $band['amplitude'],
                     'offset' => (int)floor(mt_rand() / mt_getrandmax() * count($band['noise']))
                 ];
             }
@@ -2079,7 +2079,7 @@ final class DrumRenderer
                 $envelope = $attack * (.72 * exp(-$time / $fastDecay) + .28 * exp(-$time / $roomDecay));
                 $sample = 0.0;
                 foreach ($sources as $source) {
-                    $sample += $source['noise'][($source['offset'] + $j) % count($source['noise'])] * $source['amp'];
+                    $sample += $source['noise'][($source['offset'] + $j) % count($source['noise'])] * $source['amplitude'];
                 }
                 $out[$start + $j] += $sample * $envelope * $intensity;
             }
@@ -2113,7 +2113,7 @@ final class DrumRenderer
         $elapsed = $t - (float)($cfg['delay'] ?? 0);
         if ($elapsed < 0 || $elapsed >= ($cfg['duration'] ?? 0.06)) return 0.0;
         $idx = min(count($buf) - 1, (int)floor($elapsed * $this->SR));
-        return $buf[$idx] * (float)($cfg['amp'] ?? 1) * exp(-$elapsed / (float)($cfg['decay'] ?? 0.015));
+        return $buf[$idx] * (float)($cfg['amplitude'] ?? 1) * exp(-$elapsed / (float)($cfg['decay'] ?? 0.015));
     }
 
     /**
@@ -2126,7 +2126,7 @@ final class DrumRenderer
     {
         $c = $this->p['click'] ?? null;
         if (!$c || $t >= ($c['duration'] ?? 0)) return 0.0;
-        return GUSPatchGenerator::randomFloatForRender() * ($c['amp'] ?? 1) * (1 - $t / $c['duration']);
+        return GUSPatchGenerator::randomFloatForRender() * ($c['amplitude'] ?? 1) * (1 - $t / $c['duration']);
     }
 
     /**

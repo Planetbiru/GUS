@@ -80,12 +80,12 @@ func TestDrumAndMultizoneEncoding(t *testing.T) {
 
 func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	preset := Object{
-		"freq":             110.0,
+		"frequency":             110.0,
 		"loop":             true,
 		"loopStartSeconds": 0.03,
 		"loopEndSeconds":   0.035,
 		"tailCycles":       4,
-		"harm":             []any{1.0, 0.5},
+		"harmonics":             []any{1.0, 0.5},
 		"lowRegisterLayer": 0.18,
 		"lowRegisterHarmonics": []any{
 			0.19, 0.2, 0.77, 1.0, 0.04, 0.5, 0.35, 0.25, 0.2,
@@ -98,7 +98,7 @@ func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	}
 	delete(plainPreset, "lowRegisterLayer")
 
-	lowOverrides := Object{"sampleRate": 22050, "freq": 110.0}
+	lowOverrides := Object{"sampleRate": 22050, "frequency": 110.0}
 	layeredLow, err := RenderMelodic(preset, lowOverrides)
 	if err != nil {
 		t.Fatal(err)
@@ -130,7 +130,7 @@ func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 		t.Fatal("low-register layer did not change low-note audio")
 	}
 
-	highOverrides := Object{"sampleRate": 22050, "freq": 220.0}
+	highOverrides := Object{"sampleRate": 22050, "frequency": 220.0}
 	layeredHigh, err := RenderMelodic(preset, highOverrides)
 	if err != nil {
 		t.Fatal(err)
@@ -143,7 +143,7 @@ func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 		t.Fatal("configured octave layer did not affect higher-pitch audio")
 	}
 
-	aboveTransition := Object{"sampleRate": 22050, "freq": 440.0}
+	aboveTransition := Object{"sampleRate": 22050, "frequency": 440.0}
 	plainAbove, err := RenderMelodic(plainPreset, aboveTransition)
 	if err != nil {
 		t.Fatal(err)

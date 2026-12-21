@@ -71,12 +71,12 @@ fn generates_drums_and_encodes_multiple_zones() {
 #[test]
 fn low_register_layer_fades_across_pitch_range() {
     let preset = json!({
-        "freq": 110,
+        "frequency": 110,
         "loop": true,
         "loopStartSeconds": 0.03,
         "loopEndSeconds": 0.035,
         "tailCycles": 4,
-        "harm": [1, 0.5],
+        "harmonics": [1, 0.5],
         "lowRegisterLayer": 0.18,
         "lowRegisterHarmonics": [
              0.19, 0.2, 0.77, 1.0, 0.04, 0.5, 0.35, 0.25, 0.2,
@@ -88,7 +88,7 @@ fn low_register_layer_fades_across_pitch_range() {
         .as_object_mut()
         .unwrap()
         .remove("lowRegisterLayer");
-    let low_overrides = json!({"sampleRate": 22050, "freq": 110});
+    let low_overrides = json!({"sampleRate": 22050, "frequency": 110});
     let layered_low = render_melodic(&preset, &low_overrides).unwrap();
     let plain_low = render_melodic(&plain_preset, &low_overrides).unwrap();
     let mut base_preset = plain_preset.clone();
@@ -112,12 +112,12 @@ fn low_register_layer_fades_across_pitch_range() {
     assert_ne!(layered_low.pcm, plain_low.pcm);
     assert_ne!(plain_low.pcm, base_low.pcm);
 
-    let high_overrides = json!({"sampleRate": 22050, "freq": 220});
+    let high_overrides = json!({"sampleRate": 22050, "frequency": 220});
     let layered_high = render_melodic(&preset, &high_overrides).unwrap();
     let plain_high = render_melodic(&plain_preset, &high_overrides).unwrap();
     assert_ne!(layered_high.pcm, plain_high.pcm);
 
-    let above_transition_overrides = json!({"sampleRate": 22050, "freq": 440});
+    let above_transition_overrides = json!({"sampleRate": 22050, "frequency": 440});
     let layered_above_transition = render_melodic(&preset, &above_transition_overrides).unwrap();
     let plain_above_transition =
         render_melodic(&plain_preset, &above_transition_overrides).unwrap();

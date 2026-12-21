@@ -63,10 +63,10 @@ int main() {
         assert(encodedMultiZone[85] == 2 && encodedMultiZone[86] == 0);
 
         auto layerPreset = jsgus::Json::parse(
-            R"({"freq":110,"loop":true,"loopStartSeconds":0.03,"loopEndSeconds":0.035,"tailCycles":4,"harm":[1,0.5],"lowRegisterLayer":0.18,"lowRegisterHarmonics":[0.19,0.2,0.77,1,0.04,0.5,0.35,0.25,0.2,0.15,0.06,0,0.08,0.06,0.05,0.04,0.03,0.025]})");
+            R"({"frequency":110,"loop":true,"loopStartSeconds":0.03,"loopEndSeconds":0.035,"tailCycles":4,"harmonics":[1,0.5],"lowRegisterLayer":0.18,"lowRegisterHarmonics":[0.19,0.2,0.77,1,0.04,0.5,0.35,0.25,0.2,0.15,0.06,0,0.08,0.06,0.05,0.04,0.03,0.025]})");
         auto noLayerPreset = layerPreset;
         noLayerPreset.object().erase("lowRegisterLayer");
-        const auto lowOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":110})");
+        const auto lowOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"frequency":110})");
         const auto layeredLow = jsgus::MelodicRenderer(layerPreset, lowOverrides).render();
         const auto plainLow = jsgus::MelodicRenderer(noLayerPreset, lowOverrides).render();
         auto basePreset = noLayerPreset;
@@ -79,12 +79,12 @@ int main() {
         assert(layeredLow.pcm != plainLow.pcm);
         assert(plainLow.pcm != baseLow.pcm);
 
-        const auto highOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":220})");
+        const auto highOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"frequency":220})");
         const auto layeredHigh = jsgus::MelodicRenderer(layerPreset, highOverrides).render();
         const auto plainHigh = jsgus::MelodicRenderer(noLayerPreset, highOverrides).render();
         assert(layeredHigh.pcm != plainHigh.pcm);
 
-        const auto aboveTransitionOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"freq":440})");
+        const auto aboveTransitionOverrides = jsgus::Json::parse(R"({"sampleRate":22050,"frequency":440})");
         const auto layeredAboveTransition = jsgus::MelodicRenderer(layerPreset, aboveTransitionOverrides).render();
         const auto plainAboveTransition = jsgus::MelodicRenderer(noLayerPreset, aboveTransitionOverrides).render();
         assert(layeredAboveTransition.pcm == plainAboveTransition.pcm);

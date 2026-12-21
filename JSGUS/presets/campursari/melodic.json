@@ -47,14 +47,14 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.255696,
-            "freq": 415.26,
+            "frequency": 415.26,
             "length": 37044,
             "loop": false,
-            "env": {
-              "a": 0.0008,
-              "d": 1.5,
-              "s": 0,
-              "r": 0.18
+            "envelope": {
+              "attack": 0.0008,
+              "decay": 1.5,
+              "sustain": 0,
+              "release": 0.18
             },
             "attackBoost": {
               "duration": 0.0015,
@@ -78,7 +78,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.38,
               0.4,
@@ -264,13 +264,13 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.007
             },
             "pluckTransient": {
-              "freq": 3500,
-              "q": 1,
-              "amp": 0.02,
+              "frequency": 3500,
+              "qualityFactor": 1,
+              "amplitude": 0.02,
               "duration": 0.01,
               "decay": 0.004,
               "type": "pink"
@@ -281,28 +281,28 @@
             },
             "formants": [
               {
-                "freq": 95,
-                "q": 1.1,
+                "frequency": 95,
+                "qualityFactor": 1.1,
                 "gain": 0.7
               },
               {
-                "freq": 180,
-                "q": 1.3,
+                "frequency": 180,
+                "qualityFactor": 1.3,
                 "gain": 0.8
               },
               {
-                "freq": 280,
-                "q": 1.6,
+                "frequency": 280,
+                "qualityFactor": 1.6,
                 "gain": 0.5
               },
               {
-                "freq": 420,
-                "q": 1.8,
+                "frequency": 420,
+                "qualityFactor": 1.8,
                 "gain": 0.3
               },
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -347,7 +347,7 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.46128,
-            "freq": 415.26,
+            "frequency": 415.26,
             "length": 59536,
             "loop": false,
             "cycles": 36,
@@ -356,14 +356,14 @@
             "tailCycles": 180,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.001,
-              "d": 3.2,
-              "s": 0.06,
-              "r": 0.48
+            "envelope": {
+              "attack": 0.001,
+              "decay": 3.2,
+              "sustain": 0.06,
+              "release": 0.48
             },
             "attackBoost": {
               "duration": 0.12,
@@ -387,7 +387,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.36,
               0.21,
@@ -427,13 +427,13 @@
             ],
             "inharmonicity": 0.00028,
             "attackNoise": {
-              "amp": 1.2,
+              "amplitude": 1.2,
               "duration": 0.028
             },
             "pluckTransient": {
-              "freq": 5200,
-              "q": 0.8,
-              "amp": 1.1,
+              "frequency": 5200,
+              "qualityFactor": 0.8,
+              "amplitude": 1.1,
               "duration": 0.032,
               "decay": 0.003,
               "type": "pink"
@@ -448,8 +448,8 @@
             },
             "formants": [
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -494,7 +494,7 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.21839999999999998,
-            "freq": 349.19,
+            "frequency": 349.19,
             "length": 30319,
             "loop": false,
             "cycles": 36,
@@ -503,14 +503,14 @@
             "tailCycles": 180,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.005,
-              "d": 1.2,
-              "s": 0.1,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.005,
+              "decay": 1.2,
+              "sustain": 0.1,
+              "release": 0.5
             },
             "patchEnvelope": {
               "rates": [
@@ -530,7 +530,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.21,
               0.085,
@@ -552,8 +552,8 @@
             ],
             "formants": [
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -598,7 +598,7 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.21839999999999998,
-            "freq": 441,
+            "frequency": 441,
             "length": 66150,
             "loop": false,
             "cycles": 36,
@@ -607,14 +607,14 @@
             "tailCycles": 180,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.002,
-              "d": 3.5,
-              "s": 0,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.002,
+              "decay": 3.5,
+              "sustain": 0,
+              "release": 0.5
             },
             "patchEnvelope": {
               "rates": [
@@ -634,7 +634,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -663,7 +663,7 @@
               -10
             ],
             "attackNoise": {
-              "amp": 0.15,
+              "amplitude": 0.15,
               "duration": 0.015
             },
             "pitchScoop": {
@@ -676,13 +676,13 @@
             },
             "formants": [
               {
-                "freq": 180,
-                "q": 0.7,
+                "frequency": 180,
+                "qualityFactor": 0.7,
                 "gain": -1.5
               },
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -727,7 +727,7 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.2016,
-            "freq": 415.26,
+            "frequency": 415.26,
             "length": 55125,
             "loop": true,
             "loopStartSeconds": 0.38,
@@ -736,14 +736,14 @@
             "tailCycles": 180,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.005,
-              "d": 1.7,
-              "s": 0.1,
-              "r": 1
+            "envelope": {
+              "attack": 0.005,
+              "decay": 1.7,
+              "sustain": 0.1,
+              "release": 1
             },
             "patchEnvelope": {
               "rates": [
@@ -763,7 +763,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.58,
               0.145,
@@ -783,8 +783,8 @@
             ],
             "formants": [
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -829,7 +829,7 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.21839999999999998,
-            "freq": 261.6,
+            "frequency": 261.6,
             "length": 55125,
             "loop": true,
             "loopStartSeconds": 1.65,
@@ -838,14 +838,14 @@
             "tailCycles": 180,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.005,
-              "d": 2.4,
-              "s": 0.3,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.005,
+              "decay": 2.4,
+              "sustain": 0.3,
+              "release": 0.5
             },
             "patchEnvelope": {
               "rates": [
@@ -865,7 +865,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.25,
               0.4,
@@ -903,8 +903,8 @@
             ],
             "formants": [
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -949,16 +949,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.21839999999999998,
-            "freq": 441,
+            "frequency": 441,
             "length": 66150,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.5,
-              "s": 0.05,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.5,
+              "sustain": 0.05,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.7,
@@ -982,7 +982,7 @@
             ],
             "inharmonicity": 0.00035,
             "attackNoise": {
-              "amp": 0.15,
+              "amplitude": 0.15,
               "duration": 0.015
             },
             "pitchScoop": {
@@ -995,13 +995,13 @@
             },
             "formants": [
               {
-                "freq": 180,
-                "q": 0.7,
+                "frequency": 180,
+                "qualityFactor": 0.7,
                 "gain": -1.5
               },
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -1046,16 +1046,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.21839999999999998,
-            "freq": 441,
+            "frequency": 441,
             "length": 66150,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 0.4,
-              "s": 0.1,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.4,
+              "sustain": 0.1,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.6,
@@ -1077,7 +1077,7 @@
             ],
             "inharmonicity": 0.00035,
             "attackNoise": {
-              "amp": 0.15,
+              "amplitude": 0.15,
               "duration": 0.015
             },
             "pitchScoop": {
@@ -1090,13 +1090,13 @@
             },
             "formants": [
               {
-                "freq": 180,
-                "q": 0.7,
+                "frequency": 180,
+                "qualityFactor": 0.7,
                 "gain": -1.5
               },
               {
-                "freq": 4500,
-                "q": 0.7,
+                "frequency": 4500,
+                "qualityFactor": 0.7,
                 "gain": 0.5
               }
             ],
@@ -1144,16 +1144,16 @@
             ],
             "mute": false,
             "gain": 0.21839999999999998,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 1.7,
-              "s": 0,
-              "r": 0.7
+            "envelope": {
+              "attack": 0.001,
+              "decay": 1.7,
+              "sustain": 0,
+              "release": 0.7
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.35,
@@ -1215,16 +1215,16 @@
             ],
             "mute": false,
             "gain": 0.16799999999999998,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.95,
-              "s": 0,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.95,
+              "sustain": 0,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.15,
               0.62,
@@ -1295,16 +1295,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.18480000000000002,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 1.5,
-              "s": 0,
-              "r": 0.6
+            "envelope": {
+              "attack": 0.001,
+              "decay": 1.5,
+              "sustain": 0,
+              "release": 0.6
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.1,
@@ -1363,16 +1363,16 @@
             "mute": false,
             "defaultWaveform": "bell",
             "gain": 0.14112,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.004,
-              "d": 1.2,
-              "s": 0.1,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.004,
+              "decay": 1.2,
+              "sustain": 0.1,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.25,
@@ -1437,16 +1437,16 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.18480000000000002,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.5,
-              "s": 0,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.5,
+              "sustain": 0,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.15,
@@ -1505,16 +1505,16 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.18480000000000002,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.3,
-              "s": 0,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.3,
+              "sustain": 0,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.2,
               0.05
@@ -1572,16 +1572,16 @@
             "mute": false,
             "defaultWaveform": "bell",
             "gain": 0.17472000000000001,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.005,
-              "d": 1.5,
-              "s": 0,
-              "r": 0.55
+            "envelope": {
+              "attack": 0.005,
+              "decay": 1.5,
+              "sustain": 0,
+              "release": 0.55
             },
-            "harm": [
+            "harmonics": [
               1,
               0.44,
               0.28,
@@ -1642,16 +1642,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.17472000000000001,
-            "freq": 441,
+            "frequency": 441,
             "length": 66150,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 0.68,
-              "s": 0.02,
-              "r": 0.22
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.68,
+              "sustain": 0.02,
+              "release": 0.22
             },
-            "harm": [
+            "harmonics": [
               1,
               0.58,
               0.24,
@@ -1673,7 +1673,7 @@
             ],
             "inharmonicity": 0.008,
             "attackNoise": {
-              "amp": 0.15,
+              "amplitude": 0.15,
               "duration": 0.015
             },
             "pitchScoop": {
@@ -1724,13 +1724,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.02,
-              "d": 0.1,
-              "s": 1,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.1,
+              "sustain": 1,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.5,
@@ -1781,13 +1781,13 @@
             "gain": 0.12432000000000001,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.02,
-              "d": 0.1,
-              "s": 1,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.1,
+              "sustain": 1,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.7,
@@ -1840,13 +1840,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.02,
-              "d": 0.1,
-              "s": 1,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.1,
+              "sustain": 1,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.24,
               0.72,
@@ -1905,13 +1905,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.02,
-              "d": 0.1,
-              "s": 1,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.1,
+              "sustain": 1,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -1962,13 +1962,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.58,
@@ -1986,18 +1986,18 @@
             "drive": 1.5,
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -2042,13 +2042,13 @@
             "gain": 0.24864000000000003,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.3,
@@ -2065,18 +2065,18 @@
             "drive": 1,
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -2121,13 +2121,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.6,
@@ -2144,18 +2144,18 @@
             "drive": 1.5,
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -2199,13 +2199,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.58,
@@ -2223,18 +2223,18 @@
             "drive": 1.5,
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -2277,16 +2277,16 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.20664000000000002,
-            "freq": 441,
+            "frequency": 441,
             "length": 88200,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 5.5,
-              "s": 0,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.002,
+              "decay": 5.5,
+              "sustain": 0,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.18,
@@ -2334,23 +2334,23 @@
             },
             "formants": [
               {
-                "freq": 105,
-                "q": 1.1,
+                "frequency": 105,
+                "qualityFactor": 1.1,
                 "gain": 1.2
               },
               {
-                "freq": 205,
-                "q": 1.4,
+                "frequency": 205,
+                "qualityFactor": 1.4,
                 "gain": 1
               },
               {
-                "freq": 330,
-                "q": 1.8,
+                "frequency": 330,
+                "qualityFactor": 1.8,
                 "gain": 0.6
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 0.3
               }
             ],
@@ -2393,16 +2393,16 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.262416,
-            "freq": 441,
+            "frequency": 441,
             "length": 132300,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 5.5,
-              "s": 0,
-              "r": 0.25
+            "envelope": {
+              "attack": 0.001,
+              "decay": 5.5,
+              "sustain": 0,
+              "release": 0.25
             },
-            "harm": [
+            "harmonics": [
               1,
               0.75,
               0.55,
@@ -2472,14 +2472,14 @@
             ],
             "inharmonicity": 6.0e-5,
             "attackNoise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "duration": 0.008
             },
             "pluckPosition": 0.14,
             "pluckTransient": {
-              "freq": 4800,
-              "q": 1,
-              "amp": 0.07,
+              "frequency": 4800,
+              "qualityFactor": 1,
+              "amplitude": 0.07,
               "duration": 0.012,
               "decay": 0.009
             },
@@ -2493,48 +2493,48 @@
             },
             "formants": [
               {
-                "freq": 115,
-                "q": 1.2,
+                "frequency": 115,
+                "qualityFactor": 1.2,
                 "gain": 0.7
               },
               {
-                "freq": 205,
-                "q": 1.4,
+                "frequency": 205,
+                "qualityFactor": 1.4,
                 "gain": 0.9
               },
               {
-                "freq": 360,
-                "q": 1.8,
+                "frequency": 360,
+                "qualityFactor": 1.8,
                 "gain": 0.6
               },
               {
-                "freq": 520,
-                "q": 2.2,
+                "frequency": 520,
+                "qualityFactor": 2.2,
                 "gain": 0.4
               },
               {
-                "freq": 1150,
-                "q": 1.7,
+                "frequency": 1150,
+                "qualityFactor": 1.7,
                 "gain": 0.4
               },
               {
-                "freq": 2900,
-                "q": 1.2,
+                "frequency": 2900,
+                "qualityFactor": 1.2,
                 "gain": 2
               },
               {
-                "freq": 4800,
-                "q": 1,
+                "frequency": 4800,
+                "qualityFactor": 1,
                 "gain": 2
               },
               {
-                "freq": 7000,
-                "q": 1,
+                "frequency": 7000,
+                "qualityFactor": 1,
                 "gain": 1.7
               },
               {
-                "freq": 9500,
-                "q": 0.9,
+                "frequency": 9500,
+                "qualityFactor": 0.9,
                 "gain": 1
               }
             ],
@@ -2583,18 +2583,18 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.15624000000000002,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
             "cycles": 14,
             "loopSkip": 2,
-            "env": {
-              "a": 0.002,
-              "d": 0.8,
-              "s": 0.1,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.8,
+              "sustain": 0.1,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.3,
@@ -2613,7 +2613,7 @@
               0.3
             ],
             "attackNoise": {
-              "amp": 0.12,
+              "amplitude": 0.12,
               "duration": 0.012
             },
             "brightness": {
@@ -2622,23 +2622,23 @@
             },
             "formants": [
               {
-                "freq": 100,
-                "q": 1.5,
+                "frequency": 100,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 220,
-                "q": 2,
+                "frequency": 220,
+                "qualityFactor": 2,
                 "gain": 2
               },
               {
-                "freq": 450,
-                "q": 2.5,
+                "frequency": 450,
+                "qualityFactor": 2.5,
                 "gain": 2
               },
               {
-                "freq": 1200,
-                "q": 3,
+                "frequency": 1200,
+                "qualityFactor": 3,
                 "gain": 1
               }
             ],
@@ -2680,18 +2680,18 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.4536,
-            "freq": 441,
+            "frequency": 441,
             "length": 48510,
             "loop": false,
             "cycles": 14,
             "loopSkip": 2,
-            "env": {
-              "a": 0.002,
-              "d": 0.65,
-              "s": 0.04,
-              "r": 0.25
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.65,
+              "sustain": 0.04,
+              "release": 0.25
             },
-            "harm": [
+            "harmonics": [
               1.0,
               2.8,
               2.8,
@@ -2824,17 +2824,17 @@
               0.022
             ],
             "attackNoise": {
-              "amp": 0.1,
+              "amplitude": 0.1,
               "duration": 0.009
             },
             "pluckTransient": {
-              "freq": 6000,
-              "q": 0.9,
-              "amp": 0.09,
+              "frequency": 6000,
+              "qualityFactor": 0.9,
+              "amplitude": 0.09,
               "duration": 0.012,
               "decay": 0.006
             },
-            "guitarAmp": {
+            "guitarAmplifier": {
               "enabled": true,
               "drive": 1,
               "bias": 0,
@@ -2893,16 +2893,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.36528,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.2,
-              "s": 0.05,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.2,
+              "sustain": 0.05,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -2925,7 +2925,7 @@
               0.3
             ],
             "attackNoise": {
-              "amp": 0.12,
+              "amplitude": 0.12,
               "duration": 0.012
             },
             "brightness": {
@@ -2934,23 +2934,23 @@
             },
             "formants": [
               {
-                "freq": 100,
-                "q": 1.5,
+                "frequency": 100,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 220,
-                "q": 2,
+                "frequency": 220,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 450,
-                "q": 2.5,
+                "frequency": 450,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 1200,
-                "q": 3,
+                "frequency": 1200,
+                "qualityFactor": 3,
                 "gain": 2
               }
             ],
@@ -3002,7 +3002,7 @@
             ],
             "mute": false,
             "gain": 0.4032,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": true,
             "loopFadeIn": false,
@@ -3010,16 +3010,16 @@
             "loopEndSeconds": 0.385,
             "tailCycles": 4,
             "loopAttackNoise": {
-              "amp": 0.09,
+              "amplitude": 0.09,
               "duration": 0.012
             },
-            "env": {
-              "a": 0.004,
-              "d": 0.8,
-              "s": 0.1,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.004,
+              "decay": 0.8,
+              "sustain": 0.1,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.257824,
               0.468329,
@@ -3046,7 +3046,7 @@
               0.003075
             ],
             "noise": 0.002,
-            "guitarAmp": {
+            "guitarAmplifier": {
               "character": 0.4,
               "drive": 1.05,
               "bias": 0,
@@ -3057,23 +3057,23 @@
             },
             "formants": [
               {
-                "freq": 500,
-                "q": 1.5,
+                "frequency": 500,
+                "qualityFactor": 1.5,
                 "gain": -0.5
               },
               {
-                "freq": 1100,
-                "q": 1.3,
+                "frequency": 1100,
+                "qualityFactor": 1.3,
                 "gain": 0.5
               },
               {
-                "freq": 2000,
-                "q": 1.4,
+                "frequency": 2000,
+                "qualityFactor": 1.4,
                 "gain": 0.5
               },
               {
-                "freq": 3800,
-                "q": 0.8,
+                "frequency": 3800,
+                "qualityFactor": 0.8,
                 "gain": 2
               }
             ],
@@ -3192,7 +3192,7 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.41664,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": true,
             "loopFadeIn": false,
@@ -3200,14 +3200,14 @@
             "loopEndSeconds": 0.385,
             "tailCycles": 4,
             "loopAttackNoise": {
-              "amp": 0.11,
+              "amplitude": 0.11,
               "duration": 0.014
             },
-            "env": {
-              "a": 0.004,
-              "d": 0.8,
-              "s": 0.1,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.004,
+              "decay": 0.8,
+              "sustain": 0.1,
+              "release": 0.3
             },
             "patchEnvelope": {
               "rates": [
@@ -3227,7 +3227,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.9,
@@ -3294,7 +3294,7 @@
               0.014
             ],
             "noise": 0.004,
-            "guitarAmp": {
+            "guitarAmplifier": {
               "character": 0.45,
               "drive": 2.8,
               "bias": 0,
@@ -3305,23 +3305,23 @@
             },
             "formants": [
               {
-                "freq": 500,
-                "q": 1.2,
+                "frequency": 500,
+                "qualityFactor": 1.2,
                 "gain": 3
               },
               {
-                "freq": 1200,
-                "q": 1.3,
+                "frequency": 1200,
+                "qualityFactor": 1.3,
                 "gain": 1
               },
               {
-                "freq": 2200,
-                "q": 1.4,
+                "frequency": 2200,
+                "qualityFactor": 1.4,
                 "gain": 1.5
               },
               {
-                "freq": 3800,
-                "q": 0.8,
+                "frequency": 3800,
+                "qualityFactor": 0.8,
                 "gain": 3
               }
             ],
@@ -3373,16 +3373,16 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.2016,
-            "freq": 441,
+            "frequency": 441,
             "loop": true,
             "cycles": 24,
             "loopSkip": 4,
             "loopAttack": 0.008,
             "loopAttackNoise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "duration": 0.012
             },
-            "harm": [
+            "harmonics": [
               0,
               0,
               0,
@@ -3409,23 +3409,23 @@
             },
             "formants": [
               {
-                "freq": 400,
-                "q": 1.5,
+                "frequency": 400,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 880,
-                "q": 2,
+                "frequency": 880,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1800,
-                "q": 2.5,
+                "frequency": 1800,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 4800,
-                "q": 3,
+                "frequency": 4800,
+                "qualityFactor": 3,
                 "gain": 2
               }
             ],
@@ -3472,18 +3472,18 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.25546897152,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.4,
-              "s": 0.28,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.4,
+              "sustain": 0.28,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -3493,12 +3493,12 @@
               0.05
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "duration": 0.008
             },
             "brightness": {
@@ -3549,18 +3549,18 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 14,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -3570,12 +3570,12 @@
               0.05
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "duration": 0.008
             },
             "brightness": {
@@ -3626,18 +3626,18 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.6,
               0.4,
@@ -3647,12 +3647,12 @@
               0.1
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "duration": 0.008
             },
             "brightness": {
@@ -3702,23 +3702,23 @@
             ],
             "mute": false,
             "gain": 0.25546897152,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 16,
             "loopSkip": 3,
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.035,
+              "amplitude": 0.035,
               "duration": 0.008
             },
-            "env": {
-              "a": 0.008,
-              "d": 0.55,
-              "s": 0.28,
-              "r": 0.25
+            "envelope": {
+              "attack": 0.008,
+              "decay": 0.55,
+              "sustain": 0.28,
+              "release": 0.25
             },
-            "harm": [
+            "harmonics": [
               1,
               0.42,
               0.22,
@@ -3774,18 +3774,18 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.8,
               0.6,
@@ -3796,12 +3796,12 @@
               0.15
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.075,
+              "amplitude": 0.075,
               "duration": 0.008
             },
             "brightness": {
@@ -3852,18 +3852,18 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -3874,12 +3874,12 @@
             ],
             "noise": 0.05,
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.075,
+              "amplitude": 0.075,
               "duration": 0.008
             },
             "brightness": {
@@ -3930,18 +3930,18 @@
             "mute": false,
             "defaultWaveform": "saw",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -3950,12 +3950,12 @@
               0.2
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "duration": 0.008
             },
             "brightness": {
@@ -4006,18 +4006,18 @@
             "mute": false,
             "defaultWaveform": "square",
             "gain": 0.26966169215999997,
-            "freq": 220,
+            "frequency": 220,
             "length": 33075,
             "loop": true,
             "cycles": 3,
             "loopSkip": 2,
-            "env": {
-              "a": 0.005,
-              "d": 0.5,
-              "s": 0.2,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.5,
+              "sustain": 0.2,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.3,
@@ -4028,12 +4028,12 @@
               5
             ],
             "attackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.008
             },
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.04,
+              "amplitude": 0.04,
               "duration": 0.008
             },
             "brightness": {
@@ -4090,16 +4090,16 @@
             "loopSkip": 8,
             "loopAttack": 0.08,
             "loopAttackNoise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "duration": 0.017
             },
-            "env": {
-              "a": 0.1,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.1,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.608,
               0.464,
@@ -4137,28 +4137,28 @@
             "drive": 0.05,
             "formants": [
               {
-                "freq": 300,
-                "q": 1.2,
+                "frequency": 300,
+                "qualityFactor": 1.2,
                 "gain": 1.5
               },
               {
-                "freq": 550,
-                "q": 1.6,
+                "frequency": 550,
+                "qualityFactor": 1.6,
                 "gain": 1.5
               },
               {
-                "freq": 1400,
-                "q": 2,
+                "frequency": 1400,
+                "qualityFactor": 2,
                 "gain": 1
               },
               {
-                "freq": 3500,
-                "q": 2.2,
+                "frequency": 3500,
+                "qualityFactor": 2.2,
                 "gain": 0.5
               },
               {
-                "freq": 5500,
-                "q": 2.5,
+                "frequency": 5500,
+                "qualityFactor": 2.5,
                 "gain": -1.5
               }
             ],
@@ -4212,16 +4212,16 @@
             "loopSkip": 8,
             "loopAttack": 0.08,
             "loopAttackNoise": {
-              "amp": 0.05,
+              "amplitude": 0.05,
               "duration": 0.017
             },
-            "env": {
-              "a": 0.1,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.1,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.56,
               0.4,
@@ -4258,28 +4258,28 @@
             "drive": 0.05,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.2,
+                "frequency": 250,
+                "qualityFactor": 1.2,
                 "gain": 1.5
               },
               {
-                "freq": 450,
-                "q": 1.5,
+                "frequency": 450,
+                "qualityFactor": 1.5,
                 "gain": 1.5
               },
               {
-                "freq": 1200,
-                "q": 1.8,
+                "frequency": 1200,
+                "qualityFactor": 1.8,
                 "gain": 1
               },
               {
-                "freq": 3000,
-                "q": 2.2,
+                "frequency": 3000,
+                "qualityFactor": 2.2,
                 "gain": 2.5
               },
               {
-                "freq": 4500,
-                "q": 2.5,
+                "frequency": 4500,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -4331,13 +4331,13 @@
             "loop": true,
             "cycles": 9,
             "loopSkip": 8,
-            "env": {
-              "a": 0.1,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.1,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.464,
               0.272,
@@ -4361,28 +4361,28 @@
             "drive": 0,
             "formants": [
               {
-                "freq": 180,
-                "q": 1.1,
+                "frequency": 180,
+                "qualityFactor": 1.1,
                 "gain": 1.5
               },
               {
-                "freq": 320,
-                "q": 1.4,
+                "frequency": 320,
+                "qualityFactor": 1.4,
                 "gain": 2
               },
               {
-                "freq": 750,
-                "q": 1.8,
+                "frequency": 750,
+                "qualityFactor": 1.8,
                 "gain": 1
               },
               {
-                "freq": 1900,
-                "q": 2.2,
+                "frequency": 1900,
+                "qualityFactor": 2.2,
                 "gain": -1
               },
               {
-                "freq": 3600,
-                "q": 2.5,
+                "frequency": 3600,
+                "qualityFactor": 2.5,
                 "gain": -2.5
               }
             ],
@@ -4431,17 +4431,17 @@
             "mute": false,
             "defaultWaveform": "bow",
             "gain": 0.11424000000000001,
-            "freq": 220,
+            "frequency": 220,
             "loop": true,
             "cycles": 9,
             "loopSkip": 8,
-            "env": {
-              "a": 0.15,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.15,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.416,
               0.24,
@@ -4464,28 +4464,28 @@
             "drive": 0,
             "formants": [
               {
-                "freq": 100,
-                "q": 1,
+                "frequency": 100,
+                "qualityFactor": 1,
                 "gain": 1.5
               },
               {
-                "freq": 220,
-                "q": 1.3,
+                "frequency": 220,
+                "qualityFactor": 1.3,
                 "gain": 2
               },
               {
-                "freq": 500,
-                "q": 1.7,
+                "frequency": 500,
+                "qualityFactor": 1.7,
                 "gain": 1
               },
               {
-                "freq": 1300,
-                "q": 2,
+                "frequency": 1300,
+                "qualityFactor": 2,
                 "gain": -1
               },
               {
-                "freq": 2600,
-                "q": 2.4,
+                "frequency": 2600,
+                "qualityFactor": 2.4,
                 "gain": -2.5
               }
             ],
@@ -4536,13 +4536,13 @@
             "loop": true,
             "cycles": 9,
             "loopSkip": 8,
-            "env": {
-              "a": 0.1,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.1,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.464,
               0.288,
@@ -4566,28 +4566,28 @@
             "drive": 0,
             "formants": [
               {
-                "freq": 300,
-                "q": 1.2,
+                "frequency": 300,
+                "qualityFactor": 1.2,
                 "gain": 1.5
               },
               {
-                "freq": 550,
-                "q": 1.5,
+                "frequency": 550,
+                "qualityFactor": 1.5,
                 "gain": 1.5
               },
               {
-                "freq": 1300,
-                "q": 1.8,
+                "frequency": 1300,
+                "qualityFactor": 1.8,
                 "gain": 0.5
               },
               {
-                "freq": 3200,
-                "q": 2.2,
+                "frequency": 3200,
+                "qualityFactor": 2.2,
                 "gain": -1.5
               },
               {
-                "freq": 5000,
-                "q": 2.5,
+                "frequency": 5000,
+                "qualityFactor": 2.5,
                 "gain": -3
               }
             ],
@@ -4636,16 +4636,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.11424000000000001,
-            "freq": 441,
+            "frequency": 441,
             "length": 4410,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.3,
-              "s": 0,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.3,
+              "sustain": 0,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.56,
               0.4,
@@ -4672,7 +4672,7 @@
               8
             ],
             "attackNoise": {
-              "amp": 0.12,
+              "amplitude": 0.12,
               "duration": 0.012
             },
             "brightness": {
@@ -4681,23 +4681,23 @@
             },
             "formants": [
               {
-                "freq": 100,
-                "q": 1.5,
+                "frequency": 100,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 220,
-                "q": 2,
+                "frequency": 220,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 450,
-                "q": 2.5,
+                "frequency": 450,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 1200,
-                "q": 3,
+                "frequency": 1200,
+                "qualityFactor": 3,
                 "gain": 2
               }
             ],
@@ -4746,16 +4746,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.11424000000000001,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 1.5,
-              "s": 0.05,
-              "r": 0.6
+            "envelope": {
+              "attack": 0.002,
+              "decay": 1.5,
+              "sustain": 0.05,
+              "release": 0.6
             },
-            "harm": [
+            "harmonics": [
               1,
               0.56,
               0.4,
@@ -4778,7 +4778,7 @@
               0.3
             ],
             "attackNoise": {
-              "amp": 0.12,
+              "amplitude": 0.12,
               "duration": 0.012
             },
             "brightness": {
@@ -4787,23 +4787,23 @@
             },
             "formants": [
               {
-                "freq": 100,
-                "q": 1.5,
+                "frequency": 100,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 220,
-                "q": 2,
+                "frequency": 220,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 450,
-                "q": 2.5,
+                "frequency": 450,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 1200,
-                "q": 3,
+                "frequency": 1200,
+                "qualityFactor": 3,
                 "gain": 2
               }
             ],
@@ -4852,16 +4852,16 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.11424000000000001,
-            "freq": 441,
+            "frequency": 441,
             "length": 6615,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 0.7,
-              "s": 0,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.7,
+              "sustain": 0,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.4,
@@ -4910,16 +4910,16 @@
             "loopEndSeconds": 0.365,
             "loopAttack": 0.065,
             "loopAttackNoise": {
-              "amp": 0.018,
+              "amplitude": 0.018,
               "duration": 0.07
             },
             "loopFadeIn": true,
             "tailCycles": 8,
-            "env": {
-              "a": 0.28,
-              "d": 0.32,
-              "s": 0.94,
-              "r": 0.65
+            "envelope": {
+              "attack": 0.28,
+              "decay": 0.32,
+              "sustain": 0.94,
+              "release": 0.65
             },
             "tremolo": {
               "rate": 5.6,
@@ -4944,7 +4944,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.44,
@@ -5023,16 +5023,16 @@
             "loopEndSeconds": 0.365,
             "loopAttack": 0.04,
             "loopAttackNoise": {
-              "amp": 0.018,
+              "amplitude": 0.018,
               "duration": 0.05
             },
             "loopFadeIn": true,
             "tailCycles": 8,
-            "env": {
-              "a": 0.28,
-              "d": 0.32,
-              "s": 0.94,
-              "r": 0.65
+            "envelope": {
+              "attack": 0.28,
+              "decay": 0.32,
+              "sustain": 0.94,
+              "release": 0.65
             },
             "tremolo": {
               "rate": 5.6,
@@ -5057,7 +5057,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.68,
               0.5,
@@ -5138,14 +5138,14 @@
             "tailCycles": 4,
             "loopAttack": 0.025,
             "loopAttackNoise": {
-              "amp": 0.018,
+              "amplitude": 0.018,
               "duration": 0.02
             },
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
             "patchEnvelope": {
               "rates": [
@@ -5165,7 +5165,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.03,
@@ -5255,14 +5255,14 @@
             "tailCycles": 4,
             "loopAttack": 0.04,
             "loopAttackNoise": {
-              "amp": 0.012,
+              "amplitude": 0.012,
               "duration": 0.03
             },
-            "env": {
-              "a": 0.2,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.2,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
             "patchEnvelope": {
               "rates": [
@@ -5282,7 +5282,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               1.45,
               1.17,
@@ -5370,11 +5370,11 @@
             "loop": true,
             "loopStartSeconds": 0.63,
             "loopEndSeconds": 1.341,
-            "env": {
-              "a": 0.18,
-              "d": 0.3,
-              "s": 0.9,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.18,
+              "decay": 0.3,
+              "sustain": 0.9,
+              "release": 0.4
             },
             "patchEnvelope": {
               "rates": [
@@ -5394,7 +5394,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               2.236,
               2.247,
@@ -5434,28 +5434,28 @@
             "drive": 0,
             "loopAttack": 0.05,
             "loopAttackNoise": {
-              "amp": 0.012,
+              "amplitude": 0.012,
               "duration": 0.025
             },
             "formants": [
               {
-                "freq": 800,
-                "q": 0.85,
+                "frequency": 800,
+                "qualityFactor": 0.85,
                 "gain": 1.5
               },
               {
-                "freq": 1400,
-                "q": 1,
+                "frequency": 1400,
+                "qualityFactor": 1,
                 "gain": 1.5
               },
               {
-                "freq": 2700,
-                "q": 1.5,
+                "frequency": 2700,
+                "qualityFactor": 1.5,
                 "gain": 0.5
               },
               {
-                "freq": 3500,
-                "q": 1.8,
+                "frequency": 3500,
+                "qualityFactor": 1.8,
                 "gain": 0
               }
             ],
@@ -5501,11 +5501,11 @@
             "loop": true,
             "loopStartSeconds": 1.802,
             "loopEndSeconds": 3.454,
-            "env": {
-              "a": 0.12,
-              "d": 0.25,
-              "s": 0.9,
-              "r": 0.35
+            "envelope": {
+              "attack": 0.12,
+              "decay": 0.25,
+              "sustain": 0.9,
+              "release": 0.35
             },
             "patchEnvelope": {
               "rates": [
@@ -5525,7 +5525,7 @@
                 0
               ]
             },
-            "harm": [
+            "harmonics": [
               1,
               0.34,
               0.2,
@@ -5573,38 +5573,38 @@
             "drive": 0,
             "loopAttack": 0.015,
             "loopAttackNoise": {
-              "amp": 0.015,
+              "amplitude": 0.015,
               "duration": 0.025
             },
             "formants": [
               {
-                "freq": 320,
-                "q": 1.05,
+                "frequency": 320,
+                "qualityFactor": 1.05,
                 "gain": 2.5
               },
               {
-                "freq": 850,
-                "q": 1.15,
+                "frequency": 850,
+                "qualityFactor": 1.15,
                 "gain": 2.5
               },
               {
-                "freq": 2200,
-                "q": 1.5,
+                "frequency": 2200,
+                "qualityFactor": 1.5,
                 "gain": 0.5
               },
               {
-                "freq": 3200,
-                "q": 1.8,
+                "frequency": 3200,
+                "qualityFactor": 1.8,
                 "gain": 0
               },
               {
-                "freq": 3700,
-                "q": 1.6,
+                "frequency": 3700,
+                "qualityFactor": 1.6,
                 "gain": 0.2
               },
               {
-                "freq": 5200,
-                "q": 1.5,
+                "frequency": 5200,
+                "qualityFactor": 1.5,
                 "gain": 0
               }
             ],
@@ -5637,13 +5637,13 @@
             "gain": 0.18480000000000002,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.12,
-              "d": 0.25,
-              "s": 0.9,
-              "r": 0.35
+            "envelope": {
+              "attack": 0.12,
+              "decay": 0.25,
+              "sustain": 0.9,
+              "release": 0.35
             },
-            "harm": [
+            "harmonics": [
               1,
               0.55,
               0.38,
@@ -5675,7 +5675,7 @@
             "noise": 0.02,
             "loopAttack": 0.02,
             "loopAttackNoise": {
-              "amp": 0.018,
+              "amplitude": 0.018,
               "duration": 0.025
             },
             "vibratoOnset": 0.2,
@@ -5687,23 +5687,23 @@
             "drive": 0.08,
             "formants": [
               {
-                "freq": 650,
-                "q": 1.1,
+                "frequency": 650,
+                "qualityFactor": 1.1,
                 "gain": 3.5
               },
               {
-                "freq": 1150,
-                "q": 1.2,
+                "frequency": 1150,
+                "qualityFactor": 1.2,
                 "gain": 2.5
               },
               {
-                "freq": 2500,
-                "q": 1.5,
+                "frequency": 2500,
+                "qualityFactor": 1.5,
                 "gain": 1.2
               },
               {
-                "freq": 3500,
-                "q": 1.8,
+                "frequency": 3500,
+                "qualityFactor": 1.8,
                 "gain": 0.2
               }
             ],
@@ -5761,13 +5761,13 @@
             "length": 4410,
             "loop": false,
             "cycles": 14,
-            "env": {
-              "a": 0.001,
-              "d": 0.4,
-              "s": 0,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.4,
+              "sustain": 0,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -5778,7 +5778,7 @@
               0.15
             ],
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -5843,16 +5843,16 @@
             "loopSkip": 12,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.045,
+              "amplitude": 0.045,
               "duration": 0.012
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.75,
               0.6,
@@ -5871,7 +5871,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -5891,28 +5891,28 @@
             },
             "formants": [
               {
-                "freq": 1400,
-                "q": 1.2,
+                "frequency": 1400,
+                "qualityFactor": 1.2,
                 "gain": 1.4
               },
               {
-                "freq": 2800,
-                "q": 1.8,
+                "frequency": 2800,
+                "qualityFactor": 1.8,
                 "gain": 2.2
               },
               {
-                "freq": 4200,
-                "q": 2.2,
+                "frequency": 4200,
+                "qualityFactor": 2.2,
                 "gain": 4.2
               },
               {
-                "freq": 5400,
-                "q": 1.8,
+                "frequency": 5400,
+                "qualityFactor": 1.8,
                 "gain": 7.4
               },
               {
-                "freq": 7000,
-                "q": 1.5,
+                "frequency": 7000,
+                "qualityFactor": 1.5,
                 "gain": 5.5
               }
             ],
@@ -5966,16 +5966,16 @@
             "loopSkip": 16,
             "loopAttack": 0.018,
             "loopAttackNoise": {
-              "amp": 0.035,
+              "amplitude": 0.035,
               "duration": 0.016
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.55,
@@ -5988,7 +5988,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6008,18 +6008,18 @@
             },
             "formants": [
               {
-                "freq": 550,
-                "q": 1.1,
+                "frequency": 550,
+                "qualityFactor": 1.1,
                 "gain": 2
               },
               {
-                "freq": 1150,
-                "q": 1.5,
+                "frequency": 1150,
+                "qualityFactor": 1.5,
                 "gain": 2.5
               },
               {
-                "freq": 2400,
-                "q": 2,
+                "frequency": 2400,
+                "qualityFactor": 2,
                 "gain": 1
               }
             ],
@@ -6068,22 +6068,22 @@
             "mute": false,
             "defaultWaveform": "square",
             "gain": 0.040319999999999995,
-            "freq": 220,
+            "frequency": 220,
             "loop": true,
             "cycles": 11,
             "loopSkip": 10,
             "loopAttack": 0.025,
             "loopAttackNoise": {
-              "amp": 0.025,
+              "amplitude": 0.025,
               "duration": 0.02
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.62,
               0.38,
@@ -6095,7 +6095,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6115,18 +6115,18 @@
             },
             "formants": [
               {
-                "freq": 320,
-                "q": 1,
+                "frequency": 320,
+                "qualityFactor": 1,
                 "gain": 2.5
               },
               {
-                "freq": 700,
-                "q": 1.2,
+                "frequency": 700,
+                "qualityFactor": 1.2,
                 "gain": 2
               },
               {
-                "freq": 1400,
-                "q": 1.8,
+                "frequency": 1400,
+                "qualityFactor": 1.8,
                 "gain": 1
               }
             ],
@@ -6179,16 +6179,16 @@
             "loopSkip": 12,
             "loopAttack": 0.007,
             "loopAttackNoise": {
-              "amp": 0.06,
+              "amplitude": 0.06,
               "duration": 0.009
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.42,
               0.62,
@@ -6201,7 +6201,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6221,18 +6221,18 @@
             },
             "formants": [
               {
-                "freq": 1700,
-                "q": 1.6,
+                "frequency": 1700,
+                "qualityFactor": 1.6,
                 "gain": 2.5
               },
               {
-                "freq": 3100,
-                "q": 2,
+                "frequency": 3100,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 4600,
-                "q": 2.3,
+                "frequency": 4600,
+                "qualityFactor": 2.3,
                 "gain": 1.5
               }
             ],
@@ -6285,16 +6285,16 @@
             "loopSkip": 16,
             "loopAttack": 0.035,
             "loopAttackNoise": {
-              "amp": 0.018,
+              "amplitude": 0.018,
               "duration": 0.02
             },
-            "env": {
-              "a": 0.07,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.07,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.72,
               0.48,
@@ -6318,7 +6318,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6339,18 +6339,18 @@
             },
             "formants": [
               {
-                "freq": 350,
-                "q": 1.1,
+                "frequency": 350,
+                "qualityFactor": 1.1,
                 "gain": 2.2
               },
               {
-                "freq": 750,
-                "q": 1.4,
+                "frequency": 750,
+                "qualityFactor": 1.4,
                 "gain": 2.5
               },
               {
-                "freq": 1500,
-                "q": 1.8,
+                "frequency": 1500,
+                "qualityFactor": 1.8,
                 "gain": 1.2
               }
             ],
@@ -6403,16 +6403,16 @@
             "loopSkip": 16,
             "loopAttack": 0.02,
             "loopAttackNoise": {
-              "amp": 0.045,
+              "amplitude": 0.045,
               "duration": 0.018
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.82,
               0.66,
@@ -6449,7 +6449,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6469,28 +6469,28 @@
             },
             "formants": [
               {
-                "freq": 750,
-                "q": 1,
+                "frequency": 750,
+                "qualityFactor": 1,
                 "gain": 1.5
               },
               {
-                "freq": 1550,
-                "q": 1.3,
+                "frequency": 1550,
+                "qualityFactor": 1.3,
                 "gain": 2
               },
               {
-                "freq": 3000,
-                "q": 1.8,
+                "frequency": 3000,
+                "qualityFactor": 1.8,
                 "gain": 1.5
               },
               {
-                "freq": 4300,
-                "q": 1.7,
+                "frequency": 4300,
+                "qualityFactor": 1.7,
                 "gain": 3.5
               },
               {
-                "freq": 5900,
-                "q": 1.5,
+                "frequency": 5900,
+                "qualityFactor": 1.5,
                 "gain": 2
               }
             ],
@@ -6540,13 +6540,13 @@
             "gain": 0.0336,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.65,
               0.55,
@@ -6557,7 +6557,7 @@
               0.025
             ],
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6577,18 +6577,18 @@
             },
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 2200,
-                "q": 2,
+                "frequency": 2200,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3800,
-                "q": 2.5,
+                "frequency": 3800,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -6638,13 +6638,13 @@
             "gain": 0.0336,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.06,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.55,
               0.4,
@@ -6654,7 +6654,7 @@
               0.025
             ],
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -6674,13 +6674,13 @@
             },
             "formants": [
               {
-                "freq": 700,
-                "q": 1.5,
+                "frequency": 700,
+                "qualityFactor": 1.5,
                 "gain": 3
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 2.5
               }
             ],
@@ -6728,18 +6728,18 @@
             "mute": false,
             "defaultWaveform": "reed",
             "gain": 0.18228,
-            "freq": 620,
+            "frequency": 620,
             "loop": true,
             "cycles": 18,
             "loopSkip": 12,
             "loopAttack": 0.02,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.68,
               0.55,
@@ -6771,18 +6771,18 @@
             },
             "formants": [
               {
-                "freq": 1400,
-                "q": 1.5,
+                "frequency": 1400,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 2600,
-                "q": 2,
+                "frequency": 2600,
+                "qualityFactor": 2,
                 "gain": 4
               },
               {
-                "freq": 4300,
-                "q": 2.5,
+                "frequency": 4300,
+                "qualityFactor": 2.5,
                 "gain": 5
               }
             ],
@@ -6831,16 +6831,16 @@
             "mute": false,
             "defaultWaveform": "reed",
             "gain": 0.1859256,
-            "freq": 460,
+            "frequency": 460,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.62,
               0.7,
@@ -6864,18 +6864,18 @@
             },
             "formants": [
               {
-                "freq": 1050,
-                "q": 1.5,
+                "frequency": 1050,
+                "qualityFactor": 1.5,
                 "gain": 5
               },
               {
-                "freq": 1950,
-                "q": 2,
+                "frequency": 1950,
+                "qualityFactor": 2,
                 "gain": 4
               },
               {
-                "freq": 3650,
-                "q": 2.5,
+                "frequency": 3650,
+                "qualityFactor": 2.5,
                 "gain": 5
               }
             ],
@@ -6924,18 +6924,18 @@
             "mute": false,
             "defaultWaveform": "reed",
             "gain": 0.294,
-            "freq": 320,
+            "frequency": 320,
             "loop": true,
             "cycles": 18,
             "loopSkip": 12,
             "loopAttack": 0.035,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.88,
               0.45,
@@ -6970,28 +6970,28 @@
             },
             "formants": [
               {
-                "freq": 680,
-                "q": 1.4,
+                "frequency": 680,
+                "qualityFactor": 1.4,
                 "gain": 6
               },
               {
-                "freq": 1300,
-                "q": 1.8,
+                "frequency": 1300,
+                "qualityFactor": 1.8,
                 "gain": 4
               },
               {
-                "freq": 2400,
-                "q": 2.2,
+                "frequency": 2400,
+                "qualityFactor": 2.2,
                 "gain": 4
               },
               {
-                "freq": 3600,
-                "q": 2.5,
+                "frequency": 3600,
+                "qualityFactor": 2.5,
                 "gain": 3
               },
               {
-                "freq": 4800,
-                "q": 2.5,
+                "frequency": 4800,
+                "qualityFactor": 2.5,
                 "gain": 2.5
               }
             ],
@@ -7040,18 +7040,18 @@
             "mute": false,
             "defaultWaveform": "reed",
             "gain": 0.18228,
-            "freq": 460,
+            "frequency": 460,
             "loop": true,
             "cycles": 14,
             "loopSkip": 8,
             "loopAttack": 0.01,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.6,
               0.72,
@@ -7082,18 +7082,18 @@
             "drive": 1.9,
             "formants": [
               {
-                "freq": 1100,
-                "q": 1.5,
+                "frequency": 1100,
+                "qualityFactor": 1.5,
                 "gain": 5
               },
               {
-                "freq": 2000,
-                "q": 2,
+                "frequency": 2000,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 3400,
-                "q": 2.5,
+                "frequency": 3400,
+                "qualityFactor": 2.5,
                 "gain": 6
               }
             ],
@@ -7146,13 +7146,13 @@
             "cycles": 13,
             "loopSkip": 12,
             "loopAttack": 0.025,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               0.85,
               1,
               0.8,
@@ -7174,18 +7174,18 @@
             },
             "formants": [
               {
-                "freq": 1500,
-                "q": 1.8,
+                "frequency": 1500,
+                "qualityFactor": 1.8,
                 "gain": 6
               },
               {
-                "freq": 3000,
-                "q": 2,
+                "frequency": 3000,
+                "qualityFactor": 2,
                 "gain": 4
               },
               {
-                "freq": 4500,
-                "q": 2.5,
+                "frequency": 4500,
+                "qualityFactor": 2.5,
                 "gain": 2
               }
             ],
@@ -7235,13 +7235,13 @@
             "gain": 0.10416,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.8,
               0.6,
@@ -7263,18 +7263,18 @@
             },
             "formants": [
               {
-                "freq": 1100,
-                "q": 1.5,
+                "frequency": 1100,
+                "qualityFactor": 1.5,
                 "gain": 5
               },
               {
-                "freq": 2200,
-                "q": 2,
+                "frequency": 2200,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3300,
-                "q": 2,
+                "frequency": 3300,
+                "qualityFactor": 2,
                 "gain": 4
               }
             ],
@@ -7322,16 +7322,16 @@
             "mute": false,
             "defaultWaveform": "clarinet",
             "gain": 0.10416,
-            "freq": 220,
+            "frequency": 220,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.7,
               0.5,
@@ -7353,18 +7353,18 @@
             },
             "formants": [
               {
-                "freq": 500,
-                "q": 1.5,
+                "frequency": 500,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1200,
-                "q": 2,
+                "frequency": 1200,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 2600,
-                "q": 2,
+                "frequency": 2600,
+                "qualityFactor": 2,
                 "gain": 3.5
               }
             ],
@@ -7414,13 +7414,13 @@
             "gain": 0.10416,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.5,
@@ -7433,7 +7433,7 @@
             ],
             "noise": 0.05,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7494,16 +7494,16 @@
             "mute": false,
             "defaultWaveform": "sine",
             "gain": 0.10416,
-            "freq": 880,
+            "frequency": 880,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.15,
               0.4,
@@ -7514,7 +7514,7 @@
             ],
             "noise": 0.05,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7575,22 +7575,22 @@
             "mute": false,
             "defaultWaveform": "flute",
             "gain": 0.22175999999999998,
-            "freq": 880,
+            "frequency": 880,
             "loop": true,
             "cycles": 17,
             "loopSkip": 16,
             "loopAttack": 0.012,
             "loopAttackNoise": {
-              "amp": 0.05,
+              "amplitude": 0.05,
               "duration": 0.018
             },
-            "env": {
-              "a": 0.06,
-              "d": 0.12,
-              "s": 0.88,
-              "r": 0.22
+            "envelope": {
+              "attack": 0.06,
+              "decay": 0.12,
+              "sustain": 0.88,
+              "release": 0.22
             },
-            "harm": [
+            "harmonics": [
               1,
               0.28,
               0.1,
@@ -7601,7 +7601,7 @@
             ],
             "noise": 0.01,
             "attackNoise": {
-              "amp": 0.1,
+              "amplitude": 0.1,
               "duration": 0.022
             },
             "pitchScoop": {
@@ -7662,22 +7662,22 @@
             "mute": false,
             "defaultWaveform": "flute",
             "gain": 0.14112,
-            "freq": 880,
+            "frequency": 880,
             "loop": true,
             "cycles": 15,
             "loopSkip": 14,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.025,
+              "amplitude": 0.025,
               "duration": 0.01
             },
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.34,
               0.18,
@@ -7688,7 +7688,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7749,22 +7749,22 @@
             "mute": false,
             "defaultWaveform": "sine",
             "gain": 0.14112,
-            "freq": 880,
+            "frequency": 880,
             "loop": true,
             "cycles": 17,
             "loopSkip": 16,
             "loopAttack": 0.018,
             "loopAttackNoise": {
-              "amp": 0.07,
+              "amplitude": 0.07,
               "duration": 0.018
             },
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.22,
@@ -7775,7 +7775,7 @@
             ],
             "noise": 0,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7838,13 +7838,13 @@
             "gain": 0.14112,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.1,
               0.05,
@@ -7852,7 +7852,7 @@
             ],
             "noise": 0.15,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7912,16 +7912,16 @@
             "mute": false,
             "defaultWaveform": "breath",
             "gain": 0.14112,
-            "freq": 660,
+            "frequency": 660,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.15,
               0.4,
@@ -7932,7 +7932,7 @@
             ],
             "noise": 0.1,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -7980,38 +7980,38 @@
             "mute": false,
             "renderMode": "drum",
             "gain": 0.14112,
-            "freq": 3720,
+            "frequency": 3720,
             "duration": 1.2,
             "tones": [
               {
-                "fStart": 3810,
-                "fEnd": 3720,
+                "startFrequency": 3810,
+                "endFrequency": 3720,
                 "pitchDecay": 0.08,
                 "decay": 20,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 3890,
-                "fEnd": 3760,
+                "startFrequency": 3890,
+                "endFrequency": 3760,
                 "pitchDecay": 0.09,
                 "decay": 18,
-                "amp": 0.2
+                "amplitude": 0.2
               },
               {
-                "fStart": 7620,
-                "fEnd": 7440,
+                "startFrequency": 7620,
+                "endFrequency": 7440,
                 "pitchDecay": 0.08,
                 "decay": 12,
-                "amp": 0.14
+                "amplitude": 0.14
               }
             ],
             "noise": {
-              "amp": 0.025,
+              "amplitude": 0.025,
               "decay": 3,
               "type": "pink",
               "bandpass": {
                 "center": 3900,
-                "q": 2
+                "qualityFactor": 2
               }
             },
             "highpass": 1800,
@@ -8083,13 +8083,13 @@
             "gain": 0.14112,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.15,
               0.08,
@@ -8097,7 +8097,7 @@
             ],
             "noise": 0.05,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -8153,13 +8153,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.33,
@@ -8218,13 +8218,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
@@ -8284,16 +8284,16 @@
             "loopSkip": 10,
             "loopAttack": 0.01,
             "loopAttackNoise": {
-              "amp": 0.4,
+              "amplitude": 0.4,
               "duration": 0.032
             },
-            "env": {
-              "a": 0.006,
-              "d": 0.15,
-              "s": 0.92,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.006,
+              "decay": 0.15,
+              "sustain": 0.92,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.02,
               0.55,
@@ -8343,23 +8343,23 @@
             },
             "formants": [
               {
-                "freq": 520,
-                "q": 2.5,
+                "frequency": 520,
+                "qualityFactor": 2.5,
                 "gain": 10
               },
               {
-                "freq": 1400,
-                "q": 3,
+                "frequency": 1400,
+                "qualityFactor": 3,
                 "gain": 5
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 3.5
               },
               {
-                "freq": 6500,
-                "q": 1.8,
+                "frequency": 6500,
+                "qualityFactor": 1.8,
                 "gain": 2.5
               }
             ],
@@ -8404,13 +8404,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 12,
-            "env": {
-              "a": 0.02,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
@@ -8468,13 +8468,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.8,
               0.6,
@@ -8530,13 +8530,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.15,
@@ -8593,13 +8593,13 @@
             "gain": 0.12768,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0,
               0.6,
@@ -8653,13 +8653,13 @@
             "gain": 0.11424000000000001,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.01,
-              "d": 0.2,
-              "s": 0.85,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.01,
+              "decay": 0.2,
+              "sustain": 0.85,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               1,
               0.5,
@@ -8712,13 +8712,13 @@
             "cycles": 40,
             "loopSkip": 24,
             "loopAttack": 0.05,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.32,
               0.16,
@@ -8749,33 +8749,33 @@
             "drive": 1,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.2,
+                "frequency": 250,
+                "qualityFactor": 1.2,
                 "gain": 1.5
               },
               {
-                "freq": 450,
-                "q": 1.2,
+                "frequency": 450,
+                "qualityFactor": 1.2,
                 "gain": 1.5
               },
               {
-                "freq": 1100,
-                "q": 1.2,
+                "frequency": 1100,
+                "qualityFactor": 1.2,
                 "gain": 2
               },
               {
-                "freq": 2800,
-                "q": 1,
+                "frequency": 2800,
+                "qualityFactor": 1,
                 "gain": 2.5
               },
               {
-                "freq": 4500,
-                "q": 0.9,
+                "frequency": 4500,
+                "qualityFactor": 0.9,
                 "gain": 3.5
               },
               {
-                "freq": 5600,
-                "q": 0.9,
+                "frequency": 5600,
+                "qualityFactor": 0.9,
                 "gain": 2.5
               }
             ],
@@ -8816,13 +8816,13 @@
             "gain": 0.08736000000000001,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.15,
@@ -8842,28 +8842,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -8904,13 +8904,13 @@
             "gain": 0.3276,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
@@ -8931,28 +8931,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -8995,13 +8995,13 @@
             "cycles": 37,
             "loopSkip": 36,
             "loopAttack": 0.07,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.2,
@@ -9033,33 +9033,33 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 2.5
               },
               {
-                "freq": 5600,
-                "q": 1.6,
+                "frequency": 5600,
+                "qualityFactor": 1.6,
                 "gain": 2.5
               }
             ],
@@ -9100,13 +9100,13 @@
             "gain": 0.3276,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.2,
@@ -9126,28 +9126,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -9188,13 +9188,13 @@
             "gain": 0.3276,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.2,
@@ -9206,7 +9206,7 @@
               0,
               15
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 2.5,
               "index": 1
             },
@@ -9218,28 +9218,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -9280,13 +9280,13 @@
             "gain": 0.11759999999999998,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.2,
               0.4,
@@ -9307,28 +9307,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -9368,13 +9368,13 @@
             "gain": 0.21839999999999998,
             "loop": true,
             "cycles": 16,
-            "env": {
-              "a": 0.3,
-              "d": 0.3,
-              "s": 0.95,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.3,
+              "decay": 0.3,
+              "sustain": 0.95,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.2,
@@ -9386,7 +9386,7 @@
               0,
               15
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 1,
               "index": 2
             },
@@ -9399,28 +9399,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -9455,17 +9455,17 @@
             "mute": false,
             "defaultWaveform": null,
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "loop": true,
             "tailCycles": 1,
             "loopAttack": 0.02,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 1,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 1,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               0
             ],
             "noise": 1,
@@ -9475,7 +9475,7 @@
             "loopNoise": true,
             "loopAttackNoise": {
               "duration": 0.025,
-              "amp": 0.05
+              "amplitude": 0.05
             },
             "patchEnvelope": {
               "rates": [
@@ -9531,20 +9531,20 @@
             "gain": 0.231,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 0.5,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 0.5,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 1.5,
               "index": 3
             },
@@ -9585,20 +9585,20 @@
             "gain": 0.231,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 0.5,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 0.5,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 3,
               "index": 3
             },
@@ -9637,16 +9637,16 @@
             "mute": false,
             "defaultWaveform": "breath",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 1.5,
-              "s": 0,
-              "r": 0.5
+            "envelope": {
+              "attack": 0.002,
+              "decay": 1.5,
+              "sustain": 0,
+              "release": 0.5
             },
-            "harm": [
+            "harmonics": [
               1,
               0.8,
               0.6,
@@ -9674,14 +9674,14 @@
               3
             ],
             "attackNoise": {
-              "amp": 0.045,
+              "amplitude": 0.045,
               "duration": 0.016
             },
             "pluckPosition": 0.2,
             "pluckTransient": {
-              "freq": 2600,
-              "q": 0.9,
-              "amp": 0.035,
+              "frequency": 2600,
+              "qualityFactor": 0.9,
+              "amplitude": 0.035,
               "duration": 0.022,
               "decay": 0.01,
               "type": "pink"
@@ -9727,20 +9727,20 @@
             "gain": 0.231,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 0.5,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 0.5,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 4,
               "index": 2
             },
@@ -9781,20 +9781,20 @@
             "gain": 0.231,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 0.5,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 0.5,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 0.5,
               "index": 4
             },
@@ -9839,13 +9839,13 @@
             "cycles": 9,
             "loopSkip": 8,
             "loopAttack": 0.08,
-            "env": {
-              "a": 0.12,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.35
+            "envelope": {
+              "attack": 0.12,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.35
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.16,
@@ -9890,20 +9890,20 @@
             "defaultWaveform": "saw",
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.05,
-              "d": 0.5,
-              "s": 0.5,
-              "r": 0.4
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.5,
+              "sustain": 0.5,
+              "release": 0.4
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 1.7,
               "index": 3.5
             },
@@ -9942,16 +9942,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.005,
-              "d": 0.7,
-              "s": 0.2,
-              "r": 0.35
+            "envelope": {
+              "attack": 0.005,
+              "decay": 0.7,
+              "sustain": 0.2,
+              "release": 0.35
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.3,
@@ -10000,16 +10000,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.4,
-              "s": 0.05,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.4,
+              "sustain": 0.05,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.6,
               0.4,
@@ -10030,7 +10030,7 @@
               0.3
             ],
             "attackNoise": {
-              "amp": 0.12,
+              "amplitude": 0.12,
               "duration": 0.012
             },
             "brightness": {
@@ -10039,23 +10039,23 @@
             },
             "formants": [
               {
-                "freq": 100,
-                "q": 1.5,
+                "frequency": 100,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 220,
-                "q": 2,
+                "frequency": 220,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 450,
-                "q": 2.5,
+                "frequency": 450,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 1200,
-                "q": 3,
+                "frequency": 1200,
+                "qualityFactor": 3,
                 "gain": 2
               }
             ],
@@ -10094,16 +10094,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.4,
-              "s": 0,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.4,
+              "sustain": 0,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.6,
               0.4,
@@ -10150,16 +10150,16 @@
             "mute": false,
             "defaultWaveform": "pluck",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 44100,
             "loop": false,
-            "env": {
-              "a": 0.002,
-              "d": 0.6,
-              "s": 0.1,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.002,
+              "decay": 0.6,
+              "sustain": 0.1,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.6,
               0.4,
@@ -10207,16 +10207,16 @@
             "mute": false,
             "defaultWaveform": "hammer",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.4,
-              "s": 0,
-              "r": 0.15
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.4,
+              "sustain": 0,
+              "release": 0.15
             },
-            "harm": [
+            "harmonics": [
               1,
               0.3,
               0.1
@@ -10266,13 +10266,13 @@
             "gain": 0.231,
             "loop": true,
             "cycles": 4,
-            "env": {
-              "a": 0.08,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.08,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.8,
@@ -10283,7 +10283,7 @@
             ],
             "noise": 0.05,
             "attackNoise": {
-              "amp": 0.08,
+              "amplitude": 0.08,
               "duration": 0.018
             },
             "pitchScoop": {
@@ -10336,13 +10336,13 @@
             "gain": 0.231,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.1,
-              "d": 0.2,
-              "s": 0.9,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.1,
+              "decay": 0.2,
+              "sustain": 0.9,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.264,
@@ -10364,28 +10364,28 @@
             "drive": 1.15,
             "formants": [
               {
-                "freq": 250,
-                "q": 1.5,
+                "frequency": 250,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 450,
-                "q": 2,
+                "frequency": 450,
+                "qualityFactor": 2,
                 "gain": 5
               },
               {
-                "freq": 1100,
-                "q": 2.5,
+                "frequency": 1100,
+                "qualityFactor": 2.5,
                 "gain": 4
               },
               {
-                "freq": 2800,
-                "q": 3,
+                "frequency": 2800,
+                "qualityFactor": 3,
                 "gain": 3
               },
               {
-                "freq": 4500,
-                "q": 3.5,
+                "frequency": 4500,
+                "qualityFactor": 3.5,
                 "gain": 1.5
               }
             ],
@@ -10426,13 +10426,13 @@
             "gain": 0.231,
             "loop": true,
             "cycles": 14,
-            "env": {
-              "a": 0.05,
-              "d": 0.1,
-              "s": 0.9,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.05,
+              "decay": 0.1,
+              "sustain": 0.9,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.7,
@@ -10450,18 +10450,18 @@
             "drive": 1.5,
             "formants": [
               {
-                "freq": 900,
-                "q": 1.5,
+                "frequency": 900,
+                "qualityFactor": 1.5,
                 "gain": 4
               },
               {
-                "freq": 1800,
-                "q": 2,
+                "frequency": 1800,
+                "qualityFactor": 2,
                 "gain": 3
               },
               {
-                "freq": 3200,
-                "q": 2.5,
+                "frequency": 3200,
+                "qualityFactor": 2.5,
                 "gain": 1.5
               }
             ],
@@ -10499,16 +10499,16 @@
             "mute": false,
             "defaultWaveform": "bell",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.6,
-              "s": 0,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.6,
+              "sustain": 0,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.2,
               0.1,
@@ -10557,16 +10557,16 @@
             "mute": false,
             "defaultWaveform": "pulse",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.5,
-              "s": 0,
-              "r": 0.2
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.5,
+              "sustain": 0,
+              "release": 0.2
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.25
@@ -10614,16 +10614,16 @@
             "mute": false,
             "defaultWaveform": "bell",
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "length": 55125,
             "loop": false,
-            "env": {
-              "a": 0.001,
-              "d": 0.9,
-              "s": 0,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.9,
+              "sustain": 0,
+              "release": 0.3
             },
-            "harm": [
+            "harmonics": [
               1,
               0.4,
               0.2,
@@ -10675,26 +10675,26 @@
             "renderMode": "drum",
             "pitchInvariant": false,
             "gain": 0.2016,
-            "freq": 441,
+            "frequency": 441,
             "duration": 0.18,
             "tones": [
               {
-                "fStart": 520,
-                "fPeak": 760,
-                "fEnd": 520,
+                "startFrequency": 520,
+                "peakFrequency": 760,
+                "endFrequency": 520,
                 "riseTime": 0.004,
                 "fallTime": 0.018,
                 "decay": 0.075,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 980,
-                "fPeak": 1450,
-                "fEnd": 820,
+                "startFrequency": 980,
+                "peakFrequency": 1450,
+                "endFrequency": 820,
                 "riseTime": 0.003,
                 "fallTime": 0.012,
                 "decay": 0.042,
-                "amp": 0.55
+                "amplitude": 0.55
               }
             ],
             "metallic": {
@@ -10707,17 +10707,17 @@
                 3.41
               ],
               "decay": 0.055,
-              "amp": 0.38,
+              "amplitude": 0.38,
               "randomPhase": true
             },
             "noise": {
-              "amp": 0.32,
+              "amplitude": 0.32,
               "attack": 0.0005,
               "decay": 0.022,
               "type": "pink",
               "bandpass": {
                 "center": 2400,
-                "q": 1.2
+                "qualityFactor": 1.2
               }
             },
             "highpass": 350,
@@ -10757,57 +10757,57 @@
             "renderMode": "drum",
             "pitchInvariant": false,
             "gain": 0.24960000000000002,
-            "freq": 220,
+            "frequency": 220,
             "duration": 1.55,
             "membrane": {
-              "freq": 220,
+              "frequency": 220,
               "pitchDecay": 0.018,
               "decay": 0.72,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
-                  "amp": 0.58,
+                  "amplitude": 0.58,
                   "decay": 0.72
                 },
                 {
                   "ratio": 2.136,
-                  "amp": 0.34,
+                  "amplitude": 0.34,
                   "decay": 0.58
                 },
                 {
                   "ratio": 2.295,
-                  "amp": 0.22,
+                  "amplitude": 0.22,
                   "decay": 0.48
                 },
                 {
                   "ratio": 2.653,
-                  "amp": 0.14,
+                  "amplitude": 0.14,
                   "decay": 0.38
                 },
                 {
                   "ratio": 2.917,
-                  "amp": 0.09,
+                  "amplitude": 0.09,
                   "decay": 0.32
                 }
               ]
             },
             "noise": {
-              "amp": 0.5,
+              "amplitude": 0.5,
               "attack": 0.001,
               "decay": 0.16,
               "type": "brown",
               "bandpass": {
                 "center": 180,
-                "q": 0.8
+                "qualityFactor": 0.8
               }
             },
             "impact": {
-              "amp": 0.62,
+              "amplitude": 0.62,
               "duration": 0.022,
               "decay": 0.008
             },
@@ -10848,52 +10848,52 @@
             "renderMode": "drum",
             "pitchInvariant": false,
             "gain": 0.2304,
-            "freq": 330,
+            "frequency": 330,
             "duration": 2.49,
             "membrane": {
-              "freq": 330,
+              "frequency": 330,
               "pitchDecay": 0.025,
               "decay": 0.95,
               "modes": [
                 {
                   "ratio": 1,
-                  "amp": 1,
+                  "amplitude": 1,
                   "decay": 1
                 },
                 {
                   "ratio": 1.493,
-                  "amp": 0.42,
+                  "amplitude": 0.42,
                   "decay": 0.76
                 },
                 {
                   "ratio": 2.11,
-                  "amp": 0.27,
+                  "amplitude": 0.27,
                   "decay": 0.58
                 },
                 {
                   "ratio": 2.36,
-                  "amp": 0.18,
+                  "amplitude": 0.18,
                   "decay": 0.48
                 },
                 {
                   "ratio": 2.82,
-                  "amp": 0.11,
+                  "amplitude": 0.11,
                   "decay": 0.38
                 }
               ]
             },
             "noise": {
-              "amp": 0.24,
+              "amplitude": 0.24,
               "attack": 0.0008,
               "decay": 0.09,
               "type": "pink",
               "bandpass": {
                 "center": 520,
-                "q": 0.9
+                "qualityFactor": 0.9
               }
             },
             "impact": {
-              "amp": 0.38,
+              "amplitude": 0.38,
               "duration": 0.018,
               "decay": 0.006
             },
@@ -10934,40 +10934,40 @@
             "renderMode": "drum",
             "pitchInvariant": false,
             "gain": 0.22080000000000002,
-            "freq": 220,
+            "frequency": 220,
             "duration": 0.14,
             "tones": [
               {
-                "fStart": 260,
-                "fPeak": 150,
-                "fEnd": 70,
+                "startFrequency": 260,
+                "peakFrequency": 150,
+                "endFrequency": 70,
                 "riseTime": 0.003,
                 "fallTime": 0.08,
                 "decay": 0.045,
-                "amp": 1
+                "amplitude": 1
               },
               {
-                "fStart": 760,
-                "fPeak": 430,
-                "fEnd": 110,
+                "startFrequency": 760,
+                "peakFrequency": 430,
+                "endFrequency": 110,
                 "riseTime": 0.002,
                 "fallTime": 0.035,
                 "decay": 0.026,
-                "amp": 0.28
+                "amplitude": 0.28
               }
             ],
             "noise": {
-              "amp": 0.34,
+              "amplitude": 0.34,
               "attack": 0.0005,
               "decay": 0.018,
               "type": "white",
               "bandpass": {
                 "center": 900,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "impact": {
-              "amp": 0.48,
+              "amplitude": 0.48,
               "duration": 0.012,
               "decay": 0.004
             },
@@ -11009,20 +11009,20 @@
             "gain": 0.231,
             "length": 8820,
             "loop": false,
-            "env": {
-              "a": 0.5,
-              "d": 0,
-              "s": 1,
-              "r": 0.1
+            "envelope": {
+              "attack": 0.5,
+              "decay": 0,
+              "sustain": 1,
+              "release": 0.1
             },
-            "harm": [
+            "harmonics": [
               1,
               0.5,
               0.33,
               0.25,
               0.2
             ],
-            "fm": {
+            "frequencyModulation": {
               "ratio": 1.5,
               "index": 3
             },
@@ -11062,35 +11062,35 @@
             "renderMode": "drum",
             "pitchInvariant": true,
             "gain": 0.18480000000000002,
-            "freq": 441,
+            "frequency": 441,
             "duration": 0.18,
             "tones": [
               {
-                "fStart": 1100,
-                "fPeak": 4600,
-                "fEnd": 700,
+                "startFrequency": 1100,
+                "peakFrequency": 4600,
+                "endFrequency": 700,
                 "riseTime": 0.055,
                 "fallTime": 0.035,
                 "decay": 0.095,
-                "amp": 0.2
+                "amplitude": 0.2
               },
               {
-                "fStart": 1800,
-                "fPeak": 7200,
-                "fEnd": 1000,
+                "startFrequency": 1800,
+                "peakFrequency": 7200,
+                "endFrequency": 1000,
                 "riseTime": 0.055,
                 "fallTime": 0.035,
                 "decay": 0.06,
-                "amp": 0.06
+                "amplitude": 0.06
               }
             ],
             "noise": {
-              "amp": 0.5,
+              "amplitude": 0.5,
               "decay": 0.055,
               "type": "pink",
               "bandpass": {
                 "center": 6000,
-                "q": 3
+                "qualityFactor": 3
               }
             },
             "highpass": 4000,
@@ -11135,27 +11135,27 @@
             "loopEndSeconds": 1.092,
             "loopCrossfadeSeconds": 0.02,
             "gain": 0.13344000000000003,
-            "freq": 441,
+            "frequency": 441,
             "duration": 1.092,
             "noise": {
-              "amp": 0.7,
+              "amplitude": 0.7,
               "attack": 0.18,
               "decay": 0.45,
               "type": "pink",
               "bandpass": {
                 "center": 2400,
-                "q": 0.7
+                "qualityFactor": 0.7
               }
             },
             "noiseLayers": [
               {
-                "amp": 0.25,
+                "amplitude": 0.25,
                 "attack": 0.18,
                 "decay": 100,
                 "type": "pink",
                 "bandpass": {
                   "center": 3200,
-                  "q": 0.8
+                  "qualityFactor": 0.8
                 }
               }
             ],
@@ -11196,16 +11196,16 @@
             "renderMode": "drum",
             "pitchInvariant": true,
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "duration": 1.2,
             "noise": {
-              "amp": 0.9,
+              "amplitude": 0.9,
               "attack": 0.3,
               "decay": 1,
               "type": "pink",
               "bandpass": {
                 "center": 2400,
-                "q": 0.45
+                "qualityFactor": 0.45
               }
             },
             "highpass": 180,
@@ -11247,68 +11247,68 @@
             "loop": true,
             "sustainLoop": true,
             "gain": 0.1512,
-            "freq": 441,
+            "frequency": 441,
             "duration": 1.15,
             "tones": [
               {
                 "delay": 0.03,
-                "fStart": 1750,
-                "fPeak": 3150,
-                "fEnd": 2250,
+                "startFrequency": 1750,
+                "peakFrequency": 3150,
+                "endFrequency": 2250,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.7
+                "amplitude": 0.7
               },
               {
                 "delay": 0.19,
-                "fStart": 1800,
-                "fPeak": 3300,
-                "fEnd": 2350,
+                "startFrequency": 1800,
+                "peakFrequency": 3300,
+                "endFrequency": 2350,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.62
+                "amplitude": 0.62
               },
               {
                 "delay": 0.33,
-                "fStart": 1650,
-                "fPeak": 3000,
-                "fEnd": 2150,
+                "startFrequency": 1650,
+                "peakFrequency": 3000,
+                "endFrequency": 2150,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.68
+                "amplitude": 0.68
               },
               {
                 "delay": 0.5,
-                "fStart": 1820,
-                "fPeak": 3400,
-                "fEnd": 2400,
+                "startFrequency": 1820,
+                "peakFrequency": 3400,
+                "endFrequency": 2400,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.6
+                "amplitude": 0.6
               },
               {
                 "delay": 0.65,
-                "fStart": 1700,
-                "fPeak": 3200,
-                "fEnd": 2250,
+                "startFrequency": 1700,
+                "peakFrequency": 3200,
+                "endFrequency": 2250,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.66
+                "amplitude": 0.66
               },
               {
                 "delay": 0.81,
-                "fStart": 1750,
-                "fPeak": 3150,
-                "fEnd": 2250,
+                "startFrequency": 1750,
+                "peakFrequency": 3150,
+                "endFrequency": 2250,
                 "riseTime": 0.035,
                 "fallTime": 0.075,
                 "decay": 0.06,
-                "amp": 0.62
+                "amplitude": 0.62
               }
             ],
             "highpass": 1000,
@@ -11338,68 +11338,68 @@
             "impacts": [
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.03,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.19,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.33,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.5,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.65,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               },
               {
                 "type": "pink",
-                "amp": 0.12,
+                "amplitude": 0.12,
                 "delay": 0.81,
                 "duration": 0.06,
                 "decay": 0.045,
                 "bandpass": {
                   "center": 6200,
-                  "q": 1.2
+                  "qualityFactor": 1.2
                 }
               }
             ]
@@ -11437,64 +11437,64 @@
             "renderMode": "drum",
             "pitchInvariant": true,
             "gain": 0.231,
-            "freq": 441,
+            "frequency": 441,
             "duration": 1.1,
             "tones": [
               {
-                "fStart": 550,
-                "fEnd": 550,
+                "startFrequency": 550,
+                "endFrequency": 550,
                 "pitchDecay": 20,
                 "decay": 1.5,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 600,
-                "fEnd": 600,
+                "startFrequency": 600,
+                "endFrequency": 600,
                 "pitchDecay": 20,
                 "decay": 1.5,
-                "amp": 0.9
+                "amplitude": 0.9
               },
               {
-                "fStart": 1100,
-                "fEnd": 1100,
+                "startFrequency": 1100,
+                "endFrequency": 1100,
                 "pitchDecay": 20,
                 "decay": 1,
-                "amp": 0.22
+                "amplitude": 0.22
               },
               {
-                "fStart": 1200,
-                "fEnd": 1200,
+                "startFrequency": 1200,
+                "endFrequency": 1200,
                 "pitchDecay": 20,
                 "decay": 1,
-                "amp": 0.18
+                "amplitude": 0.18
               },
               {
-                "fStart": 1650,
-                "fEnd": 1650,
+                "startFrequency": 1650,
+                "endFrequency": 1650,
                 "pitchDecay": 20,
                 "decay": 0.8,
-                "amp": 0.12
+                "amplitude": 0.12
               },
               {
-                "fStart": 1800,
-                "fEnd": 1800,
+                "startFrequency": 1800,
+                "endFrequency": 1800,
                 "pitchDecay": 20,
                 "decay": 0.8,
-                "amp": 0.1
+                "amplitude": 0.1
               },
               {
-                "fStart": 2200,
-                "fEnd": 2200,
+                "startFrequency": 2200,
+                "endFrequency": 2200,
                 "pitchDecay": 20,
                 "decay": 0.6,
-                "amp": 0.06
+                "amplitude": 0.06
               },
               {
-                "fStart": 2400,
-                "fEnd": 2400,
+                "startFrequency": 2400,
+                "endFrequency": 2400,
                 "pitchDecay": 20,
                 "decay": 0.6,
-                "amp": 0.05
+                "amplitude": 0.05
               }
             ],
             "lowpass": 6500,
@@ -11532,21 +11532,21 @@
             "mute": false,
             "defaultWaveform": "breath",
             "gain": 0.12096,
-            "freq": 441,
+            "frequency": 441,
             "length": 8820,
             "loop": true,
             "cycles": 36,
             "tailCycles": 180,
             "loopSkip": 16,
             "loopAttack": 0.015,
-            "env": {
-              "a": 0.02,
-              "d": 0.5,
-              "s": 1,
-              "r": 0.3
+            "envelope": {
+              "attack": 0.02,
+              "decay": 0.5,
+              "sustain": 1,
+              "release": 0.3
             },
             "noiseOnly": true,
-            "harm": [
+            "harmonics": [
               0
             ],
             "noise": 1,
@@ -11597,7 +11597,7 @@
             "loopStartSeconds": 1.63,
             "loopEndSeconds": 2.89,
             "loopCrossfadeSeconds": 0.035,
-            "freq": 261.6,
+            "frequency": 261.6,
             "duration": 2.91,
             "noiseBursts": {
               "density": 155,
@@ -11640,29 +11640,29 @@
             "renderMode": "drum",
             "pitchInvariant": true,
             "gain": 0.27887999999999996,
-            "freq": 441,
+            "frequency": 441,
             "duration": 0.75,
             "membrane": {
-              "freq": 70,
+              "frequency": 70,
               "pitchDecay": 0.025,
               "decay": 0.24,
               "modes": [
                 {
                   "ratio": 1,
                   "startRatio": 3.8,
-                  "amp": 0.9,
+                  "amplitude": 0.9,
                   "decay": 1
                 },
                 {
                   "ratio": 1.593,
                   "startRatio": 2.4,
-                  "amp": 0.4,
+                  "amplitude": 0.4,
                   "decay": 0.65
                 },
                 {
                   "ratio": 2.136,
                   "startRatio": 1.8,
-                  "amp": 0.18,
+                  "amplitude": 0.18,
                   "decay": 0.4
                 }
               ]
@@ -11670,45 +11670,45 @@
             "impacts": [
               {
                 "type": "white",
-                "amp": 0.9,
+                "amplitude": 0.9,
                 "duration": 0.035,
                 "decay": 0.008,
                 "bandpass": {
                   "center": 3200,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
                 "type": "brown",
-                "amp": 0.65,
+                "amplitude": 0.65,
                 "delay": 0.004,
                 "duration": 0.16,
                 "decay": 0.055,
                 "bandpass": {
                   "center": 650,
-                  "q": 0.7
+                  "qualityFactor": 0.7
                 }
               },
               {
                 "type": "brown",
-                "amp": 0.35,
+                "amplitude": 0.35,
                 "delay": 0.015,
                 "duration": 0.4,
                 "decay": 0.14,
                 "bandpass": {
                   "center": 180,
-                  "q": 0.65
+                  "qualityFactor": 0.65
                 }
               }
             ],
             "noiseLayers": [
               {
                 "type": "white",
-                "amp": 0.08,
+                "amplitude": 0.08,
                 "decay": 0.08,
                 "bandpass": {
                   "center": 1800,
-                  "q": 0.75
+                  "qualityFactor": 0.75
                 }
               }
             ],

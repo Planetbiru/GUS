@@ -520,7 +520,7 @@ void GUSPatchGenerator::applyGraphicEqualizer(std::vector<double>& buffer, const
 void GUSPatchGenerator::applyFormants(std::vector<double>& buffer, const Json& formants, int sampleRate) {
     if (!formants.isArray()) throw std::invalid_argument("Formants must be an array.");
     for (const Json& formant : formants.array()) {
-        peakFilter(buffer, numberOr(get(formant, "freq")), numberOr(get(formant, "q")),
+        peakFilter(buffer, numberOr(get(formant, "frequency")), numberOr(get(formant, "qualityFactor")),
                    numberOr(get(formant, "gain")), sampleRate);
     }
 }
@@ -548,11 +548,11 @@ void GUSPatchGenerator::softClip(std::vector<double>& buffer, double drive) {
     for (double& sample : buffer) sample = std::tanh(sample * drive) / normalization;
 }
 
-void GUSPatchGenerator::guitarAmp(std::vector<double>& buffer, const Json& config, int sampleRate) {
-    if (!config.isObject()) throw std::invalid_argument("Guitar amp configuration must be an object.");
+void GUSPatchGenerator::guitarAmplifier(std::vector<double>& buffer, const Json& config, int sampleRate) {
+    if (!config.isObject()) throw std::invalid_argument("Guitar amplifier configuration must be an object.");
     if (get(config, "enabled").isBool() && !get(config, "enabled").boolean()) return;
     const double character = numberOr(get(config, "character"), .5);
-    if (character < 0 || character > 1) throw std::invalid_argument("Guitar amp character must be a number from 0 to 1.");
+    if (character < 0 || character > 1) throw std::invalid_argument("Guitar amplifier character must be a number from 0 to 1.");
     const double range = (character - .5) * 2;
     const double preampCutoff = numberOr(get(config, "preampCutoff")) * std::pow(2.0, range * .55);
     if (preampCutoff > 0) highpass(buffer, preampCutoff, sampleRate);
@@ -790,7 +790,7 @@ RenderedSample DrumRenderer::render() const {
     std::vector<MembraneMode> membrane;
     const Json& membraneConfig = get(p, "membrane");
     if (truthy(membraneConfig)) {
-        const double base = fieldNumber(membraneConfig, "freq", 200);
+        const double base = fieldNumber(membraneConfig, "frequency", 200);
         const double pitchDecay = fieldNumber(membraneConfig, "pitchDecay", .05);
         const double decay = fieldNumber(membraneConfig, "decay", .4);
         static const std::array<double, 7> ratios{{1, 1.593, 2.136, 2.295, 2.653, 2.917, 3.156}};
@@ -804,7 +804,7 @@ RenderedSample DrumRenderer::render() const {
                     base * ratio * (startRatio == 0 ? 1.2 : startRatio),
                     base * ratio,
                     pitchDecay == 0 ? .05 : pitchDecay,
-                    fieldNumber(mode, "amp"),
+                    fieldNumber(mode, "amplitude"),
                     (decay == 0 ? .4 : decay) * fieldNumber(mode, "decay", 1),
                     0
                 });
@@ -824,7 +824,7 @@ RenderedSample DrumRenderer::render() const {
     if (truthy(metallicConfig)) {
         const double base = fieldNumber(metallicConfig, "baseFreq", 400);
         const double decay = fieldNumber(metallicConfig, "decay", .3);
-        const double amp = fieldNumber(metallicConfig, "amp", .5);
+        const double amp = fieldNumber(metallicConfig, "amplitude", .5);
         const bool randomPhase = fieldTrue(metallicConfig, "randomPhase");
         const std::vector<double> ratios = arrayNumbersOr(get(metallicConfig, "partials"),
             {1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68});
@@ -832,7 +832,7 @@ RenderedSample DrumRenderer::render() const {
             for (const Json& mode : get(metallicConfig, "modes").array()) {
                 metallic.push_back({base * fieldNumber(mode, "ratio"),
                     randomPhase ? randomUnit() : 0,
-                    fieldNumber(mode, "amp"), fieldNumber(mode, "decay")});
+                    fieldNumber(mode, "amplitude"), fieldNumber(mode, "decay")});
             }
         } else {
             for (std::size_t i = 0; i < ratios.size(); ++i) {
@@ -848,7 +848,7 @@ RenderedSample DrumRenderer::render() const {
         const Json& bandpass = get(config, "bandpass");
         if (truthy(bandpass)) {
             return GUSPatchGenerator::bandpassNoise(count, fieldNumber(bandpass, "center"),
-                fieldNumber(bandpass, "q", 1), sr, kind);
+                fieldNumber(bandpass, "qualityFactor", 1), sr, kind);
         }
         if (kind == "pink") return GUSPatchGenerator::pinkNoise(count);
         if (kind == "brown") return GUSPatchGenerator::brownNoise(count);
@@ -877,10 +877,10 @@ RenderedSample DrumRenderer::render() const {
         bursts.assign(length, 0);
         const Json& burstConfig = get(p, "noiseBursts");
         Json::Array defaultBands{
-            Json::Object{{"center", 900}, {"q", .7}, {"amp", .31}},
-            Json::Object{{"center", 1800}, {"q", .75}, {"amp", .69}},
-            Json::Object{{"center", 3400}, {"q", .8}, {"amp", .60}},
-            Json::Object{{"center", 6500}, {"q", .7}, {"amp", .24}}
+            Json::Object{{"center", 900}, {"qualityFactor", .7}, {"amplitude", .31}},
+            Json::Object{{"center", 1800}, {"qualityFactor", .75}, {"amplitude", .69}},
+            Json::Object{{"center", 3400}, {"qualityFactor", .8}, {"amplitude", .60}},
+            Json::Object{{"center", 6500}, {"qualityFactor", .7}, {"amplitude", .24}}
         };
         const Json& bandValue = get(burstConfig, "bands");
         const Json::Array& bands = bandValue.isArray() ? bandValue.array() : defaultBands;
@@ -889,12 +889,12 @@ RenderedSample DrumRenderer::render() const {
         for (const Json& band : bands) {
             auto buffer = GUSPatchGenerator::bandpassNoise(
                 std::max<std::size_t>(256, roundedSize(sr * .08)),
-                fieldNumber(band, "center"), fieldNumber(band, "q", .7), sr);
+                fieldNumber(band, "center"), fieldNumber(band, "qualityFactor", .7), sr);
             double rms = 0;
             for (double value : buffer) rms += value * value;
             rms = std::sqrt(rms / std::max<std::size_t>(1, buffer.size()));
             if (rms > 0) for (double& value : buffer) value /= rms;
-            banks.push_back({std::move(buffer), fieldNumber(band, "amp")});
+            banks.push_back({std::move(buffer), fieldNumber(band, "amplitude")});
         }
         const auto addClap = [&](std::size_t start, double intensity) {
             const double fd = .004 + randomUnit() * .009;
@@ -940,34 +940,34 @@ RenderedSample DrumRenderer::render() const {
             const double elapsed = time - delay;
             if (elapsed < 0) continue;
             double frequency;
-            if (get(tone.config, "fPeak").isNumber()) {
+            if (get(tone.config, "peakFrequency").isNumber()) {
                 const double rise = std::max(.001, fieldNumber(tone.config, "riseTime", .1));
                 const double fall = std::max(.001, fieldNumber(tone.config, "fallTime", .03));
                 if (elapsed < rise) {
                     const double progress = elapsed / rise;
                     const double eased = progress * progress * (3 - 2 * progress);
-                    frequency = fieldNumber(tone.config, "fStart")
-                        + (fieldNumber(tone.config, "fPeak") - fieldNumber(tone.config, "fStart")) * eased;
+                    frequency = fieldNumber(tone.config, "startFrequency")
+                        + (fieldNumber(tone.config, "peakFrequency") - fieldNumber(tone.config, "startFrequency")) * eased;
                 } else {
                     const double progress = std::min(1.0, (elapsed - rise) / fall);
-                    frequency = fieldNumber(tone.config, "fPeak")
-                        + (fieldNumber(tone.config, "fEnd") - fieldNumber(tone.config, "fPeak")) * progress * progress;
+                    frequency = fieldNumber(tone.config, "peakFrequency")
+                        + (fieldNumber(tone.config, "endFrequency") - fieldNumber(tone.config, "peakFrequency")) * progress * progress;
                 }
             } else {
                 const double pitchDecay = fieldNumber(tone.config, "pitchDecay", .02);
-                frequency = fieldNumber(tone.config, "fEnd")
-                    + (fieldNumber(tone.config, "fStart") - fieldNumber(tone.config, "fEnd"))
+                frequency = fieldNumber(tone.config, "endFrequency")
+                    + (fieldNumber(tone.config, "startFrequency") - fieldNumber(tone.config, "endFrequency"))
                     * std::exp(-elapsed / (pitchDecay == 0 ? .02 : pitchDecay));
             }
             tone.phase = std::fmod(tone.phase + frequency / sr, 1.0);
             double value;
-            if (truthy(get(tone.config, "fm"))) {
-                const Json& fm = get(tone.config, "fm");
+            if (truthy(get(tone.config, "frequencyModulation"))) {
+                const Json& fm = get(tone.config, "frequencyModulation");
                 tone.modPhase = std::fmod(tone.modPhase + frequency * fieldNumber(fm, "ratio") / sr, 1.0);
                 value = std::sin(kTau * tone.phase
                     + std::sin(kTau * tone.modPhase) * fieldNumber(fm, "index"));
             } else value = std::sin(kTau * tone.phase);
-            const double amp = fieldNumber(tone.config, "amp", 1);
+            const double amp = fieldNumber(tone.config, "amplitude", 1);
             const double decay = fieldNumber(tone.config, "decay", .3);
             total += value * (amp == 0 ? 1 : amp) * std::exp(-elapsed / (decay == 0 ? .3 : decay));
         }
@@ -975,7 +975,7 @@ RenderedSample DrumRenderer::render() const {
     };
 
     const auto noiseAt = [sr](double time, const NoiseLayer& layer) {
-        const double amp = fieldNumber(layer.config, "amp");
+        const double amp = fieldNumber(layer.config, "amplitude");
         if (amp == 0 || layer.buffer.empty()) return 0.0;
         const std::size_t index = std::min(layer.buffer.size() - 1,
             static_cast<std::size_t>(std::floor(time * sr)));
@@ -1011,7 +1011,7 @@ RenderedSample DrumRenderer::render() const {
         if (elapsed < 0 || elapsed >= (duration == 0 ? .06 : duration) || layer.buffer.empty()) return 0.0;
         const std::size_t index = std::min(layer.buffer.size() - 1,
             static_cast<std::size_t>(std::floor(elapsed * sr)));
-        const double amp = fieldNumber(layer.config, "amp", 1);
+        const double amp = fieldNumber(layer.config, "amplitude", 1);
         const double decay = fieldNumber(layer.config, "decay", .015);
         return layer.buffer[index] * (amp == 0 ? 1 : amp)
             * std::exp(-elapsed / (decay == 0 ? .015 : decay));
@@ -1032,7 +1032,7 @@ RenderedSample DrumRenderer::render() const {
         if (truthy(click)) {
             const double clickDuration = fieldNumber(click, "duration");
             if (clickDuration > 0 && time < clickDuration) {
-                sample += (randomUnit() * 2 - 1) * fieldNumber(click, "amp")
+                sample += (randomUnit() * 2 - 1) * fieldNumber(click, "amplitude")
                     * (1 - time / clickDuration);
             }
         }
@@ -1089,13 +1089,13 @@ std::size_t MelodicRenderer::estimateLength(const Json& preset, const Json& over
         return cross > 1 ? length - cross : length;
     }
     if (truthy(get(preset, "loop")) && !fieldTrue(overrides, "forceNoLoop")) {
-        const double target = fieldNumber(overrides, "freq", fieldNumber(preset, "freq", 441));
+        const double target = fieldNumber(overrides, "frequency", fieldNumber(preset, "frequency", 441));
         if (target <= 0) throw std::invalid_argument("Loop frequency must be positive.");
         const std::size_t cycleSamples = get(preset, "cycleSamples").isNumber()
             ? roundedSize(get(preset, "cycleSamples").number())
             : std::max<std::size_t>(2, roundedSize(sr / target));
         const double natural = static_cast<double>(sr) / cycleSamples;
-        const Json& env = get(preset, "env");
+        const Json& env = get(preset, "envelope");
         const bool explicitTiming = preset.contains("loopStartSeconds") || preset.contains("loopEndSeconds");
         if (explicitTiming) {
             const Json& startValue = get(preset, "loopStartSeconds");
@@ -1116,7 +1116,7 @@ std::size_t MelodicRenderer::estimateLength(const Json& preset, const Json& over
             cycles += cycles % 2;
             cycles = std::max(start + 2, cycles);
         }
-        const double release = fieldNumber(env, "r", .3);
+        const double release = fieldNumber(env, "release", .3);
         const std::size_t tail = get(preset, "tailCycles").isNumber()
             ? roundedSize(get(preset, "tailCycles").number())
             : std::max<std::size_t>(4, roundedSize(target * (release > 0 ? release : .3)));
@@ -1136,11 +1136,11 @@ RenderedSample MelodicRenderer::render() const {
     const int sr = sampleRate_;
 
     if (stringOr(get(p, "renderMode")) == "drum") {
-        double reference = fieldNumber(p, "freq");
+        double reference = fieldNumber(p, "frequency");
         if (reference <= 0 && get(p, "tones").isArray() && !get(p, "tones").array().empty()) {
-            reference = fieldNumber(get(p, "tones").array().front(), "fEnd");
+            reference = fieldNumber(get(p, "tones").array().front(), "endFrequency");
         }
-        const double frequency = fieldNumber(o, "freq", reference);
+        const double frequency = fieldNumber(o, "frequency", reference);
         if (reference <= 0 || frequency <= 0) {
             throw std::invalid_argument("One-shot melodic presets require a positive reference frequency.");
         }
@@ -1151,9 +1151,9 @@ RenderedSample MelodicRenderer::render() const {
         if (get(p, "tones").isArray()) {
             for (const Json& source : get(p, "tones").array()) {
                 Json tone = source;
-                tone["fStart"] = fieldNumber(source, "fStart") * scale;
-                tone["fEnd"] = fieldNumber(source, "fEnd") * scale;
-                if (get(source, "fPeak").isNumber()) tone["fPeak"] = get(source, "fPeak").number() * scale;
+                tone["startFrequency"] = fieldNumber(source, "startFrequency") * scale;
+                tone["endFrequency"] = fieldNumber(source, "endFrequency") * scale;
+                if (get(source, "peakFrequency").isNumber()) tone["peakFrequency"] = get(source, "peakFrequency").number() * scale;
                 tones.push_back(std::move(tone));
             }
         }
@@ -1205,12 +1205,12 @@ RenderedSample MelodicRenderer::render() const {
             sr, frequency};
     }
 
-    const Json& env = p.contains("env") ? get(p, "env")
-        : Json(Json::Object{{"a", .005}, {"d", .5}, {"s", 0}, {"r", .3}});
+    const Json& env = p.contains("envelope") ? get(p, "envelope")
+        : Json(Json::Object{{"attack", .005}, {"decay", .5}, {"sustain", 0}, {"release", .3}});
     double base = 0, natural = 0;
     std::size_t cycleSamples = 50, loopStart = 0, loopEnd = 0, length = 0;
     if (isLoop_) {
-        double target = fieldNumber(o, "freq", fieldNumber(p, "freq", 441));
+        double target = fieldNumber(o, "frequency", fieldNumber(p, "frequency", 441));
         if (target == 0) target = 441;
         cycleSamples = get(p, "cycleSamples").isNumber()
             ? roundedSize(get(p, "cycleSamples").number())
@@ -1235,7 +1235,7 @@ RenderedSample MelodicRenderer::render() const {
             cycles += cycles % 2;
             cycles = std::max(startCycles + 2, cycles);
         }
-        const double release = fieldNumber(env, "r", .3);
+        const double release = fieldNumber(env, "release", .3);
         const std::size_t tailCycles = get(p, "tailCycles").isNumber()
             ? roundedSize(get(p, "tailCycles").number())
             : std::max<std::size_t>(4, roundedSize(target * (release > 0 ? release : .3)));
@@ -1251,7 +1251,7 @@ RenderedSample MelodicRenderer::render() const {
             if (duration == 0) duration = .25;
             length = roundedSize(sr * duration);
         }
-        base = fieldNumber(o, "freq", fieldNumber(p, "freq", 441));
+        base = fieldNumber(o, "frequency", fieldNumber(p, "frequency", 441));
         if (base == 0) base = 441;
         natural = base;
     }
@@ -1264,7 +1264,7 @@ RenderedSample MelodicRenderer::render() const {
     std::vector<double> detunes = isLoop_ ? std::vector<double>{0}
         : arrayNumbersOr(detune, {0});
     const double noiseAmount = fieldNumber(p, "noise");
-    const Json& fm = get(p, "fm");
+    const Json& fm = get(p, "frequencyModulation");
     bool useFm = truthy(fm);
     if (useFm && isLoop_) {
         const Json& ratio = get(fm, "ratio");
@@ -1273,7 +1273,7 @@ RenderedSample MelodicRenderer::render() const {
     const double layerWeight = lowRegisterLayerWeight(natural);
     const double layerGain = lowRegisterLayerGain(p) * layerWeight;
     const bool layerActive = layerGain > 0;
-    const std::vector<double> baseHarmonics = arrayNumbersOr(get(p, "harm"), {1});
+    const std::vector<double> baseHarmonics = arrayNumbersOr(get(p, "harmonics"), {1});
     const std::vector<double> harmonics = layerWeight > 0
         ? lowRegisterHarmonics(p, baseHarmonics, layerWeight) : baseHarmonics;
     const double inharmonicity = isLoop_ ? 0 : fieldNumber(p, "inharmonicity");
@@ -1403,10 +1403,10 @@ RenderedSample MelodicRenderer::render() const {
                 envelope = static_cast<double>(i) / fade;
             }
         } else {
-            const double attack = fieldNumber(env, "a", .005);
-            const double decay = fieldNumber(env, "d", .5);
-            const double sustain = fieldNumber(env, "s");
-            const double release = fieldNumber(env, "r", .3);
+            const double attack = fieldNumber(env, "attack", .005);
+            const double decay = fieldNumber(env, "decay", .5);
+            const double sustain = fieldNumber(env, "sustain");
+            const double release = fieldNumber(env, "release", .3);
             if (time < attack) envelope = 1 - std::exp(-time / std::max(attack / 3, .001));
             else if (time < attack + decay) envelope = sustain + (1 - sustain)
                 * std::exp(-(time - attack) / std::max(decay / 3, .001));
@@ -1425,7 +1425,7 @@ RenderedSample MelodicRenderer::render() const {
         const std::size_t count = std::min({length, roundedSize(sr * duration), isLoop_ ? loopStart : length});
         std::vector<double> burst = GUSPatchGenerator::pinkNoise(count);
         for (std::size_t i = 0; i < count; ++i) {
-            output[i] += burst[i] * fieldNumber(attackConfig, "amp", .1)
+            output[i] += burst[i] * fieldNumber(attackConfig, "amplitude", .1)
                 * std::exp(-static_cast<double>(i) / (sr * duration * .3));
         }
     }
@@ -1434,11 +1434,11 @@ RenderedSample MelodicRenderer::render() const {
         const std::size_t count = std::min(length,
             std::max<std::size_t>(1, roundedSize(sr * fieldNumber(pluck, "duration", .012))));
         const double duration = count / static_cast<double>(sr);
-        auto burst = GUSPatchGenerator::bandpassNoise(count, fieldNumber(pluck, "freq", 2500),
-            fieldNumber(pluck, "q", 1), sr, stringOr(get(pluck, "type"), "pink"));
+        auto burst = GUSPatchGenerator::bandpassNoise(count, fieldNumber(pluck, "frequency", 2500),
+            fieldNumber(pluck, "qualityFactor", 1), sr, stringOr(get(pluck, "type"), "pink"));
         const double decay = fieldNumber(pluck, "decay", duration * .45);
         for (std::size_t i = 0; i < count; ++i) {
-            output[i] += burst[i] * fieldNumber(pluck, "amp", .03)
+            output[i] += burst[i] * fieldNumber(pluck, "amplitude", .03)
                 * std::exp(-(static_cast<double>(i) / sr) / (decay == 0 ? duration * .45 : decay));
         }
     }
@@ -1468,7 +1468,7 @@ RenderedSample MelodicRenderer::render() const {
                 fieldNumber(brightness, "end", 1200), sr);
         }
     }
-    if (truthy(get(p, "guitarAmp"))) GUSPatchGenerator::guitarAmp(output, get(p, "guitarAmp"), sr);
+    if (truthy(get(p, "guitarAmplifier"))) GUSPatchGenerator::guitarAmplifier(output, get(p, "guitarAmplifier"), sr);
     if (truthy(get(p, "formants"))) GUSPatchGenerator::applyFormants(output, get(p, "formants"), sr);
     if (truthy(get(p, "drive"))) GUSPatchGenerator::softClip(output, fieldNumber(p, "drive"));
     if (p.contains("graphicEqualizer") && !get(p, "graphicEqualizer").isNull()) {
@@ -1775,8 +1775,8 @@ GenerationResult ProjectPatchGenerator::generate(const GenerateOptions& options)
                 harmonics = jsonNumbers(*selected, "Custom waveform");
                 appliedWaveform = "custom";
             } else if (selected->isString()) {
-                const std::size_t count = get(preset, "harm").isArray()
-                    ? get(preset, "harm").array().size() : 1;
+                const std::size_t count = get(preset, "harmonics").isArray()
+                    ? get(preset, "harmonics").array().size() : 1;
                 const auto generated = waveformHarmonics(selected->text(), count);
                 if (!generated) {
                     throw std::invalid_argument("Unknown waveform: " + selected->text()
@@ -1790,13 +1790,13 @@ GenerationResult ProjectPatchGenerator::generate(const GenerateOptions& options)
             Json::Array values;
             values.reserve(harmonics.size());
             for (double value : harmonics) values.emplace_back(value);
-            preset["harm"] = std::move(values);
+            preset["harmonics"] = std::move(values);
             preset.object().erase("renderMode");
             patchName += " (" + *appliedWaveform + ")";
         }
         const bool fullRange = range.from == 0 && range.to == 127;
         rootFrequency = options.rootFrequency.value_or(
-            fullRange ? fieldNumber(preset, "freq", 441)
+            fullRange ? fieldNumber(preset, "frequency", 441)
                 : midiPitchToFrequency(std::nearbyint((range.from + range.to) / 2.0)));
         if (rootFrequency <= 0) throw std::invalid_argument("Root frequency must be positive.");
         if (truthy(get(preset, "loop")) && rootFrequency > renderRate / 5.0) {
@@ -1809,7 +1809,7 @@ GenerationResult ProjectPatchGenerator::generate(const GenerateOptions& options)
             ? fieldNumber(preset, "duration", .5) : options_.duration;
         Json overrides = Json::Object{
             {"sampleRate", renderRate},
-            {"freq", rootFrequency},
+            {"frequency", rootFrequency},
             {"duration", renderDuration}
         };
         rendered = MelodicRenderer(preset, std::move(overrides)).render();

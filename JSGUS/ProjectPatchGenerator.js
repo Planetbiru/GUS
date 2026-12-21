@@ -267,7 +267,7 @@ class ProjectPatchGenerator {
                 harm = selectedWaveform.slice();
                 appliedWaveform = 'custom';
             } else {
-                const harmLen = (preset.harm || [1]).length;
+                const harmLen = (preset.harmonics || [1]).length;
                 harm = ProjectPatchGenerator.waveformHarmonics(selectedWaveform, harmLen);
                 appliedWaveform = selectedWaveform;
             }
@@ -278,7 +278,7 @@ class ProjectPatchGenerator {
                     `or an array of harmonic amplitudes.`
                 );
             }
-            preset = { ...preset, harm };
+            preset = { ...preset, harmonics: harm };
             delete preset.renderMode;
             instrumentName = `${instrumentName} (${appliedWaveform})`;
         }
@@ -290,7 +290,7 @@ class ProjectPatchGenerator {
         rootFreq = rootFrequency !== undefined
             ? rootFrequency
             : isFullPitchRange
-                ? (preset.freq || 441)
+                ? (preset.frequency || 441)
                 : ProjectPatchGenerator.midiPitchToFrequency(rootNote);
         if (preset.loop && rootFreq > renderSampleRate / 5) {
             renderSampleRate = Math.ceil(rootFreq * 5);
@@ -301,7 +301,7 @@ class ProjectPatchGenerator {
         );
         rendered = new MelodicRenderer(preset, {
         sampleRate: renderSampleRate,
-        freq: rootFreq,
+        frequency: rootFreq,
         duration: preset.renderMode === 'drum' && this.usePresetDuration
             ? preset.duration
             : this.duration
@@ -805,13 +805,13 @@ class GUSPatchGenerator {
     /**
      * Applies a series of peaking filters to shape formants.
      * @param {Float32Array} buf Audio samples to filter; modified in place.
-     * @param {Array<{freq: number, q: number, gain: number}>} formants Filter settings.
+     * @param {Array<{frequency: number, qualityFactor: number, gain: number}>} formants Filter settings.
      * @param {number} SR Sample rate in hertz.
      * @returns {void}
      */
     static applyFormants(buf, formants, SR) {
         if (!formants) return;
-        for (const f of formants) this.peakFilter(buf, f.freq, f.q, f.gain, SR);
+        for (const f of formants) this.peakFilter(buf, f.frequency, f.qualityFactor, f.gain, SR);
     }
 
     /**
@@ -858,11 +858,11 @@ class GUSPatchGenerator {
      * @param {number} SR Sample rate in hertz.
      * @returns {void}
      */
-    static guitarAmp(buf, config, SR) {
+    static guitarAmplifier(buf, config, SR) {
         if (config.enabled === false) return;
         const character = config.character === undefined ? 0.5 : config.character;
         if (!Number.isFinite(character) || character < 0 || character > 1) {
-            throw new RangeError('Guitar amp character must be a number from 0 to 1.');
+            throw new RangeError('Guitar amplifier character must be a number from 0 to 1.');
         }
         const characterRange = (character - 0.5) * 2;
         const preampCutoff = (config.preampCutoff || 0) * Math.pow(2, characterRange * 0.55);
@@ -1149,11 +1149,11 @@ class MelodicRenderer {
         }
 
         if (preset.loop && !override.forceNoLoop) {
-            const targetFreq = override.freq || preset.freq || 441;
+            const targetFreq = override.frequency || preset.frequency || 441;
             const cycleSamples = preset.cycleSamples
                 || Math.max(2, Math.round(sampleRate / targetFreq));
             const naturalFreq = sampleRate / cycleSamples;
-            const env = preset.env || {r: 0.3};
+            const env = preset.envelope || {release: 0.3};
             const hasExplicitLoopTiming = preset.loopStartSeconds != null
                 || preset.loopEndSeconds != null;
             if (hasExplicitLoopTiming
@@ -1174,7 +1174,7 @@ class MelodicRenderer {
                 cycles += cycles % 2;
                 cycles = Math.max(loopStartCycles + 2, cycles);
             }
-            const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
+            const releaseSeconds = Number.isFinite(env.release) && env.release > 0 ? env.release : 0.3;
             const tailCycles = preset.tailCycles
                 || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
             return cycleSamples * (cycles + tailCycles);
@@ -1193,11 +1193,11 @@ class MelodicRenderer {
         const { p, o, SR, isLoop } = this;
 
         if (p.renderMode === 'drum') {
-            const referenceFreq = Number.isFinite(p.freq) && p.freq > 0
-                ? p.freq
-                : p.tones && p.tones[0] && p.tones[0].fEnd;
-            const renderFreq = Number.isFinite(o.freq) && o.freq > 0
-                ? o.freq
+            const referenceFreq = Number.isFinite(p.frequency) && p.frequency > 0
+                ? p.frequency
+                : p.tones && p.tones[0] && p.tones[0].endFrequency;
+            const renderFreq = Number.isFinite(o.frequency) && o.frequency > 0
+                ? o.frequency
                 : referenceFreq;
             if (!Number.isFinite(referenceFreq) || referenceFreq <= 0
                 || !Number.isFinite(renderFreq) || renderFreq <= 0) {
@@ -1209,10 +1209,10 @@ class MelodicRenderer {
                 duration: o.duration ?? p.duration,
                 tones: (p.tones || []).map(tone => ({
                     ...tone,
-                    fStart: tone.fStart * frequencyScale,
-                    fEnd: tone.fEnd * frequencyScale,
-                    ...(Number.isFinite(tone.fPeak)
-                        ? { fPeak: tone.fPeak * frequencyScale }
+                    startFrequency: tone.startFrequency * frequencyScale,
+                    endFrequency: tone.endFrequency * frequencyScale,
+                    ...(Number.isFinite(tone.peakFrequency)
+                        ? { peakFrequency: tone.peakFrequency * frequencyScale }
                         : {}),
                 })),
             };
@@ -1280,10 +1280,15 @@ class MelodicRenderer {
 
         let length, baseFreq, loopStart = 0, loopEnd = 0, cs = 50;
         let naturalFreq;
-        const env = p.env || { a: 0.005, d: 0.5, s: 0, r: 0.3 };
+        const env = p.envelope || {
+            attack: 0.005,
+            decay: 0.5,
+            sustain: 0,
+            release: 0.3,
+        };
 
         if (isLoop) {
-            const targetFreq = o.freq || p.freq || 441;
+            const targetFreq = o.frequency || p.frequency || 441;
             cs = p.cycleSamples || Math.max(2, Math.round(SR / targetFreq));
             naturalFreq = SR / cs;
             const hasExplicitLoopTiming = p.loopStartSeconds != null || p.loopEndSeconds != null;
@@ -1305,7 +1310,7 @@ class MelodicRenderer {
                 cycles += cycles % 2;
                 cycles = Math.max(loopStartCycles + 2, cycles);
             }
-            const releaseSeconds = Number.isFinite(env.r) && env.r > 0 ? env.r : 0.3;
+            const releaseSeconds = Number.isFinite(env.release) && env.release > 0 ? env.release : 0.3;
             const tailCycles = p.tailCycles || Math.max(4, Math.ceil(targetFreq * releaseSeconds));
             loopStart = loopStartCycles * cs;
             loopEnd = cs * cycles;
@@ -1316,18 +1321,18 @@ class MelodicRenderer {
             length = p.length
                 ? Math.round(p.length * SR / 22050)
                 : Math.round(SR * (o.duration || 0.25));
-            baseFreq    = o.freq || p.freq || 441;
+            baseFreq    = o.frequency || p.frequency || 441;
             naturalFreq = baseFreq;
         }
 
         const vib       = isLoop ? null : (p.vibrato || null);
         const detunes   = isLoop ? [0]  : (p.detune || [0]);
         const noiseAmt  = p.noise || 0;
-        const fm        = p.fm && (!isLoop || Number.isInteger(p.fm.ratio)) ? p.fm : null;
+        const fm        = p.frequencyModulation && (!isLoop || Number.isInteger(p.frequencyModulation.ratio)) ? p.frequencyModulation : null;
         const lowRegisterLayerWeight = MelodicRenderer.lowRegisterLayerWeight(naturalFreq);
         const lowRegisterLayerGain = MelodicRenderer.lowRegisterLayerGain(p) * lowRegisterLayerWeight;
         const lowRegisterLayerActive = lowRegisterLayerGain > 0;
-        const baseHarm = p.harm || [1];
+        const baseHarm = p.harmonics || [1];
         const harm = lowRegisterLayerWeight > 0
             ? MelodicRenderer.lowRegisterHarmonics(p, baseHarm, lowRegisterLayerWeight)
             : baseHarm;
@@ -1456,7 +1461,7 @@ class MelodicRenderer {
             const dur = Math.max(1, Math.round(SR * (atk.duration || 0.015)));
             const L   = Math.min(length, dur, isLoop ? loopStart : length);
             const burst = GUSPatchGenerator.pinkNoise(L);
-            const amp = atk.amp || 0.1;
+            const amp = atk.amplitude || 0.1;
             for (let i = 0; i < L; i++) {
                 const e = Math.exp(-i / (SR * (atk.duration || 0.015) * 0.3));
                 out[i] += burst[i] * amp * e;
@@ -1468,12 +1473,12 @@ class MelodicRenderer {
             const L = Math.min(length, dur);
             const burst = GUSPatchGenerator.bandpassNoise(
                 L,
-                pluck.freq || 2500,
-                pluck.q || 1,
+                pluck.frequency || 2500,
+                pluck.qualityFactor || 1,
                 SR,
                 pluck.type || 'pink'
             );
-            const amp = pluck.amp || 0.03;
+            const amp = pluck.amplitude || 0.03;
             for (let i = 0; i < L; i++) {
                 const t = i / SR;
                 const envelope = Math.exp(-t / (pluck.decay || dur / SR * 0.45));
@@ -1521,7 +1526,7 @@ class MelodicRenderer {
                     SR);
             }
         }
-        if (p.guitarAmp) GUSPatchGenerator.guitarAmp(out, p.guitarAmp, SR);
+        if (p.guitarAmplifier) GUSPatchGenerator.guitarAmplifier(out, p.guitarAmplifier, SR);
         if (p.formants) GUSPatchGenerator.applyFormants(out, p.formants, SR);
         if (p.drive)    GUSPatchGenerator.softClip(out, p.drive);
         if (p.graphicEqualizer != null) {
@@ -1551,19 +1556,19 @@ class MelodicRenderer {
 
         // Exponential attack and decay sound more natural than linear curves.
         let e;
-        if (t < env.a) {
-            const tau = Math.max(env.a / 3, 0.001);
+        if (t < env.attack) {
+            const tau = Math.max(env.attack / 3, 0.001);
             e = 1 - Math.exp(-t / tau);
-        } else if (t < env.a + env.d) {
-            const dt = t - env.a;
-            const tau = Math.max(env.d / 3, 0.001);
-            e = env.s + (1 - env.s) * Math.exp(-dt / tau);
+        } else if (t < env.attack + env.decay) {
+            const dt = t - env.attack;
+            const tau = Math.max(env.decay / 3, 0.001);
+            e = env.sustain + (1 - env.sustain) * Math.exp(-dt / tau);
         } else {
-            e = env.s;
+            e = env.sustain;
         }
-        if (env.r > 0) {
-            const relStart = length / this.SR - env.r;
-            if (t > relStart) e *= Math.exp(-3 * ((t - relStart) / env.r));
+        if (env.release > 0) {
+            const relStart = length / this.SR - env.release;
+            if (t > relStart) e *= Math.exp(-3 * ((t - relStart) / env.release));
         }
         return e;
     }
@@ -1663,51 +1668,51 @@ class DrumRenderer {
             const elapsed = t - delay;
             if (elapsed < 0) continue;
             let f;
-            if (Number.isFinite(tn.fPeak)) {
+            if (Number.isFinite(tn.peakFrequency)) {
                 const riseTime = Math.max(0.001, tn.riseTime || 0.1);
                 const fallTime = Math.max(0.001, tn.fallTime || 0.03);
                 if (elapsed < riseTime) {
                     const progress = elapsed / riseTime;
                     const eased = progress * progress * (3 - 2 * progress);
-                    f = tn.fStart + (tn.fPeak - tn.fStart) * eased;
+                    f = tn.startFrequency + (tn.peakFrequency - tn.startFrequency) * eased;
                 } else {
                     const progress = Math.min(1, (elapsed - riseTime) / fallTime);
-                    f = tn.fPeak + (tn.fEnd - tn.fPeak) * progress * progress;
+                    f = tn.peakFrequency + (tn.endFrequency - tn.peakFrequency) * progress * progress;
                 }
             } else {
-                f = tn.fEnd + (tn.fStart - tn.fEnd) * Math.exp(-elapsed / (tn.pitchDecay || 0.02));
+                f = tn.endFrequency + (tn.startFrequency - tn.endFrequency) * Math.exp(-elapsed / (tn.pitchDecay || 0.02));
             }
             tn.phase += f / this.SR;
             if (tn.phase >= 1) tn.phase -= Math.floor(tn.phase);
             let val;
-            if (tn.fm) {
-                const mf = f * tn.fm.ratio;
+            if (tn.frequencyModulation) {
+                const mf = f * tn.frequencyModulation.ratio;
                 tn.modPhase += mf / this.SR;
                 if (tn.modPhase >= 1) tn.modPhase -= Math.floor(tn.modPhase);
-                const mod = Math.sin(Math.PI * 2 * tn.modPhase) * tn.fm.index;
+                const mod = Math.sin(Math.PI * 2 * tn.modPhase) * tn.frequencyModulation.index;
                 val = Math.sin(Math.PI * 2 * tn.phase + mod);
             } else {
                 val = Math.sin(Math.PI * 2 * tn.phase);
             }
-            s += val * (tn.amp || 1) * Math.exp(-elapsed / (tn.decay || 0.3));
+            s += val * (tn.amplitude || 1) * Math.exp(-elapsed / (tn.decay || 0.3));
         }
         return s;
     }
 
     _setupMembrane(cfg, SR) {
-        const baseFreq = cfg.freq || 200;
+        const baseFreq = cfg.frequency || 200;
         const ratios = [1.0, 1.593, 2.136, 2.295, 2.653, 2.917, 3.156];
         const amps   = [1.0, 0.55, 0.30, 0.20, 0.13, 0.08, 0.05];
         const decays = [1.0, 0.75, 0.55, 0.45, 0.35, 0.28, 0.22];
         const baseDecay = cfg.decay || 0.4;
         const list = cfg.modes || ratios.map((r, i) => ({
-            ratio: r, amp: amps[i] || 0.1, decay: decays[i] || 0.3
+            ratio: r, amplitude: amps[i] || 0.1, decay: decays[i] || 0.3
         }));
         return list.map(m => ({
-            fStart: baseFreq * m.ratio * (m.startRatio || 1.2),
-            fEnd: baseFreq * m.ratio,
+            startFrequency: baseFreq * m.ratio * (m.startRatio || 1.2),
+            endFrequency: baseFreq * m.ratio,
             pitchDecay: cfg.pitchDecay || 0.05,
-            amp: m.amp,
+            amplitude: m.amplitude,
             decay: baseDecay * m.decay,
             phase: 0,
         }));
@@ -1716,10 +1721,10 @@ class DrumRenderer {
     _membrane(t, modes) {
         let s = 0;
         for (const m of modes) {
-            const f = m.fEnd + (m.fStart - m.fEnd) * Math.exp(-t / (m.pitchDecay || 0.05));
+            const f = m.endFrequency + (m.startFrequency - m.endFrequency) * Math.exp(-t / (m.pitchDecay || 0.05));
             m.phase += f / this.SR;
             if (m.phase >= 1) m.phase -= Math.floor(m.phase);
-            s += Math.sin(Math.PI * 2 * m.phase) * m.amp * Math.exp(-t / m.decay);
+            s += Math.sin(Math.PI * 2 * m.phase) * m.amplitude * Math.exp(-t / m.decay);
         }
         return s;
     }
@@ -1728,16 +1733,16 @@ class DrumRenderer {
         const base = cfg.baseFreq || 400;
         const ratios = cfg.partials || [1, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68];
         const decay = cfg.decay || 0.3;
-        const amp   = cfg.amp   || 0.5;
+        const amp   = cfg.amplitude   || 0.5;
         const modes = cfg.modes || ratios.map((ratio, index) => ({
             ratio,
-            amp: amp / (1 + index * 0.35),
+            amplitude: amp / (1 + index * 0.35),
             decay: decay / (1 + index * 0.25),
         }));
         return modes.map(mode => ({
-            freq: base * mode.ratio,
+            frequency: base * mode.ratio,
             phase: cfg.randomPhase ? Math.random() : 0,
-            amp: mode.amp,
+            amplitude: mode.amplitude,
             decay: mode.decay,
         }));
     }
@@ -1745,9 +1750,9 @@ class DrumRenderer {
     _metallic(t, partials) {
         let s = 0;
         for (const pt of partials) {
-            pt.phase += pt.freq / this.SR;
+            pt.phase += pt.frequency / this.SR;
             if (pt.phase >= 1) pt.phase -= Math.floor(pt.phase);
-            s += Math.sin(Math.PI * 2 * pt.phase) * pt.amp * Math.exp(-t / pt.decay);
+            s += Math.sin(Math.PI * 2 * pt.phase) * pt.amplitude * Math.exp(-t / pt.decay);
         }
         return s;
     }
@@ -1758,7 +1763,7 @@ class DrumRenderer {
             return GUSPatchGenerator.bandpassNoise(
                 length,
                 cfg.bandpass.center,
-                cfg.bandpass.q || 1,
+                cfg.bandpass.qualityFactor || 1,
                 SR,
                 type
             );
@@ -1774,29 +1779,29 @@ class DrumRenderer {
     }
 
     _noise(t, noiseBuf, cfg) {
-        if (!cfg || !cfg.amp) return 0;
+        if (!cfg || !cfg.amplitude) return 0;
         const idx = Math.min(noiseBuf.length - 1, Math.floor(t * this.SR));
         const attackProgress = Number.isFinite(cfg.attack) && cfg.attack > 0
             ? Math.min(1, t / cfg.attack)
             : 1;
         const attack = attackProgress * attackProgress * (3 - 2 * attackProgress);
-        return noiseBuf[idx] * cfg.amp * attack * Math.exp(-t / (cfg.decay || 0.1));
+        return noiseBuf[idx] * cfg.amplitude * attack * Math.exp(-t / (cfg.decay || 0.1));
     }
 
     _buildNoiseBursts(cfg, length, SR) {
         const out = new Float32Array(length);
         const bands = cfg.bands || [
-            {center: 900, q: 0.7, amp: 0.31},
-            {center: 1800, q: 0.75, amp: 0.69},
-            {center: 3400, q: 0.8, amp: 0.60},
-            {center: 6500, q: 0.7, amp: 0.24},
+            {center: 900, qualityFactor: 0.7, amplitude: 0.31},
+            {center: 1800, qualityFactor: 0.75, amplitude: 0.69},
+            {center: 3400, qualityFactor: 0.8, amplitude: 0.60},
+            {center: 6500, qualityFactor: 0.7, amplitude: 0.24},
         ];
         const bankLength = Math.max(256, Math.round(SR * 0.08));
         const noiseBanks = bands.map(band => {
             const noise = GUSPatchGenerator.bandpassNoise(
                 bankLength,
                 band.center,
-                band.q,
+                band.qualityFactor,
                 SR
             );
             let energy = 0;
@@ -1805,7 +1810,7 @@ class DrumRenderer {
             if (rms > 0) {
                 for (let i = 0; i < noise.length; i++) noise[i] /= rms;
             }
-            return {noise, amp: band.amp};
+            return {noise, amplitude: band.amplitude};
         });
 
         const density = Math.max(1, cfg.density || 155);
@@ -1830,7 +1835,7 @@ class DrumRenderer {
                 let sample = 0;
                 for (const source of sources) {
                     sample += source.noise[(source.offset + j) % source.noise.length]
-                        * source.amp;
+                        * source.amplitude;
                 }
                 out[start + j] += sample * envelope * intensity;
             }
@@ -1858,13 +1863,13 @@ class DrumRenderer {
         const elapsed = t - (cfg.delay || 0);
         if (elapsed < 0 || elapsed >= (cfg.duration || 0.06)) return 0;
         const idx = Math.min(noiseBuf.length - 1, Math.floor(elapsed * this.SR));
-        return noiseBuf[idx] * (cfg.amp || 1) * Math.exp(-elapsed / (cfg.decay || 0.015));
+        return noiseBuf[idx] * (cfg.amplitude || 1) * Math.exp(-elapsed / (cfg.decay || 0.015));
     }
 
     _click(t) {
         const c = this.p.click;
         if (!c || t >= c.duration) return 0;
-        return (Math.random() * 2 - 1) * c.amp * (1 - t / c.duration);
+        return (Math.random() * 2 - 1) * c.amplitude * (1 - t / c.duration);
     }
 
     _bursts(t, sample) {
