@@ -12,6 +12,12 @@ int main() {
         config.presetRoot = std::filesystem::path(__FILE__).parent_path().parent_path() / "presets";
         jsgus::ProjectPatchGenerator generator(config);
 
+        jsgus::GenerateOptions strings;
+        strings.program = 48;
+        const auto tunedStrings = generator.generate(strings);
+        const auto& stringsSample = tunedStrings.patch.samples.front();
+        assert(stringsSample.rootFrequency > 439500 && stringsSample.rootFrequency < 440000);
+
         jsgus::GenerateOptions breath;
         breath.program = 121;
         const auto result = generator.generate(breath);

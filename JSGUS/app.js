@@ -5243,6 +5243,13 @@ class GusPatchApp {
             );
             if (index === previewIndex) preview = rendered;
             const naturalFrequency = rendered.naturalFreq || rootFrequency;
+            const tuningOffsetCents = preset.tuningOffsetCents ?? 0;
+            if (typeof tuningOffsetCents !== 'number'
+                || !Number.isFinite(tuningOffsetCents)
+                || Math.abs(tuningOffsetCents) > 100) {
+                throw new Error(`Invalid tuning offset for instrument: ${name}.`);
+            }
+            const tuningRatio = 2 ** (tuningOffsetCents / 1200);
             const rootKey = Math.max(0, Math.min(127,
                 Math.round(69 + 12 * Math.log2(naturalFrequency / 440))));
             return {
@@ -5254,7 +5261,7 @@ class GusPatchApp {
                     loopStart: rendered.loopStart,
                     loopEnd: rendered.loopEnd,
                     isLoop: rendered.loop,
-                    rootFreq: Math.round(naturalFrequency * 1000),
+                    rootFreq: Math.round(naturalFrequency * 1000 / tuningRatio),
                     scaleFreq: rootNote,
                     sampleRate: zoneSampleRate,
                     sustainLoop: preset.sustainLoop !== false,

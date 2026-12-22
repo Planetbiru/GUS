@@ -2244,12 +2244,23 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 	if name == "" {
 		name = "PATCH"
 	}
+	tuningOffsetCents := 0.0
+	if !options.IsDrum {
+		if value, exists := preset["tuningOffsetCents"]; exists {
+			var ok bool
+			tuningOffsetCents, ok = numberValue(value)
+			if !ok || math.IsNaN(tuningOffsetCents) || math.IsInf(tuningOffsetCents, 0) || math.Abs(tuningOffsetCents) > 100 {
+				return GenerationResult{}, errors.New("Tuning offset must be a finite value between -100 and 100 cents.")
+			}
+		}
+	}
+	tuningRatio := math.Pow(2, tuningOffsetCents/1200)
 	sample := PatchSample{
 		Name: name, PCM: make([]float64, len(rendered.PCM)),
 		Loop: rendered.Loop, SustainLoop: true,
 		LoopStart: rendered.LoopStart, LoopEnd: rendered.LoopEnd,
 		SampleRate:      float64(renderRate),
-		RootFrequency:   math.RoundToEven(naturalFrequency * 1000),
+		RootFrequency:   math.RoundToEven(naturalFrequency * 1000 / tuningRatio),
 		EnvelopeRates:   [6]uint8{9, 0, 0, 69, 0, 0},
 		EnvelopeOffsets: [6]uint8{255, 255, 255, 0, 0, 0},
 	}

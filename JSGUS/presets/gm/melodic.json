@@ -4881,6 +4881,7 @@
           "gmName": "String Ensemble 1",
           "description": "Warm, dense orchestral strings with smooth sustain.",
           "preset": {
+            "tuningOffsetCents": 5,
             "zones": [
               12,
               12,

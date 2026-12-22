@@ -584,7 +584,16 @@ final class ProjectPatchGenerator
             : (int)floor(self::midiPitchToFrequency($pitchFrom) * 1000);
         $highFreq = $isDrum || ($pitchFrom === 0 && $pitchTo === 127) ? (int)round(12543.853951 * 1000)
             : (int)ceil(self::midiPitchToFrequency($pitchTo) * 1000);
-        $sampleRootFreq = (int)round((($rendered['naturalFreq'] ?? null) ?: $rootFreq) * 1000);
+        $tuningOffsetCents = 0.0;
+        if (!$isDrum && array_key_exists('tuningOffsetCents', $preset)) {
+            if (!is_numeric($preset['tuningOffsetCents']) || !is_finite((float)$preset['tuningOffsetCents'])) {
+                throw new InvalidArgumentException("Invalid tuning offset for instrument: {$name}.");
+            }
+            $tuningOffsetCents = (float)$preset['tuningOffsetCents'];
+            if (abs($tuningOffsetCents) > 100) throw new InvalidArgumentException("Invalid tuning offset for instrument: {$name}.");
+        }
+        $tuningRatio = 2 ** ($tuningOffsetCents / 1200);
+        $sampleRootFreq = (int)round((($rendered['naturalFreq'] ?? null) ?: $rootFreq) * 1000 / $tuningRatio);
         $scaleFreq = $isDrum ? $id
             : ($pitchFrom === 0 && $pitchTo === 127
                 ? self::frequencyToMidiPitch($sampleRootFreq)

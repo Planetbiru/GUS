@@ -366,7 +366,14 @@ class ProjectPatchGenerator {
     const highFreq = isDrum || (pitchFrom === 0 && pitchTo === 127)
         ? Math.round(12543.853951 * 1000)
         : Math.ceil(ProjectPatchGenerator.midiPitchToFrequency(pitchTo) * 1000);
-    const sampleRootFreq = Math.round((rendered.naturalFreq || rootFreq) * 1000);
+    const tuningOffsetCents = isDrum ? 0 : (preset.tuningOffsetCents ?? 0);
+    if (typeof tuningOffsetCents !== 'number'
+        || !Number.isFinite(tuningOffsetCents)
+        || Math.abs(tuningOffsetCents) > 100) {
+        throw new Error(`Invalid tuning offset for instrument: ${name}.`);
+    }
+    const tuningRatio = 2 ** (tuningOffsetCents / 1200);
+    const sampleRootFreq = Math.round((rendered.naturalFreq || rootFreq) * 1000 / tuningRatio);
     const scaleFreq = isDrum
         ? id
         : pitchFrom === 0 && pitchTo === 127

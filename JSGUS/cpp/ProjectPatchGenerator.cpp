@@ -1833,7 +1833,16 @@ GenerationResult ProjectPatchGenerator::generate(const GenerateOptions& options)
     sample.loopStart = rendered.loop ? rendered.loopStart : 0;
     sample.loopEnd = rendered.loop ? rendered.loopEnd : 0;
     sample.sampleRate = renderRate;
-    sample.rootFrequency = std::nearbyint(naturalFrequency * 1000);
+    double tuningOffsetCents = 0;
+    if (!options.isDrum && !get(preset, "tuningOffsetCents").isNull()) {
+        const Json& value = get(preset, "tuningOffsetCents");
+        if (!value.isNumber() || !std::isfinite(value.number()) || std::abs(value.number()) > 100) {
+            throw std::invalid_argument("Tuning offset must be a finite value between -100 and 100 cents.");
+        }
+        tuningOffsetCents = value.number();
+    }
+    const double tuningRatio = std::pow(2.0, tuningOffsetCents / 1200.0);
+    sample.rootFrequency = std::nearbyint(naturalFrequency * 1000 / tuningRatio);
     const bool fullRange = !options.isDrum && range.from == 0 && range.to == 127;
     sample.lowFrequency = options.isDrum || fullRange
         ? 8176 : std::floor(midiPitchToFrequency(range.from) * 1000);

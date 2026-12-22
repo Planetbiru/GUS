@@ -2469,6 +2469,18 @@ fn generate(
     } else {
         ((range.from + range.to) as f64 / 2.0).round_ties_even() as i32
     };
+    let tuning_offset_cents = if options.is_drum {
+        0.0
+    } else if let Some(value) = preset.get("tuningOffsetCents") {
+        let cents = number(value).filter(|cents| cents.is_finite() && cents.abs() <= 100.0)
+            .ok_or_else(|| GeneratorError(
+                "Tuning offset must be a finite value between -100 and 100 cents.".into(),
+            ))?;
+        cents
+    } else {
+        0.0
+    };
+    let tuning_ratio = 2.0_f64.powf(tuning_offset_cents / 1200.0);
     let mut sample = PatchSample {
         name: sample_name,
         pcm: rendered.pcm.iter().map(|value| value * gain).collect(),
@@ -2485,7 +2497,7 @@ fn generate(
             0
         },
         sample_rate: render_rate as f64,
-        root_frequency: (natural_frequency * 1000.0).round_ties_even(),
+        root_frequency: (natural_frequency * 1000.0 / tuning_ratio).round_ties_even(),
         low_frequency,
         high_frequency,
         scale_frequency,

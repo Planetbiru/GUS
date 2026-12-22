@@ -80,12 +80,12 @@ func TestDrumAndMultizoneEncoding(t *testing.T) {
 
 func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	preset := Object{
-		"frequency":             110.0,
+		"frequency":        110.0,
 		"loop":             true,
 		"loopStartSeconds": 0.03,
 		"loopEndSeconds":   0.035,
 		"tailCycles":       4,
-		"harmonics":             []any{1.0, 0.5},
+		"harmonics":        []any{1.0, 0.5},
 		"lowRegisterLayer": 0.18,
 		"lowRegisterHarmonics": []any{
 			0.19, 0.2, 0.77, 1.0, 0.04, 0.5, 0.35, 0.25, 0.2,
@@ -210,6 +210,16 @@ func TestAllPresetSetsLoadAndRender(t *testing.T) {
 			}
 			if got := len(generator.GetPrograms(false)); got != 128 {
 				t.Fatalf("melodic program count = %d, want 128", got)
+			}
+			if id == "gm" {
+				tunedStrings, err := generator.Generate(GenerateOptions{Program: 48})
+				if err != nil {
+					t.Fatal(err)
+				}
+				rootFrequency := tunedStrings.Patch.Samples[0].RootFrequency
+				if rootFrequency <= 439500 || rootFrequency >= 440000 {
+					t.Fatalf("Strings 1 tuned root frequency = %.0f mHz, want between 439500 and 440000 mHz", rootFrequency)
+				}
 			}
 			if _, err := generator.Generate(GenerateOptions{Program: 121}); err != nil {
 				t.Fatalf("generate melodic instrument: %v", err)

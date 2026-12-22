@@ -358,6 +358,12 @@ class ProjectPatchGenerator:
         high_freq = 12543854 if is_drum or (lo == 0 and hi == 127) else math.ceil(self.midiPitchToFrequency(hi) * 1000)
         patch_env = preset.get("patchEnvelope")
         use_env = rendered["loop"] or not is_drum
+        tuning_offset_cents = 0 if is_drum else _number(
+            preset.get("tuningOffsetCents", 0), "Tuning offset"
+        )
+        if abs(tuning_offset_cents) > 100:
+            raise ValueError("Tuning offset must be between -100 and 100 cents.")
+        tuning_ratio = 2 ** (tuning_offset_cents / 1200)
         modes = self.MODE_16BIT
         if rendered["loop"]:
             modes |= self.MODE_LOOP
@@ -365,7 +371,7 @@ class ProjectPatchGenerator:
                 modes |= self.MODE_SUSTAIN
         if use_env:
             modes |= self.MODE_ENVELOPE
-        sample_root_freq = round((rendered.get("naturalFreq") or root_freq) * 1000)
+        sample_root_freq = round((rendered.get("naturalFreq") or root_freq) * 1000 / tuning_ratio)
         scale_freq = program if is_drum else (
             self.frequencyToMidiPitch(sample_root_freq)
             if lo == 0 and hi == 127

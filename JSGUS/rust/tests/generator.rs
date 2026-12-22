@@ -142,6 +142,19 @@ fn loads_and_renders_all_preset_sets() {
         };
         let generator = ProjectPatchGenerator::new(options).unwrap();
         assert_eq!(generator.get_programs(false).len(), 128);
+        if preset_set_id == "gm" {
+            let tuned_strings = generator
+                .generate(GenerateOptions {
+                    program: 48,
+                    ..GenerateOptions::default()
+                })
+                .unwrap();
+            let root_frequency = tuned_strings.patch.samples[0].root_frequency;
+            assert!(
+                root_frequency > 439_500.0 && root_frequency < 440_000.0,
+                "Strings 1 tuned root frequency was {root_frequency} mHz"
+            );
+        }
         generator
             .generate(GenerateOptions {
                 program: 121,
