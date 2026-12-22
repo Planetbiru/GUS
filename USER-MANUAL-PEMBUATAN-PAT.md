@@ -344,7 +344,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `zones` | Override opsional berupa array lebar zona dalam nada MIDI. Zona dibentuk berurutan dari nada MIDI `0` hingga `127`; generator berhenti saat total mencapai `128` dan memotong zona yang melewati batas. Jika total kurang, sisanya ditambahkan ke zona terakhir yang digunakan. Jika tidak ada, generator memakai profil zona bawaan program. |
 | `defaultWaveform` | Bentuk harmonik bawaan: salah satu profil waveform di bawah atau array amplitudo harmonik. Waveform yang dipilih selain preset menggantikan nilai `harmonics`. |
 | `frequency` | Frekuensi dasar/referensi dalam hertz. Saat generator membuat zona nada, frekuensi dasar dapat ditentukan oleh zona tersebut. |
-| `tuningOffsetCents` | Fine-tuning opsional untuk semua nada preset, dari `-100` hingga `+100` cents. Nilai positif menaikkan pitch pemutaran; nilai negatif menurunkannya. |
+| `tuningOffsetCents` | Fine-tuning opsional untuk semua nada preset, dari `-100` hingga `+100` cents (default `0`). Nilai positif menaikkan pitch pemutaran; nilai negatif menurunkannya. |
 | `sampleRate` | Pada preset melodi tidak dibaca. Sample rate ditentukan oleh opsi `sampleRate` pada `ProjectPatchGenerator`. |
 | `length` | Panjang sampel one-shot dalam jumlah sampel pada acuan 22.050 Hz; disesuaikan untuk sample rate lain. Diabaikan untuk loop. |
 | `duration` | Durasi dalam detik untuk one-shot dengan `renderMode: "drum"`. One-shot melodi biasa menggunakan `length` atau durasi generator. |

@@ -2472,10 +2472,13 @@ fn generate(
     let tuning_offset_cents = if options.is_drum {
         0.0
     } else if let Some(value) = preset.get("tuningOffsetCents") {
-        let cents = number(value).filter(|cents| cents.is_finite() && cents.abs() <= 100.0)
-            .ok_or_else(|| GeneratorError(
-                "Tuning offset must be a finite value between -100 and 100 cents.".into(),
-            ))?;
+        let cents = number(value)
+            .filter(|cents| cents.is_finite() && cents.abs() <= 100.0)
+            .ok_or_else(|| {
+                GeneratorError(
+                    "Tuning offset must be a finite value between -100 and 100 cents.".into(),
+                )
+            })?;
         cents
     } else {
         0.0

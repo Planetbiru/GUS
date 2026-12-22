@@ -602,7 +602,7 @@ to those four names in order.
 | `gain` | Non-negative per-instrument level multiplier, multiplied by the data-set master `gain`; high levels can saturate during 16-bit patch encoding. |
 | `defaultWaveform` | Default harmonic profile: `sine`, `triangle`, `square`, `saw`, `pulse`, `organ`, `flute`, `clarinet`, `reed`, `string`, `bell`, `pluck`, `hammer`, `bow`, or `breath`. A harmonic-amplitude array can also be supplied. A selected non-preset waveform replaces `harmonics`. |
 | `frequency` | Default/root frequency in hertz. Pitch-zone generation may choose a different root. |
-| `tuningOffsetCents` | Optional fine tuning for all notes in this preset, from `-100` to `+100` cents. Positive values raise playback pitch; negative values lower it. |
+| `tuningOffsetCents` | Optional fine tuning for all notes in this preset, from `-100` to `+100` cents (default `0`). Positive values raise playback pitch; negative values lower it. |
 | `sampleRate` | Not read on melodic presets; rendering is controlled by the `ProjectPatchGenerator` `sampleRate` option. |
 | `length` | One-shot sample length in samples at the 22,050 Hz reference rate; scaled for other sample rates. Ignored for loops. |
 | `duration` | Duration in seconds for `renderMode: "drum"` one-shots. Ordinary melodic one-shots use `length` or the generator duration. |
