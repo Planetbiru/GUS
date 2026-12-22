@@ -119,7 +119,7 @@ class FileDownloader {
 // 1.9  GusPatchApp — controller utama UI
 // ----------------------------------------------------------------
 const PATCH_CACHE_PREFIX = 'pig:';
-const PATCH_CACHE_VERSION = 7;
+const PATCH_CACHE_VERSION = 11;
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
@@ -2206,7 +2206,7 @@ class GusPatchApp {
                 : presetOverride;
             const root = type === 'drum'
                 ? this.lib.drumToFreq(midi)
-                : (preset && preset.freq) || 441;
+                : (preset && preset.frequency) || 441;
             const presetDuration = Number(preset && preset.duration);
             const duration = Number.isFinite(presetDuration) && presetDuration > 0
                 ? Math.min(3, Math.max(0.05, presetDuration))
@@ -3241,7 +3241,7 @@ class GusPatchApp {
             const legend = document.createElement('legend');
             legend.textContent = this.labelForKey(key);
             fieldset.appendChild(legend);
-            const hasAmpCharacter = key === 'guitarAmp'
+            const hasAmpCharacter = key === 'guitarAmplifier'
                 && Object.prototype.hasOwnProperty.call(value, 'character');
             for (const subKey of Object.keys(value)) {
                 if (hasAmpCharacter && subKey === 'character') {
@@ -3452,15 +3452,15 @@ class GusPatchApp {
             input.step = String(this.computePresetStep(initial));
 
             const keyPath = path.join('.');
-            const guitarAmpBounds = {
-                'guitarAmp.drive': [0.1, 10, 0.05],
-                'guitarAmp.bias': [-1, 1, 0.01],
-                'guitarAmp.mix': [0, 1, 0.01],
-                'guitarAmp.clip': [0, 1, 0.01],
-                'guitarAmp.preampCutoff': [0, 2000, 10],
-                'guitarAmp.cabinetCutoff': [100, 20000, 100]
+            const guitarAmplifierBounds = {
+                'guitarAmplifier.drive': [0.1, 10, 0.05],
+                'guitarAmplifier.bias': [-1, 1, 0.01],
+                'guitarAmplifier.mix': [0, 1, 0.01],
+                'guitarAmplifier.clip': [0, 1, 0.01],
+                'guitarAmplifier.preampCutoff': [0, 2000, 10],
+                'guitarAmplifier.cabinetCutoff': [100, 20000, 100]
             };
-            const bounds = guitarAmpBounds[keyPath];
+            const bounds = guitarAmplifierBounds[keyPath];
             if (bounds) {
                 input.min = String(bounds[0]);
                 input.max = String(bounds[1]);
@@ -3682,12 +3682,12 @@ class GusPatchApp {
             if (selectedWaveform == null) return result;
             const harmonics = ProjectPatchGenerator.waveformHarmonics(
                 selectedWaveform,
-                (preset.harm || [1]).length
+                (preset.harmonics || [1]).length
             );
             if (!harmonics) throw new Error(`Unknown waveform: ${selectedWaveform}.`);
-            result.harm = harmonics;
+            result.harmonics = harmonics;
             delete result.renderMode;
-            delete result.fm;
+            delete result.frequencyModulation;
             return result;
         }
 
@@ -5152,7 +5152,7 @@ class GusPatchApp {
     }
 
     getMelodicZoneRootFrequency(preset, state, rootNote) {
-        const presetRootFrequency = Number(preset && preset.freq);
+        const presetRootFrequency = Number(preset && preset.frequency);
         const referenceFrequency = Number.isFinite(presetRootFrequency) && presetRootFrequency > 0
             ? presetRootFrequency
             : 441;
@@ -5235,7 +5235,7 @@ class GusPatchApp {
             const rendered = this.applyOutputGain(
                 new MelodicRenderer(preset, {
                     sampleRate: zoneSampleRate,
-                    freq: rootFrequency,
+                    frequency: rootFrequency,
                     duration: state.duration,
                 }).render(),
                 preset,
@@ -7204,7 +7204,7 @@ class GusPatchApp {
         return this.applyOutputGain(
             new MelodicRenderer(p2, {
                 sampleRate: SR,
-                freq: freq * Math.pow(2, (rootNote - 60) / 12),
+                frequency: freq * Math.pow(2, (rootNote - 60) / 12),
                 duration: dur,
             }).render(),
             p2,

@@ -41,7 +41,7 @@ Program 30 (**Distortion Gtr**) disetel untuk mengurangi kekasaran saturasi dan 
 
 | Parameter | Sebelum | Sesudah |
 | --- | ---: | ---: |
-| Guitar amp drive | 3.5 | 2.5 |
+| Guitar amplifier drive | 3.5 | 2.5 |
 | Wet mix | 0.95 | 0.8 |
 | Hard clip | 0.2 | 0.1 |
 | Continuous noise | 0.02 | 0.004 |

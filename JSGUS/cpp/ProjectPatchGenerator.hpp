@@ -147,7 +147,7 @@ public:
     static void brightnessSweep(std::vector<double>& buffer, double startHz,
                                 double endHz, int sampleRate);
     static void softClip(std::vector<double>& buffer, double drive = 2.0);
-    static void guitarAmp(std::vector<double>& buffer, const Json& config, int sampleRate);
+    static void guitarAmplifier(std::vector<double>& buffer, const Json& config, int sampleRate);
     static std::vector<double> bandpassNoise(std::size_t length, double centerFrequency,
                                              double q, int sampleRate,
                                              const std::string& kind = "white");

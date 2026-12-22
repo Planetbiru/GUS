@@ -896,8 +896,8 @@ fn apply_formants(buffer: &mut [f64], formants: &Value, sample_rate: i32) -> Res
     for formant in formants {
         peak_filter(
             buffer,
-            field_number(formant, "freq", 0.0),
-            field_number(formant, "q", 0.0),
+            field_number(formant, "frequency", 0.0),
+            field_number(formant, "qualityFactor", 0.0),
             field_number(formant, "gain", 0.0),
             sample_rate,
         );
@@ -938,10 +938,10 @@ fn soft_clip(buffer: &mut [f64], drive: f64) {
         .for_each(|x| *x = (*x * drive).tanh() / normalization);
 }
 
-fn guitar_amp(buffer: &mut [f64], config: &Value, sample_rate: i32) -> Result<()> {
+fn guitar_amplifier(buffer: &mut [f64], config: &Value, sample_rate: i32) -> Result<()> {
     if !config.is_object() {
         return Err(GeneratorError(
-            "Guitar amp configuration must be an object.".into(),
+            "Guitar amplifier configuration must be an object.".into(),
         ));
     }
     if field(config, "enabled").as_bool() == Some(false) {
@@ -950,7 +950,7 @@ fn guitar_amp(buffer: &mut [f64], config: &Value, sample_rate: i32) -> Result<()
     let character = field_number(config, "character", 0.5);
     if !(0.0..=1.0).contains(&character) {
         return Err(GeneratorError(
-            "Guitar amp character must be a number from 0 to 1.".into(),
+            "Guitar amplifier character must be a number from 0 to 1.".into(),
         ));
     }
     let range = (character - 0.5) * 2.0;
@@ -1260,7 +1260,7 @@ fn build_noise(config: &Value, count: usize, sample_rate: i32) -> Vec<f64> {
         return bandpass_noise(
             count,
             field_number(bandpass, "center", 0.0),
-            field_number(bandpass, "q", 1.0),
+            field_number(bandpass, "qualityFactor", 1.0),
             sample_rate,
             kind,
         );
@@ -1302,7 +1302,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     let mut membrane = Vec::<MembraneMode>::new();
     let membrane_config = field(preset, "membrane");
     if truthy(membrane_config) {
-        let base = field_number(membrane_config, "freq", 200.0);
+        let base = field_number(membrane_config, "frequency", 200.0);
         let pitch_decay = nonzero_or(field_number(membrane_config, "pitchDecay", 0.05), 0.05);
         let decay = nonzero_or(field_number(membrane_config, "decay", 0.4), 0.4);
         let ratios = [1.0, 1.593, 2.136, 2.295, 2.653, 2.917, 3.156];
@@ -1317,7 +1317,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
                     f_start: base * ratio * start_ratio,
                     f_end: base * ratio,
                     pitch_decay,
-                    amp: field_number(mode, "amp", 0.0),
+                    amp: field_number(mode, "amplitude", 0.0),
                     decay: decay * field_number(mode, "decay", 1.0),
                     phase: 0.0,
                 });
@@ -1341,7 +1341,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     if truthy(metallic_config) {
         let base = field_number(metallic_config, "baseFreq", 400.0);
         let decay = field_number(metallic_config, "decay", 0.3);
-        let amp = field_number(metallic_config, "amp", 0.5);
+        let amp = field_number(metallic_config, "amplitude", 0.5);
         let random_phase = field_true(metallic_config, "randomPhase");
         let default_partials = [1.0, 1.34, 1.71, 2.04, 2.42, 2.83, 3.17, 3.62, 4.15, 4.68];
         let partials = numeric_array(field(metallic_config, "partials"), &default_partials);
@@ -1351,7 +1351,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
                 metallic.push(MetallicMode {
                     frequency: base * field_number(mode, "ratio", 0.0),
                     phase: if random_phase { random_unit() } else { 0.0 },
-                    amp: field_number(mode, "amp", 0.0),
+                    amp: field_number(mode, "amplitude", 0.0),
                     decay: field_number(mode, "decay", 0.0),
                 });
             }
@@ -1404,10 +1404,10 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     if truthy(burst_config) {
         burst_samples.resize(length, 0.0);
         let default_bands = vec![
-            json!({"center":900.0,"q":0.7,"amp":0.31}),
-            json!({"center":1800.0,"q":0.75,"amp":0.69}),
-            json!({"center":3400.0,"q":0.8,"amp":0.60}),
-            json!({"center":6500.0,"q":0.7,"amp":0.24}),
+            json!({"center":900.0,"qualityFactor":0.7,"amplitude":0.31}),
+            json!({"center":1800.0,"qualityFactor":0.75,"amplitude":0.69}),
+            json!({"center":3400.0,"qualityFactor":0.8,"amplitude":0.60}),
+            json!({"center":6500.0,"qualityFactor":0.7,"amplitude":0.24}),
         ];
         let bands = field(burst_config, "bands")
             .as_array()
@@ -1418,7 +1418,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             let mut buffer = bandpass_noise(
                 burst_len,
                 field_number(band, "center", 0.0),
-                field_number(band, "q", 0.7),
+                field_number(band, "qualityFactor", 0.7),
                 sample_rate,
                 "white",
             );
@@ -1427,7 +1427,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             if rms > 0.0 {
                 buffer.iter_mut().for_each(|x| *x /= rms);
             }
-            banks.push((buffer, field_number(band, "amp", 0.0)));
+            banks.push((buffer, field_number(band, "amplitude", 0.0)));
         }
         let mut add_clap = |start: usize, intensity: f64| -> Result<()> {
             let fd = 0.004 + random_unit() * 0.009;
@@ -1487,28 +1487,28 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             if elapsed < 0.0 {
                 continue;
             }
-            let frequency = if let Some(peak) = tone.config.get("fPeak").and_then(Value::as_f64) {
+            let frequency = if let Some(peak) = tone.config.get("peakFrequency").and_then(Value::as_f64) {
                 let rise = field_number(&tone.config, "riseTime", 0.1).max(0.001);
                 let fall = field_number(&tone.config, "fallTime", 0.03).max(0.001);
                 if elapsed < rise {
                     let progress = elapsed / rise;
                     let eased = progress * progress * (3.0 - 2.0 * progress);
-                    field_number(&tone.config, "fStart", 0.0)
-                        + (peak - field_number(&tone.config, "fStart", 0.0)) * eased
+                    field_number(&tone.config, "startFrequency", 0.0)
+                        + (peak - field_number(&tone.config, "startFrequency", 0.0)) * eased
                 } else {
                     let progress = ((elapsed - rise) / fall).min(1.0);
-                    peak + (field_number(&tone.config, "fEnd", 0.0) - peak) * progress * progress
+                    peak + (field_number(&tone.config, "endFrequency", 0.0) - peak) * progress * progress
                 }
             } else {
                 let pitch_decay = nonzero_or(field_number(&tone.config, "pitchDecay", 0.02), 0.02);
-                field_number(&tone.config, "fEnd", 0.0)
-                    + (field_number(&tone.config, "fStart", 0.0)
-                        - field_number(&tone.config, "fEnd", 0.0))
+                field_number(&tone.config, "endFrequency", 0.0)
+                    + (field_number(&tone.config, "startFrequency", 0.0)
+                        - field_number(&tone.config, "endFrequency", 0.0))
                         * (-elapsed / pitch_decay).exp()
             };
             tone.phase = (tone.phase + frequency / sample_rate as f64).rem_euclid(1.0);
             let mut value = (TAU * tone.phase).sin();
-            let fm = field(&tone.config, "fm");
+            let fm = field(&tone.config, "frequencyModulation");
             if truthy(fm) {
                 tone.mod_phase = (tone.mod_phase
                     + frequency * field_number(fm, "ratio", 0.0) / sample_rate as f64)
@@ -1517,14 +1517,14 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
                     + (TAU * tone.mod_phase).sin() * field_number(fm, "index", 0.0))
                 .sin();
             }
-            let amp = nonzero_or(field_number(&tone.config, "amp", 1.0), 1.0);
+            let amp = nonzero_or(field_number(&tone.config, "amplitude", 1.0), 1.0);
             let decay = nonzero_or(field_number(&tone.config, "decay", 0.3), 0.3);
             total += value * amp * (-elapsed / decay).exp();
         }
         total
     };
     let noise_at = |time: f64, layer: &NoiseLayer| -> f64 {
-        let amp = field_number(&layer.config, "amp", 0.0);
+        let amp = field_number(&layer.config, "amplitude", 0.0);
         if amp == 0.0 || layer.buffer.is_empty() {
             return 0.0;
         }
@@ -1563,7 +1563,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             return 0.0;
         }
         let index = ((elapsed * sample_rate as f64).floor() as usize).min(layer.buffer.len() - 1);
-        let amp = nonzero_or(field_number(&layer.config, "amp", 1.0), 1.0);
+        let amp = nonzero_or(field_number(&layer.config, "amplitude", 1.0), 1.0);
         let decay = nonzero_or(field_number(&layer.config, "decay", 0.015), 0.015);
         layer.buffer[index] * amp * (-elapsed / decay).exp()
     };
@@ -1591,7 +1591,7 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             let click_duration = field_number(click, "duration", 0.0);
             if click_duration > 0.0 && time < click_duration {
                 sample += (random_unit() * 2.0 - 1.0)
-                    * field_number(click, "amp", 0.0)
+                    * field_number(click, "amplitude", 0.0)
                     * (1.0 - time / click_duration);
             }
         }
@@ -1680,7 +1680,7 @@ pub fn estimate_melodic_length(preset: &Value, overrides: &Value) -> Result<usiz
         return Ok(if cross > 1 { length - cross } else { length });
     }
     if truthy(field(preset, "loop")) && !field_true(overrides, "forceNoLoop") {
-        let target = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
+        let target = field_number(overrides, "frequency", field_number(preset, "frequency", 441.0));
         if target <= 0.0 {
             return Err(GeneratorError("Loop frequency must be positive.".into()));
         }
@@ -1723,7 +1723,7 @@ pub fn estimate_melodic_length(preset: &Value, overrides: &Value) -> Result<usiz
         } else {
             rounded_size(field_number(preset, "cycles", 12.0))?
         };
-        let release = field_number(field(preset, "env"), "r", 0.3);
+        let release = field_number(field(preset, "envelope"), "release", 0.3);
         let tail = if let Some(value) = number(preset.get("tailCycles").unwrap_or(&JSON_NULL)) {
             rounded_size(value)?
         } else {
@@ -1753,13 +1753,13 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
     let is_loop = truthy(field(preset, "loop")) && !field_true(overrides, "forceNoLoop");
 
     if field(preset, "renderMode").as_str() == Some("drum") {
-        let mut reference = field_number(preset, "freq", 0.0);
+        let mut reference = field_number(preset, "frequency", 0.0);
         if reference <= 0.0 {
             if let Some(first) = array(field(preset, "tones")).first() {
-                reference = field_number(first, "fEnd", 0.0);
+                reference = field_number(first, "endFrequency", 0.0);
             }
         }
-        let frequency = field_number(overrides, "freq", reference);
+        let frequency = field_number(overrides, "frequency", reference);
         if reference <= 0.0 || frequency <= 0.0 {
             return Err(GeneratorError(
                 "One-shot melodic presets require a positive reference frequency.".into(),
@@ -1787,15 +1787,15 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             .map(|source| {
                 let mut tone = source.as_object().cloned().unwrap_or_default();
                 tone.insert(
-                    "fStart".into(),
-                    json!(field_number(source, "fStart", 0.0) * scale),
+                    "startFrequency".into(),
+                    json!(field_number(source, "startFrequency", 0.0) * scale),
                 );
                 tone.insert(
-                    "fEnd".into(),
-                    json!(field_number(source, "fEnd", 0.0) * scale),
+                    "endFrequency".into(),
+                    json!(field_number(source, "endFrequency", 0.0) * scale),
                 );
-                if let Some(peak) = number(source.get("fPeak").unwrap_or(&JSON_NULL)) {
-                    tone.insert("fPeak".into(), json!(peak * scale));
+                if let Some(peak) = number(source.get("peakFrequency").unwrap_or(&JSON_NULL)) {
+                    tone.insert("peakFrequency".into(), json!(peak * scale));
                 }
                 Value::Object(tone)
             })
@@ -1876,14 +1876,14 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         });
     }
 
-    let default_env = json!({"a":0.005,"d":0.5,"s":0.0,"r":0.3});
-    let env = if preset.get("env").is_some() {
-        field(preset, "env")
+    let default_env = json!({"attack":0.005,"decay":0.5,"sustain":0.0,"release":0.3});
+    let env = if preset.get("envelope").is_some() {
+        field(preset, "envelope")
     } else {
         &default_env
     };
     let (base, natural, cycle_samples, loop_start, loop_end, length) = if is_loop {
-        let mut target = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
+        let mut target = field_number(overrides, "frequency", field_number(preset, "frequency", 441.0));
         if target == 0.0 {
             target = 441.0;
         }
@@ -1932,7 +1932,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             cycles += cycles % 2;
             cycles = cycles.max(start_cycles + 2);
         }
-        let release = field_number(env, "r", 0.3);
+        let release = field_number(env, "release", 0.3);
         let tail_cycles =
             if let Some(value) = number(preset.get("tailCycles").unwrap_or(&JSON_NULL)) {
                 rounded_size(value)?
@@ -1959,7 +1959,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             let duration = nonzero_or(field_number(overrides, "duration", 0.25), 0.25);
             rounded_size(sample_rate as f64 * duration)?
         };
-        let mut base = field_number(overrides, "freq", field_number(preset, "freq", 441.0));
+        let mut base = field_number(overrides, "frequency", field_number(preset, "frequency", 441.0));
         if base == 0.0 {
             base = 441.0;
         }
@@ -1987,7 +1987,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         ));
     }
     let noise_amount = field_number(preset, "noise", 0.0);
-    let fm = field(preset, "fm");
+    let fm = field(preset, "frequencyModulation");
     let mut use_fm = truthy(fm);
     if use_fm && is_loop {
         use_fm = number(fm.get("ratio").unwrap_or(&JSON_NULL))
@@ -1997,7 +1997,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
     let layer_weight = low_register_layer_weight(natural);
     let layer_gain = low_register_layer_gain(preset)? * layer_weight;
     let layer_active = layer_gain > 0.0;
-    let base_harmonics = numeric_array(field(preset, "harm"), &[1.0]);
+    let base_harmonics = numeric_array(field(preset, "harmonics"), &[1.0]);
     let harmonics = if layer_weight > 0.0 {
         low_register_harmonics(preset, &base_harmonics, layer_weight)?
     } else {
@@ -2177,10 +2177,10 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
                 1.0
             }
         } else {
-            let attack = field_number(env, "a", 0.005);
-            let decay = field_number(env, "d", 0.5);
-            let sustain = field_number(env, "s", 0.0);
-            let release = field_number(env, "r", 0.3);
+            let attack = field_number(env, "attack", 0.005);
+            let decay = field_number(env, "decay", 0.5);
+            let sustain = field_number(env, "sustain", 0.0);
+            let release = field_number(env, "release", 0.3);
             let mut envelope = if time < attack {
                 1.0 - (-time / (attack / 3.0).max(0.001)).exp()
             } else if time < attack + decay {
@@ -2213,7 +2213,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         let burst = pink_noise(count);
         for i in 0..count {
             output[i] += burst[i]
-                * field_number(attack_config, "amp", 0.1)
+                * field_number(attack_config, "amplitude", 0.1)
                 * (-(i as f64) / (sample_rate as f64 * duration * 0.3)).exp();
         }
     }
@@ -2226,8 +2226,8 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         let duration = count as f64 / sample_rate as f64;
         let burst = bandpass_noise(
             count,
-            field_number(pluck, "freq", 2500.0),
-            field_number(pluck, "q", 1.0),
+            field_number(pluck, "frequency", 2500.0),
+            field_number(pluck, "qualityFactor", 1.0),
             sample_rate,
             field(pluck, "type").as_str().unwrap_or("pink"),
         );
@@ -2237,7 +2237,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
         );
         for i in 0..count {
             output[i] += burst[i]
-                * field_number(pluck, "amp", 0.03)
+                * field_number(pluck, "amplitude", 0.03)
                 * (-(i as f64 / sample_rate as f64) / decay).exp();
         }
     }
@@ -2272,8 +2272,8 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             );
         }
     }
-    if truthy(field(preset, "guitarAmp")) {
-        guitar_amp(&mut output, field(preset, "guitarAmp"), sample_rate)?;
+    if truthy(field(preset, "guitarAmplifier")) {
+        guitar_amplifier(&mut output, field(preset, "guitarAmplifier"), sample_rate)?;
     }
     if truthy(field(preset, "formants")) {
         apply_formants(&mut output, field(preset, "formants"), sample_rate)?;
@@ -2386,7 +2386,7 @@ fn generate(
                 applied_waveform = Some("custom".to_string());
                 harmonics
             } else if let Some(name) = selected.as_str() {
-                let count = array(field(&preset, "harm")).len().max(1);
+                let count = array(field(&preset, "harmonics")).len().max(1);
                 let harmonics = waveform_harmonics(name, count)
                     .ok_or_else(|| GeneratorError(format!("Unknown waveform: {name}. Use a supported waveform name or harmonic array.")))?;
                 applied_waveform = Some(name.to_string());
@@ -2400,7 +2400,7 @@ fn generate(
                 .as_object_mut()
                 .ok_or_else(|| GeneratorError("Melodic preset must be an object.".into()))?;
             preset.insert(
-                "harm".into(),
+                "harmonics".into(),
                 Value::Array(harmonics.into_iter().map(Value::from).collect()),
             );
             preset.remove("renderMode");
@@ -2413,7 +2413,7 @@ fn generate(
         root_frequency = if let Some(root) = options.root_frequency {
             root
         } else if full_range {
-            field_number(&preset, "freq", 441.0)
+            field_number(&preset, "frequency", 441.0)
         } else {
             midi_pitch_to_frequency(((range.from + range.to) as f64 / 2.0).round_ties_even())?
         };
@@ -2432,7 +2432,7 @@ fn generate(
             generator.options.duration
         };
         let overrides =
-            json!({"sampleRate":render_rate,"freq":root_frequency,"duration":render_duration});
+            json!({"sampleRate":render_rate,"frequency":root_frequency,"duration":render_duration});
         rendered = render_melodic(&preset, &overrides)?;
         natural_frequency = if rendered.natural_frequency > 0.0 {
             rendered.natural_frequency

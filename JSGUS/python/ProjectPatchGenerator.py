@@ -327,16 +327,16 @@ class ProjectPatchGenerator:
                     harmonics = selected[:]
                     applied_waveform = "custom"
                 else:
-                    harmonics = self.waveformHarmonics(selected, len(preset.get("harm", [1])))
+                    harmonics = self.waveformHarmonics(selected, len(preset.get("harmonics", [1])))
                     applied_waveform = selected
                 if harmonics is None:
                     raise ValueError(f"Unknown waveform: {selected}. Use a supported waveform name or harmonic array.")
-                preset["harm"] = harmonics
+                preset["harmonics"] = harmonics
                 preset.pop("renderMode", None)
                 instrument_name = f"{instrument_name} ({applied_waveform})"
             full = lo == 0 and hi == 127
             root_freq = root_frequency or (
-                preset.get("freq", 441) if full else self.midiPitchToFrequency(round((lo + hi) / 2))
+                preset.get("frequency", 441) if full else self.midiPitchToFrequency(round((lo + hi) / 2))
             )
             if preset.get("loop") and root_freq > render_rate / 5:
                 render_rate = math.ceil(root_freq * 5)
@@ -344,7 +344,7 @@ class ProjectPatchGenerator:
             duration = (preset.get("duration") if preset.get("renderMode") == "drum"
                         and self.usePresetDuration else self.duration)
             rendered = MelodicRenderer(preset, {
-                "sampleRate": render_rate, "freq": root_freq, "duration": duration,
+                "sampleRate": render_rate, "frequency": root_freq, "duration": duration,
             }).render()
             name, short_name, description = instrument_name, instrument["shortName"], instrument["description"]
 
@@ -504,7 +504,7 @@ class GUSPatchGenerator:
     @classmethod
     def applyFormants(cls, buf, formants, SR):
         if formants:
-            for f in formants: cls.peakFilter(buf, f["freq"], f["q"], f["gain"], SR)
+            for f in formants: cls.peakFilter(buf, f["frequency"], f["qualityFactor"], f["gain"], SR)
 
     @classmethod
     def brightnessSweep(cls, buf, startHz, endHz, SR):
@@ -523,14 +523,14 @@ class GUSPatchGenerator:
             for i in range(len(buf)): buf[i] = math.tanh(buf[i] * drive) / k
 
     @classmethod
-    def guitarAmp(cls, buf, config, SR):
+    def guitarAmplifier(cls, buf, config, SR):
         if config.get("enabled") is False: return
         character = config.get("character", .5)
         if (
             isinstance(character, bool) or not isinstance(character, (int, float))
             or not math.isfinite(character) or not 0 <= character <= 1
         ):
-            raise ValueError("Guitar amp character must be a number from 0 to 1.")
+            raise ValueError("Guitar amplifier character must be a number from 0 to 1.")
         character_range = (character - .5) * 2
         cutoff = config.get("preampCutoff", 0) * 2 ** (character_range * .55)
         if cutoff > 0: cls.highpass(buf, cutoff, SR)
@@ -677,8 +677,8 @@ class MelodicRenderer:
             cross = min(round(preset.get("loopCrossfadeSeconds", 0) * sr), (end-start)//4)
             return length-cross if cross > 1 else length
         if preset.get("loop") and not o.get("forceNoLoop"):
-            target = o.get("freq", preset.get("freq", 441)); cs = preset.get("cycleSamples") or max(2, round(sr/target))
-            natural = sr/cs; env = preset.get("env", {"r": .3})
+            target = o.get("frequency", preset.get("frequency", 441)); cs = preset.get("cycleSamples") or max(2, round(sr/target))
+            natural = sr/cs; env = preset.get("envelope", {"release": .3})
             explicit = "loopStartSeconds" in preset or "loopEndSeconds" in preset
             if explicit and (not isinstance(preset.get("loopStartSeconds"), (int,float))
                              or not isinstance(preset.get("loopEndSeconds"), (int,float))
@@ -690,23 +690,23 @@ class MelodicRenderer:
                 start -= start % 2
                 cycles += cycles % 2
                 cycles = max(start + 2, cycles)
-            tail = preset.get("tailCycles") or max(4, math.ceil(target * (env.get("r") or .3)))
+            tail = preset.get("tailCycles") or max(4, math.ceil(target * (env.get("release") or .3)))
             return cs*(cycles+tail)
         return round(preset["length"]*sr/22050) if preset.get("length") else round(sr*(o.get("duration") or .25))
 
     def render(self):
         p, o, sr, loop = self.p, self.o, self.SR, self.isLoop
         if p.get("renderMode") == "drum":
-            reference = p.get("freq")
+            reference = p.get("frequency")
             if not isinstance(reference, (int,float)) or reference <= 0:
                 tones = p.get("tones") or []
-                reference = tones[0].get("fEnd") if tones else None
-            freq = o.get("freq", reference)
+                reference = tones[0].get("endFrequency") if tones else None
+            freq = o.get("frequency", reference)
             if not isinstance(freq, (int,float)) or freq <= 0: raise ValueError("One-shot melodic presets require a positive reference frequency.")
             scale = 1 if p.get("pitchInvariant") else freq/reference
             preset = dict(p); preset["duration"] = o.get("duration", p.get("duration"))
-            preset["tones"] = [{**t, "fStart":t["fStart"]*scale, "fEnd":t["fEnd"]*scale,
-                                **({"fPeak":t["fPeak"]*scale} if isinstance(t.get("fPeak"), (int,float)) else {})}
+            preset["tones"] = [{**t, "startFrequency":t["startFrequency"]*scale, "endFrequency":t["endFrequency"]*scale,
+                                **({"peakFrequency":t["peakFrequency"]*scale} if isinstance(t.get("peakFrequency"), (int,float)) else {})}
                                for t in p.get("tones", [])]
             if isinstance(preset.get("noise"), dict) and isinstance(preset["noise"].get("bandpass"), dict):
                 preset["noise"] = {**preset["noise"], "bandpass": {
@@ -752,9 +752,9 @@ class MelodicRenderer:
                 "loopEnd": loop_end if loop else rendered["loopEnd"],
                 "naturalFreq": freq,
             }
-        env = p.get("env", {"a":.005,"d":.5,"s":0,"r":.3})
+        env = p.get("envelope", {"attack":.005,"decay":.5,"sustain":0,"release":.3})
         if loop:
-            target = o.get("freq") or p.get("freq") or 441
+            target = o.get("frequency") or p.get("frequency") or 441
             cs = p.get("cycleSamples") or max(2, round(sr/target)); natural = sr/cs
             explicit = "loopStartSeconds" in p or "loopEndSeconds" in p
             if explicit and (p.get("loopStartSeconds") is None or p.get("loopEndSeconds") is None
@@ -766,15 +766,15 @@ class MelodicRenderer:
                 start_cycles -= start_cycles % 2
                 cycles += cycles % 2
                 cycles = max(start_cycles + 2, cycles)
-            tail_cycles = p.get("tailCycles") or max(4, math.ceil(target*(env.get("r") or .3)))
+            tail_cycles = p.get("tailCycles") or max(4, math.ceil(target*(env.get("release") or .3)))
             loop_start, loop_end, length, base = start_cycles*cs, cs*cycles, cs*(cycles+tail_cycles), natural
         else:
             length = round(p["length"]*sr/22050) if p.get("length") else round(sr*(o.get("duration") or .25))
-            base = o.get("freq") or p.get("freq") or 441; natural = base; cs=50; loop_start=loop_end=0
+            base = o.get("frequency") or p.get("frequency") or 441; natural = base; cs=50; loop_start=loop_end=0
         if length <= 0 or length > 20_000_000: raise ValueError("Rendered sample length is invalid or too large.")
         vib = None if loop else p.get("vibrato"); detunes = [0] if loop else p.get("detune", [0])
-        noise_amt = p.get("noise",0); fm = p.get("fm") if p.get("fm") and (not loop or isinstance(p["fm"].get("ratio"),int)) else None
-        base_harm = p.get("harm",[1])
+        noise_amt = p.get("noise",0); fm = p.get("frequencyModulation") if p.get("frequencyModulation") and (not loop or isinstance(p["frequencyModulation"].get("ratio"),int)) else None
+        base_harm = p.get("harmonics",[1])
         low_layer_weight = _low_register_layer_weight(natural)
         low_layer_gain = _low_register_layer_gain(p) * low_layer_weight
         low_layer_active = low_layer_gain > 0
@@ -834,12 +834,12 @@ class MelodicRenderer:
         if attack:
             duration=attack.get("duration",.015); n=min(length,round(sr*duration),loop_start if loop else length)
             burst=GUSPatchGenerator.pinkNoise(n)
-            for i in range(n): out[i]+=burst[i]*attack.get("amp",.1)*math.exp(-i/(sr*duration*.3))
+            for i in range(n): out[i]+=burst[i]*attack.get("amplitude",.1)*math.exp(-i/(sr*duration*.3))
         pluck=p.get("pluckTransient") if not loop else None
         if pluck:
             n=min(length,max(1,round(sr*pluck.get("duration",.012))))
-            burst=GUSPatchGenerator.bandpassNoise(n,pluck.get("freq",2500),pluck.get("q",1),sr,pluck.get("type","pink"))
-            for i in range(n): out[i]+=burst[i]*pluck.get("amp",.03)*math.exp(-(i/sr)/(pluck.get("decay",n/sr*.45)))
+            burst=GUSPatchGenerator.bandpassNoise(n,pluck.get("frequency",2500),pluck.get("qualityFactor",1),sr,pluck.get("type","pink"))
+            for i in range(n): out[i]+=burst[i]*pluck.get("amplitude",.03)*math.exp(-(i/sr)/(pluck.get("decay",n/sr*.45)))
         boost=p.get("attackBoost")
         if not loop and boost:
             duration=max(.001,min(.5,boost.get("duration",.05) if isinstance(boost.get("duration"),(int,float)) else .05))
@@ -856,7 +856,7 @@ class MelodicRenderer:
             b=p["brightness"]
             if loop and b.get("loopCutoff"): GUSPatchGenerator.lowpass(out,b["loopCutoff"],sr)
             elif not loop: GUSPatchGenerator.brightnessSweep(out,b.get("start",8000),b.get("end",1200),sr)
-        if p.get("guitarAmp"): GUSPatchGenerator.guitarAmp(out,p["guitarAmp"],sr)
+        if p.get("guitarAmplifier"): GUSPatchGenerator.guitarAmplifier(out,p["guitarAmplifier"],sr)
         if p.get("formants"): GUSPatchGenerator.applyFormants(out,p["formants"],sr)
         if p.get("drive"): GUSPatchGenerator.softClip(out,p["drive"])
         if p.get("graphicEqualizer") is not None: GUSPatchGenerator.applyGraphicEqualizer(out,p["graphicEqualizer"],sr)
@@ -870,7 +870,7 @@ class MelodicRenderer:
         if isLoop:
             if loopAttack: return .5*(1-math.cos(math.pi*i/loopAttack)) if i<loopAttack else 1
             return i/fade if i<fade else 1
-        a,d,s,r=env.get("a",.005),env.get("d",.5),env.get("s",0),env.get("r",.3)
+        a,d,s,r=env.get("attack",.005),env.get("decay",.5),env.get("sustain",0),env.get("release",.3)
         if t<a: e=1-math.exp(-t/max(a/3,.001))
         elif t<a+d: e=s+(1-s)*math.exp(-(t-a)/max(d/3,.001))
         else: e=s
@@ -912,7 +912,7 @@ class DrumRenderer:
             if nb:sample+=self._noise(t,nb,p["noise"])
             for c,b in layers:sample+=self._noise(t,b,c)
             click=p.get("click")
-            if click and t<click.get("duration",0):sample+=(random.random()*2-1)*click["amp"]*(1-t/click["duration"])
+            if click and t<click.get("duration",0):sample+=(random.random()*2-1)*click["amplitude"]*(1-t/click["duration"])
             for bt in p.get("bursts",[]):
                 if bt<=t<bt+.012:
                     sample=sample*.2+(random.random()*2-1)*(1-(t-bt)/.012)*.95
@@ -932,69 +932,69 @@ class DrumRenderer:
             if isinstance(delay,bool) or not isinstance(delay,(int,float)) or not math.isfinite(delay): delay=0
             elapsed=t-max(0,delay)
             if elapsed<0: continue
-            if "fPeak" in x:
+            if "peakFrequency" in x:
                 rise=max(.001,x.get("riseTime") or .1); fall=max(.001,x.get("fallTime") or .03)
                 if elapsed<rise:
-                    u=elapsed/rise; eased=u*u*(3-2*u); f=x["fStart"]+(x["fPeak"]-x["fStart"])*eased
+                    u=elapsed/rise; eased=u*u*(3-2*u); f=x["startFrequency"]+(x["peakFrequency"]-x["startFrequency"])*eased
                 else:
-                    u=min(1,(elapsed-rise)/fall);f=x["fPeak"]+(x["fEnd"]-x["fPeak"])*u*u
-            else:f=x["fEnd"]+(x["fStart"]-x["fEnd"])*math.exp(-elapsed/(x.get("pitchDecay") or .02))
+                    u=min(1,(elapsed-rise)/fall);f=x["peakFrequency"]+(x["endFrequency"]-x["peakFrequency"])*u*u
+            else:f=x["endFrequency"]+(x["startFrequency"]-x["endFrequency"])*math.exp(-elapsed/(x.get("pitchDecay") or .02))
             x["phase"]=(x["phase"]+f/self.SR)%1
-            if x.get("fm"):
-                fm=x["fm"];x["modPhase"]=(x["modPhase"]+f*fm["ratio"]/self.SR)%1
+            if x.get("frequencyModulation"):
+                fm=x["frequencyModulation"];x["modPhase"]=(x["modPhase"]+f*fm["ratio"]/self.SR)%1
                 val=math.sin(math.tau*x["phase"]+math.sin(math.tau*x["modPhase"])*fm["index"])
             else:val=math.sin(math.tau*x["phase"])
-            total+=val*(x.get("amp") or 1)*math.exp(-elapsed/(x.get("decay") or .3))
+            total+=val*(x.get("amplitude") or 1)*math.exp(-elapsed/(x.get("decay") or .3))
         return total
 
     def _setupMembrane(self,cfg,SR):
-        base=cfg.get("freq") or 200; ratios=[1,1.593,2.136,2.295,2.653,2.917,3.156]
+        base=cfg.get("frequency") or 200; ratios=[1,1.593,2.136,2.295,2.653,2.917,3.156]
         amps=[1,.55,.3,.2,.13,.08,.05];decays=[1,.75,.55,.45,.35,.28,.22]
-        modes=cfg.get("modes") or [{"ratio":r,"amp":amps[i],"decay":decays[i]} for i,r in enumerate(ratios)]
-        return [{"fStart":base*m["ratio"]*(m.get("startRatio") or 1.2),"fEnd":base*m["ratio"],
-                 "pitchDecay":cfg.get("pitchDecay") or .05,"amp":m["amp"],
+        modes=cfg.get("modes") or [{"ratio":r,"amplitude":amps[i],"decay":decays[i]} for i,r in enumerate(ratios)]
+        return [{"startFrequency":base*m["ratio"]*(m.get("startRatio") or 1.2),"endFrequency":base*m["ratio"],
+                 "pitchDecay":cfg.get("pitchDecay") or .05,"amplitude":m["amplitude"],
                  "decay":(cfg.get("decay") or .4)*m["decay"],"phase":0} for m in modes]
 
     def _membrane(self,t,modes):
         result=0
         for m in modes:
-            f=m["fEnd"]+(m["fStart"]-m["fEnd"])*math.exp(-t/(m.get("pitchDecay") or .05))
-            m["phase"]=(m["phase"]+f/self.SR)%1;result+=math.sin(math.tau*m["phase"])*m["amp"]*math.exp(-t/m["decay"])
+            f=m["endFrequency"]+(m["startFrequency"]-m["endFrequency"])*math.exp(-t/(m.get("pitchDecay") or .05))
+            m["phase"]=(m["phase"]+f/self.SR)%1;result+=math.sin(math.tau*m["phase"])*m["amplitude"]*math.exp(-t/m["decay"])
         return result
 
     def _setupMetallic(self,cfg):
         base=cfg.get("baseFreq") or 400;ratios=cfg.get("partials",[1,1.34,1.71,2.04,2.42,2.83,3.17,3.62,4.15,4.68])
-        decay=cfg.get("decay") or .3;amp=cfg.get("amp") or .5
-        modes=cfg.get("modes") or [{"ratio":r,"amp":amp/(1+i*.35),"decay":decay/(1+i*.25)} for i,r in enumerate(ratios)]
-        return [{"freq":base*m["ratio"],"phase":random.random() if cfg.get("randomPhase") else 0,
-                 "amp":m["amp"],"decay":m["decay"]} for m in modes]
+        decay=cfg.get("decay") or .3;amp=cfg.get("amplitude") or .5
+        modes=cfg.get("modes") or [{"ratio":r,"amplitude":amp/(1+i*.35),"decay":decay/(1+i*.25)} for i,r in enumerate(ratios)]
+        return [{"frequency":base*m["ratio"],"phase":random.random() if cfg.get("randomPhase") else 0,
+                 "amplitude":m["amplitude"],"decay":m["decay"]} for m in modes]
 
     def _metallic(self,t,partials):
         result=0
         for p in partials:
-            p["phase"]=(p["phase"]+p["freq"]/self.SR)%1
-            result+=math.sin(math.tau*p["phase"])*p["amp"]*math.exp(-t/p["decay"])
+            p["phase"]=(p["phase"]+p["frequency"]/self.SR)%1
+            result+=math.sin(math.tau*p["phase"])*p["amplitude"]*math.exp(-t/p["decay"])
         return result
 
     def _buildNoise(self,cfg,length,SR):
         kind=cfg.get("type","white")
-        return GUSPatchGenerator.bandpassNoise(length,cfg["bandpass"]["center"],cfg["bandpass"].get("q",1),SR,kind) if cfg.get("bandpass") else (
+        return GUSPatchGenerator.bandpassNoise(length,cfg["bandpass"]["center"],cfg["bandpass"].get("qualityFactor",1),SR,kind) if cfg.get("bandpass") else (
             GUSPatchGenerator.pinkNoise(length) if kind=="pink" else GUSPatchGenerator.brownNoise(length) if kind=="brown" else [random.random()*2-1 for _ in range(length)])
 
     def _noise(self,t,buf,cfg):
-        if not cfg or not cfg.get("amp"):return 0
+        if not cfg or not cfg.get("amplitude"):return 0
         i=min(len(buf)-1,math.floor(t*self.SR));attack=min(1,t/cfg["attack"]) if cfg.get("attack",0)>0 else 1
         attack=attack*attack*(3-2*attack)
-        return buf[i]*cfg["amp"]*attack*math.exp(-t/(cfg.get("decay") or .1))
+        return buf[i]*cfg["amplitude"]*attack*math.exp(-t/(cfg.get("decay") or .1))
 
     def _buildNoiseBursts(self,cfg,length,SR):
-        out=[0.0]*length;bands=cfg.get("bands",[{"center":900,"q":.7,"amp":.31},{"center":1800,"q":.75,"amp":.69},{"center":3400,"q":.8,"amp":.60},{"center":6500,"q":.7,"amp":.24}])
+        out=[0.0]*length;bands=cfg.get("bands",[{"center":900,"qualityFactor":.7,"amplitude":.31},{"center":1800,"qualityFactor":.75,"amplitude":.69},{"center":3400,"qualityFactor":.8,"amplitude":.60},{"center":6500,"qualityFactor":.7,"amplitude":.24}])
         banks=[]
         for band in bands:
-            noise=GUSPatchGenerator.bandpassNoise(max(256,round(SR*.08)),band["center"],band["q"],SR)
+            noise=GUSPatchGenerator.bandpassNoise(max(256,round(SR*.08)),band["center"],band["qualityFactor"],SR)
             rms=math.sqrt(sum(v*v for v in noise)/len(noise))
             if rms:noise=[v/rms for v in noise]
-            banks.append((noise,band["amp"]))
+            banks.append((noise,band["amplitude"]))
         def clap(start,intensity):
             fd=.004+random.random()*.009;rd=.018+random.random()*.045
             size=round(SR*(.008+random.random()*.045));attack=max(1,round(SR*(.0004+random.random()*.0012)))
@@ -1014,7 +1014,7 @@ class DrumRenderer:
         elapsed=t-(cfg.get("delay") or 0)
         if elapsed<0 or elapsed>=(cfg.get("duration") or .06):return 0
         i=min(len(buf)-1,math.floor(elapsed*self.SR))
-        return buf[i]*(cfg.get("amp") or 1)*math.exp(-elapsed/(cfg.get("decay") or .015))
+        return buf[i]*(cfg.get("amplitude") or 1)*math.exp(-elapsed/(cfg.get("decay") or .015))
 
 
 class InstrumentLibrary:
