@@ -1166,6 +1166,19 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	if sampleRate <= 0 {
 		return RenderedSample{}, errors.New("Sample rate must be positive.")
 	}
+	attackSeconds := 0.0
+	if envelopeValue := get(preset, "envelope"); envelopeValue != nil {
+		envelope, ok := envelopeValue.(Object)
+		if !ok {
+			return RenderedSample{}, errors.New("Drum envelope must be an object.")
+		}
+		if value, exists := envelope["attack"]; exists {
+			attackSeconds, ok = numberValue(value)
+			if !ok || math.IsNaN(attackSeconds) || math.IsInf(attackSeconds, 0) || attackSeconds < 0 {
+				return RenderedSample{}, errors.New("Drum envelope attack must be a finite non-negative number.")
+			}
+		}
+	}
 	duration := fieldNumber(preset, "duration", .5)
 	if duration == 0 {
 		duration = .5
@@ -1448,6 +1461,9 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 			if ok && start <= time && time < start+.012 {
 				sample = sample*.2 + (randomUnit()*2-1)*(1-(time-start)/.012)*.95
 			}
+		}
+		if attackSeconds > 0 && time < attackSeconds {
+			sample *= 1 - math.Exp(-time/math.Max(attackSeconds/3, .001))
 		}
 		output[i] = sample
 	}

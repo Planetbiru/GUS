@@ -696,6 +696,7 @@
           "preset": {
             "mute": false,
             "gain": 0.312,
+            "envelope": { "attack": 0.005 },
             "duration": 0.55,
             "membrane": {
               "frequency": 46,
@@ -771,6 +772,7 @@
           "preset": {
             "mute": false,
             "gain": 0.332,
+            "envelope": { "attack": 0.005 },
             "duration": 0.55,
             "membrane": {
               "frequency": 52,
@@ -4209,6 +4211,7 @@
           "preset": {
             "mute": false,
             "gain": 0.299376,
+            "envelope": { "attack": 0.005 },
             "duration": 0.55,
             "membrane": {
               "frequency": 46,
@@ -4308,6 +4311,7 @@
           "preset": {
             "mute": false,
             "gain": 0.3175199999999999,
+            "envelope": { "attack": 0.005 },
             "duration": 0.55,
             "membrane": {
               "frequency": 52,
@@ -8976,6 +8980,7 @@
           "preset": {
             "mute": false,
             "gain": 0.299376,
+            "envelope": { "attack": 0.005 },
             "duration": 0.65,
             "membrane": {
               "frequency": 40,
@@ -9051,6 +9056,7 @@
           "preset": {
             "mute": false,
             "gain": 0.3175199999999999,
+            "envelope": { "attack": 0.005 },
             "duration": 0.63,
             "membrane": {
               "frequency": 45,

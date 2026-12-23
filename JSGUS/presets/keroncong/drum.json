@@ -696,6 +696,7 @@
           "preset": {
             "mute": false,
             "gain": 0.22679999999999995,
+            "envelope": { "attack": 0.005 },
             "duration": 0.42,
             "membrane": {
               "frequency": 46,
@@ -771,6 +772,7 @@
           "preset": {
             "mute": false,
             "gain": 0.254016,
+            "envelope": { "attack": 0.005 },
             "duration": 0.45,
             "membrane": {
               "frequency": 52,

@@ -771,6 +771,18 @@ DrumRenderer::DrumRenderer(Json preset, int sampleRate)
 RenderedSample DrumRenderer::render() const {
     const Json& p = preset_;
     const int sr = sampleRate_;
+    const Json& envelope = get(p, "envelope");
+    if (!envelope.isNull() && !envelope.isObject()) {
+        throw std::invalid_argument("Drum envelope must be an object.");
+    }
+    const Json& attackValue = get(envelope, "attack");
+    double attackSeconds = 0;
+    if (!attackValue.isNull()) {
+        if (!attackValue.isNumber() || !std::isfinite(attackValue.number()) || attackValue.number() < 0) {
+            throw std::invalid_argument("Drum envelope attack must be a finite non-negative number.");
+        }
+        attackSeconds = attackValue.number();
+    }
     const double duration = fieldNumber(p, "duration", .5);
     const std::size_t length = roundedSize(sr * (duration == 0 ? .5 : duration));
     if (length == 0 || length > 20'000'000) {
@@ -1041,6 +1053,9 @@ RenderedSample DrumRenderer::render() const {
             if (start <= time && time < start + .012) {
                 sample = sample * .2 + (randomUnit() * 2 - 1) * (1 - (time - start) / .012) * .95;
             }
+        }
+        if (attackSeconds > 0 && time < attackSeconds) {
+            sample *= 1 - std::exp(-time / std::max(attackSeconds / 3, .001));
         }
         output[i] = sample;
     }

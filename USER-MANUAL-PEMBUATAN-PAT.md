@@ -1145,6 +1145,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
 | `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi drum. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `duration` | Lama render dalam detik. |
+| `envelope.attack` | Waktu attack opsional dalam detik untuk keseluruhan sinyal drum, memakai kurva eksponensial yang sama seperti envelope attack preset melodi. Jika tidak diatur atau `0`, suara mulai langsung. |
 | `sampleRate` | Sample rate minimum opsional dalam hertz, berupa bilangan bulat positif. Sample rate efektif sekurang-kurangnya sebesar sample rate yang diminta generator. |
 | `tones` | Array nada sinus yang meluruh. Setiap nada mendukung `startFrequency`/`endFrequency` dalam hertz, `pitchDecay` untuk pitch slide eksponensial, `decay` dalam detik, `amplitude`, dan `frequencyModulation: { ratio, index }` opsional. |
 | `tones[].peakFrequency`, `riseTime`, `fallTime` | Opsional; membentuk perubahan pitch terarah dari frekuensi awal ke puncak lalu ke frekuensi akhir. |
@@ -1888,6 +1889,7 @@ Fungsi berikut juga berada di `JSGUS/ProjectPatchGenerator.js`.
 | `preset` | `InstrumentLibrary._buildDrums()` memvalidasi objek; `ProjectPatchGenerator.generate()` memeriksa `sampleRate` dan meneruskan preset ke `DrumRenderer`. |
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum konversi PCM. |
 | `duration`, `sampleRate` | `ProjectPatchGenerator.generate()` memilih sample rate render; `DrumRenderer.constructor()` menghitung panjang sampel dari durasi dan sample rate. |
+| `envelope.attack` | `DrumRenderer.render()` menerapkan kurva attack eksponensial ke campuran komponen drum sebelum filter dan normalisasi. |
 | `tones` dan properti tiap nada | `DrumRenderer.render()` menyiapkan nada; `DrumRenderer._tones()` menghitung pitch, modulasi FM, amplitudo, dan decay. |
 | `membrane`, `membrane.modes` | `DrumRenderer.render()` menyiapkan lapisan; `DrumRenderer._setupMembrane()` membentuk mode parsial dan `DrumRenderer._membrane()` merendernya. |
 | `metallic` | `DrumRenderer.render()` menyiapkan lapisan; `DrumRenderer._setupMetallic()` membentuk parsial dan `DrumRenderer._metallic()` merendernya. |

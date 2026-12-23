@@ -1613,6 +1613,16 @@ class DrumRenderer {
      */
     render() {
         const { p, SR, length } = this;
+        const envelope = p.envelope;
+        if (envelope != null && (typeof envelope !== 'object' || Array.isArray(envelope))) {
+            throw new Error('Drum envelope must be an object.');
+        }
+        const attackSeconds = envelope && envelope.attack !== undefined ? envelope.attack : 0;
+        if (typeof attackSeconds !== 'number'
+            || !Number.isFinite(attackSeconds)
+            || attackSeconds < 0) {
+            throw new Error('Drum envelope attack must be a finite non-negative number.');
+        }
         const out = new Float32Array(length);
         const tones     = (p.tones    || []).map(t => ({ ...t, phase: 0, modPhase: 0 }));
         const membrane  = p.membrane  ? this._setupMembrane(p.membrane, SR) : null;
@@ -1651,6 +1661,9 @@ class DrumRenderer {
             }
             sample += this._click(t);
             sample = this._bursts(t, sample);
+            if (attackSeconds > 0 && t < attackSeconds) {
+                sample *= 1 - Math.exp(-t / Math.max(attackSeconds / 3, 0.001));
+            }
             out[i] = sample;
         }
 

@@ -1842,6 +1842,15 @@ final class DrumRenderer
         $p = $this->p;
         $SR = $this->SR;
         $length = $this->length;
+        $envelope = $p['envelope'] ?? [];
+        if (!is_array($envelope)) {
+            throw new InvalidArgumentException('Drum envelope must be an object.');
+        }
+        $attackSeconds = $envelope['attack'] ?? 0;
+        if (!is_numeric($attackSeconds) || !is_finite((float)$attackSeconds) || (float)$attackSeconds < 0) {
+            throw new InvalidArgumentException('Drum envelope attack must be a finite non-negative number.');
+        }
+        $attackSeconds = (float)$attackSeconds;
         $out = array_fill(0, $length, 0.0);
         $tones = [];
         foreach ($p['tones'] ?? [] as $tone) {
@@ -1869,7 +1878,11 @@ final class DrumRenderer
             if ($noiseBuf) $sample += $this->noise($t, $noiseBuf, $p['noise']);
             foreach ($noiseLayers as $layer) $sample += $this->noise($t, $layer['buffer'], $layer['cfg']);
             $sample += $this->click($t);
-            $out[$i] = $this->bursts($t, $sample);
+            $sample = $this->bursts($t, $sample);
+            if ($attackSeconds > 0 && $t < $attackSeconds) {
+                $sample *= 1 - exp(-$t / max($attackSeconds / 3, 0.001));
+            }
+            $out[$i] = $sample;
         }
         if (!empty($p['highpass'])) GUSPatchGenerator::highpass($out, (float)$p['highpass'], (float)$SR);
         if (!empty($p['lowpass'])) GUSPatchGenerator::lowpass($out, (float)$p['lowpass'], (float)$SR);

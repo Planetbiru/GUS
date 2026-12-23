@@ -78,6 +78,37 @@ func TestDrumAndMultizoneEncoding(t *testing.T) {
 	}
 }
 
+func TestDrumEnvelopeAttack(t *testing.T) {
+	preset := Object{
+		"duration": 0.02,
+		"tones": []any{Object{
+			"startFrequency": 300.0,
+			"endFrequency":   300.0,
+			"pitchDecay":     0.02,
+			"amplitude":      1.0,
+			"decay":          1.0,
+		}},
+		"envelope": Object{"attack": 0.005},
+	}
+	withAttack, err := RenderDrum(preset, 48000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(preset, "envelope")
+	withoutAttack, err := RenderDrum(preset, 48000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := 200
+	referenceIndex := 360
+	got := (withAttack.PCM[index] / withoutAttack.PCM[index]) /
+		(withAttack.PCM[referenceIndex] / withoutAttack.PCM[referenceIndex])
+	want := 1 - math.Exp(-(float64(index)/48000)/(0.005/3))
+	if math.Abs(got-want) > 0.002 {
+		t.Fatalf("attack gain at %.3f ms = %.4f, want %.4f", float64(index)/48, got, want)
+	}
+}
+
 func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	preset := Object{
 		"frequency":        110.0,
