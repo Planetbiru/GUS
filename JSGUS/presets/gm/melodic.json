@@ -3,7 +3,7 @@
   "type": "melodic",
   "version": "2.0",
   "lastModified": "2026-11-21T12:00:00Z",
-  "gain": 0.7567235158935895,
+  "gain": 0.700669922123694,
   "banks": [
     {
       "bank": 0,
@@ -2666,16 +2666,16 @@
               56
             ],
             "graphicEqualizer": [
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              0.0,
-              1.0,
-              4.0,
-              6.0,
-              7.0,
-              5.0
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              4,
+              6,
+              7,
+              5
             ],
             "mute": false,
             "defaultWaveform": null,
@@ -2692,11 +2692,11 @@
               "release": 0.25
             },
             "harmonics": [
-              1.0,
+              1,
               2.8,
               2.8,
               1.1,
-              2.0,
+              2,
               0.7,
               0.45,
               0.36,
@@ -3001,7 +3001,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.4032,
+            "gain": 0.336529,
             "frequency": 441,
             "length": 44100,
             "loop": true,
@@ -3192,7 +3192,7 @@
             ],
             "mute": false,
             "defaultWaveform": null,
-            "gain": 0.41664,
+            "gain": 0.347747,
             "frequency": 441,
             "length": 44100,
             "loop": true,
@@ -6527,9 +6527,9 @@
               18
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
-              -2,
+              -7,
+              -5,
+              -3,
               0,
               0,
               0,
@@ -6541,6 +6541,7 @@
             "mute": false,
             "defaultWaveform": "saw",
             "gain": 0.0336,
+            "tuningOffsetCents": 5,
             "loop": true,
             "cycles": 14,
             "envelope": {
@@ -6557,7 +6558,15 @@
               0.18,
               0.1,
               0.05,
-              0.025
+              0.025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ],
             "attackNoise": {
               "amplitude": 0.08,
@@ -6625,9 +6634,9 @@
               18
             ],
             "graphicEqualizer": [
-              -6,
-              -4,
-              -2,
+              -7,
+              -5,
+              -3,
               0,
               0,
               0,
@@ -6639,6 +6648,7 @@
             "mute": false,
             "defaultWaveform": "pulse",
             "gain": 0.0336,
+            "tuningOffsetCents": 5,
             "loop": true,
             "cycles": 14,
             "envelope": {
@@ -6654,7 +6664,15 @@
               0.2,
               0.1,
               0.05,
-              0.025
+              0.025,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ],
             "attackNoise": {
               "amplitude": 0.08,
@@ -11764,7 +11782,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.3864,
+            "gain": 0.322507,
             "frequency": 441,
             "length": 44100,
             "loop": true,
@@ -11911,7 +11929,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.35279999999999995,
+            "gain": 0.294463,
             "frequency": 441,
             "length": 44100,
             "loop": true,
@@ -12098,7 +12116,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.3864,
+            "gain": 0.322507,
             "frequency": 441,
             "length": 44100,
             "loop": true,
@@ -12285,7 +12303,7 @@
               0
             ],
             "mute": false,
-            "gain": 0.3864,
+            "gain": 0.322507,
             "frequency": 441,
             "length": 44100,
             "loop": true,
