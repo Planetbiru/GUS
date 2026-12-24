@@ -3584,7 +3584,7 @@
               "start": 5000,
               "end": 900
             },
-            "highpass": 80,
+            "highpass": 35,
             "antiAlias": true
           }
         },
@@ -3732,7 +3732,7 @@
             "brightness": {
               "loopCutoff": 3500
             },
-            "highpass": 40,
+            "highpass": 35,
             "antiAlias": true
           }
         },

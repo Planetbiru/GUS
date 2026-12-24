@@ -1152,7 +1152,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.2778246434352,
+            "gain": 0.2678246434352,
             "sampleRate": 48000,
             "duration": 0.11,
             "noiseLayers": [
@@ -1286,7 +1286,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.2778246434352,
+            "gain": 0.2678246434352,
             "sampleRate": 48000,
             "duration": 0.1,
             "fadeOut": 0.03,
@@ -1420,7 +1420,7 @@
           "description": "Bright open hat with a tighter Koplo groove tail.",
           "preset": {
             "mute": false,
-            "gain": 0.2778246434352,
+            "gain": 0.2678246434352,
             "sampleRate": 48000,
             "duration": 0.6,
             "fadeOut": 0.12,
@@ -3258,6 +3258,19 @@
           "preset": {
             "mute": false,
             "gain": 0.3175199999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.075,
+                "attack": 0.005,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.16,
             "noise": {
               "amplitude": 1,
@@ -3292,6 +3305,19 @@
           "preset": {
             "mute": false,
             "gain": 0.10069919999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.05,
+                "attack": 0.004,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.13,
             "noise": {
               "amplitude": 1,
@@ -3915,6 +3941,7 @@
           "preset": {
             "mute": false,
             "gain": 0.04536,
+            "sampleRate": 48000,
             "duration": 0.26,
             "noiseLayers": [
               {
@@ -3934,6 +3961,16 @@
                   "center": 10200,
                   "qualityFactor": 0.56
                 }
+              },
+              {
+                "amplitude": 0.12,
+                "decay": 0.12,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 6200,
@@ -3949,7 +3986,7 @@
               0,
               0
             ],
-            "lowpass": 11500,
+            "lowpass": 22000,
             "pan": 88
           }
         },
