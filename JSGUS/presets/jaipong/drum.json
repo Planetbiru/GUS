@@ -1152,7 +1152,7 @@
           "description": "Very short, bright keprak tick for fast Jaipong accents.",
           "preset": {
             "mute": false,
-            "gain": 0.17843374332,
+            "gain": 0.160590368988,
             "sampleRate": 48000,
             "duration": 0.055,
             "noiseLayers": [

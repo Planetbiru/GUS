@@ -1152,7 +1152,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.2678246434352,
+            "gain": 0.23204217909168,
             "sampleRate": 48000,
             "duration": 0.11,
             "noiseLayers": [
@@ -1286,7 +1286,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.2678246434352,
+            "gain": 0.2578246434352,
             "sampleRate": 48000,
             "duration": 0.1,
             "fadeOut": 0.03,
@@ -1420,7 +1420,7 @@
           "description": "Bright open hat with a tighter Koplo groove tail.",
           "preset": {
             "mute": false,
-            "gain": 0.2678246434352,
+            "gain": 0.2578246434352,
             "sampleRate": 48000,
             "duration": 0.6,
             "fadeOut": 0.12,

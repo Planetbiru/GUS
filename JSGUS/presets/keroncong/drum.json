@@ -1139,7 +1139,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.15860777184000005,
+            "gain": 0.142746994656,
             "sampleRate": 48000,
             "duration": 0.14,
             "noiseLayers": [
@@ -1405,7 +1405,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.2678246434352,
+            "gain": 0.2578246434352,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
