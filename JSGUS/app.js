@@ -119,7 +119,7 @@ class FileDownloader {
 // 1.9  GusPatchApp — controller utama UI
 // ----------------------------------------------------------------
 const PATCH_CACHE_PREFIX = 'pig:';
-const PATCH_CACHE_VERSION = 11;
+const PATCH_CACHE_VERSION = 14;
 const PATCH_CACHE_ENABLED_STORAGE_KEY = 'gus-patch-generator-patch-cache-enabled-v1';
 const WAVEFORM_VERTICAL_ZOOM_STORAGE_KEY = 'gus-patch-generator-waveform-vertical-zoom-v1';
 const INSTRUMENT_PRESET_FILTER_STORAGE_KEY = 'gus-patch-generator-instrument-preset-filter-v1';
@@ -2252,6 +2252,15 @@ class GusPatchApp {
             );
             this.generatorState.instruments[key] = normalized;
             return normalized;
+        }
+
+        getDrumRenderSampleRate(preset, minimumSampleRate) {
+            const presetSampleRate = preset && preset.sampleRate;
+            if (presetSampleRate != null
+                && (!Number.isInteger(presetSampleRate) || presetSampleRate <= 0)) {
+                throw new Error('Invalid sample rate for drum preset.');
+            }
+            return Math.max(minimumSampleRate, presetSampleRate || minimumSampleRate);
         }
 
         refreshGeneratorDuration(type, midi) {
@@ -5184,8 +5193,9 @@ class GusPatchApp {
                 ? state.duration
                 : Math.min(3, Math.max(0.05, presetDuration));
             const preset = {...basePreset, duration};
+            const renderSampleRate = this.getDrumRenderSampleRate(preset, sampleRate);
             const rendered = this.applyOutputGain(
-                new DrumRenderer(preset, sampleRate).render(),
+                new DrumRenderer(preset, renderSampleRate).render(),
                 preset,
                 this.lib.drumMasterGain
             );
@@ -5201,7 +5211,7 @@ class GusPatchApp {
                         isLoop: false,
                         rootFreq: Math.round(state.root * 1000),
                         scaleFreq: note,
-                        sampleRate,
+                        sampleRate: rendered.SR,
                         lowFreq,
                         highFreq,
                         sampleRateHzInHeader: true,
@@ -7187,8 +7197,9 @@ class GusPatchApp {
         if (this.currentType === 'drum') {
             const basePreset = this.getInstrumentPreset('drum', this.currentMidi);
             const p = {...basePreset, duration: dur};
+            const renderSampleRate = this.getDrumRenderSampleRate(p, SR);
             return this.applyOutputGain(
-                new DrumRenderer(p, SR).render(),
+                new DrumRenderer(p, renderSampleRate).render(),
                 p,
                 this.lib.drumMasterGain
             );
@@ -7767,10 +7778,9 @@ class GusPatchApp {
                     || presetDuration <= 0
                     ? state.duration
                     : Math.min(3, Math.max(0.05, presetDuration));
-                sampleLengths = [new DrumRenderer(
-                    {...basePreset, duration},
-                    state.sampleRate
-                ).length];
+                const preset = {...basePreset, duration};
+                const renderSampleRate = this.getDrumRenderSampleRate(preset, state.sampleRate);
+                sampleLengths = [new DrumRenderer(preset, renderSampleRate).length];
             } else if (type === 'melodic') {
                 const preset = this.presetWithWaveform(
                     this.getInstrumentPreset(type, program),

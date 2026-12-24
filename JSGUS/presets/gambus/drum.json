@@ -1139,7 +1139,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.2279986719552,
+            "gain": 0.2778246434352,
             "sampleRate": 48000,
             "duration": 0.14,
             "noiseLayers": [
@@ -1274,7 +1274,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.2478246434352,
+            "gain": 0.2778246434352,
             "sampleRate": 48000,
             "duration": 0.13,
             "fadeOut": 0.04,
@@ -1405,7 +1405,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.0991298574,
+            "gain": 0.2778246434352,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
@@ -1593,6 +1593,7 @@
           "preset": {
             "mute": false,
             "gain": 0.281232,
+            "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 1,
             "impact": {
@@ -1650,6 +1651,15 @@
                   "center": 5200,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.24,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 2200,
@@ -1665,7 +1675,7 @@
               3.69,
               0
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 36
           }
         },
@@ -1942,6 +1952,7 @@
           "preset": {
             "mute": false,
             "gain": 0.17236799999999994,
+            "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
             "noiseLayers": [
@@ -1979,6 +1990,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.35,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2095,7 +2115,8 @@
           "preset": {
             "pan": 72,
             "mute": false,
-            "gain": 0.231,
+            "gain": 0.251,
+            "sampleRate": 48000,
             "duration": 0.06,
             "fadeOut": 0.01,
             "metallic": {
@@ -2165,6 +2186,16 @@
                   "center": 7300,
                   "qualityFactor": 2.2
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.045,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 5200,
@@ -2192,6 +2223,7 @@
           "preset": {
             "mute": false,
             "gain": 0.16329599999999997,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
             "noiseLayers": [
@@ -2229,6 +2261,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.18,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2299,6 +2340,7 @@
           "preset": {
             "mute": false,
             "gain": 0.281232,
+            "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
             "impact": {
@@ -2356,6 +2398,15 @@
                   "center": 5300,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.24,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 2200,
@@ -2371,7 +2422,7 @@
               0,
               0
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 92
           }
         },
