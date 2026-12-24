@@ -366,7 +366,14 @@ class ProjectPatchGenerator {
     const highFreq = isDrum || (pitchFrom === 0 && pitchTo === 127)
         ? Math.round(12543.853951 * 1000)
         : Math.ceil(ProjectPatchGenerator.midiPitchToFrequency(pitchTo) * 1000);
-    const sampleRootFreq = Math.round((rendered.naturalFreq || rootFreq) * 1000);
+    const tuningOffsetCents = isDrum ? 0 : (preset.tuningOffsetCents ?? 0);
+    if (typeof tuningOffsetCents !== 'number'
+        || !Number.isFinite(tuningOffsetCents)
+        || Math.abs(tuningOffsetCents) > 100) {
+        throw new Error(`Invalid tuning offset for instrument: ${name}.`);
+    }
+    const tuningRatio = 2 ** (tuningOffsetCents / 1200);
+    const sampleRootFreq = Math.round((rendered.naturalFreq || rootFreq) * 1000 / tuningRatio);
     const scaleFreq = isDrum
         ? id
         : pitchFrom === 0 && pitchTo === 127
@@ -1606,6 +1613,16 @@ class DrumRenderer {
      */
     render() {
         const { p, SR, length } = this;
+        const envelope = p.envelope;
+        if (envelope != null && (typeof envelope !== 'object' || Array.isArray(envelope))) {
+            throw new Error('Drum envelope must be an object.');
+        }
+        const attackSeconds = envelope && envelope.attack !== undefined ? envelope.attack : 0;
+        if (typeof attackSeconds !== 'number'
+            || !Number.isFinite(attackSeconds)
+            || attackSeconds < 0) {
+            throw new Error('Drum envelope attack must be a finite non-negative number.');
+        }
         const out = new Float32Array(length);
         const tones     = (p.tones    || []).map(t => ({ ...t, phase: 0, modPhase: 0 }));
         const membrane  = p.membrane  ? this._setupMembrane(p.membrane, SR) : null;
@@ -1644,6 +1661,9 @@ class DrumRenderer {
             }
             sample += this._click(t);
             sample = this._bursts(t, sample);
+            if (attackSeconds > 0 && t < attackSeconds) {
+                sample *= 1 - Math.exp(-t / Math.max(attackSeconds / 3, 0.001));
+            }
             out[i] = sample;
         }
 

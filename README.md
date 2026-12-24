@@ -602,6 +602,7 @@ to those four names in order.
 | `gain` | Non-negative per-instrument level multiplier, multiplied by the data-set master `gain`; high levels can saturate during 16-bit patch encoding. |
 | `defaultWaveform` | Default harmonic profile: `sine`, `triangle`, `square`, `saw`, `pulse`, `organ`, `flute`, `clarinet`, `reed`, `string`, `bell`, `pluck`, `hammer`, `bow`, or `breath`. A harmonic-amplitude array can also be supplied. A selected non-preset waveform replaces `harmonics`. |
 | `frequency` | Default/root frequency in hertz. Pitch-zone generation may choose a different root. |
+| `tuningOffsetCents` | Optional fine tuning for all notes in this preset, from `-100` to `+100` cents (default `0`). Positive values raise playback pitch; negative values lower it. |
 | `sampleRate` | Not read on melodic presets; rendering is controlled by the `ProjectPatchGenerator` `sampleRate` option. |
 | `length` | One-shot sample length in samples at the 22,050 Hz reference rate; scaled for other sample rates. Ignored for loops. |
 | `duration` | Duration in seconds for `renderMode: "drum"` one-shots. Ordinary melodic one-shots use `length` or the generator duration. |
@@ -806,6 +807,7 @@ Drum `preset` properties are combined by `DrumRenderer`:
 | `mute` | Set to `true` to set the patch output gain to zero. |
 | `gain` | Non-negative output multiplier, multiplied by the drum master `gain`; high levels can saturate during 16-bit patch encoding. |
 | `duration` | Render length in seconds. |
+| `envelope.attack` | Optional attack time in seconds applied to the complete drum signal. Uses the same exponential attack shape as melodic presets; omitted or `0` means immediate onset. |
 | `sampleRate` | Optional positive integer minimum render sample rate in hertz; the effective rate is at least the generator's requested rate. |
 | `tones` | Array of sine tones. Each supports `startFrequency`/`endFrequency` in hertz, optional `peakFrequency`/`riseTime`/`fallTime` for a shaped pitch bend, `pitchDecay` for an exponential pitch slide, `decay` in seconds, `amplitude`, and optional `frequencyModulation: { ratio, index }`. |
 | `membrane` | Tuned membrane sound with base `frequency` in hertz, `pitchDecay` and base `decay` in seconds, and optional `modes`. Each mode has a frequency `ratio`, relative `amplitude`, optional `startRatio` (default 1.2), and a `decay` multiplier. |

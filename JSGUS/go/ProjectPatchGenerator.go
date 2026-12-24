@@ -1166,6 +1166,19 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	if sampleRate <= 0 {
 		return RenderedSample{}, errors.New("Sample rate must be positive.")
 	}
+	attackSeconds := 0.0
+	if envelopeValue := get(preset, "envelope"); envelopeValue != nil {
+		envelope, ok := envelopeValue.(Object)
+		if !ok {
+			return RenderedSample{}, errors.New("Drum envelope must be an object.")
+		}
+		if value, exists := envelope["attack"]; exists {
+			attackSeconds, ok = numberValue(value)
+			if !ok || math.IsNaN(attackSeconds) || math.IsInf(attackSeconds, 0) || attackSeconds < 0 {
+				return RenderedSample{}, errors.New("Drum envelope attack must be a finite non-negative number.")
+			}
+		}
+	}
 	duration := fieldNumber(preset, "duration", .5)
 	if duration == 0 {
 		duration = .5
@@ -1448,6 +1461,9 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 			if ok && start <= time && time < start+.012 {
 				sample = sample*.2 + (randomUnit()*2-1)*(1-(time-start)/.012)*.95
 			}
+		}
+		if attackSeconds > 0 && time < attackSeconds {
+			sample *= 1 - math.Exp(-time/math.Max(attackSeconds/3, .001))
 		}
 		output[i] = sample
 	}
@@ -2244,12 +2260,23 @@ func (g *ProjectPatchGenerator) Generate(options GenerateOptions) (GenerationRes
 	if name == "" {
 		name = "PATCH"
 	}
+	tuningOffsetCents := 0.0
+	if !options.IsDrum {
+		if value, exists := preset["tuningOffsetCents"]; exists {
+			var ok bool
+			tuningOffsetCents, ok = numberValue(value)
+			if !ok || math.IsNaN(tuningOffsetCents) || math.IsInf(tuningOffsetCents, 0) || math.Abs(tuningOffsetCents) > 100 {
+				return GenerationResult{}, errors.New("Tuning offset must be a finite value between -100 and 100 cents.")
+			}
+		}
+	}
+	tuningRatio := math.Pow(2, tuningOffsetCents/1200)
 	sample := PatchSample{
 		Name: name, PCM: make([]float64, len(rendered.PCM)),
 		Loop: rendered.Loop, SustainLoop: true,
 		LoopStart: rendered.LoopStart, LoopEnd: rendered.LoopEnd,
 		SampleRate:      float64(renderRate),
-		RootFrequency:   math.RoundToEven(naturalFrequency * 1000),
+		RootFrequency:   math.RoundToEven(naturalFrequency * 1000 / tuningRatio),
 		EnvelopeRates:   [6]uint8{9, 0, 0, 69, 0, 0},
 		EnvelopeOffsets: [6]uint8{255, 255, 255, 0, 0, 0},
 	}

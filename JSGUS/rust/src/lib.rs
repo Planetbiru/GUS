@@ -1279,6 +1279,19 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     if sample_rate <= 0 {
         return Err(GeneratorError("Sample rate must be positive.".into()));
     }
+    let envelope = field(preset, "envelope");
+    if !envelope.is_null() && !envelope.is_object() {
+        return Err(GeneratorError("Drum envelope must be an object.".into()));
+    }
+    let attack_seconds = if let Some(value) = envelope.get("attack") {
+        number(value)
+            .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
+            .ok_or_else(|| {
+                GeneratorError("Drum envelope attack must be a finite non-negative number.".into())
+            })?
+    } else {
+        0.0
+    };
     let mut duration = field_number(preset, "duration", 0.5);
     if duration == 0.0 {
         duration = 0.5;
@@ -1602,6 +1615,9 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
                         + (random_unit() * 2.0 - 1.0) * (1.0 - (time - start) / 0.012) * 0.95;
                 }
             }
+        }
+        if attack_seconds > 0.0 && time < attack_seconds {
+            sample *= 1.0 - (-time / (attack_seconds / 3.0).max(0.001)).exp();
         }
         *output_sample = sample;
     }
@@ -2469,6 +2485,21 @@ fn generate(
     } else {
         ((range.from + range.to) as f64 / 2.0).round_ties_even() as i32
     };
+    let tuning_offset_cents = if options.is_drum {
+        0.0
+    } else if let Some(value) = preset.get("tuningOffsetCents") {
+        let cents = number(value)
+            .filter(|cents| cents.is_finite() && cents.abs() <= 100.0)
+            .ok_or_else(|| {
+                GeneratorError(
+                    "Tuning offset must be a finite value between -100 and 100 cents.".into(),
+                )
+            })?;
+        cents
+    } else {
+        0.0
+    };
+    let tuning_ratio = 2.0_f64.powf(tuning_offset_cents / 1200.0);
     let mut sample = PatchSample {
         name: sample_name,
         pcm: rendered.pcm.iter().map(|value| value * gain).collect(),
@@ -2485,7 +2516,7 @@ fn generate(
             0
         },
         sample_rate: render_rate as f64,
-        root_frequency: (natural_frequency * 1000.0).round_ties_even(),
+        root_frequency: (natural_frequency * 1000.0 / tuning_ratio).round_ties_even(),
         low_frequency,
         high_frequency,
         scale_frequency,

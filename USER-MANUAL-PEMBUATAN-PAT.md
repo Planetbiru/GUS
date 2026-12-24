@@ -344,6 +344,7 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `zones` | Override opsional berupa array lebar zona dalam nada MIDI. Zona dibentuk berurutan dari nada MIDI `0` hingga `127`; generator berhenti saat total mencapai `128` dan memotong zona yang melewati batas. Jika total kurang, sisanya ditambahkan ke zona terakhir yang digunakan. Jika tidak ada, generator memakai profil zona bawaan program. |
 | `defaultWaveform` | Bentuk harmonik bawaan: salah satu profil waveform di bawah atau array amplitudo harmonik. Waveform yang dipilih selain preset menggantikan nilai `harmonics`. |
 | `frequency` | Frekuensi dasar/referensi dalam hertz. Saat generator membuat zona nada, frekuensi dasar dapat ditentukan oleh zona tersebut. |
+| `tuningOffsetCents` | Fine-tuning opsional untuk semua nada preset, dari `-100` hingga `+100` cents (default `0`). Nilai positif menaikkan pitch pemutaran; nilai negatif menurunkannya. |
 | `sampleRate` | Pada preset melodi tidak dibaca. Sample rate ditentukan oleh opsi `sampleRate` pada `ProjectPatchGenerator`. |
 | `length` | Panjang sampel one-shot dalam jumlah sampel pada acuan 22.050 Hz; disesuaikan untuk sample rate lain. Diabaikan untuk loop. |
 | `duration` | Durasi dalam detik untuk one-shot dengan `renderMode: "drum"`. One-shot melodi biasa menggunakan `length` atau durasi generator. |
@@ -1073,6 +1074,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum PCM dikonversi ke signed 16-bit. |
 | `defaultWaveform` | `ProjectPatchGenerator.generate()` memilih profil waveform; `ProjectPatchGenerator.waveformHarmonics()` membentuk amplitudo harmoniknya. |
 | `frequency` | `ProjectPatchGenerator.generate()` memilih frekuensi root; `MelodicRenderer.render()` menggunakannya sebagai frekuensi dasar atau frekuensi referensi. |
+| `tuningOffsetCents` | Generator menyesuaikan frekuensi root sampel PAT agar semua nada preset dimainkan dengan offset tuning yang diminta. |
 | `lowRegisterLayer`, `lowRegisterHarmonics` | `MelodicRenderer.render()` memvalidasi gain dan profil opsional, memudarkan lapisan oktaf dan profil harmonik dari C3 ke C4 secara independen, serta menyesuaikan jumlah siklus loop saat lapisan aktif untuk kesinambungan fase. |
 | `sampleRate` | Properti ini tidak dipakai dari preset melodi oleh jalur `generate()`. Opsi generator ditetapkan oleh `ProjectPatchGenerator.constructor()` dan diteruskan ke `MelodicRenderer.constructor()`. |
 | `length`, `duration` | `MelodicRenderer.render()` menentukan panjang one-shot melodi; `ProjectPatchGenerator.generate()` meneruskan durasi efektif. Untuk `renderMode: "drum"`, `DrumRenderer.constructor()` menghitung panjang dari `duration`. |
@@ -1143,6 +1145,7 @@ Setiap `preset` drum dirender sebagai gabungan satu atau lebih komponen berikut.
 | `mute` | Membisukan instrumen selama editing tanpa menghapusnya, misalnya untuk mengisolasi suara yang dicurigai bermasalah atau membandingkan hasil saat aktif dan nonaktif. Jika `true`, gain keluaran patch diatur ke nol. |
 | `gain` | Pengali level linear instrumen yang dikalikan dengan master gain koleksi drum. Nilai di atas `1` sah dan tidak dibatasi oleh angka `1`; gunakan selama level gabungan tidak menyebabkan clipping atau distorsi. Tidak ada gain di tingkat bank. |
 | `duration` | Lama render dalam detik. |
+| `envelope.attack` | Waktu attack opsional dalam detik untuk keseluruhan sinyal drum, memakai kurva eksponensial yang sama seperti envelope attack preset melodi. Jika tidak diatur atau `0`, suara mulai langsung. |
 | `sampleRate` | Sample rate minimum opsional dalam hertz, berupa bilangan bulat positif. Sample rate efektif sekurang-kurangnya sebesar sample rate yang diminta generator. |
 | `tones` | Array nada sinus yang meluruh. Setiap nada mendukung `startFrequency`/`endFrequency` dalam hertz, `pitchDecay` untuk pitch slide eksponensial, `decay` dalam detik, `amplitude`, dan `frequencyModulation: { ratio, index }` opsional. |
 | `tones[].peakFrequency`, `riseTime`, `fallTime` | Opsional; membentuk perubahan pitch terarah dari frekuensi awal ke puncak lalu ke frekuensi akhir. |
@@ -1886,6 +1889,7 @@ Fungsi berikut juga berada di `JSGUS/ProjectPatchGenerator.js`.
 | `preset` | `InstrumentLibrary._buildDrums()` memvalidasi objek; `ProjectPatchGenerator.generate()` memeriksa `sampleRate` dan meneruskan preset ke `DrumRenderer`. |
 | `mute`, `gain` | `ProjectPatchGenerator.generate()` menghitung gain keluaran sebelum konversi PCM. |
 | `duration`, `sampleRate` | `ProjectPatchGenerator.generate()` memilih sample rate render; `DrumRenderer.constructor()` menghitung panjang sampel dari durasi dan sample rate. |
+| `envelope.attack` | `DrumRenderer.render()` menerapkan kurva attack eksponensial ke campuran komponen drum sebelum filter dan normalisasi. |
 | `tones` dan properti tiap nada | `DrumRenderer.render()` menyiapkan nada; `DrumRenderer._tones()` menghitung pitch, modulasi FM, amplitudo, dan decay. |
 | `membrane`, `membrane.modes` | `DrumRenderer.render()` menyiapkan lapisan; `DrumRenderer._setupMembrane()` membentuk mode parsial dan `DrumRenderer._membrane()` merendernya. |
 | `metallic` | `DrumRenderer.render()` menyiapkan lapisan; `DrumRenderer._setupMetallic()` membentuk parsial dan `DrumRenderer._metallic()` merendernya. |

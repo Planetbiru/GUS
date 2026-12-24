@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "1.1",
   "lastModified": "2026-12-09T04:32:54Z",
-  "gain": 0.7706906373001056,
+  "gain": 0.7136024419445421,
   "banks": [
     {
       "bank": 0,
@@ -692,6 +692,7 @@
           "preset": {
             "mute": false,
             "gain": 0.36288,
+            "envelope": { "attack": 0.005 },
             "duration": 0.26,
             "membrane": {
               "frequency": 52,
@@ -767,6 +768,7 @@
           "preset": {
             "mute": false,
             "gain": 0.39916799999999997,
+            "envelope": { "attack": 0.005 },
             "duration": 0.4,
             "membrane": {
               "frequency": 62,
@@ -1150,7 +1152,8 @@
           "description": "Very short, bright keprak tick for fast Jaipong accents.",
           "preset": {
             "mute": false,
-            "gain": 0.17843374332,
+            "gain": 0.160590368988,
+            "sampleRate": 48000,
             "duration": 0.055,
             "noiseLayers": [
               {
@@ -1179,6 +1182,15 @@
                   "center": 10400,
                   "qualityFactor": 0.7
                 }
+              },
+              {
+                "amplitude": 0.28,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -1196,9 +1208,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 80
           }
         },
@@ -1279,6 +1291,7 @@
           "preset": {
             "mute": false,
             "gain": 0.17843374332,
+            "sampleRate": 48000,
             "duration": 0.07,
             "fadeOut": 0.025,
             "noiseLayers": [
@@ -1299,6 +1312,15 @@
                   "center": 5200,
                   "qualityFactor": 0.72
                 }
+              },
+              {
+                "amplitude": 0.22,
+                "decay": 0.018,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -1316,9 +1338,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 88
           }
         },
@@ -1403,6 +1425,7 @@
           "preset": {
             "mute": false,
             "gain": 0.15860777184000005,
+            "sampleRate": 48000,
             "duration": 0.38,
             "fadeOut": 0.12,
             "noiseLayers": [
@@ -1413,6 +1436,15 @@
                 "bandpass": {
                   "center": 7600,
                   "qualityFactor": 0.5
+                }
+              },
+              {
+                "amplitude": 0.25,
+                "decay": 0.16,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -1427,9 +1459,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 96
           }
         },
@@ -1582,6 +1614,7 @@
           "preset": {
             "mute": false,
             "gain": 0.254016,
+            "sampleRate": 48000,
             "duration": 2.6,
             "fadeOut": 1.4,
             "metallic": {
@@ -1670,6 +1703,15 @@
                   "center": 700,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.4,
+                "decay": 0.12,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 70,
@@ -1685,7 +1727,7 @@
               0,
               0
             ],
-            "lowpass": 4500,
+            "lowpass": 22000,
             "pan": 60
           }
         },
@@ -1961,6 +2003,7 @@
           "preset": {
             "mute": false,
             "gain": 0.17236799999999994,
+            "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
             "noiseLayers": [
@@ -1998,6 +2041,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.35,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2115,6 +2167,7 @@
             "pan": 72,
             "mute": false,
             "gain": 0.312,
+            "sampleRate": 48000,
             "duration": 0.12,
             "fadeOut": 0.035,
             "metallic": {
@@ -2184,6 +2237,16 @@
                   "center": 7300,
                   "qualityFactor": 2.2
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.045,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 5200,
@@ -2211,6 +2274,7 @@
           "preset": {
             "mute": false,
             "gain": 0.16329599999999997,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
             "noiseLayers": [
@@ -2248,6 +2312,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.18,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2318,6 +2391,7 @@
           "preset": {
             "mute": false,
             "gain": 0.281232,
+            "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
             "impact": {
@@ -2375,6 +2449,15 @@
                   "center": 5300,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.24,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 2200,
@@ -2390,7 +2473,7 @@
               0,
               0
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 92
           }
         },
@@ -3210,6 +3293,19 @@
           "preset": {
             "mute": false,
             "gain": 0.3175199999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.075,
+                "attack": 0.005,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.16,
             "noise": {
               "amplitude": 1,
@@ -3244,6 +3340,19 @@
           "preset": {
             "mute": false,
             "gain": 0.10069919999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.05,
+                "attack": 0.004,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.13,
             "noise": {
               "amplitude": 1,
@@ -3867,6 +3976,7 @@
           "preset": {
             "mute": false,
             "gain": 0.04536,
+            "sampleRate": 48000,
             "duration": 0.26,
             "noiseLayers": [
               {
@@ -3886,6 +3996,16 @@
                   "center": 10200,
                   "qualityFactor": 0.56
                 }
+              },
+              {
+                "amplitude": 0.12,
+                "decay": 0.12,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 6200,
@@ -3901,7 +4021,7 @@
               0,
               0
             ],
-            "lowpass": 11500,
+            "lowpass": 22000,
             "pan": 88
           }
         },

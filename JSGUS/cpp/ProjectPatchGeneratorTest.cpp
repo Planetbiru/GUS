@@ -8,9 +8,30 @@
 
 int main() {
     try {
+        const auto drumAttackPreset = jsgus::Json::parse(
+            R"({"duration":0.02,"tones":[{"startFrequency":300,"endFrequency":300,"pitchDecay":0.02,"amplitude":1,"decay":1}],"envelope":{"attack":0.005}})");
+        const auto noDrumAttackPreset = jsgus::Json::parse(
+            R"({"duration":0.02,"tones":[{"startFrequency":300,"endFrequency":300,"pitchDecay":0.02,"amplitude":1,"decay":1}]})");
+        const auto drumWithAttack = jsgus::DrumRenderer(drumAttackPreset, 48000).render();
+        const auto drumWithoutAttack = jsgus::DrumRenderer(noDrumAttackPreset, 48000).render();
+        const std::size_t attackSample = 200;
+        const std::size_t referenceSample = 360;
+        const double attackTime = static_cast<double>(attackSample) / 48000;
+        const double attackGain =
+            (drumWithAttack.pcm[attackSample] / drumWithoutAttack.pcm[attackSample]) /
+            (drumWithAttack.pcm[referenceSample] / drumWithoutAttack.pcm[referenceSample]);
+        const double expectedAttackGain = 1 - std::exp(-attackTime / (.005 / 3));
+        assert(std::abs(attackGain - expectedAttackGain) < .002);
+
         jsgus::GeneratorOptions config;
         config.presetRoot = std::filesystem::path(__FILE__).parent_path().parent_path() / "presets";
         jsgus::ProjectPatchGenerator generator(config);
+
+        jsgus::GenerateOptions strings;
+        strings.program = 48;
+        const auto tunedStrings = generator.generate(strings);
+        const auto& stringsSample = tunedStrings.patch.samples.front();
+        assert(stringsSample.rootFrequency > 439500 && stringsSample.rootFrequency < 440000);
 
         jsgus::GenerateOptions breath;
         breath.program = 121;

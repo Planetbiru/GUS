@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "2.0",
   "lastModified": "2026-11-21T12:00:00Z",
-  "gain": 0.7706906373001056,
+  "gain": 0.7136024419445421,
   "banks": [
     {
       "bank": 0,
@@ -692,6 +692,7 @@
           "preset": {
             "mute": false,
             "gain": 0.38102400000000003,
+            "envelope": { "attack": 0.005 },
             "duration": 0.32,
             "membrane": {
               "frequency": 46,
@@ -767,6 +768,7 @@
           "preset": {
             "mute": false,
             "gain": 0.38102400000000003,
+            "envelope": { "attack": 0.005 },
             "duration": 0.48,
             "membrane": {
               "frequency": 54,
@@ -1150,7 +1152,8 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.2279986719552,
+            "gain": 0.23204217909168,
+            "sampleRate": 48000,
             "duration": 0.14,
             "noiseLayers": [
               {
@@ -1179,6 +1182,15 @@
                   "center": 11000,
                   "qualityFactor": 0.7
                 }
+              },
+              {
+                "amplitude": 0.28,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 4500,
@@ -1192,9 +1204,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 80
           }
         },
@@ -1274,7 +1286,8 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.2478246434352,
+            "gain": 0.2578246434352,
+            "sampleRate": 48000,
             "duration": 0.13,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -1295,6 +1308,15 @@
                   "center": 5200,
                   "qualityFactor": 0.72
                 }
+              },
+              {
+                "amplitude": 0.22,
+                "decay": 0.018,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -1312,9 +1334,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 88
           }
         },
@@ -1398,7 +1420,8 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.0991298574,
+            "gain": 0.2578246434352,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -1409,6 +1432,15 @@
                 "bandpass": {
                   "center": 7600,
                   "qualityFactor": 0.5
+                }
+              },
+              {
+                "amplitude": 0.25,
+                "decay": 0.16,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -1423,9 +1455,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 96
           }
         },
@@ -1578,6 +1610,7 @@
           "preset": {
             "mute": false,
             "gain": 0.281232,
+            "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 1,
             "impact": {
@@ -1635,6 +1668,15 @@
                   "center": 5200,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.24,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 2200,
@@ -1650,7 +1692,7 @@
               3.69,
               0
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 36
           }
         },
@@ -1926,6 +1968,7 @@
           "preset": {
             "mute": false,
             "gain": 0.17236799999999994,
+            "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
             "noiseLayers": [
@@ -1963,6 +2006,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.35,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2079,7 +2131,8 @@
           "preset": {
             "pan": 72,
             "mute": false,
-            "gain": 0.231,
+            "gain": 0.251,
+            "sampleRate": 48000,
             "duration": 0.06,
             "fadeOut": 0.01,
             "metallic": {
@@ -2149,6 +2202,16 @@
                   "center": 7300,
                   "qualityFactor": 2.2
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.045,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 5200,
@@ -2176,6 +2239,7 @@
           "preset": {
             "mute": false,
             "gain": 0.16329599999999997,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
             "noiseLayers": [
@@ -2213,6 +2277,15 @@
                 "bandpass": {
                   "center": 10200,
                   "qualityFactor": 0.7
+                }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.18,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -2283,6 +2356,7 @@
           "preset": {
             "mute": false,
             "gain": 0.281232,
+            "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
             "impact": {
@@ -2340,6 +2414,15 @@
                   "center": 5300,
                   "qualityFactor": 0.8
                 }
+              },
+              {
+                "amplitude": 0.6,
+                "decay": 0.24,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 2200,
@@ -2355,7 +2438,7 @@
               0,
               0
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 92
           }
         },
@@ -3175,6 +3258,19 @@
           "preset": {
             "mute": false,
             "gain": 0.3175199999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.075,
+                "attack": 0.005,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.16,
             "noise": {
               "amplitude": 1,
@@ -3209,6 +3305,19 @@
           "preset": {
             "mute": false,
             "gain": 0.10069919999999999,
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.12,
+                "decay": 0.05,
+                "attack": 0.004,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
+              }
+            ],
             "duration": 0.13,
             "noise": {
               "amplitude": 1,
@@ -3832,6 +3941,7 @@
           "preset": {
             "mute": false,
             "gain": 0.04536,
+            "sampleRate": 48000,
             "duration": 0.26,
             "noiseLayers": [
               {
@@ -3851,6 +3961,16 @@
                   "center": 10200,
                   "qualityFactor": 0.56
                 }
+              },
+              {
+                "amplitude": 0.12,
+                "decay": 0.12,
+                "attack": 0.008,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 6200,
@@ -3866,7 +3986,7 @@
               0,
               0
             ],
-            "lowpass": 11500,
+            "lowpass": 22000,
             "pan": 88
           }
         },

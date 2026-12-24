@@ -1,5 +1,5 @@
 use jsgus_patch_generator::{
-    encode_patch, encode_result, render_melodic, GenerateOptions, GeneratorOptions,
+    encode_patch, encode_result, render_drum, render_melodic, GenerateOptions, GeneratorOptions,
     ProjectPatchGenerator,
 };
 use serde_json::json;
@@ -66,6 +66,43 @@ fn generates_drums_and_encodes_multiple_zones() {
     let data = encode_patch(&patch).unwrap();
     let sample_count = u16::from_le_bytes(data[85..87].try_into().unwrap());
     assert_eq!(sample_count, 2);
+}
+
+#[test]
+fn drum_envelope_attack_matches_configured_time() {
+    let with_attack = json!({
+        "duration": 0.02,
+        "tones": [{
+            "startFrequency": 300,
+            "endFrequency": 300,
+            "pitchDecay": 0.02,
+            "amplitude": 1,
+            "decay": 1
+        }],
+        "envelope": { "attack": 0.005 }
+    });
+    let without_attack = json!({
+        "duration": 0.02,
+        "tones": [{
+            "startFrequency": 300,
+            "endFrequency": 300,
+            "pitchDecay": 0.02,
+            "amplitude": 1,
+            "decay": 1
+        }]
+    });
+    let with_attack = render_drum(&with_attack, 48_000).unwrap();
+    let without_attack = render_drum(&without_attack, 48_000).unwrap();
+    let index = 200;
+    let reference_index = 360;
+    let got = (with_attack.pcm[index] / without_attack.pcm[index])
+        / (with_attack.pcm[reference_index] / without_attack.pcm[reference_index]);
+    let time = index as f64 / 48_000.0;
+    let want = 1.0 - (-time / (0.005_f64 / 3.0)).exp();
+    assert!(
+        (got - want).abs() < 0.002,
+        "attack gain at {time} seconds was {got}, want {want}"
+    );
 }
 
 #[test]
@@ -142,6 +179,19 @@ fn loads_and_renders_all_preset_sets() {
         };
         let generator = ProjectPatchGenerator::new(options).unwrap();
         assert_eq!(generator.get_programs(false).len(), 128);
+        if preset_set_id == "gm" {
+            let tuned_strings = generator
+                .generate(GenerateOptions {
+                    program: 48,
+                    ..GenerateOptions::default()
+                })
+                .unwrap();
+            let root_frequency = tuned_strings.patch.samples[0].root_frequency;
+            assert!(
+                root_frequency > 439_500.0 && root_frequency < 440_000.0,
+                "Strings 1 tuned root frequency was {root_frequency} mHz"
+            );
+        }
         generator
             .generate(GenerateOptions {
                 program: 121,

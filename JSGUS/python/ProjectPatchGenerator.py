@@ -358,6 +358,12 @@ class ProjectPatchGenerator:
         high_freq = 12543854 if is_drum or (lo == 0 and hi == 127) else math.ceil(self.midiPitchToFrequency(hi) * 1000)
         patch_env = preset.get("patchEnvelope")
         use_env = rendered["loop"] or not is_drum
+        tuning_offset_cents = 0 if is_drum else _number(
+            preset.get("tuningOffsetCents", 0), "Tuning offset"
+        )
+        if abs(tuning_offset_cents) > 100:
+            raise ValueError("Tuning offset must be between -100 and 100 cents.")
+        tuning_ratio = 2 ** (tuning_offset_cents / 1200)
         modes = self.MODE_16BIT
         if rendered["loop"]:
             modes |= self.MODE_LOOP
@@ -365,7 +371,7 @@ class ProjectPatchGenerator:
                 modes |= self.MODE_SUSTAIN
         if use_env:
             modes |= self.MODE_ENVELOPE
-        sample_root_freq = round((rendered.get("naturalFreq") or root_freq) * 1000)
+        sample_root_freq = round((rendered.get("naturalFreq") or root_freq) * 1000 / tuning_ratio)
         scale_freq = program if is_drum else (
             self.frequencyToMidiPitch(sample_root_freq)
             if lo == 0 and hi == 127
@@ -895,6 +901,13 @@ class DrumRenderer:
 
     def render(self):
         p, sr, length=self.p,self.SR,self.length; out=[0.0]*length
+        envelope=p.get("envelope")
+        if envelope is not None and not isinstance(envelope,dict):
+            raise TypeError("Drum envelope must be a dictionary.")
+        attack=envelope.get("attack",0) if envelope is not None else 0
+        if isinstance(attack,bool) or not isinstance(attack,(int,float)) or not math.isfinite(attack) or attack<0:
+            raise ValueError("Drum envelope attack must be a finite non-negative number.")
+        attack=float(attack)
         tones=[{**x,"phase":0.0,"modPhase":0.0} for x in p.get("tones",[])]
         membrane=self._setupMembrane(p["membrane"],sr) if p.get("membrane") else None
         metallic=self._setupMetallic(p["metallic"]) if p.get("metallic") else None
@@ -916,6 +929,7 @@ class DrumRenderer:
             for bt in p.get("bursts",[]):
                 if bt<=t<bt+.012:
                     sample=sample*.2+(random.random()*2-1)*(1-(t-bt)/.012)*.95
+            if attack>0 and t<attack: sample*=1-math.exp(-t/max(attack/3,.001))
             out[i]=sample
         if p.get("highpass"):GUSPatchGenerator.highpass(out,p["highpass"],sr)
         if p.get("lowpass"):GUSPatchGenerator.lowpass(out,p["lowpass"],sr)
