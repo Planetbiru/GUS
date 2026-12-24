@@ -6,8 +6,8 @@
 $masterGainFactor = 1.08;
 $instrumentGainFactor = 1;
 
-//$masterGainFactor = 0.7;
-//$instrumentGainFactor = 0.7;
+$masterGainFactor = 0.8;
+$instrumentGainFactor = 0.8;
 
 //$masterGainFactor = 1;
 //$instrumentGainFactor = 0.95;
