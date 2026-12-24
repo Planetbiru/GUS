@@ -8184,8 +8184,6 @@ class GusPatchApp {
         lines.push('# They are not recordings or samples taken from third parties.');
         lines.push('# Visit https://composer.planetbiru.com');
         lines.push('#');
-        lines.push(`# Sample rate: ${sampleRateLabel}`);
-        lines.push('#');
         lines.push('# The "dir" path below is relative to the location');
         lines.push('# of this timidity.cfg file. Patches are stored as');
         lines.push('# <bank>/<tone|drum>/<instrument>.pat.');
