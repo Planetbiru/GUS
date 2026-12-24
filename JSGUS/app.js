@@ -8155,7 +8155,7 @@ class GusPatchApp {
 
             this.log('Compressing ZIP archive...', 'info');
             const blob = await zip.generateAsync(
-                {type: 'blob', compression: 'DEFLATE'},
+                {type: 'blob', compression: 'DEFLATE', compressionOptions: {level: 9}},
                 metadata => this.updateExportProgress(
                     85 + metadata.percent * 0.14,
                     `Compressing ZIP archive — ${Math.round(metadata.percent)}%`
