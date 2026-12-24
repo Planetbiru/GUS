@@ -1153,6 +1153,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2279986719552,
+            "sampleRate": 48000,
             "duration": 0.11,
             "noiseLayers": [
               {
@@ -1181,6 +1182,15 @@
                   "center": 11000,
                   "qualityFactor": 0.7
                 }
+              },
+              {
+                "amplitude": 0.28,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 4500,
@@ -1194,9 +1204,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 80
           }
         },
@@ -1277,6 +1287,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2478246434352,
+            "sampleRate": 48000,
             "duration": 0.1,
             "fadeOut": 0.03,
             "noiseLayers": [
@@ -1297,6 +1308,15 @@
                   "center": 5200,
                   "qualityFactor": 0.72
                 }
+              },
+              {
+                "amplitude": 0.22,
+                "decay": 0.018,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -1314,9 +1334,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 88
           }
         },
@@ -1401,6 +1421,7 @@
           "preset": {
             "mute": false,
             "gain": 0.0991298574,
+            "sampleRate": 48000,
             "duration": 0.6,
             "fadeOut": 0.12,
             "noiseLayers": [
@@ -1411,6 +1432,15 @@
                 "bandpass": {
                   "center": 7600,
                   "qualityFactor": 0.5
+                }
+              },
+              {
+                "amplitude": 0.25,
+                "decay": 0.16,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -1425,9 +1455,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 96
           }
         },

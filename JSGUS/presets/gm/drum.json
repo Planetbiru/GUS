@@ -1140,6 +1140,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2279986719552,
+            "sampleRate": 48000,
             "duration": 0.14,
             "noiseLayers": [
               {
@@ -1168,6 +1169,15 @@
                   "center": 11000,
                   "qualityFactor": 0.7
                 }
+              },
+              {
+                "amplitude": 0.28,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 4500,
@@ -1181,9 +1191,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 80
           }
         },
@@ -1265,6 +1275,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2478246434352,
+            "sampleRate": 48000,
             "duration": 0.13,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -1285,6 +1296,15 @@
                   "center": 5200,
                   "qualityFactor": 0.72
                 }
+              },
+              {
+                "amplitude": 0.22,
+                "decay": 0.018,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -1302,9 +1322,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 88
           }
         },
@@ -1386,6 +1406,7 @@
           "preset": {
             "mute": false,
             "gain": 0.0991298574,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -1396,6 +1417,15 @@
                 "bandpass": {
                   "center": 7600,
                   "qualityFactor": 0.5
+                }
+              },
+              {
+                "amplitude": 0.25,
+                "decay": 0.16,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -1410,9 +1440,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 96
           }
         },
@@ -1828,8 +1858,8 @@
             },
             "noiseLayers": [
               {
-                "amplitude": 0.12,
-                "decay": 0.006,
+                "amplitude": 0.28,
+                "decay": 0.025,
                 "type": "white",
                 "bandpass": {
                   "center": 9800,
@@ -2476,7 +2506,7 @@
             ],
             "mute": false,
             "gain": 0.16329599999999997,
-            "sampleRate": 44100,
+            "sampleRate": 48000,
             "duration": 1.72848,
             "fadeOut": 0.15,
             "metallic": {
@@ -4823,6 +4853,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2279986719552,
+            "sampleRate": 48000,
             "duration": 0.15,
             "noiseLayers": [
               {
@@ -4851,6 +4882,15 @@
                   "center": 11000,
                   "qualityFactor": 0.7
                 }
+              },
+              {
+                "amplitude": 0.28,
+                "decay": 0.025,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "highpass": 4500,
@@ -4864,9 +4904,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 80,
             "impacts": [
               {
@@ -4996,6 +5036,7 @@
           "preset": {
             "mute": false,
             "gain": 0.2478246434352,
+            "sampleRate": 48000,
             "duration": 0.15,
             "fadeOut": 0.04,
             "noiseLayers": [
@@ -5016,6 +5057,15 @@
                   "center": 5200,
                   "qualityFactor": 0.72
                 }
+              },
+              {
+                "amplitude": 0.22,
+                "decay": 0.018,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
+                }
               }
             ],
             "click": {
@@ -5033,9 +5083,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 88,
             "impacts": [
               {
@@ -5165,6 +5215,7 @@
           "preset": {
             "mute": false,
             "gain": 0.0991298574,
+            "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
             "noiseLayers": [
@@ -5175,6 +5226,15 @@
                 "bandpass": {
                   "center": 7600,
                   "qualityFactor": 0.5
+                }
+              },
+              {
+                "amplitude": 0.25,
+                "decay": 0.16,
+                "type": "white",
+                "bandpass": {
+                  "center": 19000,
+                  "qualityFactor": 2
                 }
               }
             ],
@@ -5189,9 +5249,9 @@
               0,
               2,
               6,
-              0
+              6
             ],
-            "lowpass": 12000,
+            "lowpass": 22000,
             "pan": 96,
             "impacts": [
               {
