@@ -922,6 +922,19 @@
           "gmName": "Acoustic Snare",
           "description": "Open midrange slap with a rounded tang tone.",
           "preset": {
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.15,
+                "decay": 0.055,
+                "attack": 0.0015,
+                "type": "white",
+                "bandpass": {
+                  "center": 13000,
+                  "qualityFactor": 1.3
+                }
+              }
+            ],
             "pan": 60,
             "mute": false,
             "gain": 0.4499712,
@@ -974,7 +987,7 @@
               0,
               0
             ],
-            "lowpass": 5200
+            "lowpass": 16000
           }
         },
         {
@@ -1025,6 +1038,19 @@
           "gmName": "Electric Snare",
           "description": "Muffled low-mid slap with a compact dhut body.",
           "preset": {
+            "sampleRate": 48000,
+            "noiseLayers": [
+              {
+                "amplitude": 0.15,
+                "decay": 0.055,
+                "attack": 0.0015,
+                "type": "white",
+                "bandpass": {
+                  "center": 13000,
+                  "qualityFactor": 1.3
+                }
+              }
+            ],
             "pan": 68,
             "mute": false,
             "gain": 0.4209408,
@@ -1077,7 +1103,7 @@
               0,
               0
             ],
-            "lowpass": 3600
+            "lowpass": 16000
           }
         },
         {
