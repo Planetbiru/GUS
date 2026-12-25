@@ -303,6 +303,10 @@ function invalidateTimidityPlayer(...args) { return MidiController.invalidateTim
 function getProjectPatchData(...args) { return MidiController.getProjectPatchData.apply(this, args); }
 function ensureTimidityPlayer(...args) { return MidiController.ensureTimidityPlayer.apply(this, args); }
 function loadMidiFile(...args) { return MidiController.loadMidiFile.apply(this, args); }
+function openMidiRenderDialog(...args) { return MidiController.openMidiRenderDialog.apply(this, args); }
+function closeMidiRenderDialog(...args) { return MidiController.closeMidiRenderDialog.apply(this, args); }
+function setMidiRenderSelectionChecked(...args) { return MidiController.setMidiRenderSelectionChecked.apply(this, args); }
+function confirmMidiRender(...args) { return MidiController.confirmMidiRender.apply(this, args); }
 function renderMidiToWav(...args) { return MidiController.renderMidiToWav.apply(this, args); }
 function resetMidiUsedPatches(...args) { return MidiController.resetMidiUsedPatches.apply(this, args); }
 function scheduleMidiUsedPatchesRerender(...args) { return MidiController.scheduleMidiUsedPatchesRerender.apply(this, args); }

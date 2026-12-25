@@ -130,6 +130,9 @@ class ApplicationController {
       preferenceSaved = false;
     }
     applyLocalization();
+    if ($("midiRenderDialog") && !$("midiRenderDialog").hidden) {
+      MidiController.updateMidiRenderLocalization();
+    }
     document.querySelectorAll("[data-i18n-content], [data-i18n-title], [data-i18n-placeholder], [data-i18n-aria-label]")
       .forEach(localizeElement);
     document.querySelectorAll("[data-bank-patch-count]").forEach(element => {
@@ -633,7 +636,21 @@ class ApplicationController {
     });
   
     $("btnStopMidi").addEventListener("click", stopMidi);
-    $("btnRenderMidi").addEventListener("click", renderMidiToWav);
+    $("btnRenderMidi").addEventListener("click", openMidiRenderDialog);
+    $("btnCloseMidiRender").addEventListener("click", closeMidiRenderDialog);
+    $("btnCancelMidiRender").addEventListener("click", closeMidiRenderDialog);
+    $("btnSelectAllMidiRenderItems").addEventListener("click", () => setMidiRenderSelectionChecked(true));
+    $("btnClearMidiRenderItems").addEventListener("click", () => setMidiRenderSelectionChecked(false));
+    $("btnConfirmMidiRender").addEventListener("click", confirmMidiRender);
+    $("midiRenderSelectionList").addEventListener("change", () => {
+      $("midiRenderSelectionError").hidden = true;
+    });
+    $("midiRenderDialog").addEventListener("click", event => {
+      if (event.target === $("midiRenderDialog")) closeMidiRenderDialog();
+    });
+    $("midiRenderDialog").addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMidiRenderDialog();
+    });
     $("midiPlaybackWaveform").addEventListener("click", toggleMidiWaveformMode);
     $("midiPlaybackWaveform").addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {

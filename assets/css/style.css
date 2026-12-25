@@ -1391,6 +1391,91 @@ footer {
     gap: 6px;
 }
 
+.midi-render-panel {
+    width: min(440px, calc(100vw - 32px));
+}
+
+.midi-render-panel .modal-body > label {
+    display: block;
+    margin: 12px 0 5px;
+    color: var(--dim);
+    font-size: 12px;
+}
+
+.midi-render-selection {
+    min-width: 0;
+    margin: 14px 0 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+}
+
+.midi-render-selection legend {
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+.midi-render-selection-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.midi-render-selection-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.midi-render-selection-item {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    margin: 0 !important;
+    color: var(--fg) !important;
+}
+
+.midi-render-selection-item input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+}
+
+.midi-render-selection-item span {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.midi-render-selection .modal-error {
+    margin: 8px 0 0;
+}
+
+.midi-render-trim-option {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0 !important;
+    color: var(--fg) !important;
+}
+
+.midi-render-trim-option input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.midi-render-trim-help,
+.midi-render-output-help {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
 .midi-seek-controls {
     display: flex;
     flex-direction: column;
