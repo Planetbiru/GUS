@@ -1182,7 +1182,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.18563374327334403,
+            "gain": 0.19120275557154437,
             "sampleRate": 48000,
             "duration": 0.11,
             "noiseLayers": [
@@ -1316,7 +1316,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.20625971474816002,
+            "gain": 0.21244750619060482,
             "sampleRate": 48000,
             "duration": 0.1,
             "fadeOut": 0.03,
@@ -1450,7 +1450,7 @@
           "description": "Bright open hat with a tighter Koplo groove tail.",
           "preset": {
             "mute": false,
-            "gain": 0.20625971474816002,
+            "gain": 0.21244750619060482,
             "sampleRate": 48000,
             "duration": 0.6,
             "fadeOut": 0.12,
@@ -1639,7 +1639,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.2249856,
+            "gain": 0.23173516800000002,
             "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 1,
@@ -1802,7 +1802,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -1997,7 +1997,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1378944,
+            "gain": 0.142031232,
             "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
@@ -2072,7 +2072,7 @@
           "description": "Bright ride strike with a clear, ringing sustain.",
           "preset": {
             "mute": false,
-            "gain": 0.1669248,
+            "gain": 0.17193254400000002,
             "duration": 1.1,
             "fadeOut": 0.3,
             "metallic": {
@@ -2268,7 +2268,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
@@ -2385,7 +2385,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.2249856,
+            "gain": 0.23173516800000002,
             "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
@@ -2554,7 +2554,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,

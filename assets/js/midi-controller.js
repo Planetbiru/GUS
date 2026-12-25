@@ -3125,11 +3125,15 @@ class MidiController {
         leftAnalyser.getByteFrequencyData(leftData);
         rightAnalyser.getByteFrequencyData(rightData);
       }
-      const barCount = 48;
+      const binsPerBar = 2;
+      const frequencyBinCount = Math.max(
+        leftData ? leftData.length : 0,
+        rightData ? rightData.length : 0
+      );
+      const barCount = Math.ceil(frequencyBinCount / binsPerBar);
+      if (barCount === 0) return;
       const barWidth = width / barCount;
       const nyquist = analyser.context.sampleRate / 2;
-      const minFrequency = 20;
-      const maxFrequency = Math.min(20000, nyquist);
       let peak = 0;
       let peakFrequency = 0;
       const laneHeight = height / 2;
@@ -3151,17 +3155,14 @@ class MidiController {
         context.stroke();
 
         for (let bar = 0; bar < barCount; bar++) {
-          const lowFrequency = minFrequency *
-            Math.pow(maxFrequency / minFrequency, bar / barCount);
-          const highFrequency = minFrequency *
-            Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
-          const lowBin = Math.max(1, Math.floor(lowFrequency * channel.data.length / nyquist));
-          const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * channel.data.length / nyquist));
+          const firstBin = bar * binsPerBar;
+          const lastBin = Math.min(firstBin + binsPerBar, channel.data.length);
           let level = 0;
-          for (let bin = lowBin; bin < Math.min(highBin, channel.data.length); bin++) {
-            level = Math.max(level, channel.data[bin]);
-            if (channel.data[bin] > peak) {
-              peak = channel.data[bin];
+          for (let bin = firstBin; bin < lastBin; bin++) {
+            const binLevel = channel.data[bin] || 0;
+            level = Math.max(level, binLevel);
+            if (binLevel > peak) {
+              peak = binLevel;
               peakFrequency = bin * nyquist / channel.data.length;
             }
           }

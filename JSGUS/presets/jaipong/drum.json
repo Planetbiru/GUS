@@ -1182,7 +1182,7 @@
           "description": "Very short, bright keprak tick for fast Jaipong accents.",
           "preset": {
             "mute": false,
-            "gain": 0.12847229519040002,
+            "gain": 0.132326464046112,
             "sampleRate": 48000,
             "duration": 0.055,
             "noiseLayers": [
@@ -1320,7 +1320,7 @@
           "description": "Muted keprak response with a dry, clipped metallic edge.",
           "preset": {
             "mute": false,
-            "gain": 0.14274699465600002,
+            "gain": 0.14702940449568003,
             "sampleRate": 48000,
             "duration": 0.07,
             "fadeOut": 0.025,
@@ -1454,7 +1454,7 @@
           "description": "Light, rattling kecrek texture with a controlled short tail.",
           "preset": {
             "mute": false,
-            "gain": 0.12688621747200005,
+            "gain": 0.13069280399616004,
             "sampleRate": 48000,
             "duration": 0.38,
             "fadeOut": 0.12,
@@ -1643,7 +1643,7 @@
           "description": "Low, inharmonic gong-like accent with a soft metallic bloom.",
           "preset": {
             "mute": false,
-            "gain": 0.20321280000000003,
+            "gain": 0.20930918400000004,
             "sampleRate": 48000,
             "duration": 2.6,
             "fadeOut": 1.4,
@@ -1837,7 +1837,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -2032,7 +2032,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1378944,
+            "gain": 0.142031232,
             "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
@@ -2107,7 +2107,7 @@
           "description": "Bright ride strike with a clear, ringing sustain.",
           "preset": {
             "mute": false,
-            "gain": 0.1669248,
+            "gain": 0.17193254400000002,
             "duration": 1.1,
             "fadeOut": 0.3,
             "metallic": {
@@ -2303,7 +2303,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
@@ -2420,7 +2420,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.2249856,
+            "gain": 0.23173516800000002,
             "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
@@ -2589,7 +2589,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.134555904,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,
