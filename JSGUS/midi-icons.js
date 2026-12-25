@@ -181,7 +181,7 @@ const DRUM_NOTE_ICON_MAP = {
     66: DRUM_ICON_SET.timbale,
     67: DRUM_ICON_SET.agogo,
     68: DRUM_ICON_SET.agogo,
-    69: DRUM_ICON_SET.cubasa,
+    69: DRUM_ICON_SET.cabasa,
     70: DRUM_ICON_SET.maracas,
     71: MIDI_ICONS.whistle,
     72: MIDI_ICONS.whistle,
