@@ -4588,16 +4588,16 @@ class GusPatchApp {
         if (instrument) {
             equalizerButton.setAttribute(
                 'aria-label',
-                `Open Graphic Equalizer for channel ${channel + 1} (${instrument.name})`
+                `Open Graphic Equalizer for channel ${channel} (${instrument.name})`
             );
-            equalizerButton.title = `Open Graphic Equalizer for channel ${channel + 1} (${instrument.name})`;
+            equalizerButton.title = `Open Graphic Equalizer for channel ${channel} (${instrument.name})`;
         }
     }
 
     selectMidiMixerInstrument(channel) {
         const instrument = this.getMidiMixerInstrumentSelection(channel);
         if (!instrument) {
-            const message = `No instrument is available for MIDI channel ${channel + 1}.`;
+            const message = `No instrument is available for MIDI channel ${channel}.`;
             this.$('midiStatus').textContent = message;
             this.log(message, 'err');
             return false;
@@ -4649,8 +4649,8 @@ class GusPatchApp {
             equalizerPath.setAttribute('d', 'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4');
             equalizerIcon.appendChild(equalizerPath);
             equalizerButton.appendChild(equalizerIcon);
-            equalizerButton.setAttribute('aria-label', `Open Graphic Equalizer for channel ${channel + 1}`);
-            equalizerButton.title = `Open Graphic Equalizer for channel ${channel + 1}`;
+            equalizerButton.setAttribute('aria-label', `Open Graphic Equalizer for channel ${channel}`);
+            equalizerButton.title = `Open Graphic Equalizer for channel ${channel}`;
             equalizerButton.addEventListener('click', () => {
                 if (this.selectMidiMixerInstrument(channel)) this.openGraphicEqualizer();
             });
@@ -4732,7 +4732,7 @@ class GusPatchApp {
         for (const {channel, volume, expression, pan} of channelValues) {
             for (const [name, value] of [['volume', volume], ['expression', expression], ['pan', pan]]) {
                 if (!Number.isInteger(value) || value < 0 || value > 127) {
-                    const message = `Could not read ${name} for MIDI channel ${channel + 1} at tick ${tick}.`;
+                    const message = `Could not read ${name} for MIDI channel ${channel} at tick ${tick}.`;
                     this.$('midiStatus').textContent = message;
                     this.log(message, 'err');
                     return null;
@@ -4763,7 +4763,7 @@ class GusPatchApp {
             !Number.isInteger(program) || program < 0 || program > 127
         );
         if (invalid) {
-            const message = `Could not read instrument program for MIDI channel ${invalid.channel + 1} at tick ${tick}.`;
+            const message = `Could not read instrument program for MIDI channel ${invalid.channel} at tick ${tick}.`;
             this.$('midiStatus').textContent = message;
             this.log(message, 'err');
             return;
@@ -5729,22 +5729,22 @@ class GusPatchApp {
         if (command === 0x90 && b > 0) {
             const key = `${channel}:${a}`;
             if (this.midiControllerActiveNotes.has(key)) {
-                this.log(`MIDI Controller ${eventTime}: repeated Note On ignored (channel ${channel + 1}, note ${a}, velocity ${b}).`);
+                this.log(`MIDI Controller ${eventTime}: repeated Note On ignored (channel ${channel}, note ${a}, velocity ${b}).`);
                 return;
             }
             this.midiControllerActiveNotes.add(key);
             if (this.midiControllerPendingNotes.has(key)) {
-                this.log(`MIDI Controller ${eventTime}: Note On queued behind pending load (channel ${channel + 1}, note ${a}, velocity ${b}).`);
+                this.log(`MIDI Controller ${eventTime}: Note On queued behind pending load (channel ${channel}, note ${a}, velocity ${b}).`);
                 return;
             }
             this.midiControllerPendingNotes.add(key);
             const program = this.midiControllerPrograms[channel];
             const bank = this.midiControllerBanks[channel];
-            this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOn(channel ${channel + 1}, program ${program}, note ${a}, velocity ${b}, bank ${bank}).`);
+            this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOn(channel ${channel}, program ${program}, note ${a}, velocity ${b}, bank ${bank}).`);
             Promise.resolve(player.noteOn(channel, program, a, b, {bank})).then(() => {
                 this.midiControllerPendingNotes.delete(key);
                 if (!this.midiControllerActiveNotes.has(key)) {
-                    this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOff(channel ${channel + 1}, note ${a}) after pending Note On completed.`);
+                    this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOff(channel ${channel}, note ${a}) after pending Note On completed.`);
                     player.noteOff(channel, a);
                 } else {
                     this.log(`MIDI Controller ${eventTime}: TimidityPlayer.noteOn completed; note ${a} remains held.`);
@@ -5753,20 +5753,20 @@ class GusPatchApp {
                 this.midiControllerPendingNotes.delete(key);
                 this.midiControllerActiveNotes.delete(key);
                 this.$('midiStatus').textContent = `MIDI note failed: ${error.message}`;
-                this.log(`MIDI Controller ${eventTime}: TimidityPlayer.noteOn failed for channel ${channel + 1}, note ${a}: ${error.message}`, 'err');
+                this.log(`MIDI Controller ${eventTime}: TimidityPlayer.noteOn failed for channel ${channel}, note ${a}: ${error.message}`, 'err');
                 this.log(`MIDI controller note failed: ${error.message}`, 'err');
             });
         } else if (command === 0x80 || (command === 0x90 && b === 0)) {
             const key = `${channel}:${a}`;
             if (!this.midiControllerActiveNotes.delete(key)) {
-                this.log(`MIDI Controller ${eventTime}: unmatched Note Off ignored (channel ${channel + 1}, note ${a}).`);
+                this.log(`MIDI Controller ${eventTime}: unmatched Note Off ignored (channel ${channel}, note ${a}).`);
                 return;
             }
             if (!this.midiControllerPendingNotes.has(key)) {
-                this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOff(channel ${channel + 1}, note ${a}).`);
+                this.log(`MIDI Controller ${eventTime}: calling TimidityPlayer.noteOff(channel ${channel}, note ${a}).`);
                 player.noteOff(channel, a);
             } else {
-                this.log(`MIDI Controller ${eventTime}: Note Off received while Note On is pending; release will follow load (channel ${channel + 1}, note ${a}).`);
+                this.log(`MIDI Controller ${eventTime}: Note Off received while Note On is pending; release will follow load (channel ${channel}, note ${a}).`);
             }
         } else if (command === 0xc0) {
             this.midiControllerPrograms[channel] = a;
@@ -6358,7 +6358,7 @@ class GusPatchApp {
                     return {
                         index: channel,
                         checked: this.isMidiChannelAudible(channel),
-                        label: `Channel ${String(channel + 1).padStart(2, '0')}: ${instrumentName}`,
+                        label: `Channel ${channel}: ${instrumentName}`,
                     };
                 });
                 this.$('midiRenderSelectionTitle').textContent = 'Channels to render';
@@ -6372,7 +6372,7 @@ class GusPatchApp {
                             ?? 0;
                         const instrumentName = this.getMidiRenderInstrumentName(channel, program);
                         const trackLabel = `Track ${String(trackIndex + 1).padStart(2, '0')}${trackName ? `: ${trackName}` : ''}`;
-                        const channelLabel = `Channel ${String(channel + 1).padStart(2, '0')}: ${instrumentName}`;
+                        const channelLabel = `Channel ${channel}: ${instrumentName}`;
                         return {
                             index: `${trackIndex}:${channel}`,
                             checked: this.isMidiChannelAudible(channel),
@@ -6983,9 +6983,9 @@ class GusPatchApp {
                 const stem = stems[i];
                 this.midiRenderOperation = `FLAC stem ${i + 1}/${stems.length}`;
                 const stemName = stem.type === 'track-channel'
-                    ? `Track_${String(stem.trackIndex + 1).padStart(2, '0')}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel + 1).padStart(2, '0')}`
+                    ? `Track_${String(stem.trackIndex + 1).padStart(2, '0')}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel).padStart(2, '0')}`
                         .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim()
-                    : `Channel_${String(stem.index + 1).padStart(2, '0')}`;
+                    : `Channel_${String(stem.index).padStart(2, '0')}`;
                 const stemStart = i / stems.length * 82;
                 const stemSpan = 82 / stems.length;
                 const renderLabel = `Rendering ${stemLayout} stem ${i + 1}/${stems.length}${trim ? ' with trim' : ''}: ${stemName}`;
@@ -7258,7 +7258,7 @@ class GusPatchApp {
         } else {
             const {note, name} = this.lib.findDrum(midi);
             this.$('title').textContent = `Drum ${String(note).padStart(3, '0')} — ${name}`;
-            this.$('familyLabel').textContent = 'Family: Drum Kit (GM Channel 10)';
+            this.$('familyLabel').textContent = 'Family: Drum Kit (GM channel index 9)';
             this.$('wave').disabled = true;
         }
         this.$('sr').value = String(generatorState.sampleRate);

@@ -1567,19 +1567,23 @@ footer {
 }
 
 .midi-volume-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 24px;
     align-items: center;
-    gap: 6px;
+    column-gap: 6px;
     margin-top: 2px;
     font-size: 10px;
 }
 
 .midi-volume-label {
+    grid-column: 1;
+    grid-row: 1;
     display: flex;
     align-items: center;
     gap: 2px;
     color: var(--dim);
-    padding: 6px 0;
+    padding: 0;
     flex: none;
     white-space: nowrap;
 }
@@ -1592,9 +1596,17 @@ footer {
 }
 
 .midi-volume-value {
+    grid-column: 2;
+    grid-row: 1;
     min-width: 24px;
     color: var(--accent);
     text-align: right;
+}
+
+.midi-volume-slider {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
 }
 
 #midiStatus {
