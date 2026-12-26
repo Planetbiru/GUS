@@ -2659,3 +2659,7 @@ canvas {
 #btnTogglePatchCache .button-icon {
     transform: translateY(1px);
 }
+
+#midiRenderDialog{
+    width: min(480px, calc(100vw - 32px));
+}
