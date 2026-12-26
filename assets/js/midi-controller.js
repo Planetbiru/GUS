@@ -1054,7 +1054,7 @@ class MidiController {
             checked: MidiController.isMidiChannelAudible(channel),
             labelKey: "midi_render_channel_label",
             labelValues: {
-              channel: String(channel + 1).padStart(2, "0"),
+              channel: String(channel),
               instrument: instrumentName
             }
           };
@@ -1072,7 +1072,7 @@ class MidiController {
               labelValues: {
                 track: String(trackIndex + 1).padStart(2, "0"),
                 track_name: trackName || t("midi_render_unnamed_track"),
-                channel: String(channel + 1).padStart(2, "0"),
+                channel: String(channel),
                 instrument: instrumentName
               }
             };
@@ -1709,20 +1709,20 @@ class MidiController {
           total: stems.length,
           stem: stem.type === "channel"
             ? t("midi_render_channel_stem", {
-              channel: String(stem.index + 1).padStart(2, "0")
+              channel: String(stem.index)
             })
             : t("midi_render_track_channel_stem", {
               track: String(stem.trackIndex + 1).padStart(2, "0"),
               track_name: stem.trackName || t("midi_render_unnamed_track"),
-              channel: String(stem.channel + 1).padStart(2, "0")
+              channel: String(stem.channel)
             })
         };
         MidiController.midiRenderProgressContext = progressContext;
         setMidiStatus("midi_render_stem_rendering", progressContext);
         const stemName = stem.type === "track-channel"
-          ? `Track_${String(stem.trackIndex + 1).padStart(2, "0")}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel + 1).padStart(2, "0")}`
+          ? `Track_${String(stem.trackIndex + 1).padStart(2, "0")}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel).padStart(2, "0")}`
             .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim()
-          : `Channel_${String(stem.index + 1).padStart(2, "0")}`;
+          : `Channel_${String(stem.index).padStart(2, "0")}`;
         const originalMidiData = player.lastMidiData;
         const originalForceMonoPan = player.c && player.c.forceMonoPan;
         player.lastMidiData = stem.type === "channel"

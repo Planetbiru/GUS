@@ -273,12 +273,12 @@
             </svg> {{load_midi}}</button>
 
           <div class="midi-seek-controls">
-            <input type="range" id="midiSeek" min="0" max="1000" value="0" step="1" disabled
-              class="midi-seek">
             <div class="midi-time-labels">
               <span id="midiTimeCur">00:00</span>
               <span id="midiTimeTotal">00:00</span>
             </div>
+            <input type="range" id="midiSeek" min="0" max="1000" value="0" step="1" disabled
+              class="midi-seek">
           </div>
 
           <div class="inline-actions">
@@ -308,12 +308,11 @@
           </div>
 
           <div class="midi-volume-row">
+            <span id="midiVolVal" class="midi-volume-value">80%</span>
             <span class="midi-volume-label"><svg class="icon">
                 <use href="#i-volume"></use>
               </svg></span>
-            <input type="range" id="midiVolume" min="0" max="100" value="80" class="midi-volume-slider"
-              style="flex:1">
-            <span id="midiVolVal" class="midi-volume-value">80%</span>
+            <input type="range" id="midiVolume" min="0" max="100" value="80" class="midi-volume-slider">
           </div>
 
           <div class="inline-actions">
