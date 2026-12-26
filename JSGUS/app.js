@@ -6338,29 +6338,50 @@ class GusPatchApp {
 
         try {
             const midi = this.parseMidiStemSource(this.midiData, {allowFormatTwo: true});
+            const channelPrograms = new Map();
+            const trackChannelPrograms = new Map();
+            for (const track of midi.tracks) {
+                for (const event of track.events) {
+                    if (event.command === 0xc && event.channel !== null) {
+                        channelPrograms.set(event.channel, event.data[0]);
+                        trackChannelPrograms.set(`${track.index}:${event.channel}`, event.data[0]);
+                    }
+                }
+            }
             this.midiRenderSelectionFormat = midi.format;
             if (midi.format === 0) {
-                this.midiRenderSelectionItems = midi.channelsWithNotes.map(channel => ({
-                    index: channel,
-                    checked: this.isMidiChannelAudible(channel),
-                    label: `Channel ${String(channel + 1).padStart(2, '0')}`,
-                }));
+                this.midiRenderSelectionItems = midi.channelsUsed.map(channel => {
+                    const instrumentName = this.getMidiRenderInstrumentName(
+                        channel,
+                        channelPrograms.get(channel) ?? 0
+                    );
+                    return {
+                        index: channel,
+                        checked: this.isMidiChannelAudible(channel),
+                        label: `Channel ${String(channel + 1).padStart(2, '0')}: ${instrumentName}`,
+                    };
+                });
                 this.$('midiRenderSelectionTitle').textContent = 'Channels to render';
                 this.$('midiRenderSelectionHelp').textContent =
-                    'Choose MIDI channels containing notes. Each selected channel is rendered.';
+                    'Choose MIDI channels to include. Channel names help identify each part.';
             } else if (midi.format === 1) {
-                this.midiRenderSelectionItems = midi.tracks
-                    .map((track, index) => track.hasNotes ? {
-                        index,
-                        checked: track.events.some(event => event.command === 0x9
-                            && event.data[1] > 0
-                            && this.isMidiChannelAudible(event.channel)),
-                        label: `Track ${String(index + 1).padStart(2, '0')}${track.name ? `: ${track.name}` : ''}`,
-                    } : null)
-                    .filter(Boolean);
-                this.$('midiRenderSelectionTitle').textContent = 'Tracks to render';
+                this.midiRenderSelectionItems = this.getMidiTrackChannelPairs(midi)
+                    .map(({trackIndex, channel, trackName}) => {
+                        const program = trackChannelPrograms.get(`${trackIndex}:${channel}`)
+                            ?? channelPrograms.get(channel)
+                            ?? 0;
+                        const instrumentName = this.getMidiRenderInstrumentName(channel, program);
+                        const trackLabel = `Track ${String(trackIndex + 1).padStart(2, '0')}${trackName ? `: ${trackName}` : ''}`;
+                        const channelLabel = `Channel ${String(channel + 1).padStart(2, '0')}: ${instrumentName}`;
+                        return {
+                            index: `${trackIndex}:${channel}`,
+                            checked: this.isMidiChannelAudible(channel),
+                            label: `${trackLabel} / ${channelLabel}`,
+                        };
+                    });
+                this.$('midiRenderSelectionTitle').textContent = 'Track/channel pairs to render';
                 this.$('midiRenderSelectionHelp').textContent =
-                    'Tracks with at least one audible channel are selected by default. Tempo and other track metadata are preserved.';
+                    'Each option isolates one channel within one track. Tempo and other track metadata are preserved.';
             }
 
             if (this.midiRenderSelectionItems.length > 0) {
@@ -6388,6 +6409,13 @@ class GusPatchApp {
         this.showDialogCentered(this.$('midiRenderDialog'));
     }
 
+    getMidiRenderInstrumentName(channel, program) {
+        if (channel === 9) return 'Drums';
+        return this.lib.melodic[program]?.name
+            || this.lib.melodic[0]?.name
+            || 'Acoustic Grand Piano';
+    }
+
     setMidiRenderSelectionChecked(checked) {
         this.$('midiRenderSelectionList')
             .querySelectorAll('input[type="checkbox"][data-render-index]')
@@ -6402,14 +6430,42 @@ class GusPatchApp {
             return null;
         }
         if (this.midiRenderSelectionItems.length === 0) return null;
-        const indices = [...this.$('midiRenderSelectionList')
+        const values = [...this.$('midiRenderSelectionList')
             .querySelectorAll('input[type="checkbox"][data-render-index]:checked')]
-            .map(input => Number(input.dataset.renderIndex));
-        if (indices.length === 0) {
+            .map(input => input.dataset.renderIndex);
+        const selection = this.midiRenderSelectionFormat === 0
+            ? {format: 0, indices: values.map(Number)}
+            : {
+                format: 1,
+                trackChannels: values.map(value => {
+                    const match = /^(\d+):(\d+)$/.exec(value);
+                    if (!match) throw new Error('The selected MIDI track/channel pair is invalid.');
+                    return {trackIndex: Number(match[1]), channel: Number(match[2])};
+                }),
+            };
+        const selectionCount = this.midiRenderSelectionFormat === 0
+            ? selection.indices.length
+            : selection.trackChannels.length;
+        if (selectionCount === 0) {
             this.$('midiRenderSelectionError').hidden = false;
-            return {format: this.midiRenderSelectionFormat, indices};
+            return selection;
         }
-        return {format: this.midiRenderSelectionFormat, indices};
+        return selection;
+    }
+
+    getMidiTrackChannelPairs(midi) {
+        return midi.tracks.flatMap(track => {
+            const channels = new Set(track.events
+                .filter(event => event.command === 0x9 && event.data[1] > 0)
+                .map(event => event.channel));
+            return [...channels]
+                .sort((a, b) => a - b)
+                .map(channel => ({
+                    trackIndex: track.index,
+                    channel,
+                    trackName: track.name,
+                }));
+        });
     }
 
     buildSelectedMidiRenderData(midi, selection) {
@@ -6417,18 +6473,29 @@ class GusPatchApp {
         if (selection.format !== midi.format) {
             throw new Error('The MIDI format changed after opening render options.');
         }
-        const available = midi.format === 0
-            ? midi.channelsWithNotes
-            : midi.tracks.filter(track => track.hasNotes).map(track => track.index);
-        const selected = new Set(selection.indices);
-        if (selected.size !== selection.indices.length
-            || selection.indices.some(index => !available.includes(index))) {
-            throw new Error('The selected MIDI channels or tracks are invalid.');
+        if (midi.format === 0) {
+            const selectedChannels = new Set(selection.indices);
+            if (!selection.indices.length
+                || selectedChannels.size !== selection.indices.length
+                || selection.indices.some(channel => !midi.channelsUsed.includes(channel))) {
+                throw new Error('The selected MIDI channels are invalid.');
+            }
+            if (selectedChannels.size === midi.channelsUsed.length) return null;
+            return this.buildMidiStemData(midi, {channels: selection.indices});
         }
-        if (selected.size === available.length) return null;
-        return midi.format === 0
-            ? this.buildMidiStemData(midi, {channels: selection.indices})
-            : this.buildMidiStemData(midi, {tracks: selection.indices});
+
+        const availablePairs = this.getMidiTrackChannelPairs(midi)
+            .map(({trackIndex, channel}) => `${trackIndex}:${channel}`);
+        const selectedPairs = new Set(selection.trackChannels
+            .map(({trackIndex, channel}) => `${trackIndex}:${channel}`));
+        if (!selection.trackChannels.length
+            || selectedPairs.size !== selection.trackChannels.length
+            || selection.trackChannels.some(({trackIndex, channel}) =>
+                !availablePairs.includes(`${trackIndex}:${channel}`))) {
+            throw new Error('The selected MIDI track/channel pairs are invalid.');
+        }
+        if (selectedPairs.size === availablePairs.length) return null;
+        return this.buildMidiStemData(midi, {trackChannels: selection.trackChannels});
     }
 
     confirmMidiRender() {
@@ -6437,8 +6504,11 @@ class GusPatchApp {
         const trim = this.$('midiRenderTrim').checked;
         const selection = this.getMidiRenderSelection();
         const status = this.$('midiStatus');
-        if (selection && selection.indices.length === 0) {
-            const message = 'Select at least one MIDI channel or track to render.';
+        const selectionCount = !selection ? null : selection.format === 0
+            ? selection.indices.length
+            : selection.trackChannels.length;
+        if (selection && selectionCount === 0) {
+            const message = 'Select at least one MIDI channel or track/channel pair to render.';
             status.textContent = message;
             this.log(message, 'err');
             return;
@@ -6799,22 +6869,30 @@ class GusPatchApp {
         channel = null,
         channels = null,
         tracks = null,
+        trackChannels = null,
         removePanEvents = false,
     } = {}) {
         const selectedChannels = channels === null ? null : new Set(channels);
         const selectedTracks = tracks === null ? null : new Set(tracks);
+        const selectedTrackChannels = trackChannels === null
+            ? null
+            : new Set(trackChannels.map(({trackIndex, channel: selectedChannel}) =>
+                `${trackIndex}:${selectedChannel}`));
         const chunks = source.chunks.map(chunk => {
             if (!chunk.track) return chunk.data;
             const body = [];
             let pendingDelta = 0;
             for (const event of chunk.track.events) {
                 pendingDelta += event.delta;
-                const keepTrack = selectedTracks === null
+                const keepTrack = selectedTrackChannels !== null
+                    || selectedTracks === null
                     || !chunk.track.hasNotes
                     || selectedTracks.has(chunk.track.index);
                 const keepChannel = event.channel === null
                     || ((channel === null || event.channel === channel)
-                        && (selectedChannels === null || selectedChannels.has(event.channel)));
+                        && (selectedChannels === null || selectedChannels.has(event.channel))
+                        && (selectedTrackChannels === null
+                            || selectedTrackChannels.has(`${chunk.track.index}:${event.channel}`)));
                 const isPan = event.command === 0xb && event.data[0] === 10;
                 if (!keepTrack || !keepChannel || (removePanEvents && isPan)) continue;
                 body.push(...source.encodeVlq(pendingDelta));
@@ -6874,18 +6952,25 @@ class GusPatchApp {
             const midi = this.parseMidiStemSource(this.midiData);
             const isMono = stemLayout === 'mono';
             const allStems = midi.format === 1
-                ? midi.tracks
-                    .map(track => track.hasNotes ? {type: 'track', index: track.index} : null)
-                    .filter(Boolean)
+                ? this.getMidiTrackChannelPairs(midi)
+                    .map(pair => ({...pair, type: 'track-channel'}))
                 : midi.channelsWithNotes
                     .map(channel => ({type: 'channel', index: channel}));
             if (selection && selection.format !== midi.format) {
                 throw new Error('The MIDI format changed after opening render options.');
             }
-            const selectedIndices = selection ? new Set(selection.indices) : null;
-            const stems = selectedIndices
-                ? allStems.filter(stem => selectedIndices.has(stem.index))
-                : allStems;
+            const selectedChannels = selection && midi.format === 0
+                ? new Set(selection.indices)
+                : null;
+            const selectedTrackChannels = selection && midi.format === 1
+                ? new Set(selection.trackChannels.map(({trackIndex, channel}) => `${trackIndex}:${channel}`))
+                : null;
+            const stems = !selection
+                ? allStems
+                : midi.format === 0
+                    ? allStems.filter(stem => selectedChannels.has(stem.index))
+                    : allStems.filter(stem =>
+                        selectedTrackChannels.has(`${stem.trackIndex}:${stem.channel}`));
             if (stems.length === 0) throw new Error('No MIDI tracks or channels with notes were found.');
 
             resumePlayback = player.isPlaying && !player.isPaused;
@@ -6897,8 +6982,8 @@ class GusPatchApp {
             for (let i = 0; i < stems.length; i++) {
                 const stem = stems[i];
                 this.midiRenderOperation = `FLAC stem ${i + 1}/${stems.length}`;
-                const stemName = stem.type === 'track'
-                    ? `Track_${String(stem.index + 1).padStart(2, '0')}_${midi.tracks[stem.index].name || `Track_${stem.index + 1}`}`
+                const stemName = stem.type === 'track-channel'
+                    ? `Track_${String(stem.trackIndex + 1).padStart(2, '0')}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel + 1).padStart(2, '0')}`
                         .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim()
                     : `Channel_${String(stem.index + 1).padStart(2, '0')}`;
                 const stemStart = i / stems.length * 82;
@@ -6910,21 +6995,21 @@ class GusPatchApp {
                     label: renderLabel,
                 };
                 this.updateExportProgress(stemStart, `${renderLabel}...`);
-                const options = stem.type === 'track'
-                    ? {...renderOptions, soloTrack: stem.index}
-                    : renderOptions;
                 const originalMidiData = player.lastMidiData;
                 const originalForceMonoPan = player.c && player.c.forceMonoPan;
-                player.lastMidiData = stem.type === 'channel' || isMono
+                player.lastMidiData = stem.type === 'channel'
                     ? this.buildMidiStemData(midi, {
-                        channel: stem.type === 'channel' ? stem.index : null,
+                        channel: stem.index,
                         removePanEvents: isMono,
                     })
-                    : originalMidiData;
+                    : this.buildMidiStemData(midi, {
+                        trackChannels: [stem],
+                        removePanEvents: isMono,
+                    });
                 if (isMono && player.c) player.c.forceMonoPan = () => {};
                 let wav;
                 try {
-                    wav = await player.renderOffline(options);
+                    wav = await player.renderOffline(renderOptions);
                 } finally {
                     player.lastMidiData = originalMidiData;
                     if (isMono && player.c) player.c.forceMonoPan = originalForceMonoPan;

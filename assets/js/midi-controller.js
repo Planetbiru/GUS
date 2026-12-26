@@ -2,6 +2,9 @@ const MIDI_VU_WARNING_LEVEL = 0.9;
 const MIDI_VU_DANGER_LEVEL = 0.98;
 
 class MidiController {
+  static midiRenderSelectionFormat = null;
+  static midiRenderSelectionItems = [];
+  static midiRenderProgressContext = null;
   static midiWaveformAnalyser = null;
   static midiWaveformSource = null;
   static midiWaveformDestination = null;
@@ -921,7 +924,15 @@ class MidiController {
     });
     timidityPlayer.on("onRenderProgress", (progress) => {
       if (isMidiRendering) {
-        setMidiStatus("offline_render_progress", {progress: Math.round(progress)});
+        const context = MidiController.midiRenderProgressContext;
+        if (context) {
+          setMidiStatus("midi_render_stem_rendering_progress", {
+            ...context,
+            progress: Math.round(progress)
+          });
+        } else {
+          setMidiStatus("offline_render_progress", {progress: Math.round(progress)});
+        }
       }
     });
     timidityPlayer.onEnded(() => {
@@ -1010,7 +1021,189 @@ class MidiController {
     updateMidiUI();
   }
 
-  static async renderMidiToWav() {
+  static openMidiRenderDialog() {
+    if (!state.midiData || isMidiRendering) return;
+    const selection = $("midiRenderSelection");
+    const list = $("midiRenderSelectionList");
+    list.replaceChildren();
+    MidiController.midiRenderSelectionFormat = null;
+    MidiController.midiRenderSelectionItems = [];
+    $("midiRenderSelectionError").hidden = true;
+    selection.hidden = true;
+
+    try {
+      const midi = MidiController.parseMidiRenderSource(state.midiData, {allowFormatTwo: true});
+      const channelPrograms = new Map();
+      const trackChannelPrograms = new Map();
+      for (const track of midi.tracks) {
+        for (const event of track.events) {
+          if (event.command === 0xc && event.channel !== null) {
+            channelPrograms.set(event.channel, event.data[0]);
+            trackChannelPrograms.set(`${track.index}:${event.channel}`, event.data[0]);
+          }
+        }
+      }
+
+      MidiController.midiRenderSelectionFormat = midi.format;
+      if (midi.format === 0) {
+        MidiController.midiRenderSelectionItems = midi.channelsUsed.map(channel => {
+          const program = channelPrograms.get(channel);
+          const instrumentName = MidiController.getMidiRenderInstrumentName(channel, program);
+          return {
+            index: channel,
+            checked: MidiController.isMidiChannelAudible(channel),
+            labelKey: "midi_render_channel_label",
+            labelValues: {
+              channel: String(channel + 1).padStart(2, "0"),
+              instrument: instrumentName
+            }
+          };
+        });
+      } else if (midi.format === 1) {
+        MidiController.midiRenderSelectionItems = MidiController.getMidiTrackChannelPairs(midi)
+          .map(({trackIndex, channel, trackName}) => {
+            const program = trackChannelPrograms.get(`${trackIndex}:${channel}`)
+              ?? channelPrograms.get(channel);
+            const instrumentName = MidiController.getMidiRenderInstrumentName(channel, program);
+            return {
+              index: `${trackIndex}:${channel}`,
+              checked: MidiController.isMidiChannelAudible(channel),
+              labelKey: "midi_render_track_channel_label",
+              labelValues: {
+                track: String(trackIndex + 1).padStart(2, "0"),
+                track_name: trackName || t("midi_render_unnamed_track"),
+                channel: String(channel + 1).padStart(2, "0"),
+                instrument: instrumentName
+              }
+            };
+          });
+      }
+
+      MidiController.updateMidiRenderLocalization();
+      if (MidiController.midiRenderSelectionItems.length > 0) {
+        for (const item of MidiController.midiRenderSelectionItems) {
+          const label = document.createElement("label");
+          label.className = "midi-render-selection-item";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.checked;
+          checkbox.dataset.renderIndex = String(item.index);
+          const text = document.createElement("span");
+          text.textContent = t(item.labelKey, item.labelValues);
+          label.append(checkbox, text);
+          list.append(label);
+        }
+        selection.hidden = false;
+      }
+    } catch (error) {
+      console.error("Could not read MIDI render selections:", error);
+      setMidiStatus("midi_error", {message: t("midi_render_invalid_midi")});
+      return;
+    }
+
+    $("midiRenderDialog").hidden = false;
+  }
+
+  static updateMidiRenderLocalization() {
+    const format = MidiController.midiRenderSelectionFormat;
+    if (format === 0) {
+      $("midiRenderSelectionTitle").textContent = t("midi_render_channels_title");
+      $("midiRenderSelectionHelp").textContent = t("midi_render_channels_help");
+    } else if (format === 1) {
+      $("midiRenderSelectionTitle").textContent = t("midi_render_pairs_title");
+      $("midiRenderSelectionHelp").textContent = t("midi_render_pairs_help");
+    }
+
+    [...$("midiRenderSelectionList").querySelectorAll(".midi-render-selection-item span")]
+      .forEach((element, index) => {
+        const item = MidiController.midiRenderSelectionItems[index];
+        if (item) element.textContent = t(item.labelKey, item.labelValues);
+      });
+  }
+
+  static closeMidiRenderDialog() {
+    $("midiRenderDialog").hidden = true;
+  }
+
+  static setMidiRenderSelectionChecked(checked) {
+    $("midiRenderSelectionList")
+      .querySelectorAll('input[type="checkbox"][data-render-index]')
+      .forEach(input => {
+        input.checked = checked;
+      });
+    $("midiRenderSelectionError").hidden = true;
+  }
+
+  static getMidiRenderSelection() {
+    const format = MidiController.midiRenderSelectionFormat;
+    if (format !== 0 && format !== 1) return null;
+    if (MidiController.midiRenderSelectionItems.length === 0) return null;
+    const values = [...$("midiRenderSelectionList")
+      .querySelectorAll('input[type="checkbox"][data-render-index]:checked')]
+      .map(input => input.dataset.renderIndex);
+    const selection = format === 0
+      ? {format: 0, indices: values.map(Number)}
+      : {
+        format: 1,
+        trackChannels: values.map(value => {
+          const match = /^(\d+):(\d+)$/.exec(value);
+          if (!match) throw new Error(t("midi_render_invalid_selection"));
+          return {trackIndex: Number(match[1]), channel: Number(match[2])};
+        })
+      };
+    const count = format === 0 ? selection.indices.length : selection.trackChannels.length;
+    if (count === 0) {
+      $("midiRenderSelectionError").hidden = false;
+    }
+    return selection;
+  }
+
+  static confirmMidiRender() {
+    if (isMidiRendering) return;
+    if (!state.currentProjectId) {
+      setMidiStatus("select_project_before_render");
+      return;
+    }
+    try {
+      const type = $("midiRenderType").value;
+      const sampleRate = Number($("midiRenderSampleRate").value);
+      const trim = $("midiRenderTrim").checked;
+      const selection = MidiController.getMidiRenderSelection();
+      const selectionCount = !selection ? null : selection.format === 0
+        ? selection.indices.length
+        : selection.trackChannels.length;
+      if (selection && selectionCount === 0) return;
+      if (!["mixed", "mono", "stereo"].includes(type)) {
+        throw new Error(t("midi_render_unsupported_type", {type}));
+      }
+      if (![44100, 48000, 96000].includes(sampleRate)) {
+        throw new Error(t("midi_render_unsupported_sample_rate", {sample_rate: sampleRate}));
+      }
+
+      MidiController.closeMidiRenderDialog();
+      if (type === "mixed") {
+        MidiController.renderMidiToWav(sampleRate, trim, selection);
+      } else {
+        MidiController.renderMidiStemsToFlac(type, sampleRate, trim, selection);
+      }
+    } catch (error) {
+      console.error("Could not start MIDI render:", error);
+      setMidiStatus("midi_error", {message: error.message});
+    }
+  }
+
+  static getMidiRenderInstrumentName(channel, program) {
+    if (channel === 9) return "Drums";
+    const midiProgram = Number.isInteger(program) ? program : 0;
+    const project = state.projects.find(item => item.id === state.currentProjectId);
+    const patch = project
+      ? getProjectPatches(project).find(item =>
+        (item.gmBank ?? 0) !== 128 && Number(item.gmProgram) === midiProgram)
+      : null;
+    return patch?.name || GM_MELODIC_NAMES[midiProgram] || GM_MELODIC_NAMES[0] || "Acoustic Grand Piano";
+  }
+
+  static async renderMidiToWav(sampleRate = 48000, trim = false, selection = null) {
     if (!state.midiData || isMidiRendering) return;
     if (!state.currentProjectId) {
       setMidiStatus("select_project_before_render");
@@ -1018,42 +1211,575 @@ class MidiController {
     }
   
     isMidiRendering = true;
-    $("btnRenderMidi").disabled = true;
-    $("btnLoadMidi").disabled = true;
-    $("btnPlayMidi").disabled = true;
-    $("btnStopMidi").disabled = true;
-    $("midiSeek").disabled = true;
+    MidiController.setMidiRenderBusy(true);
     MidiController.updateTimelinePlayButton();
     try {
       if (midiProgress.playing || midiProgress.paused) stopMidi();
-      setMidiStatus("offline_rendering");
       await ensureTimidityPlayer();
+      setMidiStatus("offline_rendering");
       const loaded = await timidityPlayer.load(state.midiData);
       if (!loaded) {
         throw new Error(t("midi_load_failed"));
       }
   
       setMidiStatus("offline_rendering");
-      const wavBlob = await timidityPlayer.renderOffline();
+      const midi = MidiController.parseMidiRenderSource(state.midiData, {allowFormatTwo: true});
+      const originalMidiData = timidityPlayer.lastMidiData;
+      const selectedMidiData = MidiController.buildSelectedMidiRenderData(midi, selection, trim);
+      if (selectedMidiData) timidityPlayer.lastMidiData = selectedMidiData;
+      let wavBlob;
+      try {
+        wavBlob = await timidityPlayer.renderOffline({sampleRate, trim});
+      } finally {
+        timidityPlayer.lastMidiData = originalMidiData;
+      }
       if (!(wavBlob instanceof Blob)) {
         throw new Error(t("offline_render_failed"));
       }
   
       const fileBaseName = (state.midiFileName || "midi").replace(/\.(mid|midi)$/i, "");
-      const downloadUrl = URL.createObjectURL(wavBlob);
-      const downloadLink = document.createElement("a");
-      downloadLink.href = downloadUrl;
-      downloadLink.download = `${sanitizeFilename(fileBaseName)}.wav`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      downloadLink.remove();
-      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      MidiController.downloadMidiRenderBlob(wavBlob, `${sanitizeFilename(fileBaseName)}.wav`);
       setMidiStatus("offline_render_complete");
     } catch (err) {
       console.error("Offline MIDI render failed:", err);
       setMidiStatus("offline_render_failed", {message: err.message});
     } finally {
       isMidiRendering = false;
+      MidiController.setMidiRenderBusy(false);
+      MidiController.updateTimelinePlayButton();
+      $("btnLoadMidi").disabled = false;
+      $("btnPlayMidi").disabled = !state.midiData;
+      $("btnStopMidi").disabled = true;
+      $("midiSeek").disabled = !state.midiData;
+      $("btnRenderMidi").disabled = !state.midiData;
+    }
+  }
+
+  static setMidiRenderBusy(busy) {
+    $("btnRenderMidi").disabled = busy || !state.midiData;
+    $("btnLoadMidi").disabled = busy;
+    $("btnPlayMidi").disabled = busy || !state.midiData;
+    $("btnStopMidi").disabled = busy || !midiProgress.playing;
+    $("midiSeek").disabled = busy || !state.midiData;
+  }
+
+  static downloadMidiRenderBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  static async waitForFlacEncoder() {
+    const flac = window.Flac;
+    if (!flac) throw new Error("FLAC encoder library is unavailable.");
+    if (flac.isReady()) return flac;
+
+    await new Promise((resolve, reject) => {
+      let timeout;
+      const onReady = () => {
+        clearTimeout(timeout);
+        flac.off("ready", onReady);
+        resolve();
+      };
+      timeout = setTimeout(() => {
+        flac.off("ready", onReady);
+        reject(new Error("FLAC encoder initialization timed out."));
+      }, 30000);
+      flac.on("ready", onReady);
+      if (flac.isReady()) onReady();
+    });
+    return flac;
+  }
+
+  static async encodeWavToFlac(wavBlob, onProgress = null) {
+    const flac = await MidiController.waitForFlacEncoder();
+    const buffer = await wavBlob.arrayBuffer();
+    const view = new DataView(buffer);
+    const readTag = offset => String.fromCharCode(
+      view.getUint8(offset), view.getUint8(offset + 1),
+      view.getUint8(offset + 2), view.getUint8(offset + 3)
+    );
+    if (buffer.byteLength < 12 || readTag(0) !== "RIFF" || readTag(8) !== "WAVE") {
+      throw new Error("Offline renderer returned an invalid WAV file.");
+    }
+
+    let format = null;
+    let dataOffset = -1;
+    let dataLength = 0;
+    for (let offset = 12; offset + 8 <= buffer.byteLength;) {
+      const tag = readTag(offset);
+      const chunkLength = view.getUint32(offset + 4, true);
+      const chunkStart = offset + 8;
+      if (chunkStart + chunkLength > buffer.byteLength) {
+        throw new Error("Offline renderer returned a truncated WAV file.");
+      }
+      if (tag === "fmt ") {
+        if (chunkLength < 16) throw new Error("WAV format chunk is invalid.");
+        format = {
+          encoding: view.getUint16(chunkStart, true),
+          channels: view.getUint16(chunkStart + 2, true),
+          sampleRate: view.getUint32(chunkStart + 4, true),
+          bitsPerSample: view.getUint16(chunkStart + 14, true)
+        };
+      } else if (tag === "data") {
+        dataOffset = chunkStart;
+        dataLength = chunkLength;
+      }
+      offset = chunkStart + chunkLength + (chunkLength & 1);
+    }
+
+    if (!format || dataOffset < 0 || format.encoding !== 1 || format.bitsPerSample !== 16
+      || format.channels < 1 || format.channels > 8 || format.sampleRate < 1
+      || dataLength === 0 || dataLength % (format.channels * 2) !== 0) {
+      throw new Error("WAV must contain non-empty interleaved 16-bit PCM audio.");
+    }
+
+    const totalFrames = dataLength / (format.channels * 2);
+    const encoder = flac.create_libflac_encoder(
+      format.sampleRate, format.channels, 16, 5, totalFrames, 0
+    );
+    if (!encoder) throw new Error("Could not create the FLAC encoder.");
+
+    const chunks = [];
+    let initialized = false;
+    try {
+      const initStatus = flac.init_encoder_stream(
+        encoder,
+        chunk => chunks.push(chunk.slice()),
+        null,
+        false,
+        0
+      );
+      if (initStatus !== 0) throw new Error(`Could not initialize FLAC encoder (status ${initStatus}).`);
+      initialized = true;
+
+      const framesPerBlock = 32768;
+      for (let frameOffset = 0; frameOffset < totalFrames; frameOffset += framesPerBlock) {
+        const frameCount = Math.min(framesPerBlock, totalFrames - frameOffset);
+        const pcm = new Int32Array(frameCount * format.channels);
+        for (let sample = 0; sample < pcm.length; sample++) {
+          const byteOffset = dataOffset + (frameOffset * format.channels + sample) * 2;
+          pcm[sample] = view.getInt16(byteOffset, true);
+        }
+        if (!flac.FLAC__stream_encoder_process_interleaved(encoder, pcm, frameCount)) {
+          throw new Error("FLAC encoder failed while processing PCM samples.");
+        }
+        if (onProgress) {
+          onProgress((frameOffset + frameCount) / totalFrames * 100);
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      }
+
+      if (!flac.FLAC__stream_encoder_finish(encoder)) {
+        throw new Error("FLAC encoder could not finalize the output.");
+      }
+      initialized = false;
+    } finally {
+      if (initialized) flac.FLAC__stream_encoder_finish(encoder);
+      flac.FLAC__stream_encoder_delete(encoder);
+    }
+
+    return new Blob(chunks, {type: "audio/flac"});
+  }
+
+  static parseMidiRenderSource(midiData, {allowFormatTwo = false} = {}) {
+    const data = midiData instanceof Uint8Array ? midiData : new Uint8Array(midiData);
+    const readTag = offset => String.fromCharCode(
+      data[offset], data[offset + 1], data[offset + 2], data[offset + 3]
+    );
+    const readUint32 = offset => (
+      data[offset] * 0x1000000
+      + (data[offset + 1] << 16)
+      + (data[offset + 2] << 8)
+      + data[offset + 3]
+    );
+    if (data.length < 14 || readTag(0) !== "MThd") {
+      throw new Error("Cannot render stems from an invalid MIDI file.");
+    }
+
+    const headerLength = readUint32(4);
+    const headerEnd = 8 + headerLength;
+    if (headerLength < 6 || headerEnd > data.length) throw new Error("MIDI header is truncated.");
+    const header = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const format = header.getUint16(8, false);
+    const expectedTracks = header.getUint16(10, false);
+    if (format !== 0 && format !== 1 && !allowFormatTwo) {
+      throw new Error("Only MIDI Type 0 and Type 1 files can be rendered as stems.");
+    }
+
+    const encodeVlq = value => {
+      if (!Number.isSafeInteger(value) || value < 0 || value > 0x0fffffff) {
+        throw new Error("MIDI event delta exceeds the supported range.");
+      }
+      let encoded = value & 0x7f;
+      while ((value >>= 7) > 0) encoded = (encoded << 8) | ((value & 0x7f) | 0x80);
+      const bytes = [];
+      while (true) {
+        bytes.push(encoded & 0xff);
+        if (encoded & 0x80) encoded >>>= 8;
+        else break;
+      }
+      return bytes;
+    };
+    const tracks = [];
+    const chunks = [{data: data.subarray(0, headerEnd)}];
+    const channelsUsed = new Set();
+    const channelsWithNotes = new Set();
+    let offset = headerEnd;
+
+    while (offset < data.length) {
+      if (offset + 8 > data.length) throw new Error("MIDI track header is truncated.");
+      const tag = readTag(offset);
+      const trackLength = readUint32(offset + 4);
+      const trackStart = offset + 8;
+      const trackEnd = trackStart + trackLength;
+      if (trackEnd > data.length) throw new Error("MIDI track data is truncated.");
+      if (tag !== "MTrk") {
+        chunks.push({data: data.subarray(offset, trackEnd)});
+        offset = trackEnd;
+        continue;
+      }
+
+      const track = {
+        tag: data.subarray(offset, offset + 4),
+        index: tracks.length,
+        events: [],
+        hasNotes: false,
+        name: ""
+      };
+      let cursor = trackStart;
+      let runningStatus = 0;
+      const readVlq = () => {
+        let value = 0;
+        let count = 0;
+        let byte;
+        do {
+          if (cursor >= trackEnd || count++ === 4) {
+            throw new Error("MIDI track contains an invalid variable-length value.");
+          }
+          byte = data[cursor++];
+          value = value * 128 + (byte & 0x7f);
+        } while (byte & 0x80);
+        return value;
+      };
+
+      while (cursor < trackEnd) {
+        const delta = readVlq();
+        if (cursor >= trackEnd) throw new Error("MIDI track ends inside an event.");
+        let status = data[cursor];
+        if (status >= 0x80) {
+          cursor++;
+          if (status >= 0x80 && status <= 0xef) runningStatus = status;
+        } else {
+          if (!runningStatus) throw new Error("MIDI track has invalid running status.");
+          status = runningStatus;
+        }
+
+        if (status === 0xff) {
+          if (cursor >= trackEnd) throw new Error("MIDI meta event is truncated.");
+          const type = data[cursor++];
+          const length = readVlq();
+          if (cursor + length > trackEnd) throw new Error("MIDI meta event data is truncated.");
+          const payload = data.subarray(cursor, cursor + length);
+          if (type === 0x03 && !track.name) track.name = new TextDecoder().decode(payload);
+          track.events.push({
+            delta,
+            channel: null,
+            bytes: [0xff, type, ...encodeVlq(length), payload]
+          });
+          cursor += length;
+        } else if (status === 0xf0 || status === 0xf7) {
+          runningStatus = 0;
+          const length = readVlq();
+          if (cursor + length > trackEnd) throw new Error("MIDI system-exclusive data is truncated.");
+          track.events.push({
+            delta,
+            channel: null,
+            bytes: [status, ...encodeVlq(length), data.subarray(cursor, cursor + length)]
+          });
+          cursor += length;
+        } else if (status >= 0x80 && status <= 0xef) {
+          const command = status >> 4;
+          const channel = status & 0x0f;
+          channelsUsed.add(channel);
+          const dataLength = command === 0xc || command === 0xd ? 1 : 2;
+          if (cursor + dataLength > trackEnd) throw new Error("MIDI channel event is truncated.");
+          const payload = data.subarray(cursor, cursor + dataLength);
+          track.events.push({delta, channel, command, data: payload, bytes: [status, payload]});
+          if (command === 0x9 && payload[1] > 0) {
+            channelsWithNotes.add(channel);
+            track.hasNotes = true;
+          }
+          cursor += dataLength;
+        } else {
+          const dataLength = status === 0xf1 || status === 0xf3
+            ? 1
+            : status === 0xf2 ? 2 : 0;
+          if (status < 0xf8) runningStatus = 0;
+          if (cursor + dataLength > trackEnd) throw new Error("MIDI system event is truncated.");
+          track.events.push({
+            delta,
+            channel: null,
+            bytes: [status, data.subarray(cursor, cursor + dataLength)]
+          });
+          cursor += dataLength;
+        }
+      }
+      tracks.push(track);
+      chunks.push({track});
+      offset = trackEnd;
+    }
+
+    if (tracks.length !== expectedTracks) throw new Error("MIDI track count does not match its header.");
+    return {
+      format,
+      tracks,
+      chunks,
+      channelsUsed: [...channelsUsed].sort((a, b) => a - b),
+      channelsWithNotes: [...channelsWithNotes].sort((a, b) => a - b),
+      encodeVlq
+    };
+  }
+
+  static getMidiTrackChannelPairs(midi) {
+    return midi.tracks.flatMap(track => {
+      const channels = new Set(track.events
+        .filter(event => event.command === 0x9 && event.data[1] > 0)
+        .map(event => event.channel));
+      return [...channels]
+        .sort((a, b) => a - b)
+        .map(channel => ({
+          trackIndex: track.index,
+          channel,
+          trackName: track.name
+        }));
+    });
+  }
+
+  static buildMidiStemData(source, {
+    channel = null,
+    channels = null,
+    trackChannels = null,
+    trim = false,
+    removePanEvents = false
+  } = {}) {
+    const selectedChannels = channels === null ? null : new Set(channels);
+    const selectedTrackChannels = trackChannels === null
+      ? null
+      : new Set(trackChannels.map(({trackIndex, channel: selectedChannel}) =>
+        `${trackIndex}:${selectedChannel}`));
+    const chunks = source.chunks.map(chunk => {
+      if (!chunk.track) return chunk.data;
+      const body = [];
+      let pendingDelta = 0;
+      for (const event of chunk.track.events) {
+        pendingDelta += event.delta;
+        const isEndOfTrack = event.bytes[0] === 0xff && event.bytes[1] === 0x2f;
+        const keepChannel = event.channel === null
+          || ((channel === null || event.channel === channel)
+            && (selectedChannels === null || selectedChannels.has(event.channel))
+            && (selectedTrackChannels === null
+              || selectedTrackChannels.has(`${chunk.track.index}:${event.channel}`)));
+        const isPan = event.command === 0xb && event.data[0] === 10;
+        if (!keepChannel || (removePanEvents && isPan)) continue;
+        body.push(...source.encodeVlq(trim && isEndOfTrack ? 0 : pendingDelta));
+        for (const part of event.bytes) {
+          if (typeof part === "number") body.push(part);
+          else for (const byte of part) body.push(byte);
+        }
+        pendingDelta = 0;
+      }
+
+      const trackBytes = new Uint8Array(8 + body.length);
+      trackBytes.set(chunk.track.tag, 0);
+      new DataView(trackBytes.buffer).setUint32(4, body.length, false);
+      trackBytes.set(body, 8);
+      return trackBytes;
+    });
+    const outputLength = chunks.reduce((length, chunk) => length + chunk.length, 0);
+    const output = new Uint8Array(outputLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      output.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return output;
+  }
+
+  static buildSelectedMidiRenderData(midi, selection, trim = false) {
+    if (!selection) {
+      return trim ? MidiController.buildMidiStemData(midi, {trim: true}) : null;
+    }
+    if (selection.format !== midi.format) {
+      throw new Error(t("midi_render_format_changed"));
+    }
+    if (midi.format === 0) {
+      const selectedChannels = new Set(selection.indices);
+      if (!selection.indices.length
+        || selectedChannels.size !== selection.indices.length
+        || selection.indices.some(channel => !midi.channelsUsed.includes(channel))) {
+        throw new Error(t("midi_render_invalid_selection"));
+      }
+      if (selectedChannels.size === midi.channelsUsed.length) {
+        return trim ? MidiController.buildMidiStemData(midi, {trim: true}) : null;
+      }
+      return MidiController.buildMidiStemData(midi, {channels: selection.indices, trim});
+    }
+
+    const availablePairs = MidiController.getMidiTrackChannelPairs(midi)
+      .map(({trackIndex, channel}) => `${trackIndex}:${channel}`);
+    const selectedPairs = new Set(selection.trackChannels
+      .map(({trackIndex, channel}) => `${trackIndex}:${channel}`));
+    if (!selection.trackChannels.length
+      || selectedPairs.size !== selection.trackChannels.length
+      || selection.trackChannels.some(({trackIndex, channel}) =>
+        !availablePairs.includes(`${trackIndex}:${channel}`))) {
+      throw new Error(t("midi_render_invalid_selection"));
+    }
+    if (selectedPairs.size === availablePairs.length) {
+      return trim ? MidiController.buildMidiStemData(midi, {trim: true}) : null;
+    }
+    return MidiController.buildMidiStemData(midi, {trackChannels: selection.trackChannels, trim});
+  }
+
+  static async renderMidiStemsToFlac(stemLayout, sampleRate = 48000, trim = false, selection = null) {
+    if (!state.midiData || isMidiRendering) return;
+    if (!state.currentProjectId) {
+      setMidiStatus("select_project_before_render");
+      return;
+    }
+    if (stemLayout !== "mono" && stemLayout !== "stereo") {
+      setMidiStatus("midi_error", {
+        message: t("midi_render_unsupported_type", {type: stemLayout})
+      });
+      return;
+    }
+
+    isMidiRendering = true;
+    MidiController.setMidiRenderBusy(true);
+    MidiController.updateTimelinePlayButton();
+    const layoutLabel = t(stemLayout === "mono"
+      ? "midi_render_mono_layout"
+      : "midi_render_stereo_layout");
+    setMidiStatus("midi_render_stems_preparing", {layout: layoutLabel});
+    let player = null;
+    try {
+      if (midiProgress.playing || midiProgress.paused) stopMidi();
+      if (typeof JSZip === "undefined") throw new Error("JSZip is unavailable.");
+      await MidiController.waitForFlacEncoder();
+      await ensureTimidityPlayer();
+      player = timidityPlayer;
+      const loaded = await player.load(state.midiData);
+      if (!loaded) throw new Error(t("midi_load_failed"));
+
+      const midi = MidiController.parseMidiRenderSource(state.midiData);
+      MidiController.buildSelectedMidiRenderData(midi, selection, trim);
+      const allStems = midi.format === 1
+        ? MidiController.getMidiTrackChannelPairs(midi).map(pair => ({...pair, type: "track-channel"}))
+        : midi.channelsWithNotes.map(channel => ({type: "channel", index: channel}));
+      const selectedChannels = selection && midi.format === 0
+        ? new Set(selection.indices)
+        : null;
+      const selectedTrackChannels = selection && midi.format === 1
+        ? new Set(selection.trackChannels.map(({trackIndex, channel}) => `${trackIndex}:${channel}`))
+        : null;
+      const stems = !selection
+        ? allStems
+        : midi.format === 0
+          ? allStems.filter(stem => selectedChannels.has(stem.index))
+          : allStems.filter(stem =>
+            selectedTrackChannels.has(`${stem.trackIndex}:${stem.channel}`));
+      if (stems.length === 0) throw new Error("No MIDI tracks or channels with notes were found.");
+
+      const zip = new JSZip();
+      const baseName = (state.midiFileName || "midi-render").replace(/\.(mid|midi)$/i, "");
+      const safeBaseName = baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim() || "midi-render";
+      const renderOptions = {sampleRate, isMono: stemLayout === "mono", trim};
+
+      for (let i = 0; i < stems.length; i++) {
+        const stem = stems[i];
+        const progressContext = {
+          layout: layoutLabel,
+          index: i + 1,
+          total: stems.length,
+          stem: stem.type === "channel"
+            ? t("midi_render_channel_stem", {
+              channel: String(stem.index + 1).padStart(2, "0")
+            })
+            : t("midi_render_track_channel_stem", {
+              track: String(stem.trackIndex + 1).padStart(2, "0"),
+              track_name: stem.trackName || t("midi_render_unnamed_track"),
+              channel: String(stem.channel + 1).padStart(2, "0")
+            })
+        };
+        MidiController.midiRenderProgressContext = progressContext;
+        setMidiStatus("midi_render_stem_rendering", progressContext);
+        const stemName = stem.type === "track-channel"
+          ? `Track_${String(stem.trackIndex + 1).padStart(2, "0")}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel + 1).padStart(2, "0")}`
+            .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim()
+          : `Channel_${String(stem.index + 1).padStart(2, "0")}`;
+        const originalMidiData = player.lastMidiData;
+        const originalForceMonoPan = player.c && player.c.forceMonoPan;
+        player.lastMidiData = stem.type === "channel"
+          ? MidiController.buildMidiStemData(midi, {
+            channel: stem.index,
+            trim,
+            removePanEvents: stemLayout === "mono"
+          })
+          : MidiController.buildMidiStemData(midi, {
+            trackChannels: [stem],
+            trim,
+            removePanEvents: stemLayout === "mono"
+          });
+        if (stemLayout === "mono" && player.c) player.c.forceMonoPan = () => {};
+        let wav;
+        try {
+          wav = await player.renderOffline(renderOptions);
+        } finally {
+          player.lastMidiData = originalMidiData;
+          if (stemLayout === "mono" && player.c) player.c.forceMonoPan = originalForceMonoPan;
+        }
+        if (!(wav instanceof Blob)) throw new Error(`Could not render ${stemName}.`);
+        setMidiStatus("midi_render_stem_encoding", {
+          ...progressContext,
+          progress: 0
+        });
+        const flac = await MidiController.encodeWavToFlac(wav, progress => {
+          setMidiStatus("midi_render_stem_encoding", {
+            ...progressContext,
+            progress: Math.round(progress)
+          });
+        });
+        zip.file(`${stemName}.flac`, flac);
+        setMidiStatus("midi_render_stem_ready", progressContext);
+      }
+
+      MidiController.midiRenderProgressContext = null;
+      setMidiStatus("midi_render_packaging", {
+        layout: layoutLabel,
+        total: stems.length
+      });
+      const archive = await zip.generateAsync(
+        {type: "blob", compression: "STORE"},
+        metadata => setMidiStatus("midi_render_packaging_progress", {
+          layout: layoutLabel,
+          progress: Math.round(metadata.percent)
+        })
+      );
+      MidiController.downloadMidiRenderBlob(archive, `${safeBaseName}_${stemLayout}_stems.zip`);
+      setMidiStatus("offline_render_stems_complete");
+    } catch (error) {
+      console.error("FLAC stem render failed:", error);
+      setMidiStatus("offline_render_stems_failed", {message: error.message});
+    } finally {
+      MidiController.midiRenderProgressContext = null;
+      isMidiRendering = false;
+      MidiController.setMidiRenderBusy(false);
       MidiController.updateTimelinePlayButton();
       $("btnLoadMidi").disabled = false;
       $("btnPlayMidi").disabled = !state.midiData;
@@ -2399,11 +3125,15 @@ class MidiController {
         leftAnalyser.getByteFrequencyData(leftData);
         rightAnalyser.getByteFrequencyData(rightData);
       }
-      const barCount = 48;
+      const binsPerBar = 2;
+      const frequencyBinCount = Math.max(
+        leftData ? leftData.length : 0,
+        rightData ? rightData.length : 0
+      );
+      const barCount = Math.ceil(frequencyBinCount / binsPerBar);
+      if (barCount === 0) return;
       const barWidth = width / barCount;
       const nyquist = analyser.context.sampleRate / 2;
-      const minFrequency = 20;
-      const maxFrequency = Math.min(20000, nyquist);
       let peak = 0;
       let peakFrequency = 0;
       const laneHeight = height / 2;
@@ -2425,17 +3155,14 @@ class MidiController {
         context.stroke();
 
         for (let bar = 0; bar < barCount; bar++) {
-          const lowFrequency = minFrequency *
-            Math.pow(maxFrequency / minFrequency, bar / barCount);
-          const highFrequency = minFrequency *
-            Math.pow(maxFrequency / minFrequency, (bar + 1) / barCount);
-          const lowBin = Math.max(1, Math.floor(lowFrequency * channel.data.length / nyquist));
-          const highBin = Math.max(lowBin + 1, Math.ceil(highFrequency * channel.data.length / nyquist));
+          const firstBin = bar * binsPerBar;
+          const lastBin = Math.min(firstBin + binsPerBar, channel.data.length);
           let level = 0;
-          for (let bin = lowBin; bin < Math.min(highBin, channel.data.length); bin++) {
-            level = Math.max(level, channel.data[bin]);
-            if (channel.data[bin] > peak) {
-              peak = channel.data[bin];
+          for (let bin = firstBin; bin < lastBin; bin++) {
+            const binLevel = channel.data[bin] || 0;
+            level = Math.max(level, binLevel);
+            if (binLevel > peak) {
+              peak = binLevel;
               peakFrequency = bin * nyquist / channel.data.length;
             }
           }

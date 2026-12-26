@@ -8,7 +8,7 @@
     {
       "bank": 0,
       "name": "Keroncong Modern",
-      "description": "Soft 4\/4 percussion with light rim taps and restrained accents.",
+      "description": "Soft 4/4 percussion with light rim taps and restrained accents.",
       "instruments": [
         {
           "note": 25,
@@ -692,10 +692,10 @@
           "name": "Acoustic Bass Drum",
           "shortName": "Ac. Bass Drum",
           "gmName": "Acoustic Bass Drum",
-          "description": "Soft low pulse for relaxed keroncong 4\/4 accompaniment.",
+          "description": "Soft low pulse for relaxed keroncong 4/4 accompaniment.",
           "preset": {
             "mute": false,
-            "gain": 0.18143999999999996,
+            "gain": 0.18688319999999997,
             "envelope": {
               "attack": 0.005
             },
@@ -848,7 +848,7 @@
           "name": "Rim Tap (Side Stick)",
           "shortName": "Rim Tap",
           "gmName": "Side Stick",
-          "description": "Light woody rim tap for a restrained 4\/4 backbeat.",
+          "description": "Light woody rim tap for a restrained 4/4 backbeat.",
           "preset": {
             "pan": 58,
             "mute": false,
@@ -1169,7 +1169,7 @@
           "description": "Dry, short hiss with a crisp cymbal edge.",
           "preset": {
             "mute": false,
-            "gain": 0.1141975957248,
+            "gain": 0.11938787645049215,
             "sampleRate": 48000,
             "duration": 0.14,
             "noiseLayers": [
@@ -1304,7 +1304,7 @@
           "description": "Muted metal chick with a short, dry sizzle.",
           "preset": {
             "mute": false,
-            "gain": 0.12688621747200005,
+            "gain": 0.13265319605610243,
             "sampleRate": 48000,
             "duration": 0.13,
             "fadeOut": 0.04,
@@ -1435,7 +1435,7 @@
           "description": "Bright metallic shimmer with a sustained decay.",
           "preset": {
             "mute": false,
-            "gain": 0.20625971474816002,
+            "gain": 0.21563421878346387,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.18,
@@ -1622,7 +1622,7 @@
           "description": "Soft cymbal phrase-ending wash, not steady timekeeping.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.14340295468800002,
             "sampleRate": 48000,
             "duration": 1.4,
             "fadeOut": 0.65,
@@ -1786,7 +1786,7 @@
           "description": "Bright ride strike with a clear, ringing.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.13657424256,
             "sampleRate": 48000,
             "duration": 0.4903125,
             "fadeOut": 0.08,
@@ -1981,7 +1981,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1378944,
+            "gain": 0.14416170048,
             "sampleRate": 48000,
             "duration": 1.8,
             "fadeOut": 0.65,
@@ -2056,7 +2056,7 @@
           "description": "Bright ride strike with a clear, ringing sustain.",
           "preset": {
             "mute": false,
-            "gain": 0.1669248,
+            "gain": 0.17451153216,
             "duration": 1.1,
             "fadeOut": 0.3,
             "metallic": {
@@ -2252,7 +2252,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.13657424256,
             "sampleRate": 48000,
             "duration": 0.9,
             "fadeOut": 0.3,
@@ -2369,7 +2369,7 @@
           "description": "Bright cymbal crash with a broad metallic.",
           "preset": {
             "mute": false,
-            "gain": 0.2249856,
+            "gain": 0.24697175529600002,
             "sampleRate": 48000,
             "duration": 2,
             "fadeOut": 0.95,
@@ -2538,7 +2538,7 @@
               -3
             ],
             "mute": false,
-            "gain": 0.1306368,
+            "gain": 0.13657424256,
             "sampleRate": 44100,
             "duration": 1.72848,
             "fadeOut": 0.15,

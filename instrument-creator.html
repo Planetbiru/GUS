@@ -293,7 +293,7 @@
 
           <div class="midi-waveform-panel">
             <div class="midi-waveform-row">
-              <canvas id="midiPlaybackWaveform" class="midi-waveform-canvas" width="720" height="96"
+              <canvas id="midiPlaybackWaveform" class="midi-waveform-canvas" width="256" height="96"
                 role="button" tabindex="0" aria-label="{{midi_waveform_toggle_hint}}"
                 title="{{midi_waveform_toggle_hint}}" data-i18n-aria-label="midi_waveform_toggle_hint"
                 data-i18n-title="midi_waveform_toggle_hint"></canvas>
@@ -1134,6 +1134,57 @@
     </section>
   </div>
 
+  <div id="midiRenderDialog" class="modal-overlay" hidden>
+    <section class="modal-panel midi-render-panel" role="dialog" aria-modal="true"
+             aria-labelledby="midiRenderTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="midiRenderTitle">{{render_midi_wav}}</h2>
+          <button class="icon-btn" id="btnCloseMidiRender" type="button" aria-label="{{close}}">
+            <svg class="icon"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label for="midiRenderType">{{midi_render_type}}</label>
+          <select id="midiRenderType">
+            <option value="mixed">{{midi_render_mixed}}</option>
+            <option value="stereo">{{midi_render_stereo_stems}}</option>
+            <option value="mono">{{midi_render_mono_stems}}</option>
+          </select>
+          <label for="midiRenderSampleRate">{{midi_render_sample_rate}}</label>
+          <select id="midiRenderSampleRate">
+            <option value="44100">44100 Hz</option>
+            <option value="48000" selected>48000 Hz</option>
+            <option value="96000">96000 Hz</option>
+          </select>
+          <fieldset id="midiRenderSelection" class="midi-render-selection" hidden>
+            <legend id="midiRenderSelectionTitle">{{midi_render_channels_title}}</legend>
+            <p id="midiRenderSelectionHelp" class="modal-message"></p>
+            <div class="midi-render-selection-actions">
+              <button class="btn small" id="btnSelectAllMidiRenderItems" type="button">{{select_all}}</button>
+              <button class="btn small" id="btnClearMidiRenderItems" type="button">{{select_none}}</button>
+            </div>
+            <div id="midiRenderSelectionList" class="midi-render-selection-list"
+                 role="group" aria-labelledby="midiRenderSelectionTitle"></div>
+            <p id="midiRenderSelectionError" class="modal-error" role="alert" hidden>
+              {{midi_render_selection_error}}
+            </p>
+          </fieldset>
+          <label class="midi-render-trim-option" for="midiRenderTrim">
+            <input id="midiRenderTrim" type="checkbox">
+            <span>{{midi_render_trim}}</span>
+          </label>
+          <p class="midi-render-trim-help modal-message">{{midi_render_trim_help}}</p>
+          <p class="midi-render-output-help modal-message">{{midi_render_output_help}}</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" id="btnCancelMidiRender" type="button">{{cancel}}</button>
+          <button class="btn primary" id="btnConfirmMidiRender" type="button">{{midi_render_action}}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <div id="midiTimelineDialog" class="modal-overlay" hidden>
     <section class="modal-panel midi-timeline-panel" role="dialog" aria-modal="true"
              aria-labelledby="midiTimelineTitle" aria-describedby="midiTimelineDesc">
@@ -1521,6 +1572,8 @@
 
   <script src="timidity-player/timidity-player.min.js"></script>
   <script src="timidity-player/libtimidity.wasm.js"></script>
+  <script src="jszip/jszip.min.js"></script>
+  <script src="Flac/libflac.min.js"></script>
   <script src="JSGUS/ProjectPatchGenerator.js"></script>
   <script src="assets/js/shared-controls.js"></script>
   <script src="assets/js/application-controller.js"></script>
