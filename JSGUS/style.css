@@ -1937,8 +1937,16 @@ canvas {
 }
 
 .zone-keyboard-status {
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 1.5em;
-    margin: 0 0 8px;
+    margin: 0;
+}
+
+.zone-keyboard-footer {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
 }
 
 .zone-keyboard-scroll {
@@ -2157,13 +2165,21 @@ canvas {
     overflow: auto;
 }
 
+.zone-test-footer {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
 .zone-test-description {
     margin: 0 0 8px;
 }
 
 .zone-test-status {
+    flex: 1 1 auto;
+    min-width: 0;
     height: 1.5em;
-    margin: 0 0 8px;
+    margin: 0;
     color: var(--dim);
     overflow: hidden;
     text-overflow: ellipsis;

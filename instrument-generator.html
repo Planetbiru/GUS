@@ -560,7 +560,6 @@
                 <p id="zoneKeyboardDescription" class="zone-keyboard-description">
                     Zone ranges show the current draft above MIDI notes 0-127. This view is read-only and does not apply the draft.
                 </p>
-                <p id="zoneKeyboardStatus" class="zone-keyboard-status" role="status" aria-live="polite"></p>
                 <div id="zoneKeyboardScroll" class="zone-keyboard-scroll" tabindex="0"
                     aria-label="Scrollable piano keyboard from MIDI note 0 through 127">
                     <div id="zoneKeyboardContent" class="zone-keyboard-content">
@@ -572,7 +571,8 @@
                     </div>
                 </div>
             </div>
-            <footer class="dialog-footer">
+            <footer class="dialog-footer zone-keyboard-footer">
+                <p id="zoneKeyboardStatus" class="zone-keyboard-status" role="status" aria-live="polite"></p>
                 <div class="dialog-actions">
                     <button id="btnCloseZoneKeyboard" type="button">Close</button>
                 </div>
@@ -593,10 +593,10 @@
             </header>
             <div class="dialog-body zone-test-body">
                 <p id="zoneTestDescription" class="zone-test-description"></p>
-                <p id="zoneTestStatus" class="zone-test-status" role="status" aria-live="polite"></p>
                 <div id="zoneTestNotes" class="zone-test-notes"></div>
             </div>
-            <footer class="dialog-footer">
+            <footer class="dialog-footer zone-test-footer">
+                <p id="zoneTestStatus" class="zone-test-status" role="status" aria-live="polite"></p>
                 <div class="dialog-actions">
                     <button id="btnCloseZoneTest" type="button">Close</button>
                 </div>
