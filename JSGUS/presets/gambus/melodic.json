@@ -2245,7 +2245,7 @@
         {
           "program": 24,
           "family": "Guitar",
-          "name": "Oud\/Gambus (Nylon Guitar)",
+          "name": "Oud/Gambus (Nylon Guitar)",
           "shortName": "Gambus",
           "gmName": "Acoustic Guitar (nylon)",
           "description": "Warm plucked gambus color shaped from a nylon-guitar voice.",
@@ -2470,7 +2470,7 @@
               0.07,
               0.06
             ],
-            "inharmonicity": 6.0e-5,
+            "inharmonicity": 0.00006,
             "attackNoise": {
               "amplitude": 0.04,
               "duration": 0.008
@@ -5218,7 +5218,15 @@
               0.015,
               0.045,
               0.015,
-              0.045
+              0.045,
+              0.012,
+              0.038,
+              0.01,
+              0.032,
+              0.008,
+              0.026,
+              0.006,
+              0.021
             ],
             "phases": [
               0,
@@ -5335,7 +5343,15 @@
               0.018,
               0.016,
               0.014,
-              0.012
+              0.012,
+              0.01,
+              0.0085,
+              0.007,
+              0.0058,
+              0.0047,
+              0.0038,
+              0.0031,
+              0.0025
             ],
             "phases": [
               0,
@@ -9715,7 +9731,7 @@
               0.18,
               0.13
             ],
-            "inharmonicity": 8.0e-5,
+            "inharmonicity": 0.00008,
             "detune": [
               -3,
               3

@@ -533,9 +533,48 @@
             </div>
             <footer class="dialog-footer">
                 <div class="dialog-actions">
+                    <button id="btnShowZoneKeyboard" type="button" aria-haspopup="dialog"
+                        aria-controls="zoneKeyboardDialog">Full Piano Map</button>
                     <button id="btnResetZoneChart" type="button">Reset Draft</button>
                     <button id="btnApplyZoneChart" class="primary" type="button">Apply</button>
                     <button id="btnCloseZoneChart" type="button">Close</button>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog id="zoneKeyboardDialog" class="zone-keyboard-dialog" aria-labelledby="zoneKeyboardTitle"
+        aria-describedby="zoneKeyboardInstrument zoneKeyboardDescription">
+        <div class="dialog-content">
+            <header class="dialog-header">
+                <h2 id="zoneKeyboardTitle">Full MIDI Piano Map</h2>
+                <button id="btnCloseZoneKeyboardX" class="dialog-close" type="button"
+                    aria-label="Close piano map">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div class="dialog-body zone-keyboard-body">
+                <p id="zoneKeyboardInstrument" class="zone-keyboard-instrument"></p>
+                <p id="zoneKeyboardDescription" class="zone-keyboard-description">
+                    Zone ranges show the current draft above MIDI notes 0-127. This view is read-only and does not apply the draft.
+                </p>
+                <p id="zoneKeyboardStatus" class="zone-keyboard-status" role="status" aria-live="polite"></p>
+                <div id="zoneKeyboardScroll" class="zone-keyboard-scroll" tabindex="0"
+                    aria-label="Scrollable piano keyboard from MIDI note 0 through 127">
+                    <div id="zoneKeyboardContent" class="zone-keyboard-content">
+                        <div id="zoneKeyboardRuler" class="zone-keyboard-ruler" aria-hidden="true"></div>
+                        <div id="zoneKeyboardZones" class="zone-keyboard-zones"
+                            role="img" aria-label="Current draft zone ranges"></div>
+                        <div id="zoneKeyboard" class="zone-keyboard" role="group"
+                            aria-label="Piano keys, MIDI notes 0 through 127"></div>
+                    </div>
+                </div>
+            </div>
+            <footer class="dialog-footer">
+                <div class="dialog-actions">
+                    <button id="btnCloseZoneKeyboard" type="button">Close</button>
                 </div>
             </footer>
         </div>

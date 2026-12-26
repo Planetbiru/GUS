@@ -1068,10 +1068,12 @@ class MidiController {
             return {
               index: `${trackIndex}:${channel}`,
               checked: MidiController.isMidiChannelAudible(channel),
-              labelKey: "midi_render_track_channel_label",
+              labelKey: trackName
+                ? "midi_render_named_track_channel_label"
+                : "midi_render_track_channel_label",
               labelValues: {
                 track: String(trackIndex + 1).padStart(2, "0"),
-                track_name: trackName || t("midi_render_unnamed_track"),
+                ...(trackName ? {track_name: trackName} : {}),
                 channel: String(channel),
                 instrument: instrumentName
               }
@@ -1548,6 +1550,10 @@ class MidiController {
 
   static getMidiTrackChannelPairs(midi) {
     return midi.tracks.flatMap(track => {
+      const trackName = typeof track.name === "string" ? track.name.trim() : "";
+      const displayName = /^(?:midi\s*)?(?:channel|ch\.?)\s*\d+$/i.test(trackName)
+        ? ""
+        : trackName;
       const channels = new Set(track.events
         .filter(event => event.command === 0x9 && event.data[1] > 0)
         .map(event => event.channel));
@@ -1556,7 +1562,7 @@ class MidiController {
         .map(channel => ({
           trackIndex: track.index,
           channel,
-          trackName: track.name
+          trackName: displayName
         }));
     });
   }
@@ -1711,16 +1717,21 @@ class MidiController {
             ? t("midi_render_channel_stem", {
               channel: String(stem.index)
             })
-            : t("midi_render_track_channel_stem", {
-              track: String(stem.trackIndex + 1).padStart(2, "0"),
-              track_name: stem.trackName || t("midi_render_unnamed_track"),
-              channel: String(stem.channel)
-            })
+            : t(
+              stem.trackName
+                ? "midi_render_named_track_channel_stem"
+                : "midi_render_track_channel_stem",
+              {
+                track: String(stem.trackIndex + 1).padStart(2, "0"),
+                ...(stem.trackName ? {track_name: stem.trackName} : {}),
+                channel: String(stem.channel)
+              }
+            )
         };
         MidiController.midiRenderProgressContext = progressContext;
         setMidiStatus("midi_render_stem_rendering", progressContext);
         const stemName = stem.type === "track-channel"
-          ? `Track_${String(stem.trackIndex + 1).padStart(2, "0")}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel).padStart(2, "0")}`
+          ? `Track_${String(stem.trackIndex + 1).padStart(2, "0")}${stem.trackName ? `_${stem.trackName}` : ""}_Channel_${String(stem.channel).padStart(2, "0")}`
             .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim()
           : `Channel_${String(stem.index).padStart(2, "0")}`;
         const originalMidiData = player.lastMidiData;

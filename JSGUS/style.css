@@ -1917,6 +1917,147 @@ canvas {
     min-width: 760px;
 }
 
+.zone-keyboard-dialog {
+    width: min(1880px, calc(100vw - 32px));
+}
+
+.zone-keyboard-body {
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
+}
+
+.zone-keyboard-instrument {
+    margin: 0 0 4px;
+    color: var(--fg);
+    font-weight: 600;
+}
+
+.zone-keyboard-description {
+    margin: 0 0 12px;
+}
+
+.zone-keyboard-status {
+    min-height: 1.5em;
+    margin: 0 0 8px;
+}
+
+.zone-keyboard-scroll {
+    overflow-x: auto;
+    padding: 4px 0 10px;
+}
+
+.zone-keyboard-content {
+    position: relative;
+    min-width: 1800px;
+}
+
+.zone-keyboard-ruler {
+    position: relative;
+    height: 24px;
+    color: var(--dim);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.zone-keyboard-ruler-tick {
+    position: absolute;
+    bottom: 3px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.zone-keyboard-ruler-tick:first-child {
+    transform: none;
+}
+
+.zone-keyboard-ruler-tick:last-child {
+    transform: translateX(-100%);
+}
+
+.zone-keyboard-zones {
+    position: relative;
+    height: 32px;
+    margin-bottom: 8px;
+}
+
+.zone-keyboard-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2px;
+    overflow: hidden;
+    padding: 0 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(180deg, #58a6ff, #3b82f6);
+    color: white;
+    font-size: 11px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zone-keyboard-zone:nth-child(even) {
+    background: linear-gradient(180deg, #2dd4bf, #0d9488);
+}
+
+.zone-keyboard-zone.is-new {
+    background: linear-gradient(180deg, #d29922, #9e6a03);
+}
+
+.zone-keyboard {
+    position: relative;
+    height: 132px;
+    overflow: hidden;
+    border: 1px solid #0d1117;
+    background: #f3f4f6;
+}
+
+.zone-piano-key {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    display: block;
+    padding: 0;
+    border: 1px solid #6b7280;
+    border-radius: 0;
+    background: linear-gradient(180deg, #fff, #e5e7eb);
+    touch-action: none;
+    user-select: none;
+}
+
+.zone-piano-key.black {
+    z-index: 2;
+    height: 58%;
+    border-color: #030712;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(180deg, #374151, #030712);
+}
+
+#zoneKeyboard .zone-piano-key.white:hover:not(:disabled),
+.zone-piano-key.white.is-playing {
+    background: linear-gradient(180deg, #dbeafe, #93c5fd);
+}
+
+#zoneKeyboard .zone-piano-key.black:hover:not(:disabled),
+.zone-piano-key.black.is-playing {
+    background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+}
+
+.zone-piano-key-note {
+    position: absolute;
+    right: 1px;
+    bottom: 2px;
+    left: 1px;
+    overflow: hidden;
+    color: #374151;
+    font-size: 8px;
+    text-align: center;
+    white-space: nowrap;
+}
+
 .zone-chart-ruler,
 .zone-chart-row {
     display: grid;

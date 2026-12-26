@@ -307,6 +307,7 @@ class GusPatchApp {
         this.graphicEqualizerResetAction = null;
         this.zoneTestNotes = new Map();
         this.zoneTestSelection = null;
+        this.zoneKeyboardNotes = new Map();
     }
 
     $(id) { return document.getElementById(id); }
@@ -1372,6 +1373,7 @@ class GusPatchApp {
         this.$('btnPlayScale').onclick = () => this.playScale();
         this.$('btnGraphicEqualizer').onclick = () => this.openGraphicEqualizer();
         this.$('btnShowZoneChart').onclick = () => this.openZoneChart();
+        this.$('btnShowZoneKeyboard').onclick = () => this.openZoneKeyboardDialog();
         this.$('btnApplyZoneChart').onclick = () => this.applyZoneChartDraft();
         this.$('btnResetZoneChart').onclick = () => this.resetZoneChartDraft();
         this.$('btnTestZoneNotes').onclick = () => this.openZoneTestDialog();
@@ -1406,6 +1408,32 @@ class GusPatchApp {
         });
         this.$('btnCloseZoneChart').onclick = () => this.$('zoneChartDialog').close();
         this.$('btnCloseZoneChartX').onclick = () => this.$('zoneChartDialog').close();
+        this.$('btnCloseZoneKeyboard').onclick = () => this.$('zoneKeyboardDialog').close();
+        this.$('btnCloseZoneKeyboardX').onclick = () => this.$('zoneKeyboardDialog').close();
+        this.$('zoneKeyboardDialog').addEventListener('close', () => {
+            this.stopZoneKeyboardNotes();
+            this.timidityPlayer?.panic();
+        });
+        this.$('zoneKeyboardDialog').addEventListener('click', event => {
+            if (event.target === this.$('zoneKeyboardDialog')) {
+                this.$('zoneKeyboardDialog').close();
+            }
+        });
+        const zoneKeyboardScroll = this.$('zoneKeyboardScroll');
+        zoneKeyboardScroll.addEventListener('wheel', event => {
+            const delta = event.deltaY;
+            const maxScroll = zoneKeyboardScroll.scrollWidth - zoneKeyboardScroll.clientWidth;
+            const canScroll = delta < 0
+                ? zoneKeyboardScroll.scrollLeft > 0
+                : zoneKeyboardScroll.scrollLeft < maxScroll;
+            if (delta === 0 || maxScroll <= 0 || !canScroll) return;
+            event.preventDefault();
+            zoneKeyboardScroll.scrollLeft = Math.max(
+                0,
+                Math.min(maxScroll, zoneKeyboardScroll.scrollLeft + delta)
+            );
+        }, {passive: false});
+        window.addEventListener('blur', () => this.stopZoneKeyboardNotes());
         this.$('btnCloseZoneTest').onclick = () => this.$('zoneTestDialog').close();
         this.$('btnCloseZoneTestX').onclick = () => this.$('zoneTestDialog').close();
         this.$('zoneTestDialog').addEventListener('close', () => {
@@ -6455,6 +6483,10 @@ class GusPatchApp {
 
     getMidiTrackChannelPairs(midi) {
         return midi.tracks.flatMap(track => {
+            const trackName = typeof track.name === 'string' ? track.name.trim() : '';
+            const displayName = /^(?:midi\s*)?(?:channel|ch\.?)\s*\d+$/i.test(trackName)
+                ? ''
+                : trackName;
             const channels = new Set(track.events
                 .filter(event => event.command === 0x9 && event.data[1] > 0)
                 .map(event => event.channel));
@@ -6463,7 +6495,7 @@ class GusPatchApp {
                 .map(channel => ({
                     trackIndex: track.index,
                     channel,
-                    trackName: track.name,
+                    trackName: displayName,
                 }));
         });
     }
@@ -6983,7 +7015,7 @@ class GusPatchApp {
                 const stem = stems[i];
                 this.midiRenderOperation = `FLAC stem ${i + 1}/${stems.length}`;
                 const stemName = stem.type === 'track-channel'
-                    ? `Track_${String(stem.trackIndex + 1).padStart(2, '0')}_${stem.trackName || `Track_${stem.trackIndex + 1}`}_Channel_${String(stem.channel).padStart(2, '0')}`
+                    ? `Track_${String(stem.trackIndex + 1).padStart(2, '0')}${stem.trackName ? `_${stem.trackName}` : ''}_Channel_${String(stem.channel).padStart(2, '0')}`
                         .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim()
                     : `Channel_${String(stem.index).padStart(2, '0')}`;
                 const stemStart = i / stems.length * 82;
@@ -7407,6 +7439,7 @@ class GusPatchApp {
         if (this.currentType === 'drum') {
             this.zoneChartDraft = null;
             this.zoneChartOriginal = null;
+            this.$('btnShowZoneKeyboard').hidden = true;
             if (help) help.hidden = true;
             container.replaceChildren();
             description.textContent = `${instrumentName || 'Drum'}: 1 MIDI zone (drum mapping is fixed)`;
@@ -7417,6 +7450,7 @@ class GusPatchApp {
         }
 
         if (help) help.hidden = false;
+        this.$('btnShowZoneKeyboard').hidden = false;
         this.$('btnApplyZoneChart').disabled = false;
         this.$('btnResetZoneChart').disabled = false;
         this.zoneChartOriginal = ranges.map(range => ({
@@ -7428,6 +7462,268 @@ class GusPatchApp {
         this.renderZoneChart();
         this.updateZoneCount();
         this.showDialogCentered(this.$('zoneChartDialog'));
+    }
+
+    openZoneKeyboardDialog() {
+        if (!this.zoneChartDraft || this.zoneChartDraft.length === 0) return;
+        const instrumentName = this.lib.melodic[this.currentMidi]?.name;
+        this.$('zoneKeyboardInstrument').textContent =
+            instrumentName || `Instrument ${this.currentMidi}`;
+        this.renderZoneKeyboardMap();
+        this.showDialogCentered(this.$('zoneKeyboardDialog'));
+    }
+
+    renderZoneKeyboardMap() {
+        const zones = this.zoneChartDraft;
+        const content = this.$('zoneKeyboardContent');
+        const ruler = this.$('zoneKeyboardRuler');
+        const zoneMap = this.$('zoneKeyboardZones');
+        const keyboard = this.$('zoneKeyboard');
+        if (!zones || !content || !ruler || !zoneMap || !keyboard) return;
+
+        const whitePitchClasses = new Set([0, 2, 4, 5, 7, 9, 11]);
+        const whiteKeyWidth = 24;
+        const blackKeyWidth = 14;
+        const pitchCenters = new Array(128);
+        let whiteKeyIndex = 0;
+
+        ruler.replaceChildren();
+        zoneMap.replaceChildren();
+        keyboard.replaceChildren();
+
+        for (let pitch = 0; pitch < 128; pitch++) {
+            const pitchClass = pitch % 12;
+            let key;
+            if (whitePitchClasses.has(pitchClass)) {
+                key = document.createElement('button');
+                key.type = 'button';
+                key.className = 'zone-piano-key white';
+                key.style.left = `${whiteKeyIndex * whiteKeyWidth}px`;
+                key.style.width = `${whiteKeyWidth}px`;
+                key.title = `MIDI ${pitch} · ${this.getMidiNoteName(pitch)}`;
+                key.setAttribute('aria-label', `Play ${this.getMidiNoteName(pitch)}, MIDI ${pitch}`);
+                key.setAttribute('aria-pressed', 'false');
+                if (pitchClass === 0) {
+                    const noteLabel = document.createElement('span');
+                    noteLabel.className = 'zone-piano-key-note';
+                    noteLabel.textContent = this.getMidiNoteName(pitch);
+                    key.appendChild(noteLabel);
+                }
+                keyboard.appendChild(key);
+                pitchCenters[pitch] = whiteKeyIndex * whiteKeyWidth + whiteKeyWidth / 2;
+                whiteKeyIndex++;
+            } else {
+                key = document.createElement('button');
+                key.type = 'button';
+                key.className = 'zone-piano-key black';
+                key.style.left = `${whiteKeyIndex * whiteKeyWidth - blackKeyWidth / 2}px`;
+                key.style.width = `${blackKeyWidth}px`;
+                key.title = `MIDI ${pitch} · ${this.getMidiNoteName(pitch)}`;
+                key.setAttribute('aria-label', `Play ${this.getMidiNoteName(pitch)}, MIDI ${pitch}`);
+                key.setAttribute('aria-pressed', 'false');
+                keyboard.appendChild(key);
+                pitchCenters[pitch] = whiteKeyIndex * whiteKeyWidth;
+            }
+
+            key.addEventListener('pointerdown', event => {
+                if (event.button !== 0) return;
+                event.preventDefault();
+                key.focus({preventScroll: true});
+                key.setPointerCapture(event.pointerId);
+                this.startZoneKeyboardNote(pitch, key);
+            });
+            const releaseNote = () => this.releaseZoneKeyboardNote(pitch);
+            key.addEventListener('pointerup', releaseNote);
+            key.addEventListener('pointercancel', releaseNote);
+            key.addEventListener('lostpointercapture', releaseNote);
+            key.addEventListener('click', event => {
+                if (event.detail !== 0) return;
+                this.startZoneKeyboardNote(pitch, key);
+                window.setTimeout(releaseNote, 250);
+            });
+        }
+
+        const keyboardWidth = whiteKeyIndex * whiteKeyWidth;
+        content.style.width = `${keyboardWidth}px`;
+
+        for (let pitch = 0; pitch <= 120; pitch += 12) {
+            const tick = document.createElement('span');
+            tick.className = 'zone-keyboard-ruler-tick';
+            tick.style.left = `${pitchCenters[pitch]}px`;
+            tick.textContent = String(pitch);
+            ruler.appendChild(tick);
+        }
+        const finalTick = document.createElement('span');
+        finalTick.className = 'zone-keyboard-ruler-tick';
+        finalTick.style.left = `${keyboardWidth}px`;
+        finalTick.textContent = '127';
+        ruler.appendChild(finalTick);
+
+        zones.forEach((zone, index) => {
+            const band = document.createElement('div');
+            band.className = 'zone-keyboard-zone';
+            if (zone.isNew) band.classList.add('is-new');
+            const left = zone.start === 0
+                ? 0
+                : (pitchCenters[zone.start - 1] + pitchCenters[zone.start]) / 2;
+            const right = zone.end === 127
+                ? keyboardWidth
+                : (pitchCenters[zone.end] + pitchCenters[zone.end + 1]) / 2;
+            band.style.left = `${left}px`;
+            band.style.width = `${right - left}px`;
+            band.textContent = `${zone.start}-${zone.end}`;
+            band.title =
+                `Zone ${index + 1}: MIDI ${zone.start}-${zone.end} ` +
+                `(${this.getMidiNoteName(zone.start)}-${this.getMidiNoteName(zone.end)})`;
+            zoneMap.appendChild(band);
+        });
+
+        zoneMap.setAttribute('aria-label', zones.map((zone, index) =>
+            `Zone ${index + 1}, MIDI ${zone.start} to ${zone.end}, ` +
+            `${this.getMidiNoteName(zone.start)} to ${this.getMidiNoteName(zone.end)}`
+        ).join('; '));
+    }
+
+    startZoneKeyboardNote(pitch, button) {
+        if (this.zoneKeyboardNotes.has(pitch)) return;
+
+        const program = Number(this.currentMidi);
+        const bank = Number(this.currentBank);
+        if (!Number.isInteger(program) || !Number.isInteger(bank)) {
+            const message = `Could not play ${this.getMidiNoteName(pitch)}: no instrument is selected.`;
+            this.$('zoneKeyboardStatus').textContent = message;
+            this.log(message, 'err');
+            return;
+        }
+
+        const note = {
+            player: null,
+            noteOnPending: false,
+            held: true,
+            cancelled: false,
+            timer: null,
+            button,
+            program,
+            bank,
+            state: 'loading',
+        };
+        this.zoneKeyboardNotes.set(pitch, note);
+        button.classList.add('is-playing');
+        button.setAttribute('aria-pressed', 'true');
+        this.updateZoneKeyboardStatus();
+        this.startZoneKeyboardNotePlayback(pitch, note);
+    }
+
+    async startZoneKeyboardNotePlayback(pitch, note) {
+        try {
+            const player = await this.ensureTimidityPlayer();
+            if (note.cancelled || this.zoneKeyboardNotes.get(pitch) !== note) return;
+
+            note.player = player;
+            note.noteOnPending = true;
+            await player.noteOn(0, note.program, pitch, 100, {bank: note.bank});
+            note.noteOnPending = false;
+            note.state = 'playing';
+
+            if (note.cancelled || this.zoneKeyboardNotes.get(pitch) !== note) {
+                this.finishZoneKeyboardNote(pitch, note);
+                return;
+            }
+            if (!note.held) {
+                note.timer = window.setTimeout(
+                    () => this.finishZoneKeyboardNote(pitch, note),
+                    180
+                );
+            }
+            this.updateZoneKeyboardStatus();
+        } catch (error) {
+            note.noteOnPending = false;
+            if (note.player) {
+                try {
+                    note.player.noteOff(0, pitch);
+                } catch (releaseError) {
+                    this.log(
+                        `Piano key note release failed for MIDI ${pitch}: ${releaseError.message}`,
+                        'err'
+                    );
+                }
+            }
+            if (this.zoneKeyboardNotes.get(pitch) === note) {
+                this.zoneKeyboardNotes.delete(pitch);
+                note.button.classList.remove('is-playing');
+                note.button.setAttribute('aria-pressed', 'false');
+                this.$('zoneKeyboardStatus').textContent =
+                    `Could not play ${this.getMidiNoteName(pitch)}: ${error.message}`;
+            }
+            this.log(`Piano key note failed for MIDI ${pitch}: ${error.message}`, 'err');
+        }
+    }
+
+    releaseZoneKeyboardNote(pitch) {
+        const note = this.zoneKeyboardNotes.get(pitch);
+        if (!note || !note.held) return;
+
+        note.held = false;
+        note.button.classList.remove('is-playing');
+        note.button.setAttribute('aria-pressed', 'false');
+        if (note.noteOnPending || !note.player) {
+            this.updateZoneKeyboardStatus();
+            return;
+        }
+        this.finishZoneKeyboardNote(pitch, note);
+    }
+
+    finishZoneKeyboardNote(pitch, note) {
+        if (note.timer !== null) {
+            window.clearTimeout(note.timer);
+            note.timer = null;
+        }
+        let releaseError = null;
+        if (note.player) {
+            try {
+                note.player.noteOff(0, pitch);
+            } catch (error) {
+                releaseError = error;
+            }
+        }
+        if (this.zoneKeyboardNotes.get(pitch) === note) {
+            this.zoneKeyboardNotes.delete(pitch);
+        }
+        note.button.classList.remove('is-playing');
+        note.button.setAttribute('aria-pressed', 'false');
+        if (releaseError) {
+            const message =
+                `Could not release ${this.getMidiNoteName(pitch)}: ${releaseError.message}`;
+            this.$('zoneKeyboardStatus').textContent = message;
+            this.log(`Piano key note release failed for MIDI ${pitch}: ${releaseError.message}`, 'err');
+        } else {
+            this.updateZoneKeyboardStatus();
+        }
+    }
+
+    updateZoneKeyboardStatus() {
+        const status = this.$('zoneKeyboardStatus');
+        if (!status) return;
+        status.textContent = [...this.zoneKeyboardNotes.entries()].map(([pitch, note]) =>
+            `${note.state === 'loading' ? 'Loading' : 'Playing'} ${this.getMidiNoteName(pitch)}`
+        ).join('; ');
+    }
+
+    stopZoneKeyboardNotes() {
+        for (const [pitch, note] of this.zoneKeyboardNotes) {
+            note.cancelled = true;
+            note.held = false;
+            if (note.timer !== null) window.clearTimeout(note.timer);
+            if (note.player && !note.noteOnPending) {
+                this.finishZoneKeyboardNote(pitch, note);
+            } else {
+                note.button.classList.remove('is-playing');
+                note.button.setAttribute('aria-pressed', 'false');
+            }
+        }
+        this.zoneKeyboardNotes.clear();
+        const status = this.$('zoneKeyboardStatus');
+        if (status) status.textContent = '';
     }
 
     renderZoneChart() {
@@ -7506,6 +7802,7 @@ class GusPatchApp {
         description.textContent = instrumentName
             ? `${instrumentName}: ${zones.length} MIDI zones`
             : `${zones.length} MIDI zones`;
+        this.renderZoneKeyboardMap();
     }
 
     openZoneChartContextMenu(index, x, y) {
