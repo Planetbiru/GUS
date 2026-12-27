@@ -13,8 +13,16 @@ $instrumentGainFactor = 1;
 //$instrumentGainFactor = 0.95;
 //$instruments = [48, 49];
 
+$gainPrecision = 6;
+
 
 $genres = json_decode(file_get_contents(__DIR__ . '/preset.json'), true);
+
+function updateGainPrecission($currentGain, $precision)
+{
+    $newGain = round($currentGain, $precision);
+    return $newGain;
+}
 
 /**
  * Writes the preset data to a JSON file.
@@ -67,6 +75,8 @@ foreach ($genres['presets'] as $data) {
                                 // && in_array($instrument['program'], $instruments) 
                             ) {
                                 $instrument['preset']['gain'] *= $instrumentGainFactor;
+
+                                $instrument['preset']['gain'] = updateGainPrecission($instrument['preset']['gain'], $gainPrecision);
                             }
                         }
                     }
@@ -92,6 +102,7 @@ foreach ($genres['presets'] as $data) {
                         foreach ($bank['instruments'] as &$instrument) {
                             if (isset($instrument['preset']['gain'])) {
                                 $instrument['preset']['gain'] *= $instrumentGainFactor;
+                                $instrument['preset']['gain'] = updateGainPrecission($instrument['preset']['gain'], $gainPrecision);
                             }
                         }
                     }
