@@ -11130,7 +11130,7 @@
             "pitchInvariant": true,
             "gain": 0.079111,
             "frequency": 441,
-            "duration": 0.3,
+            "duration": 0.22,
             "tones": [
               {
                 "startFrequency": 1100,
@@ -11315,7 +11315,7 @@
             "sustainLoop": true,
             "gain": 0.12096,
             "frequency": 441,
-            "duration": 1.15,
+            "duration": 1.12,
             "tones": [
               {
                 "delay": 0.03,
