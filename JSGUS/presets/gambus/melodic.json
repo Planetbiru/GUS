@@ -11106,11 +11106,16 @@
           "preset": {
             "zones": [
               20,
-              20,
-              20,
-              20,
-              20,
-              28
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              18
             ],
             "graphicEqualizer": [
               0,
@@ -11129,7 +11134,7 @@
             "pitchInvariant": true,
             "gain": 0.14784,
             "frequency": 441,
-            "duration": 0.18,
+            "duration": 0.5,
             "tones": [
               {
                 "startFrequency": 1100,
@@ -11137,7 +11142,7 @@
                 "endFrequency": 700,
                 "riseTime": 0.055,
                 "fallTime": 0.035,
-                "decay": 0.095,
+                "decay": 0.24,
                 "amplitude": 0.2
               },
               {
@@ -11146,13 +11151,13 @@
                 "endFrequency": 1000,
                 "riseTime": 0.055,
                 "fallTime": 0.035,
-                "decay": 0.06,
+              "decay": 0.17,
                 "amplitude": 0.06
               }
             ],
             "noise": {
               "amplitude": 0.5,
-              "decay": 0.055,
+              "decay": 0.17,
               "type": "pink",
               "bandpass": {
                 "center": 6000,
