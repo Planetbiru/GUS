@@ -8,6 +8,14 @@
         "drum": "gm/drum.json",
         "default": true
     }, {
+        "presetId": "rock",
+        "name": "Rock",
+        "version": "1.0",
+        "lastModified": "2026-12-26T12:49:27Z",
+        "melodic": "rock/melodic.json",
+        "drum": "rock/drum.json",
+        "default": false
+    }, {
         "presetId": "dangdut",
         "name": "Dangdut",
         "version": "1.0",
