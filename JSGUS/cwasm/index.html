@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>GUS C/WASM — Patch & MIDI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", sans-serif;
+      background: #10151d;
+      color: #e8edf5;
+      font-synthesis: none;
+      --panel: #171f2a;
+      --line: #2c3949;
+      --muted: #9eacbd;
+      --accent: #65d6b2;
+      --accent-ink: #0b211b;
+      --danger: #ff9e9e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button, select, input[type="file"] {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #111923;
+      color: inherit;
+      padding: 10px 12px;
+    }
+    button { cursor: pointer; font-weight: 650; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.danger { color: var(--danger); }
+    input[type="range"] { accent-color: var(--accent); width: 100%; }
+    header, main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 34px 0 22px; }
+    header .eyebrow { color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 8px 0; font-size: clamp(1.8rem, 5vw, 2.7rem); }
+    header p, .muted { color: var(--muted); }
+    header p { margin: 0; max-width: 720px; line-height: 1.55; }
+    main { padding-bottom: 36px; }
+    .layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .panel { min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 20px; }
+    .panel h2 { font-size: 1.08rem; margin: 0 0 16px; }
+    .panel p { line-height: 1.5; }
+    .field { display: grid; gap: 7px; margin: 13px 0; }
+    label { color: #c7d1df; font-size: .88rem; font-weight: 650; }
+    select, input[type="file"] { width: 100%; }
+    .row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+    .row > button { flex: 1 1 auto; }
+    .full { grid-column: 1 / -1; }
+    .status { min-height: 1.45em; color: var(--muted); font-size: .88rem; margin: 10px 0 0; }
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--accent); }
+    .meta { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+    .progress { display: block; width: 100%; height: 8px; margin-top: 12px; accent-color: var(--accent); }
+    .transport { display: grid; grid-template-columns: minmax(55px, auto) minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; align-items: center; }
+    .time { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; font-size: .84rem; }
+    details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    summary { cursor: pointer; color: #c7d1df; font-weight: 650; }
+    ul.patch-list { list-style: none; padding: 0; margin: 10px 0 0; max-height: 180px; overflow: auto; }
+    ul.patch-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #26313e; font-size: .8rem; }
+    .badge { color: var(--muted); white-space: nowrap; }
+    .notice { padding: 11px 13px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+    .notice.error { border-color: #793f48; color: var(--danger); }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .panel { padding: 16px; }
+      .transport { grid-template-columns: minmax(55px, auto) minmax(0, 1fr) auto; }
+      .time { grid-column: 1 / -1; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Generator patch GUS berbasis C / WebAssembly</div>
+    <h1>Patch & MIDI Studio</h1>
+    <p>Hasilkan patch multi-zona, ekspor satu paket TiMidity lengkap, lalu putar atau render MIDI ke WAV tanpa proses server.</p>
+  </header>
+  <main>
+    <div id="appNotice" class="notice" role="status">Memuat generator WASM dan katalog preset…</div>
+    <div class="layout">
+      <section class="panel">
+        <h2>Preset dan genre</h2>
+        <div class="field">
+          <label for="genreSelect">Genre</label>
+          <select id="genreSelect" disabled></select>
+        </div>
+        <p id="genreMetadata" class="meta">Memuat katalog…</p>
+      </section>
+
+      <section class="panel">
+        <h2>Hasilkan satu instrumen</h2>
+        <div class="field">
+          <label for="instrumentType">Tipe</label>
+          <select id="instrumentType" disabled>
+            <option value="melodic">Melody</option>
+            <option value="drum">Drum</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="instrumentBank">Bank</label>
+          <select id="instrumentBank" disabled></select>
+        </div>
+        <div class="field">
+          <label for="instrumentSelect">Instrumen</label>
+          <select id="instrumentSelect" disabled></select>
+        </div>
+        <button id="generatePatchButton" class="primary" type="button" disabled>Hasilkan & unduh PAT</button>
+        <p id="patchStatus" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Ekspor satu set lengkap</h2>
+        <p class="muted">Buat semua patch melody dan drum pada seluruh bank genre terpilih, lengkap dengan <code>timidity.cfg</code>, lalu kemas menjadi ZIP.</p>
+        <div class="row">
+          <button id="generateZipButton" class="primary" type="button" disabled>Hasilkan ZIP</button>
+          <button id="cancelZipButton" class="danger" type="button" hidden>Batalkan</button>
+        </div>
+        <progress id="zipProgress" class="progress" max="1" value="0" hidden></progress>
+        <p id="zipStatus" class="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Putar MIDI / render WAV</h2>
+        <div class="field">
+          <label for="midiFileInput">File MIDI</label>
+          <input id="midiFileInput" type="file" accept=".mid,.midi,audio/midi" disabled>
+        </div>
+        <div class="row">
+          <button id="playButton" class="primary" type="button" disabled>Putar</button>
+          <button id="pauseButton" type="button" disabled>Jeda</button>
+          <button id="stopButton" type="button" disabled>Stop</button>
+        </div>
+        <div class="transport">
+          <label for="midiSeek">Posisi</label>
+          <input id="midiSeek" type="range" min="0" max="0" step="0.05" value="0" disabled>
+          <span id="midiTime" class="time">00:00 / 00:00</span>
+        </div>
+        <div class="field">
+          <label for="sampleRate">Sample rate WAV</label>
+          <select id="sampleRate" disabled>
+            <option value="48000">48 kHz</option>
+            <option value="44100">44.1 kHz</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="renderButton" type="button" disabled>Render & unduh WAV</button>
+        </div>
+        <progress id="renderProgress" class="progress" max="100" value="0" hidden></progress>
+        <p id="playerStatus" class="status" aria-live="polite">Pilih file MIDI untuk memulai.</p>
+        <details>
+          <summary>Patch yang dibutuhkan MIDI</summary>
+          <ul id="requiredPatchList" class="patch-list"></ul>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script src="../../jszip/jszip.min.js"></script>
+  <script src="../../timidity-player/timidity-player.js"></script>
+  <script src="../../timidity-player/libtimidity.wasm.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
