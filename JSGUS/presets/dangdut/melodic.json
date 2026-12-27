@@ -11103,17 +11103,17 @@
           "description": "A recognizable effect with a distinct texture.",
           "preset": {
             "zones": [
-              20,
-              10,
-              10,
-              10,
-              10,
-              10,
-              10,
-              10,
-              10,
-              10,
-              18
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              12,
+              8
             ],
             "graphicEqualizer": [
               0,
@@ -11130,18 +11130,27 @@
             "mute": false,
             "renderMode": "drum",
             "pitchInvariant": true,
-            "gain": 0.14784,
+            "gain": 0.071111,
             "frequency": 441,
-            "duration": 0.5,
+            "duration": 0.6,
             "tones": [
               {
                 "startFrequency": 1100,
                 "peakFrequency": 4600,
                 "endFrequency": 700,
+                "riseTime": 0.07,
+                "fallTime": 0.07,
+                "decay": 0.07,
+                "amplitude": 5
+              },
+              {
+                "startFrequency": 1800,
+                "peakFrequency": 7200,
+                "endFrequency": 1000,
                 "riseTime": 0.055,
                 "fallTime": 0.035,
                 "decay": 0.07,
-                "amplitude": 0.2
+                "amplitude": 0.005
               }
             ],
             "noise": {
