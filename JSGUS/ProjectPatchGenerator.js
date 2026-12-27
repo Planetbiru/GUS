@@ -1839,9 +1839,9 @@ class DrumRenderer {
             const roomDecay = 0.018 + Math.random() * 0.045;
             const eventLength = Math.round(SR * (0.008 + Math.random() * 0.045));
             const attackLength = Math.max(1, Math.round(SR * (0.0004 + Math.random() * 0.0012)));
-            const sources = noiseBanks.map(({noise, amp}) => ({
+            const sources = noiseBanks.map(({noise, amplitude}) => ({
                 noise,
-                amp,
+                amplitude,
                 offset: Math.floor(Math.random() * noise.length),
             }));
 
