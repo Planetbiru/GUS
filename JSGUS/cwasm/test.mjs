@@ -1,0 +1,231 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
+import {
+  createTimidityCfg,
+  createWasmPatchGenerator,
+  getInstrumentPatchPath,
+  getPresetBanks,
+  getPitchRanges,
+  getPrograms,
+  loadPresetSet
+} from "./wasm-patch-generator.js";
+
+const root = new URL("../presets/", import.meta.url);
+const presetDirectory = resolve(fileURLToPath(root));
+async function readPreset(relativePath) {
+  return JSON.parse(await readFile(new URL(relativePath, root), "utf8"));
+}
+
+const server = createServer(async (request, response) => {
+  const relativePath = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  const filePath = resolve(presetDirectory, `.${relativePath}`);
+  if (!filePath.startsWith(`${presetDirectory}${sep}`)) {
+    response.writeHead(403).end();
+    return;
+  }
+  try {
+    const content = await readFile(filePath);
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(content);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    response.writeHead(404).end();
+  }
+});
+server.listen(0, "127.0.0.1");
+await once(server, "listening");
+try {
+  const loadedPresets = await loadPresetSet("gm", {
+    baseUrl: `http://127.0.0.1:${server.address().port}/`
+  });
+  assert.equal(getPrograms(loadedPresets).length, 128);
+  const drumPrograms = getPrograms(loadedPresets, true);
+  assert.ok(drumPrograms.length > 0);
+  assert.ok(drumPrograms.some(({ program }) => program === 37));
+} finally {
+  const closed = once(server, "close");
+  server.close();
+  server.closeAllConnections();
+  await closed;
+}
+
+const [melodic, drum] = await Promise.all([
+  readPreset("gm/melodic.json"),
+  readPreset("gm/drum.json")
+]);
+const piano = melodic.banks[0].instruments.find(({ program }) => program === 0);
+assert.deepEqual(getPitchRanges(false, 0, piano.preset)[0], { from: 0, to: 24 });
+assert.deepEqual(getPresetBanks({ melodic, drum }).map(({ bank }) => bank), [0, 1, 2, 3, 4]);
+assert.equal(getPrograms({ melodic, drum }, false, 1).length, 1);
+
+const bankOneInstrument = melodic.banks[1].instruments[0];
+const bankOneProgram = bankOneInstrument.program;
+const bankOnePianoPath = getInstrumentPatchPath({
+  bank: 1,
+  program: bankOneProgram,
+  name: bankOneInstrument.name
+});
+const timidityCfg = createTimidityCfg({ melodic, drum });
+assert.ok(timidityCfg.includes(`bank 1\n${bankOneProgram} ${bankOnePianoPath}`));
+assert.ok(timidityCfg.includes("drumset 0\n"));
+
+const generator = await createWasmPatchGenerator();
+function assertPatch(patch) {
+  assert.ok(patch.bytes instanceof Uint8Array);
+  assert.ok(patch.bytes.length > 129);
+  assert.equal(new TextDecoder().decode(patch.bytes.subarray(0, 11)), "GF1PATCH110");
+  assert.equal(patch.bytes[85], 1);
+  assert.equal(patch.bytes[86], 0);
+  assert.equal(patch.mimeType, "application/octet-stream");
+}
+
+const melodicPatch = generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 0,
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+});
+const repeatMelodicPatch = generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 0,
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+});
+assertPatch(melodicPatch);
+assert.deepEqual(repeatMelodicPatch.bytes, melodicPatch.bytes);
+
+const multiZonePatch = await generator.generateInstrumentPatch({
+  presetSet: { melodic, drum },
+  program: 0,
+  seed: 1
+});
+const pianoZoneCount = getPitchRanges(false, 0, piano.preset).length;
+const multiZoneHeader = new DataView(
+  multiZonePatch.bytes.buffer,
+  multiZonePatch.bytes.byteOffset,
+  multiZonePatch.bytes.byteLength
+);
+assert.equal(multiZonePatch.zoneCount, pianoZoneCount);
+assert.equal(multiZoneHeader.getUint16(85, true), pianoZoneCount);
+assert.equal(multiZoneHeader.getUint8(198), pianoZoneCount);
+assert.equal(multiZoneHeader.getUint16(259, true), 22050);
+assert.equal(multiZonePatch.path, getInstrumentPatchPath({
+  bank: 0,
+  program: 0,
+  name: piano.name
+}));
+assert.ok(multiZonePatch.bytes.length > melodicPatch.bytes.length);
+assert.equal(new DataView(melodicPatch.bytes.buffer).getUint16(259, true),
+  Math.round(1_000_000_000 / 22050));
+
+const drumNote37 = drum.banks[0].instruments.find(({ note }) => note === 37);
+const bankOneInstrumentWithPan = {
+  ...bankOneInstrument,
+  preset: { ...bankOneInstrument.preset, pan: 32 }
+};
+const smallPresetSet = {
+  presetSetId: "small-test",
+  melodic: {
+    gain: melodic.gain,
+    banks: [{ bank: 1, instruments: [bankOneInstrumentWithPan] }]
+  },
+  drum: {
+    gain: drum.gain,
+    banks: [{ bank: 2, instruments: [drumNote37] }]
+  }
+};
+const generatedFiles = [];
+const generatedSet = await generator.generateGenreFiles(smallPresetSet, {
+  seed: 1,
+  onFile: (file) => generatedFiles.push(file)
+});
+assert.equal(generatedSet.manifest.length, 2);
+assert.deepEqual(generatedFiles.map(({ path }) => path), [
+  bankOnePianoPath,
+  getInstrumentPatchPath({ bank: 2, isDrum: true, program: 37, name: drumNote37.name })
+]);
+assert.ok(generatedSet.timidityCfg.includes("drumset 2\n37 "));
+assert.ok(generatedSet.timidityCfg.includes(`${bankOneProgram} ${bankOnePianoPath} pan=32`));
+const abortedGeneration = new AbortController();
+abortedGeneration.abort();
+await assert.rejects(
+  generator.generateGenreFiles(smallPresetSet, { signal: abortedGeneration.signal }),
+  { name: "AbortError" }
+);
+
+const instrumentLoader = generator.createInstrumentLoader({ melodic, drum });
+const loadedPatchBytes = await instrumentLoader(1, false, bankOneProgram, bankOnePianoPath);
+assert.ok(loadedPatchBytes instanceof Uint8Array);
+assert.equal(new DataView(loadedPatchBytes.buffer).getUint16(85, true),
+  getPitchRanges(false, bankOneProgram, bankOneInstrument.preset).length);
+
+const presetCatalog = await readPreset("preset.json");
+for (const entry of presetCatalog.presets) {
+  const pair = entry.presetId === "gm"
+    ? [melodic, drum]
+    : await Promise.all([
+      readPreset(entry.melodic),
+      readPreset(entry.drum)
+    ]);
+  const presetSet = { melodic: pair[0], drum: pair[1] };
+  assertPatch(generator.generateFromPresetSet({ presetSet, program: 0, seed: 1 }));
+  assertPatch(generator.generateFromPresetSet({
+    presetSet,
+    isDrum: true,
+    program: 37,
+    seed: 1
+  }));
+}
+
+assertPatch(generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 4,
+  pitchFrom: 24,
+  pitchTo: 48,
+  seed: 1
+}));
+assertPatch(generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 78,
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+}));
+assertPatch(generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 0,
+  waveform: "saw",
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+}));
+assertPatch(generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  isDrum: true,
+  program: 58,
+  seed: 1
+}));
+assertPatch(generator.generatePatch({
+  preset: { frequency: 440, length: 2_000_000, loop: false, harmonics: [1] },
+  name: "Memory Growth",
+  shortName: "Growth",
+  description: "Exercise WASM memory growth.",
+  masterGain: 1,
+  program: 0,
+  sampleRate: 22050,
+  duration: 0.25,
+  seed: 1
+}));
+assert.throws(() => generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  program: 0,
+  waveform: "unsupported-waveform"
+}), /Unknown waveform/);
+
+console.log("WASM patch generation smoke tests passed.");

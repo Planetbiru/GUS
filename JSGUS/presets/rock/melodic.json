@@ -11657,21 +11657,48 @@
             ],
             "mute": false,
             "renderMode": "drum",
-            "gain": 0.12096,
+            "gain": 0.2467584,
             "pitchInvariant": true,
             "loop": true,
             "sustainLoop": true,
-            "loopStartSeconds": 1.63,
-            "loopEndSeconds": 2.89,
-            "loopCrossfadeSeconds": 0.035,
+            "loopStartSeconds": 1.05,
+            "loopEndSeconds": 3.55,
+            "loopCrossfadeSeconds": 0.05,
             "frequency": 261.6,
-            "duration": 2.91,
+            "duration": 3.6,
             "noiseBursts": {
-              "density": 155,
-              "peak": 0.95
+              "density": 48,
+              "peak": 0.95,
+              "bands": [
+                {
+                  "center": 500,
+                  "qualityFactor": 0.55,
+                  "amplitude": 0.35
+                },
+                {
+                  "center": 1000,
+                  "qualityFactor": 0.65,
+                  "amplitude": 0.6
+                },
+                {
+                  "center": 2200,
+                  "qualityFactor": 0.75,
+                  "amplitude": 0.75
+                },
+                {
+                  "center": 3800,
+                  "qualityFactor": 0.8,
+                  "amplitude": 0.4
+                },
+                {
+                  "center": 5600,
+                  "qualityFactor": 0.8,
+                  "amplitude": 0.14
+                }
+              ]
             },
-            "highpass": 250,
-            "lowpass": 10500,
+            "highpass": 100,
+            "lowpass": 8500,
             "fadeOut": 0.025
           }
         },

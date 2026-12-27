@@ -22,7 +22,8 @@ Ruang lingkup teknis dokumen ini meliputi komponen berikut:
   `JSGUS/php/ProjectPatchGenerator.php`, `JSGUS/cpp/ProjectPatchGenerator.cpp`,
   `JSGUS/cpp/ProjectPatchGenerator.hpp`, `JSGUS/go/ProjectPatchGenerator.go`, serta
   `JSGUS/rust/src/lib.rs`, sebagai implementasi generator dalam JavaScript,
-  Python, PHP, C++17, Go, dan Rust;
+  Python, PHP, C++17, Go, dan Rust; serta `JSGUS/cwasm`, sebagai implementasi
+  C99 yang dikompilasi ke WebAssembly dan dijalankan melalui API JavaScript;
 - `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya, sebagai
   katalog serta sumber preset bersama bagi implementasi generator; dan
 - `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
@@ -33,6 +34,7 @@ Katalog `preset.json` merujuk file JSON melodi dan drum; masing-masing file
 memuat koleksi preset, bank, dan data instrumen dengan susunan properti yang
 dijelaskan pada bagian 4. Dengan demikian, preset yang sama dapat digunakan
 oleh generator JavaScript, Python, PHP, C++, Go, maupun Rust.
+Target C/WASM juga menggunakan data preset JSON dengan struktur yang sama.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
 perangkat lunak yang dirujuk. Dokumen ini bukan spesifikasi resmi format GUS
@@ -97,13 +99,17 @@ dengan pemutaran audio.
 | `JSGUS/cpp/ProjectPatchGenerator.hpp` dan `JSGUS/cpp/ProjectPatchGenerator.cpp` | Library C++17 tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
 | `JSGUS/go/ProjectPatchGenerator.go` dan `JSGUS/go/go.mod` | Package Go tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
 | `JSGUS/rust/Cargo.toml` dan `JSGUS/rust/src/lib.rs` | Library Rust yang membaca preset JSON bersama, merender melodi/drum, serta mengodekan PAT. |
+| `JSGUS/cwasm/gus_patch_generator.c` dan `JSGUS/cwasm/build.bat` | Generator C99 dan skrip Emscripten untuk membangun modul WebAssembly (`dist/gus_patch_generator.mjs` dan `dist/gus_patch_generator.wasm`). |
+| `JSGUS/cwasm/wasm-patch-generator.js` | API JavaScript untuk memuat preset, meneruskan permintaan ke modul WebAssembly, dan menggabungkan hasil zona menjadi patch instrumen multi-zona. |
+| `JSGUS/cwasm/index.html` dan `JSGUS/cwasm/app.js` | Aplikasi browser statis untuk membuat PAT, mengekspor satu set genre, serta memuat, memainkan, dan merender MIDI menggunakan generator dan TiMidityPlayer. |
 | `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
 | `jszip/jszip.min.js` | Digunakan oleh versi JavaScript pada contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
 
-Implementasi JavaScript, Python, PHP, C++, Go, dan Rust menggunakan susunan
-koleksi, bank, serta properti instrumen yang sama pada file preset JSON. Uraian
-struktur tersebut pada bagian 4 berlaku untuk keenam bahasa; perbedaan bahasa
-implementasi tidak mengharuskan preset disalin ke format terpisah.
+Implementasi JavaScript, Python, PHP, C++, Go, dan Rust, serta target C/WASM,
+menggunakan susunan koleksi, bank, serta properti instrumen yang sama pada file
+preset JSON. Uraian struktur tersebut pada bagian 4 berlaku untuk implementasi
+tersebut; perbedaan bahasa dan target eksekusi tidak mengharuskan preset disalin
+ke format terpisah.
 
 ### Library C++17
 
@@ -188,6 +194,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+### Generator C99 dan target WebAssembly
+
+`JSGUS/cwasm/gus_patch_generator.c` mengimplementasikan renderer dan pengode
+PAT dalam C99. Skrip `JSGUS/cwasm/build.bat` memakai Emscripten untuk
+mengompilasi kode tersebut menjadi modul WebAssembly dan modul pemuat
+JavaScript di `JSGUS/cwasm/dist`. API pada
+`JSGUS/cwasm/wasm-patch-generator.js` memuat preset JSON, memvalidasi parameter,
+meneruskan permintaan ke fungsi C, lalu menggabungkan keluaran zona menjadi
+patch multi-zona.
+
+`JSGUS/cwasm/index.html` dan `JSGUS/cwasm/app.js` menyediakan aplikasi browser
+statis di atas API tersebut. Selain pembuatan PAT, aplikasi dapat mengekspor
+paket instrumen genre beserta `timidity.cfg`, memuat dan memainkan MIDI, serta
+merender MIDI ke WAV melalui TiMidityPlayer. Aplikasi tidak memerlukan skrip
+server-side, tetapi harus disajikan melalui HTTP agar browser dapat memuat file
+JSON dan modul WebAssembly menggunakan `fetch()`.
+
+Untuk membangun modul, jalankan `build.bat` dari folder `JSGUS/cwasm` dengan
+Emscripten SDK tersedia pada path yang ditetapkan di skrip. Dokumentasi API dan
+langkah menjalankan aplikasi dijelaskan lebih lanjut dalam
+`JSGUS/cwasm/README.md`.
 
 Untuk menambah set genre pada generator proyek, tambahkan entri dengan
 `presetId` unik, `name`, serta path relatif `melodic` dan `drum` pada array
