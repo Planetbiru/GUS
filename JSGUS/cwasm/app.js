@@ -425,46 +425,7 @@ async function renderMidi() {
   }
 }
 
-async function initialize() {
-  try {
-    generator = await createWasmPatchGenerator();
-    const response = await fetch(new URL("../presets/preset.json", import.meta.url));
-    if (!response.ok) throw new Error(`Gagal memuat katalog preset (HTTP ${response.status}).`);
-    const presetCatalog = await response.json();
-    if (!Array.isArray(presetCatalog.presets) || presetCatalog.presets.length === 0) {
-      throw new Error("Katalog preset tidak memiliki genre yang valid.");
-    }
-    catalog = presetCatalog.presets;
-    controls.genre.replaceChildren();
-    for (const preset of catalog) {
-      const option = document.createElement("option");
-      option.value = preset.presetId;
-      option.textContent = preset.name || preset.presetId;
-      controls.genre.append(option);
-    }
-    await switchGenre(catalog[0].presetId);
-    controls.midiInput.disabled = false;
-    setNotice("Generator WASM dan preset siap digunakan.");
-  } catch (error) {
-    setNotice(error.message || String(error), true);
-  } finally {
-    updateControls();
-  }
-}
-
-controls.genre.addEventListener("change", () => {
-  switchGenre(controls.genre.value).catch((error) => {
-    setNotice(error.message || String(error), true);
-  });
-});
-controls.type.addEventListener("change", populateInstrumentSelectors);
-controls.bank.addEventListener("change", populateInstrumentList);
-controls.generatePatch.addEventListener("click", generateSinglePatch);
-controls.generateZip.addEventListener("click", generateZip);
-controls.cancelZip.addEventListener("click", () => zipController?.abort());
-controls.midiInput.addEventListener("change", async () => {
-  const [file] = controls.midiInput.files || [];
-  if (!file) return;
+async function loadMidiFile(file) {
   playerBusy = true;
   updateControls();
   try {
@@ -484,6 +445,50 @@ controls.midiInput.addEventListener("change", async () => {
     playerBusy = false;
     updateControls();
   }
+}
+
+async function initialize() {
+  try {
+    generator = await createWasmPatchGenerator();
+    const response = await fetch(new URL("../presets/preset.json", import.meta.url));
+    if (!response.ok) throw new Error(`Gagal memuat katalog preset (HTTP ${response.status}).`);
+    const presetCatalog = await response.json();
+    if (!Array.isArray(presetCatalog.presets) || presetCatalog.presets.length === 0) {
+      throw new Error("Katalog preset tidak memiliki genre yang valid.");
+    }
+    catalog = presetCatalog.presets;
+    controls.genre.replaceChildren();
+    for (const preset of catalog) {
+      const option = document.createElement("option");
+      option.value = preset.presetId;
+      option.textContent = preset.name || preset.presetId;
+      controls.genre.append(option);
+    }
+    await switchGenre(catalog[0].presetId);
+    const [restoredFile] = controls.midiInput.files || [];
+    if (restoredFile) await loadMidiFile(restoredFile);
+    controls.midiInput.disabled = false;
+    setNotice("Generator WASM dan preset siap digunakan.");
+  } catch (error) {
+    setNotice(error.message || String(error), true);
+  } finally {
+    updateControls();
+  }
+}
+
+controls.genre.addEventListener("change", () => {
+  switchGenre(controls.genre.value).catch((error) => {
+    setNotice(error.message || String(error), true);
+  });
+});
+controls.type.addEventListener("change", populateInstrumentSelectors);
+controls.bank.addEventListener("change", populateInstrumentList);
+controls.generatePatch.addEventListener("click", generateSinglePatch);
+controls.generateZip.addEventListener("click", generateZip);
+controls.cancelZip.addEventListener("click", () => zipController?.abort());
+controls.midiInput.addEventListener("change", () => {
+  const [file] = controls.midiInput.files || [];
+  if (file) loadMidiFile(file);
 });
 controls.play.addEventListener("click", playMidi);
 controls.pause.addEventListener("click", () => {
