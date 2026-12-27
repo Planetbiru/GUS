@@ -11143,7 +11143,7 @@
                 "riseTime": 0.055,
                 "fallTime": 0.035,
                 "decay": 0.07,
-              "amplitude": 0.2
+                "amplitude": 0.2
               }
             ],
             "noise": {
