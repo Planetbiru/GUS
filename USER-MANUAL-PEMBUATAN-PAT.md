@@ -4,7 +4,7 @@
 | --- | --- |
 | Nama aplikasi/perangkat lunak | Planetbiru Instrument Generator |
 | Versi dokumen | 1.3 |
-| Tanggal | 15 Desember 2026 |
+| Tanggal | 27 Desember 2026 |
 
 ## 1. Pendahuluan, Tujuan, dan Ruang Lingkup
 
