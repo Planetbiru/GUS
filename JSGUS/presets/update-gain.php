@@ -3,7 +3,7 @@
 
 // Read all presets
 
-$masterGainFactor = 1.08;
+$masterGainFactor = 1;
 $instrumentGainFactor = 1;
 
 $masterGainFactor = 1;
@@ -67,6 +67,7 @@ foreach ($genres['presets'] as $data) {
 
             if (isset($melodicData['gain'])) {
                 $melodicData['gain'] /= $masterGainFactor;
+                $melodicData['gain'] = updateGainPrecission($melodicData['gain'], $gainPrecision);
 
                 foreach ($melodicData['banks'] as &$bank) {
                     if (isset($bank['instruments'])) {
@@ -96,6 +97,7 @@ foreach ($genres['presets'] as $data) {
             $drumData = json_decode(file_get_contents($drumFile), true);
             if (isset($drumData['gain'])) {
                 $drumData['gain'] /= $masterGainFactor;
+                $drumData['gain'] = updateGainPrecission($drumData['gain'], $gainPrecision);
 
                 foreach ($drumData['banks'] as &$bank) {
                     if (isset($bank['instruments'])) {
