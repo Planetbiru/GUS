@@ -5554,7 +5554,8 @@ class GusPatchApp {
         try {
             const player = await this.ensureTimidityPlayer();
             const midiData = new Uint8Array(await file.arrayBuffer());
-            this.setMidiChannels(this.parseMidiStemSource(midiData, {allowFormatTwo: true}).channelsUsed);
+            const midi = this.parseMidiStemSource(midiData, {allowFormatTwo: true});
+            this.setMidiChannels(midi.channelsUsed);
             status.textContent = `Loading ${file.name}...`;
             player.loadedPatches.clear();
             this.collectingMidiInstruments = true;
@@ -5571,7 +5572,9 @@ class GusPatchApp {
             this.midiPosition = 0;
             player.setVolume(this.getMidiVolume());
             this.updateMidiPlaybackUI();
-            status.textContent = `Ready: ${file.name}`;
+            status.textContent = midi.ignoredTrailingBytes
+                ? `Ready: ${file.name} (ignored ${midi.ignoredTrailingBytes} trailing bytes after declared tracks)`
+                : `Ready: ${file.name}`;
             this.scheduleMidiInstrumentProgressHide();
             try {
                 await this.saveLastMidiFile(file);
@@ -6782,18 +6785,34 @@ class GusPatchApp {
         const channelsUsed = new Set();
         const channelsWithNotes = new Set();
         let offset = headerEnd;
+        let ignoredTrailingBytes = 0;
 
         while (offset < data.length) {
-            if (offset + 8 > data.length) throw new Error('MIDI track header is truncated.');
+            if (offset + 8 > data.length) {
+                if (tracks.length === expectedTracks) {
+                    ignoredTrailingBytes = data.length - offset;
+                    break;
+                }
+                throw new Error('MIDI track header is truncated.');
+            }
             const tag = readTag(offset);
             const trackLength = readUint32(offset + 4);
             const trackStart = offset + 8;
             const trackEnd = trackStart + trackLength;
-            if (trackEnd > data.length) throw new Error('MIDI track data is truncated.');
+            if (trackEnd > data.length) {
+                if (tracks.length === expectedTracks && tag !== 'MTrk') {
+                    ignoredTrailingBytes = data.length - offset;
+                    break;
+                }
+                throw new Error('MIDI track data is truncated.');
+            }
             if (tag !== 'MTrk') {
                 chunks.push({data: data.subarray(offset, trackEnd)});
                 offset = trackEnd;
                 continue;
+            }
+            if (tracks.length === expectedTracks) {
+                throw new Error('MIDI track count does not match its header.');
             }
 
             const track = {
@@ -6893,6 +6912,7 @@ class GusPatchApp {
             chunks,
             channelsUsed: [...channelsUsed].sort((a, b) => a - b),
             channelsWithNotes: [...channelsWithNotes].sort((a, b) => a - b),
+            ignoredTrailingBytes,
             encodeVlq,
         };
     }
