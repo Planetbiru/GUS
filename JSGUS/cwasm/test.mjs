@@ -11,7 +11,8 @@ import {
   getPresetBanks,
   getPitchRanges,
   getPrograms,
-  loadPresetSet
+  loadPresetSet,
+  WasmPatchGenerator
 } from "./wasm-patch-generator.js";
 
 const root = new URL("../presets/", import.meta.url);
@@ -74,6 +75,69 @@ assert.ok(timidityCfg.includes(`bank 1\n${bankOneProgram} ${bankOnePianoPath}`))
 assert.ok(timidityCfg.includes("drumset 0\n"));
 
 const generator = await createWasmPatchGenerator();
+generator.setPresetSet({ melodic, drum });
+for (const name of ["getPrograms", "generate", "slugify"]) {
+  assert.equal(typeof generator[name], "function");
+}
+for (const name of [
+  "getPitchRanges",
+  "midiPitchToFrequency",
+  "normalizePitchRange",
+  "frequencyToMidiPitch",
+  "getSampleRateForFundamental",
+  "waveformHarmonics"
+]) {
+  assert.equal(typeof WasmPatchGenerator[name], "function");
+}
+assert.deepEqual(generator.getPrograms(false)[0], { id: 0, name: piano.name });
+assert.ok(generator.getPrograms(true).some(({ id }) => id === 37));
+assert.deepEqual(
+  WasmPatchGenerator.getPitchRanges(false, 0, piano.preset)[0],
+  { pitchFrom: 0, pitchTo: 24 }
+);
+assert.deepEqual(WasmPatchGenerator.normalizePitchRange("48", "72"), {
+  pitchFrom: 48,
+  pitchTo: 72
+});
+assert.equal(WasmPatchGenerator.waveformHarmonics("sine", 3)[0], 1);
+const apiCompatiblePatch = generator.generate({
+  program: 0,
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+});
+const repeatedApiCompatiblePatch = generator.generate({
+  program: 0,
+  pitchFrom: 48,
+  pitchTo: 72,
+  seed: 1
+});
+const apiCompatibleSample = apiCompatiblePatch.patch.instruments[0].layers[0].samples[0];
+assert.equal(apiCompatiblePatch.name, piano.name);
+assert.equal(apiCompatiblePatch.program, 0);
+assert.equal(apiCompatiblePatch.pitchFrom, 48);
+assert.equal(apiCompatiblePatch.pitchTo, 72);
+assert.deepEqual(
+  Object.keys(apiCompatiblePatch).filter((key) => key !== "bytes"),
+  ["patch", "name", "program", "isDrum", "waveform", "pitchFrom", "pitchTo"]
+);
+assert.ok(apiCompatibleSample.pcm instanceof Uint8Array);
+assert.equal(apiCompatibleSample.dataSize, apiCompatibleSample.pcm.length);
+assert.ok(apiCompatiblePatch.bytes instanceof Uint8Array);
+assert.deepEqual(repeatedApiCompatiblePatch.bytes, apiCompatiblePatch.bytes);
+assert.throws(
+  () => generator.generate({ program: 0, waveform: "unsupported-waveform" }),
+  {
+    message: "Unknown waveform: unsupported-waveform. Use one of: sine, triangle, square, saw, pulse, organ, flute, clarinet, reed, string, bell, pluck, hammer, bow, breath, or an array of harmonic amplitudes."
+  }
+);
+generator.setPresetSet({ melodic, drum }, 1);
+assert.deepEqual(generator.getPrograms(false), [{
+  id: bankOneProgram,
+  name: bankOneInstrument.name
+}]);
+generator.setPresetSet({ melodic, drum }, 0);
+
 function assertPatch(patch) {
   assert.ok(patch.bytes instanceof Uint8Array);
   assert.ok(patch.bytes.length > 129);
