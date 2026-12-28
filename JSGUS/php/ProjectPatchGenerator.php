@@ -401,12 +401,33 @@ final class ProjectPatchGenerator
         if (!is_file($path) || !is_readable($path)) {
             throw new RuntimeException("Preset file is missing or unreadable: {$path}");
         }
+        clearstatcache(true, $path);
+        $modifiedAt = filemtime($path);
+        $fileSize = filesize($path);
+        static $cache = [];
+        $cacheKey = realpath($path) ?: $path;
+        if (
+            isset($cache[$cacheKey])
+            && $cache[$cacheKey]['modifiedAt'] === $modifiedAt
+            && $cache[$cacheKey]['fileSize'] === $fileSize
+        ) {
+            return $cache[$cacheKey]['data'];
+        }
         $json = file_get_contents($path);
         if ($json === false) {
             throw new RuntimeException("Could not read preset file: {$path}");
         }
         try {
-            return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            if (!array_key_exists($cacheKey, $cache) && count($cache) >= 6) {
+                array_shift($cache);
+            }
+            $cache[$cacheKey] = [
+                'modifiedAt' => $modifiedAt,
+                'fileSize' => $fileSize,
+                'data' => $data
+            ];
+            return $data;
         } catch (JsonException $error) {
             throw new RuntimeException("Preset JSON is invalid: {$path}", 0, $error);
         }
@@ -572,12 +593,20 @@ final class ProjectPatchGenerator
         $outputGain = (($preset['mute'] ?? false) === true) ? 0.0 : $masterGain * $instrumentGain;
 
         $pcm = '';
+        $pcmValues = [];
+        $pcmValueCount = 0;
         foreach ($rendered['pcm'] as $float) {
             $v = (int)round(max(-1, min(1, $float * $outputGain)) * 32768);
             $v = max(-32768, min(32767, $v));
             if ($v < 0) $v += 65536;
-            $pcm .= pack('v', $v);
+            $pcmValues[] = $v;
+            if (++$pcmValueCount === 2048) {
+                $pcm .= pack('v*', ...$pcmValues);
+                $pcmValues = [];
+                $pcmValueCount = 0;
+            }
         }
+        if ($pcmValues) $pcm .= pack('v*', ...$pcmValues);
         $slug = preg_replace('/[^A-Za-z0-9]/', '_', $name) ?: 'PATCH';
         $sampleName = substr($slug, 0, 7);
         $lowFreq = $isDrum || ($pitchFrom === 0 && $pitchTo === 127) ? (int)round(8.1757989156 * 1000)
@@ -721,6 +750,9 @@ final class ProjectPatchGenerator
     public static function waveformHarmonics(string $type, int $n): ?array
     {
         if ($n < 1) return null;
+        static $cache = [];
+        $cacheKey = $type . ':' . $n;
+        if (array_key_exists($cacheKey, $cache)) return $cache[$cacheKey];
         $out = array_fill(0, $n, 0.0);
         switch ($type) {
             case 'sine':
@@ -745,9 +777,10 @@ final class ProjectPatchGenerator
                 for ($k = 0; $k < $n; $k++) $out[$k] = 1 / ($k + 1);
                 break;
             case 'pulse':
+                $pulseNormalization = sin(M_PI / 4);
                 for ($k = 0; $k < $n; $k++) {
                     $order = $k + 1;
-                    $out[$k] = sin(pi() * $order / 4) / ($order * sin(pi() / 4));
+                    $out[$k] = sin(M_PI * $order / 4) / ($order * $pulseNormalization);
                 }
                 break;
             case 'organ': {
@@ -799,7 +832,8 @@ final class ProjectPatchGenerator
             default:
                 return null;
         }
-        return $out;
+        if (count($cache) >= 64) array_shift($cache);
+        return $cache[$cacheKey] = $out;
     }
 }
 
@@ -907,7 +941,7 @@ final class GUSPatchGenerator
      */
     public static function highpass(array &$buffer, float $cutoff, float $SR): void
     {
-        $rc = 1 / (2 * pi() * $cutoff);
+        $rc = 1 / (2 * M_PI * $cutoff);
         $dt = 1 / $SR;
         $a = $rc / ($rc + $dt);
         $pi = 0.0;
@@ -930,7 +964,7 @@ final class GUSPatchGenerator
      */
     public static function lowpass(array &$buffer, float $cutoff, float $SR): void
     {
-        $rc = 1 / (2 * pi() * $cutoff);
+        $rc = 1 / (2 * M_PI * $cutoff);
         $dt = 1 / $SR;
         $a = $dt / ($rc + $dt);
         $prev = 0.0;
@@ -1015,7 +1049,7 @@ final class GUSPatchGenerator
     public static function peakFilter(array &$buf, float $freq, float $q, float $gainDb, float $SR): void
     {
         if (!$freq || $freq >= $SR * .49) return;
-        $w0 = 2 * pi() * $freq / $SR;
+        $w0 = 2 * M_PI * $freq / $SR;
         $cosW = cos($w0);
         $alpha = sin($w0) / (2 * max(.1, $q ?: 1));
         $A = pow(10, ($gainDb ?? 6) / 40);
@@ -1092,11 +1126,12 @@ final class GUSPatchGenerator
         $N = count($buf);
         if (!$N || !$startHz || !$endHz) return;
         $y = 0.0;
+        $tau = self::TAU;
         foreach ($buf as $i => $x) {
             $pos = $N > 1 ? $i / ($N - 1) : 0;
             $hz = max(20, min($SR * .49, $startHz * pow($endHz / $startHz, $pos)));
             $dt = 1 / $SR;
-            $rc = 1 / (2 * pi() * $hz);
+            $rc = 1 / ($tau * $hz);
             $a = $dt / ($rc + $dt);
             $y += $a * ($x - $y);
             $buf[$i] = $y;
@@ -1170,7 +1205,7 @@ final class GUSPatchGenerator
     {
         $buf = $type === 'pink' ? self::pinkNoise($len) : ($type === 'brown' ? self::brownNoise($len) : array_map(fn() => mt_rand() / mt_getrandmax() * 2 - 1, array_fill(0, $len, null)));
         $centerFreq = max(1.0, min($centerFreq, $SR * .49));
-        $w0 = 2 * pi() * $centerFreq / $SR;
+        $w0 = 2 * M_PI * $centerFreq / $SR;
         $cosW = cos($w0);
         $alpha = sin($w0) / (2 * max(.1, $q ?: 1));
         $a0 = 1 + $alpha;
@@ -1600,6 +1635,33 @@ final class MelodicRenderer
         $vibOnset = $p['vibratoOnset'] ?? ($isLoop ? 0 : .12);
         $pDecay = $p['partialDecay'] ?? null;
         $nP = count($harm);
+        $harmonicBaseAmplitudes = [];
+        $harmonicAmplitudes = [];
+        $harmonicStretch = [];
+        $partialDecayGains = [];
+        $partialDecaySteps = [];
+        $pluckFundamental = $pluckPosition !== null
+            ? max(.01, abs(sin(M_PI * $pluckPosition)))
+            : 1.0;
+        for ($k = 0; $k < $nP; $k++) {
+            $order = $k + 1;
+            $amplitude = (float)$harm[$k];
+            $harmonicBaseAmplitudes[$k] = $amplitude;
+            if ($pluckPosition !== null) {
+                $amplitude *= abs(sin(M_PI * $order * $pluckPosition)) / $pluckFundamental;
+            }
+            $harmonicAmplitudes[$k] = $amplitude;
+            $harmonicStretch[$k] = $inharm > 0
+                ? $order * sqrt(1 + $inharm * $order * $order)
+                : $order;
+            if ($pDecay) {
+                $decay = (float)($pDecay[$k] ?? 1);
+                $partialDecayGains[$k] = 1.0;
+                $partialDecaySteps[$k] = exp(-1 / ($SR * $decay));
+            }
+        }
+        $antiAlias = !empty($p['antiAlias']);
+        $tau = GUSPatchGenerator::TAU;
         $voices = [];
         foreach ($detunes as $c) {
             $phases = array_fill(0, $nP, 0.0);
@@ -1611,6 +1673,7 @@ final class MelodicRenderer
             }
             $voices[] = ['phases' => $phases, 'lowLayerPhases' => $lowLayerActive ? array_fill(0, $nP, 0.0) : [], 'modPhase' => 0.0, 'ratio' => pow(2, (float)$c / 1200)];
         }
+        $voiceCount = count($voices);
         $out = array_fill(0, $length, 0.0);
         $noiseLoopLength = $cs;
         if ($isLoop && ($p['loopNoise'] ?? false) === true) {
@@ -1628,7 +1691,7 @@ final class MelodicRenderer
             $vDepth = 0.0;
             if ($vib) {
                 $onset = min(1, $t / max(.001, (float)$vibOnset));
-                $vDepth = (float)$vib['depth'] * $onset * sin(2 * pi() * (float)($vib['rate'] ?? 0) * $t);
+                $vDepth = (float)$vib['depth'] * $onset * sin($tau * (float)($vib['rate'] ?? 0) * $t);
             }
             $sample = 0.0;
             foreach ($voices as &$v) {
@@ -1636,39 +1699,33 @@ final class MelodicRenderer
                 if ($fm) {
                     $v['modPhase'] += ($f0 * (float)$fm['ratio']) / $SR;
                     $v['modPhase'] -= floor($v['modPhase']);
-                    $mod = sin(2 * pi() * $v['modPhase']) * (float)$fm['index'];
+                    $mod = sin($tau * $v['modPhase']) * (float)$fm['index'];
                     $v['phases'][0] += $f0 / $SR;
                     $v['phases'][0] -= floor($v['phases'][0]);
-                    $sample += sin(2 * pi() * $v['phases'][0] + $mod);
+                    $sample += sin($tau * $v['phases'][0] + $mod);
                 } else {
                     for ($k = 0; $k < $nP; $k++) {
-                        $a = (float)$harm[$k];
+                        $a = $harmonicBaseAmplitudes[$k];
                         if ($a == 0) continue;
-                        $order = $k + 1;
-                        $stretch = $inharm > 0 ? $order * sqrt(1 + $inharm * $order * $order) : $order;
-                        $pf = $f0 * $stretch;
+                        $pf = $f0 * $harmonicStretch[$k];
                         $v['phases'][$k] += $pf / $SR;
                         $v['phases'][$k] -= floor($v['phases'][$k]);
-                        if (($p['antiAlias'] ?? false) && $pf > $SR * .49) continue;
-                        $pAmp = $a;
-                        if ($pluckPosition !== null) {
-                            $fund = max(.01, abs(sin(pi() * $pluckPosition)));
-                            $pAmp *= abs(sin(pi() * $order * $pluckPosition)) / $fund;
-                        }
-                        if ($pDecay) $pAmp *= exp(-$t / ($pDecay[$k] ?? 1));
-                        $sample += $pAmp * sin(2 * pi() * $v['phases'][$k]);
+                        if ($antiAlias && $pf > $SR * .49) continue;
+                        $pAmp = $harmonicAmplitudes[$k];
+                        if ($pDecay) $pAmp *= $partialDecayGains[$k];
+                        $sample += $pAmp * sin($tau * $v['phases'][$k]);
                         if ($lowLayerActive) {
                             $layerFrequency = $f0 * .5 * ($k + 1);
                             $v['lowLayerPhases'][$k] += $layerFrequency / $SR;
                             $v['lowLayerPhases'][$k] -= floor($v['lowLayerPhases'][$k]);
-                            if (empty($p['antiAlias']) || $layerFrequency < $SR * .49) {
-                                $sample += $lowLayerGain * $a * sin(2 * pi() * $v['lowLayerPhases'][$k]);
+                            if (!$antiAlias || $layerFrequency < $SR * .49) {
+                                $sample += $lowLayerGain * $a * sin($tau * $v['lowLayerPhases'][$k]);
                             }
                         }
                     }
                 }
             }
-            $sample /= count($voices);
+            $sample /= $voiceCount;
             if ($noiseAmt > 0) {
                 $n = $noiseBuf ? $noiseBuf[$i % $noiseLoopLength] : GUSPatchGenerator::randomFloatForRender();
                 $sample = $sample * (1 - $noiseAmt) + $n * $noiseAmt;
@@ -1681,10 +1738,15 @@ final class MelodicRenderer
             if ($trem) {
                 $rate = max(.1, min(25, (float)($trem['rate'] ?? 12)));
                 $depth = max(0, min(1, (float)($trem['depth'] ?? .75)));
-                $chop = .5 + .5 * sin(2 * pi() * $rate * $t);
+                $chop = .5 + .5 * sin($tau * $rate * $t);
                 $tremolo = 1 - $depth + $depth * $chop;
             }
             $out[$i] = $sample * $tremolo * $this->envelope($t, $length, $env, $isLoop, $i, $fadeSamples, $loopAttackSamples);
+            if ($pDecay) {
+                for ($k = 0; $k < $nP; $k++) {
+                    $partialDecayGains[$k] *= $partialDecaySteps[$k];
+                }
+            }
         }
         if ($atk) {
             $dur = max(1, (int)round($SR * (($atk['duration'] ?? .015))));
@@ -1721,7 +1783,7 @@ final class MelodicRenderer
         if ($isLoop && $length > $loopEnd) {
             $tail = $length - $loopEnd;
             for ($i = 0; $i < $tail; $i++) {
-                $g = .5 * (1 + cos(pi() * (($i + 1) / $tail)));
+                $g = .5 * (1 + cos(M_PI * (($i + 1) / $tail)));
                 $out[$loopEnd + $i] *= $g;
             }
         }
@@ -1760,7 +1822,7 @@ final class MelodicRenderer
     private function envelope(float $t, int $length, array $env, bool $isLoop, int $i, int $fade, int $loopAttack): float
     {
         if ($isLoop) {
-            if ($loopAttack > 0) return $i < $loopAttack ? .5 * (1 - cos(pi() * $i / $loopAttack)) : 1.0;
+            if ($loopAttack > 0) return $i < $loopAttack ? .5 * (1 - cos(M_PI * $i / $loopAttack)) : 1.0;
             return $i < $fade ? $i / $fade : 1.0;
         }
         $e = 0.0;
@@ -1912,6 +1974,7 @@ final class DrumRenderer
      */
     private function tones(float $t, array &$tones): float
     {
+        $tau = GUSPatchGenerator::TAU;
         $s = 0.0;
         foreach ($tones as &$tn) {
             $delay = is_numeric($tn['delay'] ?? null) && is_finite((float)$tn['delay'])
@@ -1938,9 +2001,9 @@ final class DrumRenderer
                 $mf = $f * (float)$tn['frequencyModulation']['ratio'];
                 $tn['modPhase'] += $mf / $this->SR;
                 if ($tn['modPhase'] >= 1) $tn['modPhase'] -= floor($tn['modPhase']);
-                $val = sin(2 * pi() * $tn['phase'] + sin(2 * pi() * $tn['modPhase']) * (float)$tn['frequencyModulation']['index']);
+                $val = sin($tau * $tn['phase'] + sin($tau * $tn['modPhase']) * (float)$tn['frequencyModulation']['index']);
             } else {
-                $val = sin(2 * pi() * $tn['phase']);
+                $val = sin($tau * $tn['phase']);
             }
             $s += $val * (float)($tn['amplitude'] ?? 1) * exp(-$elapsed / (float)($tn['decay'] ?? 0.3));
         }
@@ -1984,12 +2047,13 @@ final class DrumRenderer
      */
     private function membrane(float $t, array &$modes): float
     {
+        $tau = GUSPatchGenerator::TAU;
         $s = 0.0;
         foreach ($modes as &$m) {
             $f = $m['endFrequency'] + ($m['startFrequency'] - $m['endFrequency']) * exp(-$t / $m['pitchDecay']);
             $m['phase'] += (float)$f / $this->SR;
             if ($m['phase'] >= 1) $m['phase'] -= floor($m['phase']);
-            $s += sin(2 * pi() * $m['phase']) * $m['amplitude'] * exp(-$t / $m['decay']);
+            $s += sin($tau * $m['phase']) * $m['amplitude'] * exp(-$t / $m['decay']);
         }
         unset($m);
         return $s;
@@ -2025,11 +2089,12 @@ final class DrumRenderer
      */
     private function metallic(float $t, array &$partials): float
     {
+        $tau = GUSPatchGenerator::TAU;
         $s = 0.0;
         foreach ($partials as &$pt) {
             $pt['phase'] += (float)$pt['frequency'] / ($this->SR);
             if ($pt['phase'] >= 1) $pt['phase'] -= floor($pt['phase']);
-            $s += sin(2 * pi() * $pt['phase']) * $pt['amplitude'] * exp(-$t / $pt['decay']);
+            $s += sin($tau * $pt['phase']) * $pt['amplitude'] * exp(-$t / $pt['decay']);
         }
         unset($pt);
         return $s;
