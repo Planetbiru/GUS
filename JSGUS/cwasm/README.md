@@ -207,4 +207,4 @@ After building the WASM module, run from this folder:
 node test.mjs
 ```
 
-The smoke tests cover preset loading, bank selection, patch generation, multi-zone patch headers, TiMidity configuration paths, dynamic instrument loading, and deterministic output.
+The smoke tests cover preset loading, bank selection, patch generation, JavaScript-compatible loop tail lengths, multi-zone patch headers, TiMidity configuration paths, dynamic instrument loading, and deterministic output.

@@ -125,6 +125,25 @@ assert.ok(apiCompatibleSample.pcm instanceof Uint8Array);
 assert.equal(apiCompatibleSample.dataSize, apiCompatibleSample.pcm.length);
 assert.ok(apiCompatiblePatch.bytes instanceof Uint8Array);
 assert.deepEqual(repeatedApiCompatiblePatch.bytes, apiCompatiblePatch.bytes);
+const viola = melodic.banks[0].instruments.find(({ program }) => program === 41);
+assert.ok(viola);
+const violaPatch = generator.generate({
+  program: 41,
+  pitchFrom: 67,
+  pitchTo: 71,
+  seed: 1
+});
+const violaSample = violaPatch.patch.instruments[0].layers[0].samples[0];
+const violaSampleHeaderOffset = 239;
+const violaPatchView = new DataView(
+  violaPatch.bytes.buffer,
+  violaPatch.bytes.byteOffset,
+  violaPatch.bytes.byteLength
+);
+assert.equal(violaSample.modes, violaPatchView.getUint8(violaSampleHeaderOffset + 55));
+assert.equal(violaSample.modes, 0x65);
+assert.equal(violaSample.scaleFreq, violaPatchView.getUint16(violaSampleHeaderOffset + 56, true));
+assert.equal(violaSample.scaleFreq, 69);
 assert.throws(
   () => generator.generate({ program: 0, waveform: "unsupported-waveform" }),
   {
@@ -286,6 +305,113 @@ assertPatch(generator.generatePatch({
   duration: 0.25,
   seed: 1
 }));
+const loopTailPatch = generator.generatePatch({
+  preset: {
+    frequency: 220,
+    loop: true,
+    cycleSamples: 300,
+    loopSkip: 0,
+    cycles: 0,
+    tailCycles: 0,
+    harmonics: [1],
+    envelope: { release: 0.3 }
+  },
+  name: "Loop Tail",
+  shortName: "Loop Tail",
+  description: "Check JavaScript-compatible loop tail length.",
+  masterGain: 1,
+  program: 0,
+  rootFrequency: 74,
+  sampleRate: 22050,
+  seed: 1
+});
+const loopTailHeader = new DataView(
+  loopTailPatch.bytes.buffer,
+  loopTailPatch.bytes.byteOffset,
+  loopTailPatch.bytes.byteLength
+);
+assert.equal(loopTailHeader.getUint32(247, true), (12 + Math.ceil(74 * 0.3)) * 300 * 2);
+assert.equal(loopTailHeader.getUint32(251, true), 3 * 300 * 2);
+const roundedLoopTailPatch = generator.generatePatch({
+  preset: {
+    frequency: 220,
+    loop: true,
+    cycleSamples: 300,
+    cycles: 14,
+    harmonics: [1],
+    envelope: { release: 0.3 }
+  },
+  name: "Rounded Loop Tail",
+  shortName: "Rounded",
+  description: "Check loop tail cycle rounding.",
+  masterGain: 1,
+  program: 0,
+  rootFrequency: 74,
+  sampleRate: 22050,
+  seed: 1
+});
+const roundedLoopTailHeader = new DataView(
+  roundedLoopTailPatch.bytes.buffer,
+  roundedLoopTailPatch.bytes.byteOffset,
+  roundedLoopTailPatch.bytes.byteLength
+);
+assert.equal(roundedLoopTailHeader.getUint32(247, true), (14 + Math.ceil(74 * 0.3)) * 300 * 2);
+const roundedRootPatch = generator.generatePatch({
+  preset: { frequency: 440, length: 64, harmonics: [1] },
+  name: "Rounded Root",
+  shortName: "Rounded",
+  description: "Check JavaScript-compatible half-semitone rounding.",
+  masterGain: 1,
+  program: 0,
+  pitchFrom: 16,
+  pitchTo: 21,
+  sampleRate: 22050,
+  seed: 1
+});
+const roundedRootHeader = new DataView(
+  roundedRootPatch.bytes.buffer,
+  roundedRootPatch.bytes.byteOffset,
+  roundedRootPatch.bytes.byteLength
+);
+assert.equal(
+  roundedRootHeader.getUint32(269, true),
+  Math.round(WasmPatchGenerator.midiPitchToFrequency(19) * 1000)
+);
+const loopPreset = {
+  frequency: 220,
+  loop: true,
+  cycleSamples: 300,
+  cycles: 14,
+  harmonics: [1, 0.56, 0.4],
+  envelope: { release: 0.3 }
+};
+const generateDetuneLoopPatch = (detune) => generator.generatePatch({
+  preset: { ...loopPreset, detune },
+  name: "Detuned Loop",
+  shortName: "Detuned",
+  description: "Check that looped samples ignore detune voices.",
+  masterGain: 1,
+  program: 0,
+  rootFrequency: 74,
+  sampleRate: 22050,
+  seed: 1
+});
+assert.deepEqual(
+  generateDetuneLoopPatch([0, 8]).bytes,
+  generateDetuneLoopPatch([0]).bytes
+);
+const loopPhases = (phases) => generator.generatePatch({
+  preset: { ...loopPreset, phases },
+  name: "Phased Loop",
+  shortName: "Phased",
+  description: "Check phase offsets on looped samples.",
+  masterGain: 1,
+  program: 0,
+  rootFrequency: 74,
+  sampleRate: 22050,
+  seed: 1
+});
+assert.notDeepEqual(loopPhases([0, 0.3, 0.6]).bytes, loopPhases([0, 0, 0]).bytes);
 assert.throws(() => generator.generateFromPresetSet({
   presetSet: { melodic, drum },
   program: 0,
