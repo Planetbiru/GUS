@@ -1051,6 +1051,14 @@ final class GUSPatchGenerator
             throw new InvalidArgumentException('Graphic equalizer must contain 10 gains between -12 and +12 dB.');
         }
         foreach ($gains as $gain) if (!is_numeric($gain) || (float)$gain < -12.0 || (float)$gain > 12.0) throw new InvalidArgumentException('Graphic equalizer must contain 10 gains between -12 and +12 dB.');
+        $hasNonZeroGain = false;
+        foreach ($gains as $gain) {
+            if ((float)$gain != 0.0) {
+                $hasNonZeroGain = true;
+                break;
+            }
+        }
+        if (!$hasNonZeroGain) return;
         foreach (self::GRAPHIC_EQUALIZER_BANDS as $index => $band) if ($gains[$index] != 0) self::peakFilter($buf, (float)$band['frequency'], 1.4, (float)$gains[$index], $SR);
     }
 

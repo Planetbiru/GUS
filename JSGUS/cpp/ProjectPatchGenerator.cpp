@@ -507,13 +507,17 @@ void GUSPatchGenerator::applyGraphicEqualizer(std::vector<double>& buffer, const
     if (!gains.isArray() || gains.array().size() != kEqBands.size()) {
         throw std::invalid_argument("Graphic equalizer must contain 10 gains between -12 and +12 dB.");
     }
-    for (std::size_t i = 0; i < kEqBands.size(); ++i) {
-        const Json& value = gains.array()[i];
+    for (const Json& value : gains.array()) {
         if (!value.isNumber() || !std::isfinite(value.number()) ||
             value.number() < -12 || value.number() > 12) {
             throw std::invalid_argument("Graphic equalizer must contain 10 gains between -12 and +12 dB.");
         }
-        if (value.number() != 0) peakFilter(buffer, kEqBands[i], 1.4, value.number(), sampleRate);
+    }
+    if (std::all_of(gains.array().begin(), gains.array().end(),
+                    [](const Json& value) { return value.number() == 0; })) return;
+    for (std::size_t i = 0; i < kEqBands.size(); ++i) {
+        const double gain = gains.array()[i].number();
+        if (gain != 0) peakFilter(buffer, kEqBands[i], 1.4, gain, sampleRate);
     }
 }
 

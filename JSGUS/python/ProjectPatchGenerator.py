@@ -504,6 +504,7 @@ class GUSPatchGenerator:
             not isinstance(g, (int, float)) or not math.isfinite(g) or not -12 <= g <= 12 for g in gains
         ):
             raise ValueError("Graphic equalizer must contain 10 gains between -12 and +12 dB.")
+        if not any(gains): return
         for f, gain in zip(_EQ_BANDS, gains):
             if gain: cls.peakFilter(buf, f, 1.4, gain, SR)
 

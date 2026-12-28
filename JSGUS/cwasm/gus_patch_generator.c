@@ -740,6 +740,8 @@ static void peak_filter(Audio *a, double freq, double q, double gain, int sr) {
 static int eq(Audio *a, const JVal *g, int sr) {
   static const double bands[10] = {31,   63,   125,  250,  500,
                                    1000, 2000, 4000, 8000, 16000};
+  double gains[10];
+  int has_nonzero_gain = 0;
   size_t i;
   if (!g || g->type != J_ARRAY || g->count != 10) {
     set_error(
@@ -753,8 +755,15 @@ static int eq(Audio *a, const JVal *g, int sr) {
           "Graphic equalizer must contain 10 gains between -12 and +12 dB.");
       return 0;
     }
-    if (d)
-      peak_filter(a, bands[i], 1.4, d, sr);
+    gains[i] = d;
+    if (d != 0)
+      has_nonzero_gain = 1;
+  }
+  if (!has_nonzero_gain)
+    return 1;
+  for (i = 0; i < 10; i++) {
+    if (gains[i] != 0)
+      peak_filter(a, bands[i], 1.4, gains[i], sr);
   }
   return 1;
 }

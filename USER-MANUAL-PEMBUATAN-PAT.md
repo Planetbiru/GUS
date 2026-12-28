@@ -235,8 +235,16 @@ pemetaan; struktur GM dapat dipertahankan, sementara preset karakter suara
 pada instrumen yang khas genre dapat ditulis ulang. Contohnya, genre Dangdut
 mempertahankan pemetaan umum melodi dan drum, tetapi menyesuaikan kendang,
 ketipung, gong, atau perkusi lain agar sesuai karakter ritmis dan timbral
-genre itu. Instrumen yang tidak perlu dimodifikasi dapat meneruskan preset
-GM sebagai nilai fallback.
+genre itu. Preset Lagu Anak-anak juga mempertahankan pemetaan GM, dengan
+karakter piano, instrumen mallet, flute, dan perkusi yang dibuat lebih lembut
+dan jelas untuk aransemen lagu anak usia 3–12 tahun. Preset ini mengubah
+karakter bunyi instrumen, bukan isi atau struktur lagu. Instrumen yang tidak
+perlu dimodifikasi dapat meneruskan preset GM sebagai nilai fallback.
+
+Preset `lagu-anak` merupakan satu genre yang mencakup lagu anak dan aransemen
+pop anak yang ringan. Karena itu, tuning-nya mencakup electric piano, gitar
+clean, overdriven dan distortion yang dilembutkan, bass, strings, choir,
+electric snare, serta crash cymbal.
 
 Instrument Creator dapat membuat proyek dari proyek yang tersimpan di
 Instrument Generator, baik melalui dialog proyek baru maupun tombol `Create
