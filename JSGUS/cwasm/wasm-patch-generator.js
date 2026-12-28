@@ -324,9 +324,578 @@ export function getPitchRanges(isDrum, program, preset = {}) {
   ];
 }
 
+function decodeGeneratedPatch(bytes, { description, shortName }) {
+  const sampleHeaderOffset = 239;
+  const sampleDataOffset = sampleHeaderOffset + 96;
+  if (!(bytes instanceof Uint8Array) || bytes.length < sampleDataOffset) {
+    throw new TypeError("WASM returned an invalid GUS patch.");
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (new TextDecoder().decode(bytes.subarray(0, 11)) !== "GF1PATCH110"
+    || view.getUint16(85, true) !== 1 || view.getUint8(198) !== 1) {
+    throw new TypeError("WASM did not return a single-sample GUS patch.");
+  }
+  const pcmLength = view.getUint32(sampleHeaderOffset + 8, true);
+  if (sampleDataOffset + pcmLength !== bytes.length) {
+    throw new TypeError("WASM returned a GUS patch with an invalid sample length.");
+  }
+  const readString = (offset, length) =>
+    new TextDecoder().decode(bytes.subarray(offset, offset + length)).replace(/\0.*$/, "");
+  const sample = {
+    name: readString(sampleHeaderOffset, 8),
+    fractions: 0,
+    dataSize: pcmLength,
+    loopStart: view.getUint32(sampleHeaderOffset + 12, true),
+    loopEnd: view.getUint32(sampleHeaderOffset + 16, true),
+    sampleRate: view.getUint16(sampleHeaderOffset + 20, true),
+    lowFreq: view.getUint32(sampleHeaderOffset + 22, true),
+    highFreq: view.getUint32(sampleHeaderOffset + 26, true),
+    rootFreq: view.getUint32(sampleHeaderOffset + 30, true),
+    tune: view.getUint16(sampleHeaderOffset + 34, true),
+    balance: view.getUint8(sampleHeaderOffset + 36),
+    envRates: Array.from(bytes.subarray(sampleHeaderOffset + 38, sampleHeaderOffset + 44)),
+    envOffsets: Array.from(bytes.subarray(sampleHeaderOffset + 44, sampleHeaderOffset + 50)),
+    tremoloSweep: view.getUint8(sampleHeaderOffset + 50),
+    tremoloRate: view.getUint8(sampleHeaderOffset + 51),
+    tremoloDepth: view.getUint8(sampleHeaderOffset + 52),
+    vibratoSweep: view.getUint8(sampleHeaderOffset + 53),
+    vibratoRate: view.getUint8(sampleHeaderOffset + 54),
+    vibratoDepth: view.getUint8(sampleHeaderOffset + 55),
+    modes: view.getUint8(sampleHeaderOffset + 56),
+    scaleFreq: view.getUint16(sampleHeaderOffset + 57, true),
+    scaleFactor: view.getUint16(sampleHeaderOffset + 59, true),
+    reserved: bytes.slice(sampleHeaderOffset + 61, sampleDataOffset),
+    pcm: bytes.slice(sampleDataOffset),
+    _float: null
+  };
+  return {
+    header: {
+      magic: readString(0, 12),
+      gravisId: readString(12, 10),
+      description,
+      voices: 14,
+      channels: 0,
+      waveForms: 1,
+      masterVolume: 120,
+      dataSize: 0,
+      reserved: new Uint8Array(36)
+    },
+    instruments: [{
+      instrument: 0,
+      name: shortName,
+      size: 0,
+      reserved: new Uint8Array(40),
+      layers: [{
+        duplicate: 0,
+        layer: 0,
+        layerSize: 0,
+        reserved: new Uint8Array(40),
+        samples: [sample]
+      }]
+    }]
+  };
+}
+
 export class WasmPatchGenerator {
-  constructor(module) {
+  static MODE_16BIT = 0x01;
+  static MODE_UNSIGNED_PCM = 0x02;
+  static MODE_LOOP = 0x04;
+  static MODE_SUSTAIN = 0x20;
+  static MODE_ENVELOPE = 0x40;
+  static MELODIC_PITCH_RANGES_HIGH = Object.freeze([
+    { pitchFrom: 0, pitchTo: 15 }, { pitchFrom: 16, pitchTo: 21 },
+    { pitchFrom: 22, pitchTo: 27 }, { pitchFrom: 28, pitchTo: 33 },
+    { pitchFrom: 34, pitchTo: 39 }, { pitchFrom: 40, pitchTo: 45 },
+    { pitchFrom: 46, pitchTo: 50 }, { pitchFrom: 51, pitchTo: 55 },
+    { pitchFrom: 56, pitchTo: 60 }, { pitchFrom: 61, pitchTo: 65 },
+    { pitchFrom: 66, pitchTo: 70 }, { pitchFrom: 71, pitchTo: 75 },
+    { pitchFrom: 76, pitchTo: 80 }, { pitchFrom: 81, pitchTo: 85 },
+    { pitchFrom: 86, pitchTo: 91 }, { pitchFrom: 92, pitchTo: 97 },
+    { pitchFrom: 98, pitchTo: 103 }, { pitchFrom: 104, pitchTo: 111 },
+    { pitchFrom: 112, pitchTo: 127 }
+  ].map(Object.freeze));
+  static MELODIC_PITCH_RANGES_BASS = Object.freeze([
+    { pitchFrom: 0, pitchTo: 5 }, { pitchFrom: 6, pitchTo: 10 },
+    { pitchFrom: 11, pitchTo: 15 }, { pitchFrom: 16, pitchTo: 20 },
+    { pitchFrom: 21, pitchTo: 25 }, { pitchFrom: 26, pitchTo: 30 },
+    { pitchFrom: 31, pitchTo: 35 }, { pitchFrom: 36, pitchTo: 40 },
+    { pitchFrom: 41, pitchTo: 45 }, { pitchFrom: 46, pitchTo: 50 },
+    { pitchFrom: 51, pitchTo: 55 }, { pitchFrom: 56, pitchTo: 60 },
+    { pitchFrom: 61, pitchTo: 66 }, { pitchFrom: 67, pitchTo: 72 },
+    { pitchFrom: 73, pitchTo: 95 }, { pitchFrom: 96, pitchTo: 127 }
+  ].map(Object.freeze));
+  static DRUM_PITCH_RANGES = Object.freeze([
+    Object.freeze({ pitchFrom: 1, pitchTo: 127 })
+  ]);
+  static MELODIC_PITCH_RANGES_MEDIUM = Object.freeze([
+    { pitchFrom: 0, pitchTo: 11 }, { pitchFrom: 12, pitchTo: 23 },
+    { pitchFrom: 24, pitchTo: 35 }, { pitchFrom: 36, pitchTo: 47 },
+    { pitchFrom: 48, pitchTo: 59 }, { pitchFrom: 60, pitchTo: 71 },
+    { pitchFrom: 72, pitchTo: 83 }, { pitchFrom: 84, pitchTo: 95 },
+    { pitchFrom: 96, pitchTo: 107 }, { pitchFrom: 108, pitchTo: 127 }
+  ].map(Object.freeze));
+  static MELODIC_PITCH_RANGES_LOW = Object.freeze([
+    { pitchFrom: 0, pitchTo: 19 }, { pitchFrom: 20, pitchTo: 39 },
+    { pitchFrom: 40, pitchTo: 59 }, { pitchFrom: 60, pitchTo: 79 },
+    { pitchFrom: 80, pitchTo: 99 }, { pitchFrom: 100, pitchTo: 127 }
+  ].map(Object.freeze));
+  static MELODIC_PRECISION_PROGRAMS_HIGH = Object.freeze([
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    24, 25, 26, 27, 28, 29, 30, 31,
+    40, 41, 42, 43, 44, 45, 46, 47,
+    56, 57, 58, 59, 60, 61, 62, 63,
+    64, 65, 66, 67, 68, 69, 70, 71,
+    72, 73, 74, 75, 76, 77, 78, 79
+  ]);
+  static MELODIC_PRECISION_PROGRAMS_BASS = Object.freeze([32, 33, 34, 35, 36, 37, 38, 39]);
+  static MELODIC_PRECISION_PROGRAMS_MEDIUM = Object.freeze([
+    16, 17, 18, 19, 20, 21, 22, 23,
+    48, 49, 50, 51, 52, 53, 54, 55,
+    80, 81, 82, 83, 84, 85, 86, 87
+  ]);
+  static MELODIC_PRECISION_PROGRAMS_LOW = Object.freeze([
+    88, 89, 90, 91, 92, 93, 94, 95,
+    96, 97, 98, 99, 100, 101, 102, 103,
+    104, 105, 106, 107, 108, 109, 110, 111,
+    112, 113, 114, 115, 116, 117, 118, 119,
+    120, 121, 122, 123, 124, 125, 126, 127
+  ]);
+  static WAVEFORM_TYPES = Object.freeze([
+    Object.freeze({ value: "sine", name: "Sine", description: "Pure tone with no upper harmonics." }),
+    Object.freeze({ value: "triangle", name: "Triangle", description: "Soft, mellow tone with gently fading odd harmonics." }),
+    Object.freeze({ value: "square", name: "Square", description: "Hollow tone with strong odd harmonics." }),
+    Object.freeze({ value: "saw", name: "Saw", description: "Bright, buzzy tone with a full harmonic series." }),
+    Object.freeze({ value: "pulse", name: "Pulse", description: "Nasal, focused tone with a narrow pulse character." }),
+    Object.freeze({ value: "organ", name: "Organ", description: "Rich, steady tone shaped like organ drawbars." }),
+    Object.freeze({ value: "flute", name: "Flute", description: "Smooth, airy tone with very few high harmonics." }),
+    Object.freeze({ value: "clarinet", name: "Clarinet", description: "Woody tone led by odd harmonics." }),
+    Object.freeze({ value: "reed", name: "Reed", description: "Bright, reedy tone with strong upper harmonics." }),
+    Object.freeze({ value: "string", name: "String", description: "Full, sustained tone with a gradual harmonic roll-off." }),
+    Object.freeze({ value: "bell", name: "Bell", description: "Bright, metallic tone with uneven partial strengths." }),
+    Object.freeze({ value: "pluck", name: "Pluck", description: "Rounded attack with harmonics that taper like a plucked string." }),
+    Object.freeze({ value: "hammer", name: "Hammer", description: "Sharp, percussive tone with a quickly softening spectrum." }),
+    Object.freeze({ value: "bow", name: "Bow", description: "Dense, sustained tone with a strong bowed-string character." }),
+    Object.freeze({ value: "breath", name: "Breath", description: "Fundamental-led tone with a light breathy edge." })
+  ]);
+
+  constructor(module, options = {}) {
     this.module = module;
+    this.sampleRate = options.sampleRate ?? 22050;
+    this.duration = options.duration ?? 0.25;
+    this.usePresetDuration = !Object.hasOwn(options, "duration");
+    if (!Number.isInteger(this.sampleRate) || this.sampleRate <= 0) {
+      throw new RangeError("Sample rate must be a positive integer.");
+    }
+    if (!Number.isFinite(this.duration) || this.duration <= 0) {
+      throw new RangeError("Duration must be a positive finite number.");
+    }
+    this.bank = 0;
+    this.library = {
+      melodic: [],
+      drums: [],
+      melodicMasterGain: 1,
+      drumMasterGain: 1
+    };
+    if (options.melodicPresets || options.drumPresets) {
+      this.setPresetSet({
+        melodic: options.melodicPresets,
+        drum: options.drumPresets
+      });
+    }
+  }
+
+  setPresetSet(presetSet, bank = 0) {
+    assertObject(presetSet, "Preset set");
+    if (!Number.isInteger(bank) || bank < 0) {
+      throw new RangeError("Bank must be a non-negative integer.");
+    }
+    const melodicSource = presetSet.melodic;
+    const drumSource = presetSet.drum;
+    assertObject(melodicSource, "Melodic presets");
+    assertObject(drumSource, "Drum presets");
+
+    const libraryBank = (source) => {
+      if (Array.isArray(source.banks)
+        && !source.banks.some((entry) => entry.bank === bank)) {
+        return { ...source, bank, instruments: [] };
+      }
+      if (!Array.isArray(source.banks) && Array.isArray(source.instruments)
+        && (source.bank ?? 0) !== bank) {
+        return { ...source, bank, instruments: [] };
+      }
+      return resolvePresetBank(source, bank);
+    };
+    const melodic = libraryBank(melodicSource);
+    const drum = libraryBank(drumSource);
+    const melodicPrograms = new Array(128);
+    const melodicSeen = new Set();
+    for (const instrument of melodic.instruments) {
+      if (!Number.isInteger(instrument.program)
+        || instrument.program < 0 || instrument.program > 127
+        || typeof instrument.family !== "string"
+        || typeof instrument.name !== "string"
+        || typeof instrument.shortName !== "string"
+        || instrument.shortName.length > 16
+        || typeof instrument.description !== "string"
+        || !instrument.description.trim()
+        || instrument.description.length > 60
+        || !instrument.preset || typeof instrument.preset !== "object"
+        || Array.isArray(instrument.preset)) {
+        throw new Error("Melodic preset data is unavailable or invalid.");
+      }
+      if (melodicSeen.has(instrument.program)) {
+        throw new Error(`Duplicate melodic preset program: ${instrument.program}.`);
+      }
+      melodicSeen.add(instrument.program);
+      melodicPrograms[instrument.program] = instrument;
+    }
+    if (bank === 0 && melodicPrograms.some((instrument) => !instrument)) {
+      throw new Error("Melodic preset data must define every program from 0 to 127.");
+    }
+    const drumSeen = new Set();
+    for (const instrument of drum.instruments) {
+      if (!Number.isInteger(instrument.note) || instrument.note < 0 || instrument.note > 127
+        || typeof instrument.name !== "string"
+        || typeof instrument.shortName !== "string"
+        || instrument.shortName.length > 16
+        || typeof instrument.description !== "string"
+        || !instrument.description.trim()
+        || instrument.description.length > 60
+        || !instrument.preset || typeof instrument.preset !== "object"
+        || Array.isArray(instrument.preset)) {
+        throw new Error("Drum preset data is unavailable or invalid.");
+      }
+      if (drumSeen.has(instrument.note)) {
+        throw new Error(`Duplicate drum preset note: ${instrument.note}.`);
+      }
+      drumSeen.add(instrument.note);
+    }
+    for (const source of [melodic, drum]) {
+      if (typeof source.gain !== "number" || !Number.isFinite(source.gain) || source.gain < 0) {
+        throw new Error(source === melodic
+          ? "Melodic preset data is unavailable or invalid."
+          : "Drum preset data is unavailable or invalid.");
+      }
+    }
+    this.bank = bank;
+    this.presetSet = presetSet;
+    this.library = {
+      melodic: melodicPrograms,
+      drums: drum.instruments.slice(),
+      melodicMasterGain: melodic.gain ?? 1,
+      drumMasterGain: drum.gain ?? 1,
+      findMelodic: (program) => melodicPrograms[program],
+      findDrum: (note) => drum.instruments.find((instrument) => instrument.note === note),
+      drumToFreq: (note) => Math.round(440 * 2 ** ((note - 69) / 12))
+    };
+  }
+
+  getPrograms(isDrum) {
+    if (isDrum) {
+      return this.library.drums.map(({ note, name }) => ({ id: note, name }));
+    }
+    return this.library.melodic.flatMap((instrument, id) =>
+      instrument ? [{ id, name: instrument.name }] : []
+    );
+  }
+
+  static getPitchRanges(isDrum, program, preset = null) {
+    if (isDrum) return this.DRUM_PITCH_RANGES;
+    const zones = preset ? preset.zones : undefined;
+    if (zones !== undefined) {
+      if (!Array.isArray(zones) || zones.length === 0) {
+        throw new Error("Preset zones must be a non-empty array.");
+      }
+      const widths = [];
+      let total = 0;
+      for (const zoneWidth of zones) {
+        const width = Number(zoneWidth);
+        if (!Number.isFinite(width) || width <= 0) continue;
+        const adjustedWidth = Math.min(width, 128 - total);
+        widths.push(adjustedWidth);
+        total += adjustedWidth;
+        if (total >= 128) break;
+      }
+      if (total < 128) {
+        if (widths.length === 0) widths.push(128);
+        else widths[widths.length - 1] += 128 - total;
+      }
+      let pitchFrom = 0;
+      return Object.freeze(widths.map((width) => {
+        const range = Object.freeze({ pitchFrom, pitchTo: pitchFrom + width - 1 });
+        pitchFrom += width;
+        return range;
+      }));
+    }
+    if (this.MELODIC_PRECISION_PROGRAMS_BASS.includes(program)) {
+      return this.MELODIC_PITCH_RANGES_BASS;
+    }
+    if (this.MELODIC_PRECISION_PROGRAMS_LOW.includes(program)) {
+      return this.MELODIC_PITCH_RANGES_LOW;
+    }
+    if (this.MELODIC_PRECISION_PROGRAMS_MEDIUM.includes(program)) {
+      return this.MELODIC_PITCH_RANGES_MEDIUM;
+    }
+    if (this.MELODIC_PRECISION_PROGRAMS_HIGH.includes(program)) {
+      return this.MELODIC_PITCH_RANGES_HIGH;
+    }
+    return this.MELODIC_PITCH_RANGES_MEDIUM;
+  }
+
+  generate(options) {
+    assertObject(options, "Generation options");
+    const {
+      isDrum,
+      program,
+      waveform,
+      pitchFrom = 0,
+      pitchTo = 127,
+      rootFrequency
+    } = options;
+    const id = Number(program);
+    if (!Number.isInteger(id)) {
+      throw new Error("Instrument program must be an integer.");
+    }
+    if (rootFrequency !== undefined
+      && (typeof rootFrequency !== "number" || !Number.isFinite(rootFrequency)
+        || rootFrequency <= 0)) {
+      throw new Error("Root frequency must be a positive finite number.");
+    }
+    const normalized = WasmPatchGenerator.normalizePitchRange(pitchFrom, pitchTo);
+    const from = normalized.pitchFrom;
+    const to = normalized.pitchTo;
+    const instrument = isDrum
+      ? this.library.findDrum(id)
+      : this.library.melodic[id];
+    if (!instrument) {
+      throw new Error(`Unknown ${isDrum ? "drum" : "melodic"} instrument: ${id}.`);
+    }
+
+    let name = instrument.name;
+    let preset = instrument.preset;
+    let appliedWaveform = null;
+    let selectedWaveform = null;
+    if (!isDrum) {
+      selectedWaveform = waveform === undefined || waveform === "preset"
+        ? (preset.defaultWaveform ?? null)
+        : waveform;
+      if (selectedWaveform != null) {
+        appliedWaveform = Array.isArray(selectedWaveform) ? "custom" : selectedWaveform;
+        const harmonicCount = (preset.harmonics || [1]).length;
+        if (!Array.isArray(selectedWaveform)
+          && WasmPatchGenerator.waveformHarmonics(selectedWaveform, harmonicCount) === null) {
+          throw new Error(
+            `Unknown waveform: ${selectedWaveform}. ` +
+            `Use one of: ${WasmPatchGenerator.WAVEFORM_TYPES.map(({ value }) => value).join(", ")}, ` +
+            "or an array of harmonic amplitudes."
+          );
+        }
+        if (Array.isArray(selectedWaveform)
+          && selectedWaveform.some((amplitude) => !Number.isFinite(amplitude))) {
+          throw new TypeError("Custom waveform harmonics must be finite numbers.");
+        }
+        preset = { ...preset };
+        delete preset.renderMode;
+        name = `${name} (${appliedWaveform})`;
+      }
+    }
+    const tremDef = preset.tremolo;
+    if (tremDef != null && (typeof tremDef !== "object" || Array.isArray(tremDef)
+      || [tremDef.sweep, tremDef.rate, tremDef.depth]
+        .some((value) => value != null && !Number.isFinite(value)))) {
+      throw new Error(`Invalid tremolo settings for instrument: ${name}.`);
+    }
+    if (preset.gain != null
+      && (typeof preset.gain !== "number" || !Number.isFinite(preset.gain) || preset.gain < 0)) {
+      throw new Error(`Invalid output gain for instrument: ${name}.`);
+    }
+    const tuningOffsetCents = isDrum ? 0 : (preset.tuningOffsetCents ?? 0);
+    if (typeof tuningOffsetCents !== "number"
+      || !Number.isFinite(tuningOffsetCents) || Math.abs(tuningOffsetCents) > 100) {
+      throw new Error(`Invalid tuning offset for instrument: ${name}.`);
+    }
+
+    const fullPitchRange = from === 0 && to === 127;
+    let renderSampleRate = this.sampleRate;
+    let rootFreq = rootFrequency;
+    if (isDrum) {
+      if (preset.sampleRate != null
+        && (!Number.isInteger(preset.sampleRate) || preset.sampleRate <= 0)) {
+        throw new Error(`Invalid sample rate for drum instrument: ${name}.`);
+      }
+      renderSampleRate = Math.max(renderSampleRate, preset.sampleRate || renderSampleRate);
+      if (rootFreq === undefined) {
+        rootFreq = this.library.drumToFreq(id);
+      }
+    } else {
+      const rootNote = Math.round((from + to) / 2);
+      if (rootFreq === undefined) {
+        rootFreq = fullPitchRange
+          ? (preset.frequency || 441)
+          : WasmPatchGenerator.midiPitchToFrequency(rootNote);
+      }
+      if (preset.loop && rootFreq > renderSampleRate / 5) {
+        renderSampleRate = Math.ceil(rootFreq * 5);
+      }
+      renderSampleRate = WasmPatchGenerator.getSampleRateForFundamental(
+        renderSampleRate,
+        rootFreq
+      );
+    }
+    const masterGain = isDrum
+      ? this.library.drumMasterGain
+      : this.library.melodicMasterGain;
+    const patchOptions = {
+      preset,
+      name,
+      shortName: instrument.shortName,
+      description: instrument.description,
+      masterGain,
+      isDrum: Boolean(isDrum),
+      program: id,
+      pitchFrom: from,
+      pitchTo: to,
+      rootFrequency: rootFreq,
+      waveform: selectedWaveform,
+      sampleRate: renderSampleRate,
+      duration: preset.renderMode === "drum" && this.usePresetDuration
+        ? preset.duration
+        : this.duration,
+      usePresetDuration: this.usePresetDuration,
+      sampleRateHzInHeader: true
+    };
+    if (options.seed !== undefined) patchOptions.seed = options.seed;
+    const output = this.generatePatch(patchOptions);
+    return {
+      patch: decodeGeneratedPatch(output.bytes, {
+        description: instrument.description,
+        shortName: instrument.shortName
+      }),
+      name,
+      program: id,
+      isDrum: Boolean(isDrum),
+      waveform: appliedWaveform,
+      pitchFrom: from,
+      pitchTo: to,
+      bytes: output.bytes
+    };
+  }
+
+  slugify(value) {
+    return String(value).replace(/[^A-Za-z0-9]/g, "_");
+  }
+
+  static midiPitchToFrequency(pitch) {
+    return 440 * Math.pow(2, (pitch - 69) / 12);
+  }
+
+  static normalizePitchRange(pitchFrom = 0, pitchTo = 127) {
+    const from = Number(pitchFrom);
+    const to = Number(pitchTo);
+    if (!Number.isInteger(from) || from < 0 || from > 127
+      || !Number.isInteger(to) || to < 0 || to > 127 || from > to) {
+      throw new Error("Pitch range must be MIDI notes from 0 to 127, with pitchFrom no greater than pitchTo.");
+    }
+    return { pitchFrom: from, pitchTo: to };
+  }
+
+  static frequencyToMidiPitch(milliHz) {
+    const frequency = Number(milliHz) / 1000;
+    if (!(frequency > 0) || !Number.isFinite(frequency)) return null;
+    return Math.max(0, Math.min(127, Math.round(69 + 12 * Math.log2(frequency / 440))));
+  }
+
+  static getSampleRateForFundamental(sampleRate, frequency) {
+    const minimumSampleRate = Math.floor(frequency / 0.49) + 1;
+    const selectedSampleRate = Math.max(sampleRate, minimumSampleRate);
+    if (!Number.isFinite(sampleRate) || sampleRate <= 0
+      || !Number.isFinite(frequency) || frequency <= 0 || selectedSampleRate > 0xFFFF) {
+      throw new RangeError("The sample root frequency exceeds the GUS patch sample-rate limit.");
+    }
+    return Math.ceil(selectedSampleRate);
+  }
+
+  static waveformHarmonics(type, n) {
+    if (!Number.isInteger(n) || n < 1) return null;
+    const out = new Array(n).fill(0);
+    switch (type) {
+      case "sine":
+        out[0] = 1;
+        break;
+      case "triangle":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          if (order % 2 === 1) {
+            const sign = ((order - 1) / 2) % 2 === 0 ? 1 : -1;
+            out[k] = sign / (order * order);
+          }
+        }
+        break;
+      case "square":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          if (order % 2 === 1) out[k] = 1 / order;
+        }
+        break;
+      case "saw":
+        for (let k = 0; k < n; k += 1) out[k] = 1 / (k + 1);
+        break;
+      case "pulse":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          out[k] = Math.sin(Math.PI * order / 4) / (order * Math.sin(Math.PI / 4));
+        }
+        break;
+      case "organ": {
+        const drawbars = [1, 0.08, 0.72, 0.02, 0.52, 0.06, 0.38, 0.02, 0.3, 0.04, 0.22, 0.02, 0.16, 0.02, 0.12, 0.08];
+        for (let k = 0; k < n; k += 1) out[k] = drawbars[k] ?? 0.04 / (k + 1);
+        break;
+      }
+      case "flute":
+        for (let k = 0; k < n; k += 1) out[k] = 1 / (k + 1) ** 2.4;
+        break;
+      case "clarinet":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          out[k] = order % 2 === 1 ? 1 / order : 0.025 / order;
+        }
+        break;
+      case "reed":
+        for (let k = 0; k < n; k += 1) out[k] = 1 / (k + 1) ** 0.8;
+        break;
+      case "string":
+        for (let k = 0; k < n; k += 1) out[k] = 1 / (k + 1) ** 1.15;
+        break;
+      case "bell": {
+        const partials = [1, 0.08, 0.72, 0.06, 0.46, 0.035, 0.28, 0.025, 0.19, 0.015, 0.12, 0.01, 0.08, 0.008, 0.05, 0.005];
+        for (let k = 0; k < n; k += 1) out[k] = partials[k] ?? 0;
+        break;
+      }
+      case "pluck":
+        for (let k = 0; k < n; k += 1) out[k] = 1 / (k + 1) ** 1.35;
+        break;
+      case "hammer":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          out[k] = Math.exp(-order / (n * 0.45)) / Math.sqrt(order);
+        }
+        break;
+      case "bow":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          out[k] = (order % 2 === 1 ? 1 : 0.72) / order ** 1.05;
+        }
+        break;
+      case "breath":
+        for (let k = 0; k < n; k += 1) {
+          const order = k + 1;
+          out[k] = order === 1 ? 1 : 0.16 / order ** 1.5;
+        }
+        break;
+      default:
+        return null;
+    }
+    return out;
   }
 
   generatePatch(options) {
@@ -702,7 +1271,13 @@ export class WasmPatchGenerator {
 
 export async function createWasmPatchGenerator({
   wasmBaseUrl = new URL("./dist/", import.meta.url),
-  locateFile
+  locateFile,
+  sampleRate = 22050,
+  duration,
+  melodicPresets,
+  drumPresets,
+  presetSet,
+  bank = 0
 } = {}) {
   const wasmRoot = new URL(wasmBaseUrl, import.meta.url);
   if (locateFile !== undefined && typeof locateFile !== "function") {
@@ -713,5 +1288,11 @@ export async function createWasmPatchGenerator({
       ? locateFile(path, prefix)
       : new URL(path, wasmRoot).href
   });
-  return new WasmPatchGenerator(module);
+  const options = { sampleRate };
+  if (duration !== undefined) options.duration = duration;
+  if (melodicPresets !== undefined) options.melodicPresets = melodicPresets;
+  if (drumPresets !== undefined) options.drumPresets = drumPresets;
+  const generator = new WasmPatchGenerator(module, options);
+  if (presetSet !== undefined) generator.setPresetSet(presetSet, bank);
+  return generator;
 }

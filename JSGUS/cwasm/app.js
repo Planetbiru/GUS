@@ -1,9 +1,10 @@
 import {
   createTimidityCfg,
   createWasmPatchGenerator,
+  getInstrumentPatchPath,
   getPresetBanks,
-  getPrograms,
-  loadPresetSet
+  loadPresetSet,
+  mergeGusPatchZones
 } from "./wasm-patch-generator.js";
 
 const $ = (id) => document.getElementById(id);
@@ -161,12 +162,13 @@ function populateInstrumentSelectors() {
 function populateInstrumentList() {
   const isDrum = controls.type.value === "drum";
   const bank = Number(controls.bank.value);
-  const instruments = getPrograms(presetSet, isDrum, bank);
+  generator.setPresetSet(presetSet, bank);
+  const instruments = generator.getPrograms(isDrum);
   controls.instrument.replaceChildren();
   for (const instrument of instruments) {
     const option = document.createElement("option");
-    option.value = String(instrument.program);
-    option.textContent = `${String(instrument.program).padStart(3, "0")} · ${instrument.name}`;
+    option.value = String(instrument.id);
+    option.textContent = `${String(instrument.id).padStart(3, "0")} · ${instrument.name}`;
     controls.instrument.append(option);
   }
   controls.instrument.disabled = instruments.length === 0;
@@ -302,20 +304,40 @@ async function generateSinglePatch() {
   const bank = Number(controls.bank.value);
   const program = Number(controls.instrument.value);
   try {
-    const patch = await generator.generateInstrumentPatch({
-      presetSet,
-      isDrum,
+    const instrument = generator.getPrograms(isDrum).find(({ id }) => id === program);
+    if (!instrument) {
+      throw new RangeError(`Instrumen ${program} tidak tersedia pada bank ${bank}.`);
+    }
+    const preset = isDrum
+      ? generator.library.findDrum(program)?.preset
+      : generator.library.melodic[program]?.preset;
+    const ranges = generator.constructor.getPitchRanges(isDrum, program, preset);
+    const zonePatches = [];
+    for (let index = 0; index < ranges.length; index += 1) {
+      const pitchRange = ranges[index];
+      const result = generator.generate({
+        isDrum,
+        program,
+        pitchFrom: pitchRange.pitchFrom,
+        pitchTo: pitchRange.pitchTo
+      });
+      zonePatches.push(result.bytes);
+      setStatus(
+        controls.patchStatus,
+        `Membangun zona ${index + 1}/${ranges.length} · nada ${pitchRange.pitchFrom}–${pitchRange.pitchTo}…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    const bytes = mergeGusPatchZones(zonePatches);
+    const path = getInstrumentPatchPath({
       bank,
+      isDrum,
       program,
-      onProgress: ({ completed, total, pitchRange }) => {
-        setStatus(
-          controls.patchStatus,
-          `Membangun zona ${completed}/${total} · nada ${pitchRange.from}–${pitchRange.to}…`
-        );
-      }
+      name: instrument.name
     });
-    downloadBlob(new Blob([patch.bytes], { type: patch.mimeType }), patch.fileName);
-    setStatus(controls.patchStatus, `Patch multi-zona diunduh (${patch.zoneCount} zona).`, "success");
+    const fileName = path.slice(path.lastIndexOf("/") + 1);
+    downloadBlob(new Blob([bytes], { type: "application/octet-stream" }), fileName);
+    setStatus(controls.patchStatus, `Patch multi-zona diunduh (${ranges.length} zona).`, "success");
   } catch (error) {
     setStatus(controls.patchStatus, error.message || String(error), "error");
   } finally {
