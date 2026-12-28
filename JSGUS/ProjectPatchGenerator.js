@@ -802,6 +802,7 @@ class GUSPatchGenerator {
             || gains.some(gain => !Number.isFinite(gain) || gain < -12 || gain > 12)) {
             throw new Error('Graphic equalizer must contain 10 gains between -12 and +12 dB.');
         }
+        if (gains.every(gain => gain === 0)) return;
         for (let index = 0; index < bands.length; index++) {
             if (gains[index] !== 0) {
                 this.peakFilter(buf, bands[index].frequency, 1.4, gains[index], SR);

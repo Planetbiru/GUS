@@ -744,13 +744,24 @@ func applyGraphicEqualizer(buffer []float64, value any, sampleRate int) error {
 	if !ok || len(gains) != len(eqBands) {
 		return errors.New("Graphic equalizer must contain 10 gains between -12 and +12 dB.")
 	}
+	validatedGains := make([]float64, len(gains))
+	hasNonZeroGain := false
 	for i, gain := range gains {
 		n, ok := numberValue(gain)
 		if !ok || math.IsNaN(n) || math.IsInf(n, 0) || n < -12 || n > 12 {
 			return errors.New("Graphic equalizer must contain 10 gains between -12 and +12 dB.")
 		}
+		validatedGains[i] = n
 		if n != 0 {
-			peakFilter(buffer, eqBands[i], 1.4, n, sampleRate)
+			hasNonZeroGain = true
+		}
+	}
+	if !hasNonZeroGain {
+		return nil
+	}
+	for i, gain := range validatedGains {
+		if gain != 0 {
+			peakFilter(buffer, eqBands[i], 1.4, gain, sampleRate)
 		}
 	}
 	return nil

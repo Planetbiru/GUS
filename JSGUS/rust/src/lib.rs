@@ -873,7 +873,8 @@ fn apply_graphic_equalizer(buffer: &mut [f64], gains: &Value, sample_rate: i32) 
         .ok_or_else(|| {
             GeneratorError("Graphic equalizer must contain 10 gains between -12 and +12 dB.".into())
         })?;
-    for (i, value) in gains.iter().enumerate() {
+    let mut validated_gains = Vec::with_capacity(gains.len());
+    for value in gains {
         let gain = number(value).ok_or_else(|| {
             GeneratorError("Graphic equalizer must contain 10 gains between -12 and +12 dB.".into())
         })?;
@@ -882,6 +883,12 @@ fn apply_graphic_equalizer(buffer: &mut [f64], gains: &Value, sample_rate: i32) 
                 "Graphic equalizer must contain 10 gains between -12 and +12 dB.".into(),
             ));
         }
+        validated_gains.push(gain);
+    }
+    if validated_gains.iter().all(|gain| *gain == 0.0) {
+        return Ok(());
+    }
+    for (i, gain) in validated_gains.into_iter().enumerate() {
         if gain != 0.0 {
             peak_filter(buffer, EQ_BANDS[i], 1.4, gain, sample_rate);
         }
