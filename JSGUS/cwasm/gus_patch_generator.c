@@ -1492,8 +1492,17 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
   Audio out = {0, 0}, noise = {0, 0}, lowNoise = {0, 0};
   double *voicePh = NULL, *ampPh = NULL;
   JVal *env = field(p, "envelope"), *fm = field(p, "frequencyModulation"),
-       *dv = field(p, "detune");
+       *dv = field(p, "detune"), *partialDecay = field(p, "partialDecay"),
+       *pitchScoop = field(p, "pitchScoop"), *vibrato = field(p, "vibrato"),
+       *tremolo = field(p, "tremolo");
+  size_t partialDecayCount =
+      partialDecay && partialDecay->type == J_ARRAY ? partialDecay->count : 0;
   int usefm = truth(fm);
+  int antiAlias = ft(p, "antiAlias");
+  int hasPitchScoop = 0, hasVibrato = 0, hasTremolo = 0;
+  double scoopTime = 0, scoopDepth = 0, vibratoDepth = 0, vibratoRate = 0,
+         vibratoOnset = .12, tremoloRate = 12, tremoloDepth = .75,
+         fmRatio = 0, fmIndex = 0;
   double release, attack, decay, sustain;
   memset(&r, 0, sizeof(r));
   r.rate = sr;
@@ -1663,6 +1672,10 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
   }
   if (nh == 0)
     usefm = 0;
+  if (usefm) {
+    fmRatio = fn(fm, "ratio", 0);
+    fmIndex = fn(fm, "index", 0);
+  }
   phases = (double *)xcalloc(nh, sizeof(double));
   if (!phases)
     goto fail;
@@ -1700,6 +1713,28 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
       goto fail;
     normalize(&lowNoise, 1);
   }
+  hasPitchScoop = !loop && truth(pitchScoop);
+  if (hasPitchScoop) {
+    scoopTime = fn(pitchScoop, "time", .03);
+    scoopDepth = fn(pitchScoop, "depth", .05);
+  }
+  hasVibrato = !loop && truth(vibrato);
+  if (hasVibrato) {
+    vibratoDepth = fn(vibrato, "depth", 0);
+    vibratoRate = fn(vibrato, "rate", 0);
+    vibratoOnset = fn(p, "vibratoOnset", .12);
+  }
+  hasTremolo = loop && truth(tremolo);
+  if (hasTremolo) {
+    tremoloRate = fn(tremolo, "rate", 12);
+    tremoloDepth = fn(tremolo, "depth", .75);
+    if (tremoloRate == 0)
+      tremoloRate = 12;
+    if (tremoloDepth == 0)
+      tremoloDepth = .75;
+    tremoloRate = clampd(tremoloRate, .1, 25);
+    tremoloDepth = clampd(tremoloDepth, 0, 1);
+  }
   {
     size_t fade = (loop && (!field(p, "loopFadeIn") ||
                             boolean(field(p, "loopFadeIn"), 1)))
@@ -1715,26 +1750,19 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
       pluck = clampd(pluck, .01, .49);
     for (i = 0; i < n; i++) {
       double t = (double)i / sr, sample = 0, scoop = 0, vib = 0;
-      if (!loop && truth(field(p, "pitchScoop"))) {
-        JVal *ps = field(p, "pitchScoop");
-        double st = fn(ps, "time", .03), sd = fn(ps, "depth", .05);
-        if (t < st * 4)
-          scoop = sd * exp(-t / st);
-      }
-      if (!loop && truth(field(p, "vibrato"))) {
-        JVal *v = field(p, "vibrato");
-        vib = fn(v, "depth", 0) *
-              fmin(1, t / fmax(.001, fn(p, "vibratoOnset", .12))) *
-              sin(TAU * fn(v, "rate", 0) * t);
-      }
+      if (hasPitchScoop && t < scoopTime * 4)
+        scoop = scoopDepth * exp(-t / scoopTime);
+      if (hasVibrato)
+        vib = vibratoDepth *
+              fmin(1, t / fmax(.001, vibratoOnset)) *
+              sin(TAU * vibratoRate * t);
       for (j = 0; j < voices; j++) {
         double f = base * detunes[j] * (1 + vib) * (1 + scoop);
         if (usefm) {
-          double ratio = fn(fm, "ratio", 0), index = fn(fm, "index", 0);
-          modPhases[j] = fmod(modPhases[j] + f * ratio / sr, 1);
+          modPhases[j] = fmod(modPhases[j] + f * fmRatio / sr, 1);
           voicePh[j * nh] = fmod(voicePh[j * nh] + f / sr, 1);
           sample +=
-              sin(TAU * voicePh[j * nh] + sin(TAU * modPhases[j]) * index);
+              sin(TAU * voicePh[j * nh] + sin(TAU * modPhases[j]) * fmIndex);
         } else
           for (k = 0; k < nh; k++) {
             double h = harm[k], order = k + 1,
@@ -1747,16 +1775,14 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
               continue;
             pf = f * stretch;
             voicePh[j * nh + k] = fmod(voicePh[j * nh + k] + pf / sr, 1);
-            if (ft(p, "antiAlias") && pf >= sr * .49)
+            if (antiAlias && pf >= sr * .49)
               continue;
             amp = h;
             if (hasPluck)
               amp *= fabs(sin(M_PI * order * pluck)) /
                      fmax(.01, fabs(sin(M_PI * pluck)));
-            if (field(p, "partialDecay") &&
-                field(p, "partialDecay")->type == J_ARRAY &&
-                k < field(p, "partialDecay")->count) {
-              double d = num(field(p, "partialDecay")->items[k], 1);
+            if (k < partialDecayCount) {
+              double d = num(partialDecay->items[k], 1);
               if (d == 0)
                 d = 1;
               amp *= exp(-t / d);
@@ -1765,7 +1791,7 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
             if (layerGain > 0) {
               double lf = f * .5 * (k + 1);
               ampPh[j * nh + k] = fmod(ampPh[j * nh + k] + lf / sr, 1);
-              if (!ft(p, "antiAlias") || lf < sr * .49)
+              if (!antiAlias || lf < sr * .49)
                 sample += layerGain * h * sin(TAU * ampPh[j * nh + k]);
             }
           }
@@ -1779,17 +1805,9 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
         double z = lowNoise.v[i % cycle];
         sample = sample * (1 - lowNoiseAmt) + z * lowNoiseAmt;
       }
-      if (loop && truth(field(p, "tremolo"))) {
-        JVal *tr = field(p, "tremolo");
-        double rate = fn(tr, "rate", 12), depth = fn(tr, "depth", .75);
-        if (rate == 0)
-          rate = 12;
-        if (depth == 0)
-          depth = .75;
-        rate = clampd(rate, .1, 25);
-        depth = clampd(depth, 0, 1);
-        sample *= 1 - depth + depth * (.5 + .5 * sin(TAU * rate * t));
-      }
+      if (hasTremolo)
+        sample *= 1 - tremoloDepth +
+                  tremoloDepth * (.5 + .5 * sin(TAU * tremoloRate * t));
       {
         double e = 1;
         if (loop) {

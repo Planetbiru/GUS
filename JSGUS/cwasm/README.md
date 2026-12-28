@@ -36,32 +36,36 @@ The app can:
 
 ## JavaScript API
 
+### `ProjectPatchGenerator` compatibility
+
+`WasmPatchGenerator` mirrors the public `ProjectPatchGenerator` interface: `getPrograms(isDrum)`, `generate(options)`, `slugify(value)`, and its static range, pitch, sample-rate, and waveform helpers/constants. `generate(options)` returns the same patch metadata and nested patch structure, plus `bytes` containing that generated zone's `.pat`. The generator factory is asynchronous because it loads the WebAssembly module.
+
+Initialize it with `createWasmPatchGenerator(options)`, passing the preset data and render settings used by `ProjectPatchGenerator`. For banked presets, provide `{ presetSet, bank }` to the factory or call `setPresetSet(presetSet, bank)` before `getPrograms()` and `generate()`. The C/WASM-specific multi-zone, loader, and export methods remain available as additional API.
+
 ```js
 import {
+  WasmPatchGenerator,
   createTimidityCfg,
   createWasmPatchGenerator,
-  getPresetBanks,
-  getPrograms,
-  loadPresetSet
+  loadPresetSet,
+  mergeGusPatchZones
 } from "./wasm-patch-generator.js";
 
-const [generator, presetSet] = await Promise.all([
-  createWasmPatchGenerator(),
-  loadPresetSet("gm")
-]);
+const presetSet = await loadPresetSet("gm");
+const generator = await createWasmPatchGenerator({ presetSet, bank: 0 });
 
-const banks = getPresetBanks(presetSet, false);
-const instruments = getPrograms(presetSet, false, banks[0].bank);
-const piano = instruments.find(({ program }) => program === 0);
-
-const patch = await generator.generateInstrumentPatch({
-  presetSet,
+const piano = generator.getPrograms(false).find(({ id }) => id === 0);
+if (!piano) throw new Error("Acoustic Grand Piano is unavailable.");
+const preset = generator.library.melodic[piano.id].preset;
+const ranges = WasmPatchGenerator.getPitchRanges(false, piano.id, preset);
+const zones = ranges.map(({ pitchFrom, pitchTo }) => generator.generate({
   isDrum: false,
-  bank: 0,
-  program: piano.program
-});
-// patch.bytes is the complete multi-zone GUS patch.
-// patch.path is relative to the package root.
+  program: piano.id,
+  pitchFrom,
+  pitchTo,
+  seed: 1234
+}));
+const completePatch = mergeGusPatchZones(zones.map(({ bytes }) => bytes));
 
 const configText = createTimidityCfg(presetSet);
 ```
@@ -70,17 +74,19 @@ const configText = createTimidityCfg(presetSet);
 
 - `loadPresetSet(id, { baseUrl, bank })` reads `preset.json` and the melody/drum data. `baseUrl` defaults to `JSGUS/presets/`. It returns `{ presetSetId, bank, melodic, drum }`; banked source data is retained so other banks can be selected later.
 - `getPresetBanks(presetSet, isDrum)` lists configured banks and instrument counts.
-- `getPrograms(presetSet, isDrum, bank)` returns `{ program, name }` entries for a selected bank. Drum `program` values are MIDI note numbers.
+- The standalone `getPrograms(presetSet, isDrum, bank)` helper returns `{ program, name }` entries; drum `program` values are MIDI note numbers. The compatible instance method `generator.getPrograms(isDrum)` returns `{ id, name }`, matching `ProjectPatchGenerator`.
 - `resolvePresetBank(source, bank)` resolves one source bank.
-- `getPitchRanges(isDrum, program, preset)` returns the pitch zones used by the generator.
+- The standalone `getPitchRanges(isDrum, program, preset)` helper returns ranges as `{ from, to }`. `WasmPatchGenerator.getPitchRanges(isDrum, program, preset)` uses `{ pitchFrom, pitchTo }`, matching `ProjectPatchGenerator`.
 - `getInstrumentPatchPath({ bank, isDrum, program, name })` creates a safe, relative patch path such as `bank-000/melodic/000_Acoustic_Grand_Piano.pat`.
 - `createTimidityCfg(presetSet)` creates a TiMidity configuration containing every configured melody bank and drumset, with patch paths relative to `timidity.cfg`.
 
 ### Patch generation
 
-`generator.generatePatch(options)` generates one sample zone for a custom or selected preset. `generator.generateFromPresetSet(options)` generates one selected pitch range from a genre preset. Both return `{ bytes, fileName, mimeType }`.
+`generator.generate(options)` is the compatible API for rendering one pitch range. It returns `{ patch, name, program, isDrum, waveform, pitchFrom, pitchTo, bytes }`; `patch` has the same nested structure as `ProjectPatchGenerator.generate()`, and `bytes` contains the encoded single-zone patch.
 
-`generator.generateInstrumentPatch(options)` generates all pitch zones for one instrument and combines them into a single GUS patch:
+The lower-level `generator.generatePatch(options)` generates a zone from a supplied preset, while `generator.generateFromPresetSet(options)` generates one selected range from a genre preset. Both return `{ bytes, fileName, mimeType }`.
+
+For convenience, `generator.generateInstrumentPatch(options)` still generates and combines every zone for an instrument:
 
 ```js
 const result = await generator.generateInstrumentPatch({
@@ -100,33 +106,39 @@ Complete instrument patches write the sample rate as Hz in the GUS sample header
 
 ### Browser generation speed benchmark
 
-Compared generation of one complete patch for General MIDI bank 0, melodic program 0 (Acoustic Grand Piano, 12 zones). The C/WASM app (`JSGUS/cwasm/index.html`) and JavaScript export (`instrument-generator.html`) were already loaded in the same browser session. For each, one warm-up was followed by three measured runs; timing covered generation through patch assembly, with browser downloads prevented. The PHP result was measured with the same preset using `JSGUS/php/ProjectPatchGenerator.php` from PHP CLI; preset loading and process startup were outside the timed region. All three produced an 890,447-byte patch.
+Compared generation of one complete patch for General MIDI bank 0, melodic program 0 (Acoustic Grand Piano, 12 zones), after the C renderer optimization. Both browser apps were loaded before timing. Each had one warm-up followed by three measured runs. Timing started at the generation control and ended when the UI reported completion; browser file transfer was not included. The PHP result was measured with the same preset using `JSGUS/php/ProjectPatchGenerator.php` from PHP CLI; preset loading and process startup were outside the timed region. Each generated patch was 890,447 bytes.
 
 | Generator | Warm-up | Three measured runs | Median |
 | --- | ---: | ---: | ---: |
-| C/WASM | 3,906 ms | 4,188 / 3,691 / 3,701 ms | 3,701 ms |
-| JavaScript (`instrument-generator.html`) | 1,811 ms | 1,445 / 1,447 / 1,489 ms | 1,447 ms |
+| C/WASM | 1,232 ms | 1,449 / 1,466 / 1,578 ms | 1,466 ms |
+| JavaScript (`instrument-generator.html`) | 1,952 ms | 2,151 / 2,111 / 2,297 ms | 2,151 ms |
 | PHP (`ProjectPatchGenerator.php`, CLI) | Performed, not timed | 15,892 / 14,745 / 14,291 ms | 14,745 ms |
 
-In this run, JavaScript was about 2.56× faster than C/WASM and about 10.19× faster than PHP; C/WASM was about 3.98× faster than PHP. These are machine- and runtime-dependent measurements, not a universal performance guarantee.
+In this run, C/WASM was about 1.47× faster than JavaScript and about 10.05× faster than PHP; JavaScript was about 6.86× faster than PHP. These are machine- and runtime-dependent measurements, not a universal performance guarantee.
 
-#### Why JavaScript was faster in this run
+The browser timings above predate the API-compatibility refactor. That version of the app used `generateInstrumentPatch()`; the current app uses the compatible `generate()` method for each zone and combines the bytes with `mergeGusPatchZones()`. Treat the table as a historical comparison, not a benchmark of the current UI call path.
 
-The result is more likely explained by these implementations' call paths and data handling than by JavaScript being inherently faster than C or PHP:
+#### What contributes to the measured timings
+
+The results reflect the implementations' call paths and data handling, not an inherent speed ranking between JavaScript, C, and PHP:
 
 - The JavaScript export calls `buildMidiPatchData()` for the zones in-process, then `buildMidiPatch()` calls `GusPatchEncoder.encode()` once for the complete patch. Rendering uses `Float32Array`; the encoder allocates the final `ArrayBuffer` once and writes sample data directly into it.
-- `WasmPatchGenerator.generateInstrumentPatch()` calls `generatePatch()` once per zone. Each call serializes a request to JSON, copies it into WASM memory, invokes C, copies the generated single-zone patch back to JavaScript, and frees the temporary memory. It then merges the zone patches with `mergeGusPatchZones()`. The loop also yields to the browser and reports progress for each zone. Those steps are included in the measured UI time, so the result is not a measurement of the C renderer alone.
+- The measured C/WASM UI path called `generateInstrumentPatch()` once, which called `generatePatch()` per zone. Each call serialized a request to JSON, copied it into WASM memory, invoked C, copied the generated single-zone patch back to JavaScript, and freed the temporary memory. It then merged the zone patches with `mergeGusPatchZones()`. The current `generate()` compatibility method uses the same WASM renderer and per-zone JSON exchange, and additionally exposes the decoded patch structure. Neither path measures the C renderer alone. The renderer optimization caches preset parameters outside its per-sample/per-partial loop.
 - The PHP `ProjectPatchGenerator::generate()` and `MelodicRenderer` use PHP-level loops and regular arrays for rendered samples. `generate()` then converts each PCM value with `pack('v', ...)` while building a binary string. That per-sample work and data conversion add overhead compared with the JavaScript typed-array path in this case.
 
 No profiler was used to attribute exact time to individual steps. These are code-path explanations for this specific benchmark, not a general ranking of the languages or runtimes.
 
 This compares PAT generation and encoding only. It does not measure MIDI playback preparation, patch loading for playback, or offline rendering. The PHP timing excludes the HTTP response and transfer of the 890,447-byte PAT from server to browser; that transfer time must be included when comparing actual user wait time, and depends on the server and network.
 
+#### Follow-up C/WASM renderer optimization
+
+The browser comparison above predates a C renderer optimization that caches constant preset parameters outside the per-sample/per-partial loop. A separate Node benchmark of `generateInstrumentPatch()` for the same GM Acoustic Grand Piano (12 zones, fixed seed) measured C/WASM at 4,740.9 ms median before the change and 1,128.6 ms median after one warm-up and three measured runs (about 4.2× faster). The output remained 890,447 bytes and had the same SHA-256 hash before and after. This is a before/after check of the C/WASM path, not a direct comparison with JavaScript or the browser timings above.
+
 ### Recommendation
 
-- For generating one or a few instruments quickly in the browser, prefer the JavaScript generator for now: the measured median was about 2.56× faster.
+- In this updated browser run, C/WASM's median was about 1.47× faster than JavaScript's. Treat this as a result for this machine, browser, preset, and measurement method—not a universal guarantee.
 - The resulting `.pat` files were the same size. This benchmark did not measure RAM use, total page download size, or WASM startup time, so it does not establish which implementation is lighter overall. The timings were taken after both pages and generators had initialized.
-- C/WASM is a reasonable choice when sharing the C generator with native or other non-browser targets, or when keeping a single C implementation is more important than single-patch latency. For large batch workloads, benchmark the actual workload before choosing it; this single-instrument test shows no speed advantage for WASM.
+- C/WASM is a reasonable choice when sharing the C generator with native or other non-browser targets, or when keeping a single C implementation is more important than single-patch latency. For large batch workloads, benchmark the actual workload before choosing an implementation.
 
 `generator.createInstrumentLoader(presetSet, options)` creates a cached loader compatible with `TimidityPlayer`:
 

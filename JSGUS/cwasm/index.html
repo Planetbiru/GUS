@@ -104,9 +104,9 @@
 </head>
 <body>
   <header>
-    <div class="eyebrow">Generator patch GUS berbasis C / WebAssembly</div>
+    <div class="eyebrow">Generator C / WebAssembly dengan API ProjectPatchGenerator</div>
     <h1>Patch & MIDI Studio</h1>
-    <p>Hasilkan patch multi-zona, ekspor satu paket TiMidity lengkap, lalu putar atau render MIDI ke WAV tanpa proses server.</p>
+    <p>Gunakan API generator yang kompatibel dengan ProjectPatchGenerator untuk menghasilkan patch per zona. Halaman ini juga mendukung ekspor paket TiMidity lengkap serta pemutaran dan render MIDI langsung di browser.</p>
   </header>
   <main>
     <div id="appNotice" class="notice" role="status">Memuat generator WASM dan katalog preset…</div>
@@ -174,8 +174,9 @@
           <div class="field">
             <label for="sampleRate">Sample rate WAV</label>
             <select id="sampleRate" disabled>
-              <option value="48000">48 kHz</option>
               <option value="44100">44.1 kHz</option>
+              <option value="48000">48 kHz</option>
+              <option value="96000">96 kHz</option>
             </select>
           </div>
           <div class="row">
