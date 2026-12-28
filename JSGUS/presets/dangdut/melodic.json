@@ -1116,22 +1116,18 @@
           "description": "A soft, rounded keyboard chime with a smooth decay.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1187,22 +1183,18 @@
           "description": "A bright metallic chime with a sharper strike.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1266,22 +1258,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1334,22 +1322,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1408,22 +1392,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1476,22 +1456,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1543,22 +1519,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -1613,22 +1585,18 @@
           "description": "A bright strike with a clear ringing tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -2554,22 +2522,18 @@
           "description": "A plucked-string attack with natural decay.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -2864,22 +2828,18 @@
           "description": "A plucked-string attack with natural decay.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -3001,22 +2961,18 @@
               "depth": 0.004
             },
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -3190,22 +3146,18 @@
               0
             ],
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               -0.55,
@@ -3371,22 +3323,18 @@
           "description": "Sustained guitar overtone with loop.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4083,22 +4031,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4205,22 +4149,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4326,22 +4266,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4429,22 +4365,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4531,22 +4463,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4634,22 +4562,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4744,22 +4668,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -4850,22 +4770,18 @@
           "description": "A bowed or plucked tone with rich harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -5852,22 +5768,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -5975,22 +5887,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6082,22 +5990,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6188,22 +6092,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6294,22 +6194,18 @@
           "description": "A rich, rounded orchestral horn with a soft ensemble attack.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6412,22 +6308,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6552,22 +6444,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               -7,
@@ -6659,22 +6547,18 @@
           "description": "A bold attack and bright, focused tone.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               -7,
@@ -6760,22 +6644,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6863,22 +6743,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -6956,22 +6832,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7072,22 +6944,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7174,22 +7042,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7265,22 +7129,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7354,22 +7214,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7444,22 +7300,18 @@
           "description": "A reedy wind tone with expressive harmonics.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7526,22 +7378,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7607,22 +7455,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7694,22 +7538,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7781,22 +7621,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7811,7 +7647,7 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "sine",
+            "defaultWaveform": null,
             "gain": 0.112896,
             "frequency": 880,
             "loop": true,
@@ -7830,12 +7666,21 @@
             },
             "harmonics": [
               1,
-              0.4,
-              0.22,
-              0.11,
-              0.06,
-              0.03,
-              0.015
+              0.0149,
+              0.6812,
+              0.0364,
+              0.2253,
+              0.0268,
+              0.0454,
+              0.0075,
+              0.0035,
+              0.0013,
+              0.0039,
+              0.0014,
+              0.0037,
+              0.001,
+              0.0024,
+              0.0005
             ],
             "noise": 0,
             "attackNoise": {
@@ -7868,22 +7713,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -7944,22 +7785,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,
@@ -8113,22 +7950,18 @@
           "description": "A breath-driven tone with a rounded body.",
           "preset": {
             "zones": [
-              20,
+              25,
+              13,
               8,
               6,
-              6,
-              6,
               5,
               5,
               5,
               5,
               5,
-              5,
-              5,
-              6,
-              9,
-              14,
-              18
+              8,
+              12,
+              31
             ],
             "graphicEqualizer": [
               0,

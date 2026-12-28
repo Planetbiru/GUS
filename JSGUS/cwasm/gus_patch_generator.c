@@ -611,6 +611,7 @@ static size_t round_size(double x) {
   return (size_t)floor(x + 0.5);
 }
 static int valid_positive(double x) { return isfinite(x) && x > 0; }
+static double round_js(double x) { return floor(x + 0.5); }
 static double rand01(void) {
   rng_state ^= rng_state >> 12;
   rng_state ^= rng_state << 25;
@@ -1528,7 +1529,8 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
   if (loop) {
     double t = target > 0 ? target : fn(p, "frequency", 441);
     if (field(p, "cycleSamples") &&
-        field(p, "cycleSamples")->type == J_NUMBER) {
+        field(p, "cycleSamples")->type == J_NUMBER &&
+        num(field(p, "cycleSamples"), 0) != 0) {
       cycle = round_size(num(field(p, "cycleSamples"), 0));
       if (last_error[0])
         return r;
@@ -1553,12 +1555,20 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
                   "values.");
         return r;
       }
-      sc = explicitTiming ? round_size(fn(p, "loopStartSeconds", 0) * natural)
-                          : round_size(fn(p, "loopSkip", 3));
+      if (explicitTiming)
+        sc = round_size(fn(p, "loopStartSeconds", 0) * natural);
+      else {
+        double loopSkip = fn(p, "loopSkip", 0);
+        sc = round_size(loopSkip ? loopSkip : 3);
+      }
       if (last_error[0])
         return r;
-      cycles = explicitTiming ? round_size(fn(p, "loopEndSeconds", 0) * natural)
-                              : round_size(fn(p, "cycles", 12));
+      if (explicitTiming)
+        cycles = round_size(fn(p, "loopEndSeconds", 0) * natural);
+      else {
+        double configuredCycles = fn(p, "cycles", 0);
+        cycles = round_size(configuredCycles ? configuredCycles : 12);
+      }
       if (last_error[0])
         return r;
       if (explicitTiming) {
@@ -1589,14 +1599,17 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
       {
         size_t tail;
         if (field(p, "tailCycles") &&
-            field(p, "tailCycles")->type == J_NUMBER) {
+            field(p, "tailCycles")->type == J_NUMBER &&
+            num(field(p, "tailCycles"), 0) != 0) {
           tail = round_size(num(field(p, "tailCycles"), 0));
           if (last_error[0])
             return r;
         } else {
-          tail = (size_t)fmax(4, round_size(t * (release > 0 ? release : .3)));
+          tail = round_size(ceil(t * (release > 0 ? release : .3)));
           if (last_error[0])
             return r;
+          if (tail < 4)
+            tail = 4;
         }
         if (cycles > SIZE_MAX / cycle || sc > SIZE_MAX / cycle ||
             tail > SIZE_MAX / cycle) {
@@ -1648,7 +1661,7 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
     free(harm);
     return r;
   }
-  if (dv && dv->type == J_ARRAY) {
+  if (!loop && dv && dv->type == J_ARRAY) {
     voices = dv->count;
     detunes = (double *)xcalloc(voices, sizeof(double));
     if (!detunes)
@@ -1679,7 +1692,7 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
   phases = (double *)xcalloc(nh, sizeof(double));
   if (!phases)
     goto fail;
-  if (!loop && field(p, "phases") && field(p, "phases")->type == J_ARRAY) {
+  if (field(p, "phases") && field(p, "phases")->type == J_ARRAY) {
     JVal *v = field(p, "phases");
     for (i = 0; i < nh && i < v->count; i++)
       phases[i] = fmod(num(v->items[i], 0), 1);
@@ -1957,7 +1970,7 @@ static int encode_patch(Bytes *b, const char *shortName, const char *sampleName,
   size_t i;
   unsigned char zeros[40] = {0}, defaultRates[6] = {0},
                 defaultOff[6] = {255, 255, 255, 0, 0, 0};
-  double rateField = hzHeader ? rate : nearbyint(1e9 / rate);
+  double rateField = hzHeader ? rate : round_js(1e9 / rate);
   if (!a->n) {
     set_error("Patch PCM data must not be empty.");
     return 0;
@@ -2006,10 +2019,10 @@ static int encode_patch(Bytes *b, const char *shortName, const char *sampleName,
       memcpy(sn, "PATCH", 5);
     if (!fixed(b, sn, 7) || !b8(b, 0) || !b32(b, a->n * 2) ||
         !b32(b, loop ? loopStart * 2 : 0) || !b32(b, loop ? loopEnd * 2 : 0) ||
-        !b16(b, (uint32_t)nearbyint(rateField)) ||
-        !b32(b, (uint32_t)nearbyint(low)) ||
-        !b32(b, (uint32_t)nearbyint(high)) ||
-        !b32(b, (uint32_t)nearbyint(root)) || !b16(b, 0) || !b8(b, 7))
+        !b16(b, (uint32_t)round_js(rateField)) ||
+        !b32(b, (uint32_t)round_js(low)) ||
+        !b32(b, (uint32_t)round_js(high)) ||
+        !b32(b, (uint32_t)round_js(root)) || !b16(b, 0) || !b8(b, 7))
       return 0;
   }
   if (!append_bytes(b, loop ? er : defaultRates, 6) ||
@@ -2308,10 +2321,10 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
   if (rootVal && rootVal->type == J_NUMBER)
     root = rootVal->number;
   else if (isDrum)
-    root = nearbyint(midi_freq(program));
+    root = round_js(midi_freq(program));
   else
     root = fullRange ? fn(preset, "frequency", 441)
-                     : midi_freq(nearbyint((pitchFrom + pitchTo) / 2.0));
+                     : midi_freq(round_js((pitchFrom + pitchTo) / 2.0));
   if (!valid_positive(root)) {
     set_error("Root frequency must be positive.");
     goto fail;
@@ -2441,7 +2454,7 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
     tuning = t->number;
   }
   {
-    double rootm = nearbyint(natural * 1000 / pow(2, tuning / 1200));
+    double rootm = round_js(natural * 1000 / pow(2, tuning / 1200));
     low = isDrum || fullRange ? 8176 : floor(midi_freq(pitchFrom) * 1000);
     high = isDrum || fullRange ? 12543854 : ceil(midi_freq(pitchTo) * 1000);
     scale =
@@ -2450,10 +2463,10 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
             : (fullRange
                    ? (int)clampd(floor(69 + 12 * log2(rootm / 1000 / 440) + .5),
                                  0, 127)
-                   : (int)nearbyint((pitchFrom + pitchTo) / 2.0));
+                   : (int)round_js((pitchFrom + pitchTo) / 2.0));
     hzHeader = field(request, "sampleRateHzInHeader")
                    ? boolean(field(request, "sampleRateHzInHeader"), 0)
-                   : nearbyint(1e9 / renderRate) > 65535;
+                   : round_js(1e9 / renderRate) > 65535;
     if (r.loop || !isDrum) {
       JVal *pe = field(preset, "patchEnvelope"), *rr = field(pe, "rates"),
            *oo = field(pe, "offsets");
@@ -2497,11 +2510,11 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
                    "Invalid tremolo settings for instrument: %s.", patchName);
           goto fail;
         }
-        trem[0] = (unsigned char)nearbyint(clampd(fn(t, "sweep", 0), 0, 255));
-        trem[1] = (unsigned char)nearbyint(clampd(fn(t, "rate", 0), 0, 25) *
-                                           255 / 25);
+        trem[0] = (unsigned char)round_js(clampd(fn(t, "sweep", 0), 0, 255));
+        trem[1] = (unsigned char)round_js(clampd(fn(t, "rate", 0), 0, 25) *
+                                          255 / 25);
         trem[2] =
-            (unsigned char)nearbyint(clampd(fn(t, "depth", 0), 0, 1) * 255);
+            (unsigned char)round_js(clampd(fn(t, "depth", 0), 0, 1) * 255);
       }
     }
     if (!encode_patch(out, shortName, patchName, &pcm, r.loop, sustain,
