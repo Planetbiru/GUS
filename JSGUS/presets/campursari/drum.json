@@ -1187,7 +1187,7 @@
             "duration": 0.14,
             "noiseLayers": [
               {
-                "amplitude": 0.95,
+                "amplitude": 1.053111,
                 "decay": 0.009,
                 "type": "white",
                 "bandpass": {
@@ -1196,7 +1196,7 @@
                 }
               },
               {
-                "amplitude": 0.48,
+                "amplitude": 0.532098,
                 "decay": 0.017,
                 "type": "pink",
                 "bandpass": {
@@ -1205,7 +1205,7 @@
                 }
               },
               {
-                "amplitude": 0.24,
+                "amplitude": 0.266049,
                 "decay": 0.014,
                 "type": "white",
                 "bandpass": {
@@ -1214,7 +1214,7 @@
                 }
               },
               {
-                "amplitude": 0.28,
+                "amplitude": 0.31039,
                 "decay": 0.025,
                 "type": "white",
                 "bandpass": {
@@ -1322,7 +1322,7 @@
             "fadeOut": 0.04,
             "noiseLayers": [
               {
-                "amplitude": 0.72,
+                "amplitude": 0.798147,
                 "decay": 0.008,
                 "type": "white",
                 "bandpass": {
@@ -1340,7 +1340,7 @@
                 }
               },
               {
-                "amplitude": 0.22,
+                "amplitude": 0.243878,
                 "decay": 0.018,
                 "type": "white",
                 "bandpass": {
@@ -1456,7 +1456,7 @@
             "fadeOut": 0.18,
             "noiseLayers": [
               {
-                "amplitude": 0.32,
+                "amplitude": 0.354732,
                 "decay": 0.24,
                 "type": "pink",
                 "bandpass": {
@@ -1465,7 +1465,7 @@
                 }
               },
               {
-                "amplitude": 0.25,
+                "amplitude": 0.277134,
                 "decay": 0.16,
                 "type": "white",
                 "bandpass": {
@@ -1695,7 +1695,7 @@
                 }
               },
               {
-                "amplitude": 0.4,
+                "amplitude": 0.443415,
                 "decay": 0.12,
                 "type": "white",
                 "bandpass": {
@@ -1998,7 +1998,7 @@
             "fadeOut": 0.65,
             "noiseLayers": [
               {
-                "amplitude": 0.9,
+                "amplitude": 0.997684,
                 "decay": 1,
                 "type": "white",
                 "bandpass": {
@@ -2007,7 +2007,7 @@
                 }
               },
               {
-                "amplitude": 0.7,
+                "amplitude": 0.775976,
                 "decay": 0.8,
                 "type": "white",
                 "bandpass": {
@@ -2025,7 +2025,7 @@
                 }
               },
               {
-                "amplitude": 0.3,
+                "amplitude": 0.332561,
                 "decay": 0.35,
                 "type": "white",
                 "bandpass": {
@@ -2034,7 +2034,7 @@
                 }
               },
               {
-                "amplitude": 0.6,
+                "amplitude": 0.665122,
                 "decay": 0.35,
                 "type": "white",
                 "bandpass": {
@@ -2269,7 +2269,7 @@
             "fadeOut": 0.3,
             "noiseLayers": [
               {
-                "amplitude": 0.9,
+                "amplitude": 0.997684,
                 "decay": 0.525,
                 "type": "white",
                 "bandpass": {
@@ -2278,7 +2278,7 @@
                 }
               },
               {
-                "amplitude": 0.7,
+                "amplitude": 0.775976,
                 "decay": 0.42,
                 "type": "white",
                 "bandpass": {
@@ -2296,7 +2296,7 @@
                 }
               },
               {
-                "amplitude": 0.3,
+                "amplitude": 0.332561,
                 "decay": 0.18375,
                 "type": "white",
                 "bandpass": {
@@ -2305,7 +2305,7 @@
                 }
               },
               {
-                "amplitude": 0.6,
+                "amplitude": 0.665122,
                 "decay": 0.18,
                 "type": "white",
                 "bandpass": {
@@ -2396,7 +2396,7 @@
             },
             "noiseLayers": [
               {
-                "amplitude": 0.72,
+                "amplitude": 0.798147,
                 "decay": 0.09,
                 "type": "white",
                 "bandpass": {
@@ -2405,7 +2405,7 @@
                 }
               },
               {
-                "amplitude": 0.48,
+                "amplitude": 0.532098,
                 "decay": 0.14,
                 "type": "white",
                 "bandpass": {
@@ -2414,7 +2414,7 @@
                 }
               },
               {
-                "amplitude": 0.82,
+                "amplitude": 0.909001,
                 "decay": 1.85,
                 "type": "pink",
                 "bandpass": {
@@ -2423,7 +2423,7 @@
                 }
               },
               {
-                "amplitude": 0.58,
+                "amplitude": 0.642952,
                 "decay": 1.4,
                 "type": "pink",
                 "bandpass": {
@@ -2441,7 +2441,7 @@
                 }
               },
               {
-                "amplitude": 0.6,
+                "amplitude": 0.665122,
                 "decay": 0.24,
                 "type": "white",
                 "bandpass": {
