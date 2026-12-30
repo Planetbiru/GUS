@@ -5906,7 +5906,6 @@
               0
             ],
             "mute": false,
-            "defaultWaveform": "saw",
             "gain": 0.112896,
             "loop": true,
             "cycles": 24,
@@ -5924,20 +5923,20 @@
             },
             "harmonics": [
               1,
-              0.75,
-              0.6,
-              0.48,
-              0.38,
-              0.3,
-              0.25,
-              0.23,
-              0.21,
-              0.19,
-              0.17,
-              0.15,
-              0.13,
-              0.11,
-              0.09
+              1.604,
+              1.438,
+              1.357,
+              1.067,
+              0.962,
+              0.677,
+              0.642,
+              0.52,
+              0.392,
+              0.321,
+              0.256,
+              0.2,
+              0.16,
+              0.127
             ],
             "noise": 0,
             "attackNoise": {
@@ -5954,39 +5953,10 @@
               "depth": 0.004,
               "sweep": 22
             },
-            "drive": 1.15,
             "brightness": {
               "start": 7000,
               "end": 2500
             },
-            "formants": [
-              {
-                "frequency": 1400,
-                "qualityFactor": 1.2,
-                "gain": 1.4
-              },
-              {
-                "frequency": 2800,
-                "qualityFactor": 1.8,
-                "gain": 2.2
-              },
-              {
-                "frequency": 4200,
-                "qualityFactor": 2.2,
-                "gain": 4.2
-              },
-              {
-                "frequency": 5400,
-                "qualityFactor": 1.8,
-                "gain": 7.4
-              },
-              {
-                "frequency": 7000,
-                "qualityFactor": 1.5,
-                "gain": 5.5
-              }
-            ],
-            "highpass": 400,
             "antiAlias": true
           }
         },
