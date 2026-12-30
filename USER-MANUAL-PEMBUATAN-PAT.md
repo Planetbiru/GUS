@@ -387,10 +387,11 @@ halaman lama dan contoh mandiri tetap dapat memakai sumber JavaScript global.
 | `harmonics` | Array amplitudo relatif parsial/harmonik; indeks `0` adalah fundamental. Lihat bagian [Cara kerja dan pembuatan `harmonics`](#cara-kerja-dan-pembuatan-harmonics). |
 | `lowRegisterLayer` | Gain linear opsional `0`–`1` untuk lapisan harmonik satu oktaf di bawah nada utama. Efek penuh hingga C3 (`130,81 Hz`), lalu memudar halus dan menjadi nol di C4 (`261,63 Hz`). Tidak diisi atau `0` berarti nonaktif. Lihat bagian [Cara kerja dan pembuatan `lowRegisterLayer`](#cara-kerja-dan-pembuatan-lowregisterlayer). |
 | `lowRegisterHarmonics` | Array amplitudo parsial alternatif untuk register rendah, tidak bergantung pada aktif atau tidaknya `lowRegisterLayer`; profil ini bercampur halus kembali ke `harmonics` antara C3 dan C4. Jika tidak diisi, renderer memakai `harmonics`; setiap nilai harus berupa angka finite dan tidak negatif. |
+| `lowRegisterDecay` | Waktu decay finite non-negatif dalam detik untuk render one-shot melodi biasa, bukan `renderMode: "drum"`. Nilai ini bercampur halus dengan `envelope.decay` dari C3 hingga C4; di bawah C3 nilai ini dipakai penuh, sedangkan di atas C4 `envelope.decay` tetap berlaku. Diabaikan pada loop. |
 | `phases` | Fase awal opsional tiap harmonik dalam satuan siklus. Elemen yang tidak diisi menggunakan fase nol. |
 | `phaseScale` | Terdapat pada sebagian data preset, tetapi belum dibaca renderer sehingga tidak berpengaruh. Pengaturan fase harmonik dilakukan melalui `phases`. |
 | `antiAlias` | Jika `true`, harmonik pada atau di atas 49% sample rate render tidak disertakan. |
-| `envelope` | Envelope amplitudo untuk membentuk PCM preset one-shot: `attack`, `decay`, dan `release` dalam detik; `sustain` adalah level sustain `0–1`. Pada preset loop, field `attack`, `decay`, dan `sustain` tidak membentuk envelope playback; gunakan `patchEnvelope`. Lihat [Cara Kerja dan Pembuatan `envelope`](#cara-kerja-dan-pembuatan-envelope). |
+| `envelope` | Envelope amplitudo untuk membentuk PCM preset one-shot: `attack`, `decay`, dan `release` dalam detik; `sustain` adalah level sustain `0–1`. `lowRegisterDecay` dapat mengganti `decay` secara halus pada register rendah tanpa mengubah register tinggi. Pada preset loop, field `attack`, `decay`, dan `sustain` tidak membentuk envelope playback; gunakan `patchEnvelope`. Lihat [Cara Kerja dan Pembuatan `envelope`](#cara-kerja-dan-pembuatan-envelope). |
 | `loop` | Jika bernilai truthy, sampel dirender sebagai suara periodik/loop. |
 | `cycleSamples` | Jumlah sampel eksplisit per siklus loop. Jika tidak ada, nilainya dihitung dari frekuensi dasar dan sample rate. |
 | `cycles` | Banyaknya siklus sampai akhir bagian loop; nilai bawaan `12`. |
@@ -1090,7 +1091,39 @@ Contoh:
 
 Pada sampel loop, renderer menyesuaikan jumlah siklus agar lapisan oktaf bawah
 tetap berulang dengan fase yang konsisten. Properti ini opsional dan tersedia
-pada generator JavaScript, Python, PHP, C++, Go, dan Rust.
+pada generator JavaScript, Python, PHP, C++, Go, Rust, dan C/WASM.
+
+#### Cara Kerja dan Pembuatan `lowRegisterDecay`
+
+`lowRegisterDecay` mengatur durasi fase decay envelope pada render one-shot
+melodi biasa; properti ini tidak berlaku untuk `renderMode: "drum"`. Nilainya
+berupa angka finite non-negatif dalam detik. Renderer
+menginterpolasikannya dengan `envelope.decay` memakai kurva smoothstep yang sama
+dengan profil harmonik register rendah: nilai penuh berlaku pada atau di bawah
+C3 (`130,81 Hz`), lalu beralih halus hingga `envelope.decay` berlaku penuh pada
+atau di atas C4 (`261,63 Hz`).
+
+Contoh:
+
+```json
+{
+  "envelope": {
+    "attack": 0.005,
+    "decay": 0.4,
+    "sustain": 0,
+    "release": 0.2
+  },
+  "lowRegisterDecay": 0.7
+}
+```
+
+Contoh tersebut mempertahankan decay `0,4` detik pada nada C4 ke atas dan
+menggunakan decay `0,7` detik pada nada C3 ke bawah; nada di antaranya memakai
+nilai interpolasi. Properti ini hanya mengubah lama/kurva decay, bukan nilai
+`envelope.sustain`, attack, atau release. Jika `lowRegisterDecay` tidak ada,
+perilaku preset tetap mengikuti `envelope.decay`. Untuk preset loop, decay
+envelope one-shot tidak digunakan sehingga properti ini diabaikan; gunakan
+`patchEnvelope` untuk envelope playback GUS.
 
 #### Fungsi Penangan Properti Melodi
 
@@ -1111,7 +1144,7 @@ properti diproses oleh lebih dari satu fungsi.
 | `defaultWaveform` | `ProjectPatchGenerator.generate()` memilih profil waveform; `ProjectPatchGenerator.waveformHarmonics()` membentuk amplitudo harmoniknya. |
 | `frequency` | `ProjectPatchGenerator.generate()` memilih frekuensi root; `MelodicRenderer.render()` menggunakannya sebagai frekuensi dasar atau frekuensi referensi. |
 | `tuningOffsetCents` | Generator menyesuaikan frekuensi root sampel PAT agar semua nada preset dimainkan dengan offset tuning yang diminta. |
-| `lowRegisterLayer`, `lowRegisterHarmonics` | `MelodicRenderer.render()` memvalidasi gain dan profil opsional, memudarkan lapisan oktaf dan profil harmonik dari C3 ke C4 secara independen, serta menyesuaikan jumlah siklus loop saat lapisan aktif untuk kesinambungan fase. |
+| `lowRegisterLayer`, `lowRegisterHarmonics`, `lowRegisterDecay` | `MelodicRenderer.render()` memvalidasi properti register rendah, mencampur profil harmonik dan decay dari C3 ke C4, serta menyesuaikan jumlah siklus loop saat lapisan oktaf aktif untuk kesinambungan fase. |
 | `sampleRate` | Properti ini tidak dipakai dari preset melodi oleh jalur `generate()`. Opsi generator ditetapkan oleh `ProjectPatchGenerator.constructor()` dan diteruskan ke `MelodicRenderer.constructor()`. |
 | `length`, `duration` | `MelodicRenderer.render()` menentukan panjang one-shot melodi; `ProjectPatchGenerator.generate()` meneruskan durasi efektif. Untuk `renderMode: "drum"`, `DrumRenderer.constructor()` menghitung panjang dari `duration`. |
 | `harmonics`, `phases`, `antiAlias`, `inharmonicity`, `partialDecay`, `pluckPosition` | `MelodicRenderer.render()` membentuk parsial, fase awal, penyaringan alias, peregangan parsial, peluruhan harmonik, dan spektrum posisi petikan. |

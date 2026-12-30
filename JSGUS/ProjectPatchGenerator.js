@@ -1134,6 +1134,15 @@ class MelodicRenderer {
             );
     }
 
+    static lowRegisterDecay(preset, fallback, weight) {
+        const decay = preset.lowRegisterDecay;
+        if (decay == null) return fallback;
+        if (typeof decay !== 'number' || !Number.isFinite(decay) || decay < 0) {
+            throw new RangeError('Low-register decay must be a finite non-negative number.');
+        }
+        return fallback * (1 - weight) + decay * weight;
+    }
+
     static estimateLength(preset, override = {}) {
         const sampleRate = override.sampleRate || preset.sampleRate || 22050;
         if (preset.renderMode === 'drum') {
@@ -1338,6 +1347,9 @@ class MelodicRenderer {
         const noiseAmt  = p.noise || 0;
         const fm        = p.frequencyModulation && (!isLoop || Number.isInteger(p.frequencyModulation.ratio)) ? p.frequencyModulation : null;
         const lowRegisterLayerWeight = MelodicRenderer.lowRegisterLayerWeight(naturalFreq);
+        const envelopeDecay = MelodicRenderer.lowRegisterDecay(
+            p, Number.isFinite(env.decay) ? env.decay : 0.5, lowRegisterLayerWeight
+        );
         const lowRegisterLayerGain = MelodicRenderer.lowRegisterLayerGain(p) * lowRegisterLayerWeight;
         const lowRegisterLayerActive = lowRegisterLayerGain > 0;
         const baseHarm = p.harmonics || [1];
@@ -1460,7 +1472,7 @@ class MelodicRenderer {
             }
 
             out[i] = sample * tremolo * this._envelope(
-                t, length, env, isLoop, i, fadeSamples, loopAttackSamples
+                t, length, env, isLoop, i, fadeSamples, loopAttackSamples, envelopeDecay
             );
         }
 
@@ -1552,7 +1564,7 @@ class MelodicRenderer {
         return { pcm: out, length, loopStart, loopEnd, loop: isLoop, SR, naturalFreq };
     }
 
-    _envelope(t, length, env, isLoop, i, fadeSamples, loopAttackSamples) {
+    _envelope(t, length, env, isLoop, i, fadeSamples, loopAttackSamples, decay = env.decay) {
         if (isLoop) {
             if (loopAttackSamples > 0) {
                 return i < loopAttackSamples
@@ -1567,9 +1579,9 @@ class MelodicRenderer {
         if (t < env.attack) {
             const tau = Math.max(env.attack / 3, 0.001);
             e = 1 - Math.exp(-t / tau);
-        } else if (t < env.attack + env.decay) {
+        } else if (t < env.attack + decay) {
             const dt = t - env.attack;
-            const tau = Math.max(env.decay / 3, 0.001);
+            const tau = Math.max(decay / 3, 0.001);
             e = env.sustain + (1 - env.sustain) * Math.exp(-dt / tau);
         } else {
             e = env.sustain;

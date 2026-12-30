@@ -609,10 +609,11 @@ to those four names in order.
 | `harmonics` | Relative amplitude of each partial, starting with the fundamental at index 0. |
 | `lowRegisterLayer` | Optional linear gain from `0` to `1` for an octave-down harmonic layer. It is at full strength through C3 (`130.81 Hz`), then smoothly fades out to C4 (`261.63 Hz`). |
 | `lowRegisterHarmonics` | Optional non-empty array of finite, non-negative partial amplitudes for the lower register; it blends back to `harmonics` between C3 and C4, whether or not `lowRegisterLayer` is enabled. |
+| `lowRegisterDecay` | Optional finite, non-negative decay time in seconds for standard melodic one-shot rendering (not `renderMode: "drum"`). It blends from `lowRegisterDecay` at/below C3 to `envelope.decay` at/above C4; ignored for loops. |
 | `phases` | Optional starting phase for each partial, expressed in cycles; missing entries start at zero. |
 | `phaseScale` | Present in some preset data, but currently not read by the renderer and has no effect. Use `phases` to set partial phases. |
 | `antiAlias` | When `true`, skips harmonic partials at or above 49% of the render sample rate. |
-| `envelope` | One-shot envelope: attack `attack`, decay `decay`, and release `release` in seconds; sustain `sustain` is a level from 0 to 1. Loops use the GUS patch envelope instead. |
+| `envelope` | One-shot envelope: attack `attack`, decay `decay`, and release `release` in seconds; sustain `sustain` is a level from 0 to 1. `lowRegisterDecay` can override decay smoothly in the lower register for standard melodic rendering. Loops use the GUS patch envelope instead. |
 | `loop` | Enable periodic sample rendering when truthy. |
 | `cycleSamples` | Explicit samples per loop cycle. Otherwise derived from root frequency and sample rate. |
 | `cycles`, `loopSkip`, `tailCycles` | Number of cycles through the loop end (default 12), cycles before the loop starts (default 3), and release-tail cycles. The default tail length is derived from frequency and `envelope.release`. |
@@ -650,7 +651,7 @@ to those four names in order.
 | `loopCrossfadeSeconds` | Loop-seam overlap/crossfade length in seconds for `renderMode: "drum"` loops; capped at one quarter of the loop span. |
 | `noiseBursts` | Randomized noise-clap bursts for `renderMode: "drum"` presets, supporting `density`, `peak`, and optional `bands[]: { center, qualityFactor, amplitude }`. |
 
-#### Low-register layer
+#### Low-register controls
 
 `lowRegisterLayer` adds an adjustable copy of each harmonic one octave below the
 main tone. Its linear gain is limited to `0–1`; omitting the property or setting
@@ -665,14 +666,25 @@ register. It blends with the regular `harmonics` profile using the same smoothst
 transition, with no abrupt switch at C3 or C4, and returns to `harmonics` above C4.
 This profile works independently of `lowRegisterLayer`; the octave-down layer
 remains controlled only by that property. If omitted, the existing `harmonics`
-profile is reused. Both properties are optional and supported by the JavaScript,
-Python, PHP, C++, Go, and Rust generators.
+profile is reused.
+
+For standard melodic one-shot rendering, `lowRegisterDecay` similarly provides
+a decay time for the lower register; it does not apply to `renderMode: "drum"`.
+The renderer uses it at or below C3 (`130.81 Hz`), then smoothly interpolates to
+`envelope.decay` by C4 (`261.63 Hz`). The value is in seconds and must be finite
+and non-negative. Omitting it preserves the existing envelope; it does not
+change attack, sustain level, or release. Looped presets ignore it because their
+playback envelope comes from the GUS patch envelope. The low-register harmonic
+and decay settings are supported by the JavaScript, Python, PHP, C++, Go, Rust,
+and C/WASM generators.
 
 ```json
 {
   "harmonics": [1, 0.3, 0.1],
   "lowRegisterLayer": 0.18,
-  "lowRegisterHarmonics": [0.2, 0.5, 0.25]
+  "lowRegisterHarmonics": [0.2, 0.5, 0.25],
+  "envelope": { "attack": 0.005, "decay": 0.4, "sustain": 0, "release": 0.2 },
+  "lowRegisterDecay": 0.7
 }
 ```
 

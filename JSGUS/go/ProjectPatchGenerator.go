@@ -943,6 +943,18 @@ func lowRegisterHarmonics(preset Object, fallback []float64, weight float64) ([]
 	return blended, nil
 }
 
+func lowRegisterDecay(preset Object, fallback, weight float64) (float64, error) {
+	value, exists := preset["lowRegisterDecay"]
+	if !exists || value == nil {
+		return fallback, nil
+	}
+	decay, ok := numberValue(value)
+	if !ok || math.IsNaN(decay) || math.IsInf(decay, 0) || decay < 0 {
+		return 0, errors.New("Low-register decay must be a finite non-negative number.")
+	}
+	return fallback*(1-weight) + decay*weight, nil
+}
+
 func fieldTrue(value any, key string) bool { return boolField(value, key) }
 
 func smoothstep(value float64) float64 {
@@ -1808,6 +1820,10 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 		return RenderedSample{}, layerErr
 	}
 	layerWeight := lowRegisterLayerWeight(natural)
+	envelopeDecay, decayErr := lowRegisterDecay(preset, fieldNumber(env, "decay", .5), layerWeight)
+	if decayErr != nil {
+		return RenderedSample{}, decayErr
+	}
 	lowLayerGain *= layerWeight
 	lowLayerActive := lowLayerGain > 0
 	baseHarmonics := numericArray(get(preset, "harmonics"), []float64{1})
@@ -1978,7 +1994,7 @@ func RenderMelodic(preset, overrides Object) (RenderedSample, error) {
 			}
 		} else {
 			attack := fieldNumber(env, "attack", .005)
-			decay := fieldNumber(env, "decay", .5)
+			decay := envelopeDecay
 			sustain := fieldNumber(env, "sustain", 0)
 			release := fieldNumber(env, "release", .3)
 			if time < attack {

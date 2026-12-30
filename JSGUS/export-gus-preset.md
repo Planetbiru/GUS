@@ -90,3 +90,12 @@ The cache hash includes the master gain of the melodic or drum collection and
 the effective gain of the individual instrument. A master-gain change updates
 the hash for every instrument in that collection. A change to one instrument
 gain updates only that instrument's cache record and PAT.
+
+## Per-register decay
+
+Melodic instrument presets may define `lowRegisterDecay` alongside `envelope`.
+It sets the envelope decay used in the low register. The renderer blends it
+with `envelope.decay` from C3 (MIDI note 48) through C4 (MIDI note 60), using
+the same smooth transition as `lowRegisterHarmonics`; notes at or below C3
+use `lowRegisterDecay`, and notes at or above C4 use `envelope.decay`.
+If omitted, the existing envelope decay is unchanged.

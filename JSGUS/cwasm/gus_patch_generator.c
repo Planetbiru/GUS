@@ -965,6 +965,19 @@ static int apply_low_harmonics(const JVal *p, double **h, size_t *n,
   *n = m;
   return 1;
 }
+static double low_register_decay(const JVal *p, double fallback,
+                                 double weight) {
+  JVal *v = field(p, "lowRegisterDecay");
+  double decay;
+  if (!v || v->type == J_NULL)
+    return fallback;
+  decay = num(v, NAN);
+  if (!isfinite(decay) || decay < 0) {
+    set_error("Low-register decay must be a finite non-negative number.");
+    return fallback;
+  }
+  return fallback * (1 - weight) + decay * weight;
+}
 static int check_length(size_t n) {
   if (!n || n > MAX_RENDER_SAMPLES) {
     set_error("Rendered sample length is invalid or too large.");
@@ -1650,6 +1663,9 @@ static Rendered render_melodic(const JVal *p, int sr, double target,
     return r;
   }
   weight = layer_weight(natural);
+  decay = low_register_decay(p, decay, weight);
+  if (last_error[0])
+    return r;
   layerGain = low_layer_gain(p) * weight;
   if (last_error[0])
     return r;

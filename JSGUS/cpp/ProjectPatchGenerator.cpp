@@ -759,6 +759,15 @@ std::vector<double> lowRegisterHarmonics(
     return blended;
 }
 
+double lowRegisterDecay(const Json& preset, double fallback, double weight) {
+    const Json& value = get(preset, "lowRegisterDecay");
+    if (value.isNull()) return fallback;
+    if (!value.isNumber() || !std::isfinite(value.number()) || value.number() < 0) {
+        throw std::invalid_argument("Low-register decay must be a finite non-negative number.");
+    }
+    return fallback * (1 - weight) + value.number() * weight;
+}
+
 double smoothstep(double value) {
     value = clamp(value, 0, 1);
     return value * value * (3 - 2 * value);
@@ -1290,6 +1299,7 @@ RenderedSample MelodicRenderer::render() const {
         useFm = ratio.isNumber() && std::floor(ratio.number()) == ratio.number();
     }
     const double layerWeight = lowRegisterLayerWeight(natural);
+    const double envelopeDecay = lowRegisterDecay(p, fieldNumber(env, "decay", .5), layerWeight);
     const double layerGain = lowRegisterLayerGain(p) * layerWeight;
     const bool layerActive = layerGain > 0;
     const std::vector<double> baseHarmonics = arrayNumbersOr(get(p, "harmonics"), {1});
@@ -1423,7 +1433,7 @@ RenderedSample MelodicRenderer::render() const {
             }
         } else {
             const double attack = fieldNumber(env, "attack", .005);
-            const double decay = fieldNumber(env, "decay", .5);
+            const double decay = envelopeDecay;
             const double sustain = fieldNumber(env, "sustain");
             const double release = fieldNumber(env, "release", .3);
             if (time < attack) envelope = 1 - std::exp(-time / std::max(attack / 3, .001));

@@ -1462,6 +1462,17 @@ final class MelodicRenderer
         return $blended;
     }
 
+    private static function lowRegisterDecay(array $preset, float $fallback, float $weight): float
+    {
+        if (!array_key_exists('lowRegisterDecay', $preset) || $preset['lowRegisterDecay'] === null) return $fallback;
+        if (!is_numeric($preset['lowRegisterDecay']) || !is_finite((float)$preset['lowRegisterDecay']) ||
+            (float)$preset['lowRegisterDecay'] < 0) {
+            throw new InvalidArgumentException('Low-register decay must be a finite non-negative number.');
+        }
+        $decay = (float)$preset['lowRegisterDecay'];
+        return $fallback * (1 - $weight) + $decay * $weight;
+    }
+
     /**
      * Constructor for the MelodicRenderer class.
      *
@@ -1618,6 +1629,7 @@ final class MelodicRenderer
         $noiseAmt = (float)($p['noise'] ?? 0);
         $fm = ($p['frequencyModulation'] ?? null) && (!$isLoop || is_int($p['frequencyModulation']['ratio'] ?? null)) ? $p['frequencyModulation'] : null;
         $lowLayerWeight = self::lowRegisterLayerWeight($naturalFreq);
+        $envelopeDecay = self::lowRegisterDecay($p, (float)($env['decay'] ?? .5), $lowLayerWeight);
         $lowLayerGain = self::lowRegisterLayerGain($p) * $lowLayerWeight;
         $lowLayerActive = $lowLayerGain > 0;
         $baseHarm = $p['harmonics'] ?? [1];
@@ -1741,7 +1753,9 @@ final class MelodicRenderer
                 $chop = .5 + .5 * sin($tau * $rate * $t);
                 $tremolo = 1 - $depth + $depth * $chop;
             }
-            $out[$i] = $sample * $tremolo * $this->envelope($t, $length, $env, $isLoop, $i, $fadeSamples, $loopAttackSamples);
+            $out[$i] = $sample * $tremolo * $this->envelope(
+                $t, $length, $env, $isLoop, $i, $fadeSamples, $loopAttackSamples, $envelopeDecay
+            );
             if ($pDecay) {
                 for ($k = 0; $k < $nP; $k++) {
                     $partialDecayGains[$k] *= $partialDecaySteps[$k];
@@ -1819,7 +1833,16 @@ final class MelodicRenderer
      * @param int $loopAttack The number of samples for loop attack.
      * @return float The envelope value at time $t.
      */
-    private function envelope(float $t, int $length, array $env, bool $isLoop, int $i, int $fade, int $loopAttack): float
+    private function envelope(
+        float $t,
+        int $length,
+        array $env,
+        bool $isLoop,
+        int $i,
+        int $fade,
+        int $loopAttack,
+        float $decay
+    ): float
     {
         if ($isLoop) {
             if ($loopAttack > 0) return $i < $loopAttack ? .5 * (1 - cos(M_PI * $i / $loopAttack)) : 1.0;
@@ -1829,9 +1852,9 @@ final class MelodicRenderer
         if ($t < $env['attack']) {
             $tau = max($env['attack'] / 3, .001);
             $e = 1 - exp(-$t / $tau);
-        } elseif ($t < $env['attack'] + $env['decay']) {
+        } elseif ($t < $env['attack'] + $decay) {
             $dt = $t - $env['attack'];
-            $tau = max($env['decay'] / 3, .001);
+            $tau = max($decay / 3, .001);
             $e = $env['sustain'] + (1 - $env['sustain']) * exp(-$dt / $tau);
         } else {
             $e = $env['sustain'];

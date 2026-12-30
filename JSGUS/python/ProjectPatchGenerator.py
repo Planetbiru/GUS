@@ -70,6 +70,17 @@ def _low_register_harmonics(preset, fallback, weight):
     ]
 
 
+def _low_register_decay(preset, fallback, weight):
+    if "lowRegisterDecay" not in preset or preset["lowRegisterDecay"] is None:
+        return fallback
+    decay = _number(
+        preset["lowRegisterDecay"],
+        "Low-register decay",
+        nonnegative=True,
+    )
+    return fallback * (1 - weight) + decay * weight
+
+
 def _pcm16(samples):
     out = bytearray()
     for value in samples:
@@ -783,6 +794,9 @@ class MelodicRenderer:
         noise_amt = p.get("noise",0); fm = p.get("frequencyModulation") if p.get("frequencyModulation") and (not loop or isinstance(p["frequencyModulation"].get("ratio"),int)) else None
         base_harm = p.get("harmonics",[1])
         low_layer_weight = _low_register_layer_weight(natural)
+        envelope_decay = _low_register_decay(
+            p, env.get("decay", .5), low_layer_weight
+        )
         low_layer_gain = _low_register_layer_gain(p) * low_layer_weight
         low_layer_active = low_layer_gain > 0
         harm = _low_register_harmonics(p, base_harm, low_layer_weight) if low_layer_weight > 0 else base_harm
@@ -836,7 +850,7 @@ class MelodicRenderer:
             if trem:
                 rate=max(.1,min(25,trem.get("rate") or 12)); depth=max(0,min(1,trem.get("depth") or .75))
                 sample*=1-depth+depth*(.5+.5*math.sin(math.tau*rate*t))
-            out[i]=sample*self._envelope(t,length,env,loop,i,fade,loop_attack)
+            out[i]=sample*self._envelope(t,length,env,loop,i,fade,loop_attack,envelope_decay)
         attack=p.get("loopAttackNoise") if loop else p.get("attackNoise")
         if attack:
             duration=attack.get("duration",.015); n=min(length,round(sr*duration),loop_start if loop else length)
@@ -873,11 +887,11 @@ class MelodicRenderer:
         GUSPatchGenerator.normalize(out,.9)
         return {"pcm":out,"length":length,"loopStart":loop_start,"loopEnd":loop_end,"loop":loop,"SR":sr,"naturalFreq":natural}
 
-    def _envelope(self,t,length,env,isLoop,i,fade,loopAttack):
+    def _envelope(self,t,length,env,isLoop,i,fade,loopAttack,decayOverride=None):
         if isLoop:
             if loopAttack: return .5*(1-math.cos(math.pi*i/loopAttack)) if i<loopAttack else 1
             return i/fade if i<fade else 1
-        a,d,s,r=env.get("attack",.005),env.get("decay",.5),env.get("sustain",0),env.get("release",.3)
+        a,d,s,r=env.get("attack",.005),decayOverride if decayOverride is not None else env.get("decay",.5),env.get("sustain",0),env.get("release",.3)
         if t<a: e=1-math.exp(-t/max(a/3,.001))
         elif t<a+d: e=s+(1-s)*math.exp(-(t-a)/max(d/3,.001))
         else: e=s

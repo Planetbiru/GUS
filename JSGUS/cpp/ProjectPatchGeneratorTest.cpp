@@ -23,6 +23,17 @@ int main() {
         const double expectedAttackGain = 1 - std::exp(-attackTime / (.005 / 3));
         assert(std::abs(attackGain - expectedAttackGain) < .002);
 
+        const auto baseGuitarPreset = jsgus::Json::parse(
+            R"({"length":44100,"harmonics":[1],"envelope":{"attack":0.001,"decay":0.2,"sustain":0,"release":0}})");
+        auto lowDecayGuitarPreset = baseGuitarPreset;
+        lowDecayGuitarPreset.object()["lowRegisterDecay"] = 1.0;
+        const auto highNote = jsgus::Json::parse(R"({"sampleRate":22050,"frequency":440})");
+        const auto lowNote = jsgus::Json::parse(R"({"sampleRate":22050,"frequency":110})");
+        assert(jsgus::MelodicRenderer(lowDecayGuitarPreset, highNote).render().pcm ==
+               jsgus::MelodicRenderer(baseGuitarPreset, highNote).render().pcm);
+        assert(jsgus::MelodicRenderer(lowDecayGuitarPreset, lowNote).render().pcm !=
+               jsgus::MelodicRenderer(baseGuitarPreset, lowNote).render().pcm);
+
         jsgus::GeneratorOptions config;
         config.presetRoot = std::filesystem::path(__FILE__).parent_path().parent_path() / "presets";
         jsgus::ProjectPatchGenerator generator(config);

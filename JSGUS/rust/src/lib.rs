@@ -380,6 +380,24 @@ fn low_register_harmonics(preset: &Value, fallback: &[f64], weight: f64) -> Resu
         .collect())
 }
 
+fn low_register_decay(preset: &Value, fallback: f64, weight: f64) -> Result<f64> {
+    let value = field(preset, "lowRegisterDecay");
+    if value.is_null() {
+        return Ok(fallback);
+    }
+    let Some(decay) = number(value) else {
+        return Err(GeneratorError(
+            "Low-register decay must be a finite non-negative number.".into(),
+        ));
+    };
+    if !decay.is_finite() || decay < 0.0 {
+        return Err(GeneratorError(
+            "Low-register decay must be a finite non-negative number.".into(),
+        ));
+    }
+    Ok(fallback * (1.0 - weight) + decay * weight)
+}
+
 fn number_or(value: &Value, fallback: f64) -> f64 {
     number(value).unwrap_or(fallback)
 }
@@ -2018,6 +2036,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             .unwrap_or(false);
     }
     let layer_weight = low_register_layer_weight(natural);
+    let envelope_decay = low_register_decay(preset, field_number(env, "decay", 0.5), layer_weight)?;
     let layer_gain = low_register_layer_gain(preset)? * layer_weight;
     let layer_active = layer_gain > 0.0;
     let base_harmonics = numeric_array(field(preset, "harmonics"), &[1.0]);
@@ -2201,7 +2220,7 @@ pub fn render_melodic(preset: &Value, overrides: &Value) -> Result<RenderedSampl
             }
         } else {
             let attack = field_number(env, "attack", 0.005);
-            let decay = field_number(env, "decay", 0.5);
+            let decay = envelope_decay;
             let sustain = field_number(env, "sustain", 0.0);
             let release = field_number(env, "release", 0.3);
             let mut envelope = if time < attack {

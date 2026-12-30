@@ -162,6 +162,31 @@ fn low_register_layer_fades_across_pitch_range() {
 }
 
 #[test]
+fn low_register_decay_affects_only_low_notes() {
+    let base = json!({
+        "length": 44100,
+        "harmonics": [1.0],
+        "envelope": { "attack": 0.001, "decay": 0.2, "sustain": 0.0, "release": 0.0 }
+    });
+    let mut tuned = base.clone();
+    tuned["lowRegisterDecay"] = json!(1.0);
+
+    let high_overrides = json!({"sampleRate": 22050, "frequency": 440.0});
+    assert_eq!(
+        render_melodic(&tuned, &high_overrides).unwrap().pcm,
+        render_melodic(&base, &high_overrides).unwrap().pcm,
+        "low-register decay must not affect notes above the transition"
+    );
+
+    let low_overrides = json!({"sampleRate": 22050, "frequency": 110.0});
+    assert_ne!(
+        render_melodic(&tuned, &low_overrides).unwrap().pcm,
+        render_melodic(&base, &low_overrides).unwrap().pcm,
+        "low-register decay must affect low notes"
+    );
+}
+
+#[test]
 fn loads_and_renders_all_preset_sets() {
     for preset_set_id in [
         "gm",

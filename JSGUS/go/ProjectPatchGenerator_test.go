@@ -209,6 +209,46 @@ func TestLowRegisterLayerWeightFadesAcrossOneOctave(t *testing.T) {
 	}
 }
 
+func TestLowRegisterDecayAffectsOnlyLowNotes(t *testing.T) {
+	preset := Object{
+		"length":           44100.0,
+		"harmonics":        []any{1.0},
+		"envelope":         Object{"attack": 0.001, "decay": 0.2, "sustain": 0.0, "release": 0.0},
+		"lowRegisterDecay": 1.0,
+	}
+	withoutLowDecay := Object{
+		"length":    44100.0,
+		"harmonics": []any{1.0},
+		"envelope":  Object{"attack": 0.001, "decay": 0.2, "sustain": 0.0, "release": 0.0},
+	}
+
+	highOverrides := Object{"sampleRate": 22050, "frequency": 440.0}
+	withHigh, err := RenderMelodic(preset, highOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withoutHigh, err := RenderMelodic(withoutLowDecay, highOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalFloatSamples(withHigh.PCM, withoutHigh.PCM) {
+		t.Fatal("low-register decay changed a note above the register transition")
+	}
+
+	lowOverrides := Object{"sampleRate": 22050, "frequency": 110.0}
+	withLow, err := RenderMelodic(preset, lowOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withoutLow, err := RenderMelodic(withoutLowDecay, lowOverrides)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if equalFloatSamples(withLow.PCM, withoutLow.PCM) {
+		t.Fatal("low-register decay did not change a low note")
+	}
+}
+
 func mustEstimateMelodicLength(t *testing.T, preset, overrides Object) int {
 	t.Helper()
 	length, err := EstimateMelodicLength(preset, overrides)
