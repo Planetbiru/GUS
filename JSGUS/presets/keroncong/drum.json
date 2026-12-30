@@ -697,17 +697,18 @@
             "mute": false,
             "gain": 0.186883,
             "envelope": {
-              "attack": 0.005
+              "attack": 0.040
             },
-            "duration": 0.42,
+            "duration": 0.470,
+            "fadeOut": 0.05,
             "membrane": {
-              "frequency": 46,
+              "frequency": 51.63,
               "pitchDecay": 0.035,
               "decay": 0.24,
               "modes": [
                 {
                   "ratio": 1,
-                  "startRatio": 2.5,
+                  "startRatio": 2.125,
                   "amplitude": 1,
                   "decay": 1
                 },
@@ -731,7 +732,7 @@
             },
             "click": {
               "duration": 0.003,
-              "amplitude": 0.14
+              "amplitude": 0.042
             },
             "noise": {
               "amplitude": 0.1,
@@ -775,17 +776,18 @@
             "mute": false,
             "gain": 0.203213,
             "envelope": {
-              "attack": 0.005
+              "attack": 0.040
             },
-            "duration": 0.45,
+            "duration": 0.500,
+            "fadeOut": 0.05,
             "membrane": {
-              "frequency": 52,
+              "frequency": 58.37,
               "pitchDecay": 0.03,
               "decay": 0.2,
               "modes": [
                 {
                   "ratio": 1,
-                  "startRatio": 2.8,
+                  "startRatio": 2.380,
                   "amplitude": 1,
                   "decay": 1
                 },
@@ -809,7 +811,7 @@
             },
             "click": {
               "duration": 0.003,
-              "amplitude": 0.12
+              "amplitude": 0.036
             },
             "noise": {
               "amplitude": 0.1,

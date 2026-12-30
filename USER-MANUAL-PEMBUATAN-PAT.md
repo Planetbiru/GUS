@@ -2498,42 +2498,51 @@ sampel; contoh ini dibatasi pada satu sampel per PAT.
 
 ### Profil Ketelitian Zona Melodi
 
-Ekspor instrumen melodi membagi rentang MIDI `0–127` menurut karakter
-instrumen agar ukuran berkas PAT tetap efisien:
+Generator menyimpan profil fallback di `JSGUS/ProjectPatchGenerator.js` untuk
+menentukan zona jika preset tidak menyediakan `preset.zones`. Namun, fallback
+tersebut tidak digunakan oleh preset nyata yang dibahas di bawah: semua program
+`0–127` pada bank `0` di sepuluh berkas `JSGUS/presets/*/melodic.json` sudah
+memiliki override zona. Karena itu, tidak ada instrumen dalam koleksi preset
+tersebut yang memakai profil 19 zona.
 
-| Profil | Zona | Instrumen |
-| --- | ---: | --- |
-| Tinggi | 19 | Program 0–15; Piano dan Chromatic; 24–31; Guitar; 40–47; Strings; 56–79; Brass, Reed, dan Pipe |
-| Khusus Bass | 16 | Program 32–39; selalu memakai `BASS_PITCH_RANGES` melalui `MELODIC_BASS_PRECISION_PROGRAMS` |
-| Sedang | 10 | Program 16–23; Organ; 48–55; Ensemble; 80–87; Lead |
-| Rendah | 6 | Program 88–127; Pad, FX, dan SFX |
+#### Pembagian pada preset aktual
 
-Jumlah zona berbeda menurut profil yang ditetapkan untuk tiap instrumen:
-instrumen yang sensitif terhadap perubahan pitch dan karakter transien memakai
-lebih banyak zona, sedangkan instrumen yang stabil secara spektral atau toleran
-terhadap perubahan pitch memakai lebih sedikit zona. Rentang zona tidak selalu
-berjarak sama. Pada profil tinggi, zona lebih rapat di register tengah yang
-umum digunakan dan lebih lebar di ujung rentang; profil bass juga lebih rapat
-di wilayah rendah hingga menengah sebelum melebar di nada tinggi. Pembagian ini
-mengalokasikan lebih banyak sampel pada wilayah pitch yang lazim dimainkan.
-Tujuannya adalah meningkatkan kualitas suara pada rentang nada tersebut sambil
-menjaga jumlah sampel dan ukuran data agar tidak terlalu besar.
-Rentang tersebut ditentukan sebelumnya dalam kode, bukan dihitung secara
-adaptif dari statistik penggunaan aktual.
+Override `preset.zones` diprioritaskan oleh generator. Jumlah dan lebar zona
+yang benar-benar digunakan adalah sebagai berikut. Pemetaan bank `0` konsisten
+di semua genre; yang berbeda antargenre adalah parameter suaranya.
 
-Daftar program disimpan secara eksplisit pada `MELODIC_PRECISION_PROGRAMS_HIGH`,
-`MELODIC_PRECISION_PROGRAMS_BASS`, `MELODIC_PRECISION_PROGRAMS_MEDIUM`, dan
-`MELODIC_PRECISION_PROGRAMS_LOW` dalam `JSGUS/ProjectPatchGenerator.js`.
+| Profil preset aktual | Program General MIDI | Jumlah zona | Lebar zona berurutan |
+| --- | --- | ---: | --- |
+| Piano, chromatic, gitar, strings, brass, reed, dan pipe | 0–3, 5–15, 26, 28–31, 40–47, 56–77, 79 | 12 | `[25, 13, 8, 6, 5, 5, 5, 5, 5, 8, 12, 31]` |
+| Electric Piano 1 | 4 | 4 | `[49, 19, 19, 41]` |
+| Organ, ensemble, dan lead | 16–23, 50–55, 80–87 | 10 | `[12, 12, 12, 12, 12, 12, 12, 12, 12, 20]` |
+| Acoustic Guitar | 24–25 | 10 | `[18, 12, 10, 8, 8, 8, 8, 10, 14, 32]` |
+| Electric Clean Guitar | 27 | 9 | `[42, 5, 5, 4, 5, 4, 3, 4, 56]` |
+| Bass | 32–39 | 15 | `[6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 8, 9, 23, 32]` |
+| Strings 1–2 | 48–49 | 9 | `[12, 12, 12, 12, 12, 12, 12, 12, 32]` |
+| Whistle | 78 | 3 | `[52, 20, 56]` |
+| Pad, FX, dan SFX | 88–95, 97–119, 121–127 | 6 | `[20, 20, 20, 20, 20, 28]` |
+| FX (Rain) | 96 | 2 | `[84, 44]` |
+| Fret Noise | 120 | 11 | `[12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 8]` |
 
-Preset melodi dapat mengganti profil bawaan dengan properti `preset.zones`.
-Nilainya adalah lebar tiap zona, bukan batas nada; misalnya delapan zona dengan
-lebar `[16, 16, 16, 16, 16, 16, 16, 16]` mencakup seluruh 128 nada MIDI.
-Rentang dibentuk berurutan dari nada `0`, sehingga preset dapat menggabungkan
-zona lebar dan sempit sesuai karakter instrumen. Jika jumlah kumulatif mencapai atau melewati `128`, generator berhenti
-memproses zona berikutnya; zona yang melewati batas dipotong agar rentang
-terakhir berakhir pada nada `127`. Jika jumlahnya kurang dari `128`, sisa
-rentang ditambahkan ke zona terakhir yang digunakan. Override ini hanya untuk
-instrumen melodi; rentang drum tetap menggunakan pemetaan drum yang sudah ada.
+Angka pada kolom lebar adalah jumlah nada per zona, bukan batas nada. Generator
+membentuk zona secara berurutan mulai dari MIDI `0`; setiap susunan di atas
+berjumlah `128` dan berakhir pada MIDI `127`. Contohnya, program `0` memakai
+12 zona dengan lebar `[25, 13, 8, 6, 5, 5, 5, 5, 5, 8, 12, 31]`. Program `4`,
+`27`, `78`, `96`, dan `120` juga memiliki pembagian khusus.
+
+Enam genre (`gm`, `gambus`, `keroncong`, `lagu-anak`, `pop-minang`, dan `rock`)
+juga menyediakan bank variasi `1–4` untuk program `30`. Keempat variasi itu
+menggunakan susunan 12 zona yang sama dengan program `30` pada bank `0`.
+
+Nilai `preset.zones` adalah lebar tiap zona, bukan batas nada. Rentang dibentuk
+berurutan dari nada `0`; misalnya delapan zona dengan lebar
+`[16, 16, 16, 16, 16, 16, 16, 16]` mencakup seluruh 128 nada MIDI. Jika jumlah
+kumulatif mencapai atau melewati `128`, generator berhenti memproses zona
+berikutnya dan memotong zona yang melewati batas agar rentang terakhir berakhir
+pada nada `127`. Jika jumlahnya kurang dari `128`, sisa rentang ditambahkan ke
+zona terakhir yang digunakan. Override ini hanya untuk instrumen melodi;
+rentang drum tetap menggunakan pemetaan drum yang sudah ada.
 
 ## 6. Contoh Implementasi HTML Mandiri
 
