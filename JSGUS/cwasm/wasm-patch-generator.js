@@ -324,7 +324,7 @@ export function getPitchRanges(isDrum, program, preset = {}) {
   ];
 }
 
-function decodeGeneratedPatch(bytes, { description, shortName }) {
+export function decodeGeneratedPatch(bytes, { description, shortName }) {
   const sampleHeaderOffset = 239;
   const sampleDataOffset = sampleHeaderOffset + 96;
   if (!(bytes instanceof Uint8Array) || bytes.length < sampleDataOffset) {

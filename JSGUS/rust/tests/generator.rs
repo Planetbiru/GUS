@@ -272,3 +272,48 @@ fn encodes_special_melodic_render_modes() {
         encode_result(&result).unwrap();
     }
 }
+
+#[test]
+fn guitar_amplifier_presence_changes_tone_and_validates_range() {
+    let preset = json!({
+        "length": 4096,
+        "frequency": 3500,
+        "harmonics": [1.0],
+        "envelope": { "attack": 0.001, "decay": 0.2, "sustain": 1.0, "release": 0.0 },
+        "guitarAmplifier": { "drive": 1.0, "mix": 1.0 }
+    });
+    let overrides = json!({"sampleRate": 48000});
+    let without_presence = render_melodic(&preset, &overrides).unwrap();
+
+    let mut zero_preset = preset.clone();
+    zero_preset["guitarAmplifier"]["presence"] = json!(0.0);
+    let zero_presence = render_melodic(&zero_preset, &overrides).unwrap();
+    assert_eq!(without_presence.pcm, zero_presence.pcm);
+
+    let mut boosted_preset = preset.clone();
+    boosted_preset["guitarAmplifier"]["presence"] = json!(3.0);
+    let boosted = render_melodic(&boosted_preset, &overrides).unwrap();
+    assert_ne!(without_presence.pcm, boosted.pcm);
+
+    boosted_preset["guitarAmplifier"]["presence"] = json!(12.1);
+    assert!(render_melodic(&boosted_preset, &overrides).is_err());
+
+    let tone_preset = json!({
+        "length": 4096,
+        "frequency": 850,
+        "harmonics": [1.0],
+        "envelope": { "attack": 0.001, "decay": 0.2, "sustain": 1.0, "release": 0.0 },
+        "guitarAmplifier": { "drive": 1.0, "mix": 1.0, "middle": 0.0 }
+    });
+    let flat_mid = render_melodic(&tone_preset, &overrides).unwrap();
+    let mut boosted_mid_preset = tone_preset.clone();
+    boosted_mid_preset["guitarAmplifier"]["middle"] = json!(6.0);
+    let boosted_mid = render_melodic(&boosted_mid_preset, &overrides).unwrap();
+    assert_ne!(flat_mid.pcm, boosted_mid.pcm);
+
+    boosted_mid_preset["guitarAmplifier"]["middle"] = json!(12.1);
+    assert!(render_melodic(&boosted_mid_preset, &overrides).is_err());
+    boosted_mid_preset["guitarAmplifier"]["middle"] = json!(0.0);
+    boosted_mid_preset["guitarAmplifier"]["midFrequency"] = json!(2500.1);
+    assert!(render_melodic(&boosted_mid_preset, &overrides).is_err());
+}

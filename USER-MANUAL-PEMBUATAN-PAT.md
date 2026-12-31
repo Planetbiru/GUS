@@ -945,6 +945,10 @@ suara yang sudah diproses tersimpan sebagai data audio sampel. Urutannya:
    saturasi soft-clipping (`tanh`) dan hard-clipping sesuai nilai `clip`.
 3. `mix` mencampur sinyal asli dengan hasil distorsi.
 4. `cabinetCutoff` menerapkan low-pass pada hasilnya.
+5. `bass`, `middle`, dan `treble` membentuk tone stack setelah filter kabinet.
+   `midFrequency` memilih titik pusat band `middle`.
+6. `presence` menerapkan peaking EQ setelah tone stack, terpusat di `3500` Hz
+   dengan Q `0,8`.
 
 Properti ini digunakan pada jalur sintesis melodi biasa. Cabang
 `renderMode: "drum"` kembali lebih awal dan tidak menjalankan tahap
@@ -962,6 +966,11 @@ dapat saling menambah.
 | `clip` | Campuran soft-clipping dan hard-clipping, dibatasi `0`–`1`: `0` hanya soft-clipping, `1` hanya hard-clipping. |
 | `mix` | Campuran sinyal asli dan hasil distorsi, dibatasi `0`–`1`: `0` asli, `1` seluruhnya hasil efek. Default `1`. |
 | `cabinetCutoff` | Frekuensi cutoff low-pass dalam hertz setelah distorsi. Nilai positif meredam frekuensi tinggi; `0` atau tidak diisi menonaktifkannya. Rentang editor `100`–`20000` Hz. |
+| `bass` | Gain peaking EQ di `120` Hz (Q `0,7`) setelah filter kabinet. Rentang `-12`–`12` dB; default `0` melewati band. |
+| `middle` | Gain peaking EQ di frekuensi `midFrequency` (Q `0,8`). Rentang `-12`–`12` dB; default `0` melewati band. |
+| `midFrequency` | Titik pusat band `middle`, rentang `400`–`2500` Hz; default `850` Hz. |
+| `treble` | Gain peaking EQ di `6000` Hz (Q `0,7`) setelah filter kabinet. Rentang `-12`–`12` dB; default `0` melewati band. |
+| `presence` | Gain peaking EQ di `3500` Hz (Q `0,8`) setelah tone stack. Nilai positif menambah bite/kejernihan upper-mid, nilai negatif menguranginya. Rentang editor `-12`–`12` dB; default renderer `0` dB, yang melewati filter. |
 
 Contoh:
 
@@ -974,10 +983,29 @@ Contoh:
    "bias": 0,
    "clip": 0.1,
    "mix": 0.35,
-   "cabinetCutoff": 6500
+   "cabinetCutoff": 6500,
+   "bass": 0,
+   "middle": 0,
+   "midFrequency": 850,
+   "treble": 0,
+   "presence": 1
   }
 }
 ```
+
+Preset amplifier bawaan menyediakan tone stack dan `presence` di semua genre
+(54 konfigurasi pada 10 set preset melodi). Nilai tone stack awal untuk
+Overdriven Guitar (program 29) adalah `bass: 1,5`, `middle: 2,5`,
+`midFrequency: 850`, dan `treble: 1`; untuk Distortion Guitar (program 30)
+adalah `bass: -1,5`, `middle: 1,5`, `midFrequency: 1200`, dan `treble: 2`.
+Profil lain mulai dari gain `0` dB. `presence` mulai dari `1` dB untuk gitar
+clean/profil lain, `1,5` dB untuk program 29, dan `3` dB untuk program 30.
+Nilai-nilai ini titik awal eksperimen, bukan target yang telah divalidasi
+secara audio. Jika kontrol gain dihilangkan dari preset kustom, renderer
+menggunakan `0` dB; `midFrequency` memakai default `850` Hz. Nilai di luar
+rentang yang tercantum ditolak.
+Tone stack ini diproses saat sampel PAT dibuat dan tidak bergantung pada
+velocity MIDI.
 
 Untuk menyetel efek, mulai dari `bias: 0`, `clip: 0`, dan `mix` rendah
 (misalnya `0.2`–`0.4`), lalu naikkan `drive` sedikit demi sedikit. Naikkan
@@ -1010,7 +1038,12 @@ Contoh konfigurasi preset GM saat ini:
   "mix": 0.15,
   "clip": 0,
   "preampCutoff": 75,
-  "cabinetCutoff": 15000
+  "cabinetCutoff": 15000,
+  "bass": 0,
+  "middle": 0,
+  "midFrequency": 850,
+  "treble": 0,
+  "presence": 1
 }
 
 // Overdriven Guitar, program 29
@@ -1022,7 +1055,12 @@ Contoh konfigurasi preset GM saat ini:
   "mix": 0.12,
   "clip": 0,
   "preampCutoff": 35,
-  "cabinetCutoff": 6200
+  "cabinetCutoff": 6200,
+  "bass": 1.5,
+  "middle": 2.5,
+  "midFrequency": 850,
+  "treble": 1,
+  "presence": 1.5
 }
 
 // Distortion Guitar, program 30
@@ -1034,7 +1072,12 @@ Contoh konfigurasi preset GM saat ini:
   "mix": 0.85,
   "clip": 0.15,
   "preampCutoff": 100,
-  "cabinetCutoff": 7500
+  "cabinetCutoff": 7500,
+  "bass": -1.5,
+  "middle": 1.5,
+  "midFrequency": 1200,
+  "treble": 2,
+  "presence": 3
 }
 ```
 

@@ -820,6 +820,45 @@ func guitarAmplifier(buffer []float64, config any, sampleRate int) error {
 	if character < 0 || character > 1 {
 		return errors.New("Guitar amplifier character must be a number from 0 to 1.")
 	}
+	presence := 0.0
+	if value, exists := p["presence"]; exists {
+		var ok bool
+		presence, ok = numberValue(value)
+		if !ok || math.IsNaN(presence) || math.IsInf(presence, 0) || presence < -12 || presence > 12 {
+			return errors.New("Guitar amplifier presence must be a finite number from -12 to 12 dB.")
+		}
+	}
+	toneGain := func(key string) (float64, error) {
+		value, exists := p[key]
+		if !exists {
+			return 0, nil
+		}
+		gain, ok := numberValue(value)
+		if !ok || math.IsNaN(gain) || math.IsInf(gain, 0) || gain < -12 || gain > 12 {
+			return 0, errors.New("Guitar amplifier tone gains must be finite numbers from -12 to 12 dB.")
+		}
+		return gain, nil
+	}
+	bass, err := toneGain("bass")
+	if err != nil {
+		return err
+	}
+	middle, err := toneGain("middle")
+	if err != nil {
+		return err
+	}
+	treble, err := toneGain("treble")
+	if err != nil {
+		return err
+	}
+	midFrequency := 850.0
+	if value, exists := p["midFrequency"]; exists {
+		var ok bool
+		midFrequency, ok = numberValue(value)
+		if !ok || math.IsNaN(midFrequency) || math.IsInf(midFrequency, 0) || midFrequency < 400 || midFrequency > 2500 {
+			return errors.New("Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.")
+		}
+	}
 	r := (character - .5) * 2
 	preamp := fieldNumber(p, "preampCutoff", 0) * math.Pow(2, r*.55)
 	if preamp > 0 {
@@ -841,7 +880,21 @@ func guitarAmplifier(buffer []float64, config any, sampleRate int) error {
 	}
 	cabinet := fieldNumber(p, "cabinetCutoff", 0) * math.Pow(2, r*.75)
 	if cabinet > 0 {
-		return lowpass(buffer, cabinet, sampleRate)
+		if err := lowpass(buffer, cabinet, sampleRate); err != nil {
+			return err
+		}
+	}
+	if bass != 0 {
+		peakFilter(buffer, 120, .7, bass, sampleRate)
+	}
+	if middle != 0 {
+		peakFilter(buffer, midFrequency, .8, middle, sampleRate)
+	}
+	if treble != 0 {
+		peakFilter(buffer, 6000, .7, treble, sampleRate)
+	}
+	if presence != 0 {
+		peakFilter(buffer, 3500, .8, presence, sampleRate)
 	}
 	return nil
 }

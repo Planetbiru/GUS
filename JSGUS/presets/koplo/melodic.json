@@ -2861,6 +2861,11 @@
               "mix": 0.15,
               "clip": 0,
               "preampCutoff": 35,
+              "bass": 0,
+              "middle": 0,
+              "midFrequency": 850,
+              "treble": 0,
+              "presence": 1.0,
               "cabinetCutoff": 20000
             },
             "brightness": {
@@ -3091,6 +3096,11 @@
               "mix": 0.12,
               "clip": 0,
               "preampCutoff": 35,
+              "bass": 1.5,
+              "middle": 2.5,
+              "midFrequency": 850,
+              "treble": 1,
+              "presence": 1.5,
               "cabinetCutoff": 12000
             },
             "formants": [
@@ -3334,6 +3344,11 @@
               "mix": 0.78,
               "clip": 0.12,
               "preampCutoff": 70,
+              "bass": -1.5,
+              "middle": 1.5,
+              "midFrequency": 1200,
+              "treble": 2,
+              "presence": 3.0,
               "cabinetCutoff": 9000
             },
             "formants": [

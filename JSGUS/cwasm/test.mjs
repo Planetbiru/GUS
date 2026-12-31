@@ -12,7 +12,8 @@ import {
   getPitchRanges,
   getPrograms,
   loadPresetSet,
-  WasmPatchGenerator
+  WasmPatchGenerator,
+  decodeGeneratedPatch
 } from "./wasm-patch-generator.js";
 
 const root = new URL("../presets/", import.meta.url);
@@ -77,7 +78,7 @@ assert.ok(timidityCfg.includes("drumset 0\n"));
 const generator = await createWasmPatchGenerator();
 generator.setPresetSet({ melodic, drum });
 const acousticBassDrum = drum.banks[0].instruments.find(({ note }) => note === 35);
-assert.equal(acousticBassDrum.preset.onsetDelay, 0.005);
+assert.equal(acousticBassDrum.preset.onsetDelay, 0.001);
 const delayedKickPatch = generator.generateFromPresetSet({
   presetSet: { melodic, drum },
   isDrum: true,
@@ -92,8 +93,60 @@ const delayedKickHeader = new DataView(
 );
 assert.equal(
   delayedKickHeader.getUint32(247, true),
-  (Math.round(acousticBassDrum.preset.duration * 22050) + Math.floor(0.005 * 22050 + 0.5)) * 2
+  (Math.round(acousticBassDrum.preset.duration * 22050)
+    + Math.floor(acousticBassDrum.preset.onsetDelay * 22050 + 0.5)) * 2
 );
+const kickWithoutDelayPresetSet = {
+  melodic,
+  drum: {
+    ...drum,
+    banks: drum.banks.map((bank) => ({
+      ...bank,
+      instruments: bank.instruments.map((instrument) => instrument.note === 35
+        ? { ...instrument, preset: { ...instrument.preset, onsetDelay: 0 } }
+        : instrument)
+    }))
+  }
+};
+const kickWithoutDelayPatch = generator.generateFromPresetSet({
+  presetSet: kickWithoutDelayPresetSet,
+  isDrum: true,
+  program: 35,
+  sampleRate: 22050,
+  seed: 1
+});
+const delayedKickSample = decodeGeneratedPatch(delayedKickPatch.bytes, {
+  description: acousticBassDrum.description,
+  shortName: acousticBassDrum.shortName
+}).instruments[0].layers[0].samples[0];
+const kickWithoutDelaySample = decodeGeneratedPatch(kickWithoutDelayPatch.bytes, {
+  description: acousticBassDrum.description,
+  shortName: acousticBassDrum.shortName
+}).instruments[0].layers[0].samples[0];
+const onsetDelaySamples = Math.floor(acousticBassDrum.preset.onsetDelay * 22050 + 0.5);
+assert.ok(delayedKickSample.pcm.subarray(0, onsetDelaySamples * 2).every((sample) => sample === 0));
+assert.deepEqual(delayedKickSample.pcm.subarray(onsetDelaySamples * 2), kickWithoutDelaySample.pcm);
+for (const onsetDelay of [-0.001, "0.001", 1000]) {
+  const invalidKickPresetSet = {
+    melodic,
+    drum: {
+      ...drum,
+      banks: drum.banks.map((bank) => ({
+        ...bank,
+        instruments: bank.instruments.map((instrument) => instrument.note === 35
+          ? { ...instrument, preset: { ...instrument.preset, onsetDelay } }
+          : instrument)
+      }))
+    }
+  };
+  assert.throws(() => generator.generateFromPresetSet({
+    presetSet: invalidKickPresetSet,
+    isDrum: true,
+    program: 35,
+    sampleRate: 22050,
+    seed: 1
+  }), /Drum onset delay must be a finite non-negative number|Rendered sample length is invalid or too large/);
+}
 for (const name of ["getPrograms", "generate", "slugify"]) {
   assert.equal(typeof generator[name], "function");
 }
@@ -435,5 +488,91 @@ assert.throws(() => generator.generateFromPresetSet({
   program: 0,
   waveform: "unsupported-waveform"
 }), /Unknown waveform/);
+
+function generatePresencePatch(presence) {
+  const guitarAmplifier = { drive: 1, mix: 1 };
+  if (presence !== undefined) guitarAmplifier.presence = presence;
+  return generator.generatePatch({
+    preset: {
+      length: 22050,
+      frequency: 3500,
+      harmonics: [1],
+      noise: 0,
+      envelope: { attack: 0, decay: 0, sustain: 1, release: 0 },
+      guitarAmplifier
+    },
+    name: "Presence Test",
+    shortName: "Presence",
+    description: "Test guitar amplifier presence.",
+    rootFrequency: 3500,
+    sampleRate: 48000,
+    seed: 1
+  });
+}
+function harmonicMagnitude(patch, frequency) {
+  const view = new DataView(patch.bytes.buffer, patch.bytes.byteOffset, patch.bytes.byteLength);
+  const sampleCount = (patch.bytes.length - 335) / 2;
+  let real = 0;
+  let imaginary = 0;
+  for (let i = 0; i < sampleCount; i++) {
+    const sample = view.getInt16(335 + i * 2, true);
+    const phase = 2 * Math.PI * frequency * i / 48000;
+    real += sample * Math.cos(phase);
+    imaginary += sample * Math.sin(phase);
+  }
+  return Math.hypot(real, imaginary);
+}
+const baselinePresencePatch = generatePresencePatch();
+const zeroPresencePatch = generatePresencePatch(0);
+assert.deepEqual(baselinePresencePatch.bytes, zeroPresencePatch.bytes);
+const boostedPresencePatch = generatePresencePatch(3);
+const baselineRatio = harmonicMagnitude(baselinePresencePatch, 3500)
+  / harmonicMagnitude(baselinePresencePatch, 10500);
+const boostedRatio = harmonicMagnitude(boostedPresencePatch, 3500)
+  / harmonicMagnitude(boostedPresencePatch, 10500);
+assert.ok(boostedRatio > baselineRatio * 1.1, "presence should boost upper-mid character");
+assert.notDeepEqual(
+  generatePresencePatch().bytes.subarray(335),
+  generatePresencePatch(3).bytes.subarray(335),
+  "presence should change the rendered sample"
+);
+assert.throws(
+  () => generatePresencePatch(12.1),
+  /Guitar amplifier presence must be a finite number from -12 to 12 dB/
+);
+
+function generateMiddlePatch(middle, midFrequency = 850) {
+  return generator.generatePatch({
+    preset: {
+      length: 22050,
+      frequency: 850,
+      harmonics: [1],
+      noise: 0,
+      envelope: { attack: 0, decay: 0, sustain: 1, release: 0 },
+      guitarAmplifier: { drive: 1, mix: 1, middle, midFrequency }
+    },
+    name: "Middle Test",
+    shortName: "Middle",
+    description: "Test guitar amplifier middle EQ.",
+    rootFrequency: 850,
+    sampleRate: 48000,
+    seed: 1
+  });
+}
+const flatMiddlePatch = generateMiddlePatch(0);
+const boostedMiddlePatch = generateMiddlePatch(6);
+const flatMiddleRatio = harmonicMagnitude(flatMiddlePatch, 850)
+  / harmonicMagnitude(flatMiddlePatch, 2550);
+const boostedMiddleRatio = harmonicMagnitude(boostedMiddlePatch, 850)
+  / harmonicMagnitude(boostedMiddlePatch, 2550);
+assert.ok(boostedMiddleRatio > flatMiddleRatio * 1.1, "middle EQ should change the midrange");
+assert.throws(
+  () => generateMiddlePatch(12.1),
+  /Guitar amplifier tone gains must be finite numbers from -12 to 12 dB/
+);
+assert.throws(
+  () => generateMiddlePatch(0, 2500.1),
+  /Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz/
+);
 
 console.log("WASM patch generation smoke tests passed.");

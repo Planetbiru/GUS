@@ -3495,7 +3495,12 @@ class GusPatchApp {
                 'guitarAmplifier.mix': [0, 1, 0.01],
                 'guitarAmplifier.clip': [0, 1, 0.01],
                 'guitarAmplifier.preampCutoff': [0, 2000, 10],
-                'guitarAmplifier.cabinetCutoff': [100, 20000, 100]
+                'guitarAmplifier.cabinetCutoff': [100, 20000, 100],
+                'guitarAmplifier.bass': [-12, 12, 0.1],
+                'guitarAmplifier.middle': [-12, 12, 0.1],
+                'guitarAmplifier.midFrequency': [400, 2500, 25],
+                'guitarAmplifier.treble': [-12, 12, 0.1],
+                'guitarAmplifier.presence': [-12, 12, 0.1]
             };
             const bounds = guitarAmplifierBounds[keyPath];
             if (bounds) {

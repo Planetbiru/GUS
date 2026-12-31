@@ -872,6 +872,22 @@ class GUSPatchGenerator {
         if (!Number.isFinite(character) || character < 0 || character > 1) {
             throw new RangeError('Guitar amplifier character must be a number from 0 to 1.');
         }
+        const presence = config.presence === undefined ? 0 : config.presence;
+        if (!Number.isFinite(presence) || presence < -12 || presence > 12) {
+            throw new RangeError('Guitar amplifier presence must be a finite number from -12 to 12 dB.');
+        }
+        const bass = config.bass === undefined ? 0 : config.bass;
+        const middle = config.middle === undefined ? 0 : config.middle;
+        const treble = config.treble === undefined ? 0 : config.treble;
+        for (const [name, gain] of Object.entries({ bass, middle, treble })) {
+            if (!Number.isFinite(gain) || gain < -12 || gain > 12) {
+                throw new RangeError(`Guitar amplifier ${name} must be a finite number from -12 to 12 dB.`);
+            }
+        }
+        const midFrequency = config.midFrequency === undefined ? 850 : config.midFrequency;
+        if (!Number.isFinite(midFrequency) || midFrequency < 400 || midFrequency > 2500) {
+            throw new RangeError('Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.');
+        }
         const characterRange = (character - 0.5) * 2;
         const preampCutoff = (config.preampCutoff || 0) * Math.pow(2, characterRange * 0.55);
         if (preampCutoff > 0) this.highpass(buf, preampCutoff, SR);
@@ -893,6 +909,10 @@ class GUSPatchGenerator {
 
         const cabinetCutoff = (config.cabinetCutoff || 0) * Math.pow(2, characterRange * 0.75);
         if (cabinetCutoff > 0) this.lowpass(buf, cabinetCutoff, SR);
+        if (bass !== 0) this.peakFilter(buf, 120, 0.7, bass, SR);
+        if (middle !== 0) this.peakFilter(buf, midFrequency, 0.8, middle, SR);
+        if (treble !== 0) this.peakFilter(buf, 6000, 0.7, treble, SR);
+        if (presence !== 0) this.peakFilter(buf, 3500, 0.8, presence, SR);
     }
 
     /**

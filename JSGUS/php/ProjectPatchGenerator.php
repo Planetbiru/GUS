@@ -1171,6 +1171,25 @@ final class GUSPatchGenerator
             || (float)$character < 0 || (float)$character > 1) {
             throw new InvalidArgumentException('Guitar amplifier character must be a number from 0 to 1.');
         }
+        $presence = array_key_exists('presence', $c) ? $c['presence'] : 0;
+        if ((!is_int($presence) && !is_float($presence)) || !is_finite((float)$presence)
+            || (float)$presence < -12 || (float)$presence > 12) {
+            throw new InvalidArgumentException('Guitar amplifier presence must be a finite number from -12 to 12 dB.');
+        }
+        $toneGains = [];
+        foreach (['bass', 'middle', 'treble'] as $name) {
+            $gain = array_key_exists($name, $c) ? $c[$name] : 0;
+            if ((!is_int($gain) && !is_float($gain)) || !is_finite((float)$gain)
+                || (float)$gain < -12 || (float)$gain > 12) {
+                throw new InvalidArgumentException("Guitar amplifier $name must be a finite number from -12 to 12 dB.");
+            }
+            $toneGains[$name] = (float)$gain;
+        }
+        $midFrequency = array_key_exists('midFrequency', $c) ? $c['midFrequency'] : 850;
+        if ((!is_int($midFrequency) && !is_float($midFrequency)) || !is_finite((float)$midFrequency)
+            || (float)$midFrequency < 400 || (float)$midFrequency > 2500) {
+            throw new InvalidArgumentException('Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.');
+        }
         $characterRange = ((float)$character - 0.5) * 2;
         $preamp = (float)($c['preampCutoff'] ?? 0) * (2 ** ($characterRange * 0.55));
         if ($preamp > 0) self::highpass($buf, $preamp, $SR);
@@ -1189,6 +1208,10 @@ final class GUSPatchGenerator
         }
         $cab = (float)($c['cabinetCutoff'] ?? 0) * (2 ** ($characterRange * 0.75));
         if ($cab > 0) self::lowpass($buf, $cab, $SR);
+        if ($toneGains['bass'] !== 0.0) self::peakFilter($buf, 120, 0.7, $toneGains['bass'], $SR);
+        if ($toneGains['middle'] !== 0.0) self::peakFilter($buf, (float)$midFrequency, 0.8, $toneGains['middle'], $SR);
+        if ($toneGains['treble'] !== 0.0) self::peakFilter($buf, 6000, 0.7, $toneGains['treble'], $SR);
+        if ((float)$presence !== 0.0) self::peakFilter($buf, 3500, 0.8, (float)$presence, $SR);
     }
 
     /**

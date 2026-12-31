@@ -703,6 +703,19 @@ PCM before PAT/SF2 encoding, so it becomes part of the exported sample.
 | `mix` | Dry/wet blend from `0` (dry) to `1` (fully affected). |
 | `clip` | Blend between soft `tanh` clipping and hard clipping, from `0` to `1`. |
 | `cabinetCutoff` | Post-distortion low-pass cutoff in hertz. The preset editor range is `100–20000`; `0` disables it. |
+| `bass` | Post-cabinet peaking EQ gain at `120` Hz (Q `0.7`), in dB. Range `-12–12`; `0` disables it. |
+| `middle` | Post-cabinet peaking EQ gain at `midFrequency` (Q `0.8`), in dB. Range `-12–12`; `0` disables it. |
+| `midFrequency` | Center frequency for the `middle` control, in hertz. Range `400–2500`; default `850`. |
+| `treble` | Post-cabinet peaking EQ gain at `6000` Hz (Q `0.7`), in dB. Range `-12–12`; `0` disables it. |
+| `presence` | Post-cabinet peaking EQ centered at `3500` Hz with Q `0.8`, in dB. The preset editor range is `-12–12`; `0` disables it. |
+
+The built-in melodic presets expose these controls in every genre. The tone
+stack starts at `0` dB except for Overdriven Guitar (program 29) and Distortion
+Guitar (program 30), which use the suggested starting values shown below.
+Presence starts at `1` dB for clean/other guitar profiles, `1.5` dB for program
+29, and `3` dB for program 30. These are initial suggestions, not
+audio-validated targets. Existing custom presets that omit the properties
+retain the previous sound.
 
 The GM electric guitar presets use these configurations:
 
@@ -715,7 +728,12 @@ The GM electric guitar presets use these configurations:
   "mix": 0.15,
   "clip": 0,
   "preampCutoff": 75,
-  "cabinetCutoff": 15000
+  "cabinetCutoff": 15000,
+  "bass": 0,
+  "middle": 0,
+  "midFrequency": 850,
+  "treble": 0,
+  "presence": 1
 }
 
 // Program 29: Overdriven Guitar
@@ -726,7 +744,12 @@ The GM electric guitar presets use these configurations:
   "mix": 0.12,
   "clip": 0,
   "preampCutoff": 35,
-  "cabinetCutoff": 6200
+  "cabinetCutoff": 6200,
+  "bass": 1.5,
+  "middle": 2.5,
+  "midFrequency": 850,
+  "treble": 1,
+  "presence": 1.5
 }
 
 // Program 30: Distortion Guitar
@@ -737,7 +760,12 @@ The GM electric guitar presets use these configurations:
   "mix": 0.85,
   "clip": 0.15,
   "preampCutoff": 100,
-  "cabinetCutoff": 7500
+  "cabinetCutoff": 7500,
+  "bass": -1.5,
+  "middle": 1.5,
+  "midFrequency": 1200,
+  "treble": 2,
+  "presence": 3
 }
 ```
 

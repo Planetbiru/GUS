@@ -557,6 +557,36 @@ void GUSPatchGenerator::guitarAmplifier(std::vector<double>& buffer, const Json&
     if (get(config, "enabled").isBool() && !get(config, "enabled").boolean()) return;
     const double character = numberOr(get(config, "character"), .5);
     if (character < 0 || character > 1) throw std::invalid_argument("Guitar amplifier character must be a number from 0 to 1.");
+    double presence = 0;
+    if (config.contains("presence")) {
+        const Json& value = get(config, "presence");
+        if (!value.isNumber() || !std::isfinite(value.number()) ||
+            value.number() < -12 || value.number() > 12) {
+            throw std::invalid_argument("Guitar amplifier presence must be a finite number from -12 to 12 dB.");
+        }
+        presence = value.number();
+    }
+    const auto toneGain = [&config](const char* key) {
+        if (!config.contains(key)) return 0.0;
+        const Json& value = get(config, key);
+        if (!value.isNumber() || !std::isfinite(value.number()) ||
+            value.number() < -12 || value.number() > 12) {
+            throw std::invalid_argument("Guitar amplifier tone gains must be finite numbers from -12 to 12 dB.");
+        }
+        return value.number();
+    };
+    const double bass = toneGain("bass");
+    const double middle = toneGain("middle");
+    const double treble = toneGain("treble");
+    double midFrequency = 850;
+    if (config.contains("midFrequency")) {
+        const Json& value = get(config, "midFrequency");
+        if (!value.isNumber() || !std::isfinite(value.number()) ||
+            value.number() < 400 || value.number() > 2500) {
+            throw std::invalid_argument("Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.");
+        }
+        midFrequency = value.number();
+    }
     const double range = (character - .5) * 2;
     const double preampCutoff = numberOr(get(config, "preampCutoff")) * std::pow(2.0, range * .55);
     if (preampCutoff > 0) highpass(buffer, preampCutoff, sampleRate);
@@ -575,6 +605,10 @@ void GUSPatchGenerator::guitarAmplifier(std::vector<double>& buffer, const Json&
     }
     const double cabinetCutoff = numberOr(get(config, "cabinetCutoff")) * std::pow(2.0, range * .75);
     if (cabinetCutoff > 0) lowpass(buffer, cabinetCutoff, sampleRate);
+    if (bass != 0) peakFilter(buffer, 120, .7, bass, sampleRate);
+    if (middle != 0) peakFilter(buffer, midFrequency, .8, middle, sampleRate);
+    if (treble != 0) peakFilter(buffer, 6000, .7, treble, sampleRate);
+    if (presence != 0) peakFilter(buffer, 3500, .8, presence, sampleRate);
 }
 
 std::vector<double> GUSPatchGenerator::bandpassNoise(std::size_t length, double centerFrequency,

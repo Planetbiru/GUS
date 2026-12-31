@@ -803,9 +803,24 @@ static void softclip(Audio *a, double drive) {
   for (i = 0; i < a->n; i++)
     a->v[i] = tanh(a->v[i] * drive) / n;
 }
+static int amp_tone_gain(const JVal *c, const char *key, double *gain) {
+  JVal *value = field(c, key);
+  if (!value) {
+    *gain = 0;
+    return 1;
+  }
+  *gain = num(value, NAN);
+  if (!isfinite(*gain) || *gain < -12 || *gain > 12) {
+    set_error("Guitar amplifier tone gains must be finite numbers from -12 to 12 dB.");
+    return 0;
+  }
+  return 1;
+}
 static void guitar_amp(Audio *a, const JVal *c, int sr) {
   size_t i;
-  double ch, range, pre, drive, bias, mix, clip, bo, cb, cut;
+  double ch, range, pre, drive, bias, mix, clip, bo, cb, cut, presence = 0,
+      bass, middle, treble, midFrequency;
+  JVal *presenceValue, *midFrequencyValue;
   if (!c || c->type != J_OBJECT) {
     set_error("Guitar amplifier configuration must be an object.");
     return;
@@ -816,6 +831,26 @@ static void guitar_amp(Audio *a, const JVal *c, int sr) {
   ch = fn(c, "character", .5);
   if (ch < 0 || ch > 1) {
     set_error("Guitar amplifier character must be a number from 0 to 1.");
+    return;
+  }
+  presenceValue = field(c, "presence");
+  if (presenceValue) {
+    presence = num(presenceValue, NAN);
+    if (!isfinite(presence) || presence < -12 || presence > 12) {
+      set_error("Guitar amplifier presence must be a finite number from -12 to 12 dB.");
+      return;
+    }
+  }
+  if (!amp_tone_gain(c, "bass", &bass) ||
+      !amp_tone_gain(c, "middle", &middle) ||
+      !amp_tone_gain(c, "treble", &treble))
+    return;
+  midFrequencyValue = field(c, "midFrequency");
+  midFrequency = num(midFrequencyValue, 850);
+  if (midFrequencyValue &&
+      (midFrequencyValue->type != J_NUMBER || !isfinite(midFrequency) ||
+       midFrequency < 400 || midFrequency > 2500)) {
+    set_error("Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.");
     return;
   }
   range = (ch - .5) * 2;
@@ -836,6 +871,14 @@ static void guitar_amp(Audio *a, const JVal *c, int sr) {
   cut = fn(c, "cabinetCutoff", 0) * pow(2, range * .75);
   if (cut > 0)
     lowpass(a, cut, sr);
+  if (bass != 0)
+    peak_filter(a, 120, .7, bass, sr);
+  if (middle != 0)
+    peak_filter(a, midFrequency, .8, middle, sr);
+  if (treble != 0)
+    peak_filter(a, 6000, .7, treble, sr);
+  if (presence != 0)
+    peak_filter(a, 3500, .8, presence, sr);
 }
 static Audio band_noise(size_t n, double center, double q, int sr,
                         const char *kind) {

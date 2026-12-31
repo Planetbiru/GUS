@@ -40,6 +40,59 @@ int main() {
         }
         assert(invalidDrumDelayRejected);
 
+        std::vector<double> guitarInput(4096);
+        for (std::size_t i = 0; i < guitarInput.size(); ++i) {
+            guitarInput[i] = .3 * std::sin(2 * 3.141592653589793 * 3500 * i / 48000);
+        }
+        auto guitarWithoutPresence = guitarInput;
+        auto guitarZeroPresence = guitarInput;
+        jsgus::GUSPatchGenerator::guitarAmplifier(
+            guitarWithoutPresence, jsgus::Json::parse(R"({})"), 48000);
+        jsgus::GUSPatchGenerator::guitarAmplifier(
+            guitarZeroPresence, jsgus::Json::parse(R"({"presence":0})"), 48000);
+        assert(guitarWithoutPresence == guitarZeroPresence);
+        auto guitarWithPresence = guitarInput;
+        jsgus::GUSPatchGenerator::guitarAmplifier(
+            guitarWithPresence, jsgus::Json::parse(R"({"presence":3})"), 48000);
+        assert(guitarWithPresence != guitarWithoutPresence);
+        bool invalidGuitarPresenceRejected = false;
+        try {
+            jsgus::GUSPatchGenerator::guitarAmplifier(
+                guitarInput, jsgus::Json::parse(R"({"presence":12.1})"), 48000);
+        } catch (const std::invalid_argument&) {
+            invalidGuitarPresenceRejected = true;
+        }
+        assert(invalidGuitarPresenceRejected);
+
+        std::vector<double> guitarMidInput(4096);
+        for (std::size_t i = 0; i < guitarMidInput.size(); ++i) {
+            guitarMidInput[i] = .3 * std::sin(2 * 3.141592653589793 * 850 * i / 48000);
+        }
+        auto guitarFlatMid = guitarMidInput;
+        auto guitarBoostedMid = guitarMidInput;
+        jsgus::GUSPatchGenerator::guitarAmplifier(
+            guitarFlatMid, jsgus::Json::parse(R"({"drive":1,"mix":1,"middle":0})"), 48000);
+        jsgus::GUSPatchGenerator::guitarAmplifier(
+            guitarBoostedMid,
+            jsgus::Json::parse(R"({"drive":1,"mix":1,"middle":6,"midFrequency":850})"), 48000);
+        assert(guitarFlatMid != guitarBoostedMid);
+        bool invalidGuitarToneGainRejected = false;
+        try {
+            jsgus::GUSPatchGenerator::guitarAmplifier(
+                guitarMidInput, jsgus::Json::parse(R"({"middle":12.1})"), 48000);
+        } catch (const std::invalid_argument&) {
+            invalidGuitarToneGainRejected = true;
+        }
+        assert(invalidGuitarToneGainRejected);
+        bool invalidGuitarMidFrequencyRejected = false;
+        try {
+            jsgus::GUSPatchGenerator::guitarAmplifier(
+                guitarMidInput, jsgus::Json::parse(R"({"midFrequency":2500.1})"), 48000);
+        } catch (const std::invalid_argument&) {
+            invalidGuitarMidFrequencyRejected = true;
+        }
+        assert(invalidGuitarMidFrequencyRejected);
+
         const auto baseGuitarPreset = jsgus::Json::parse(
             R"({"length":44100,"harmonics":[1],"envelope":{"attack":0.001,"decay":0.2,"sustain":0,"release":0}})");
         auto lowDecayGuitarPreset = baseGuitarPreset;

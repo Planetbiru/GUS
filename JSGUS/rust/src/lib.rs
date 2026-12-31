@@ -978,6 +978,46 @@ fn guitar_amplifier(buffer: &mut [f64], config: &Value, sample_rate: i32) -> Res
             "Guitar amplifier character must be a number from 0 to 1.".into(),
         ));
     }
+    let presence = if let Some(value) = config.get("presence") {
+        number(value)
+            .filter(|gain| gain.is_finite() && (-12.0..=12.0).contains(gain))
+            .ok_or_else(|| {
+                GeneratorError(
+                    "Guitar amplifier presence must be a finite number from -12 to 12 dB.".into(),
+                )
+            })?
+    } else {
+        0.0
+    };
+    let tone_gain = |key| {
+        if let Some(value) = config.get(key) {
+            number(value)
+                .filter(|gain| gain.is_finite() && (-12.0..=12.0).contains(gain))
+                .ok_or_else(|| {
+                    GeneratorError(
+                        "Guitar amplifier tone gains must be finite numbers from -12 to 12 dB."
+                            .into(),
+                    )
+                })
+        } else {
+            Ok(0.0)
+        }
+    };
+    let bass = tone_gain("bass")?;
+    let middle = tone_gain("middle")?;
+    let treble = tone_gain("treble")?;
+    let mid_frequency = if let Some(value) = config.get("midFrequency") {
+        number(value)
+            .filter(|frequency| frequency.is_finite() && (400.0..=2500.0).contains(frequency))
+            .ok_or_else(|| {
+                GeneratorError(
+                    "Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz."
+                        .into(),
+                )
+            })?
+    } else {
+        850.0
+    };
     let range = (character - 0.5) * 2.0;
     let preamp = field_number(config, "preampCutoff", 0.0) * 2.0_f64.powf(range * 0.55);
     if preamp > 0.0 {
@@ -999,6 +1039,18 @@ fn guitar_amplifier(buffer: &mut [f64], config: &Value, sample_rate: i32) -> Res
     let cabinet = field_number(config, "cabinetCutoff", 0.0) * 2.0_f64.powf(range * 0.75);
     if cabinet > 0.0 {
         lowpass(buffer, cabinet, sample_rate)?;
+    }
+    if bass != 0.0 {
+        peak_filter(buffer, 120.0, 0.7, bass, sample_rate);
+    }
+    if middle != 0.0 {
+        peak_filter(buffer, mid_frequency, 0.8, middle, sample_rate);
+    }
+    if treble != 0.0 {
+        peak_filter(buffer, 6000.0, 0.7, treble, sample_rate);
+    }
+    if presence != 0.0 {
+        peak_filter(buffer, 3500.0, 0.8, presence, sample_rate);
     }
     Ok(())
 }

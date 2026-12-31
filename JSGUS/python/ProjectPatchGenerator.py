@@ -549,6 +549,27 @@ class GUSPatchGenerator:
             or not math.isfinite(character) or not 0 <= character <= 1
         ):
             raise ValueError("Guitar amplifier character must be a number from 0 to 1.")
+        presence = config.get("presence", 0)
+        if (
+            isinstance(presence, bool) or not isinstance(presence, (int, float))
+            or not math.isfinite(presence) or not -12 <= presence <= 12
+        ):
+            raise ValueError("Guitar amplifier presence must be a finite number from -12 to 12 dB.")
+        tone_gains = {}
+        for name in ("bass", "middle", "treble"):
+            gain = config.get(name, 0)
+            if (
+                isinstance(gain, bool) or not isinstance(gain, (int, float))
+                or not math.isfinite(gain) or not -12 <= gain <= 12
+            ):
+                raise ValueError(f"Guitar amplifier {name} must be a finite number from -12 to 12 dB.")
+            tone_gains[name] = gain
+        mid_frequency = config.get("midFrequency", 850)
+        if (
+            isinstance(mid_frequency, bool) or not isinstance(mid_frequency, (int, float))
+            or not math.isfinite(mid_frequency) or not 400 <= mid_frequency <= 2500
+        ):
+            raise ValueError("Guitar amplifier midFrequency must be a finite number from 400 to 2500 Hz.")
         character_range = (character - .5) * 2
         cutoff = config.get("preampCutoff", 0) * 2 ** (character_range * .55)
         if cutoff > 0: cls.highpass(buf, cutoff, SR)
@@ -562,6 +583,10 @@ class GUSPatchGenerator:
             buf[i] = dry * (1 - mix) + distorted * mix
         cabinet_cutoff = config.get("cabinetCutoff", 0) * 2 ** (character_range * .75)
         if cabinet_cutoff > 0: cls.lowpass(buf, cabinet_cutoff, SR)
+        if tone_gains["bass"] != 0: cls.peakFilter(buf, 120, .7, tone_gains["bass"], SR)
+        if tone_gains["middle"] != 0: cls.peakFilter(buf, mid_frequency, .8, tone_gains["middle"], SR)
+        if tone_gains["treble"] != 0: cls.peakFilter(buf, 6000, .7, tone_gains["treble"], SR)
+        if presence != 0: cls.peakFilter(buf, 3500, .8, presence, SR)
 
     @classmethod
     def bandpassNoise(cls, length, centerFreq, q, SR, kind="white"):

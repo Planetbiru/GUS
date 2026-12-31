@@ -358,3 +358,74 @@ func TestSpecialMelodicRenderModes(t *testing.T) {
 		})
 	}
 }
+
+func TestGuitarAmplifierPresenceChangesToneAndValidatesRange(t *testing.T) {
+	const sampleRate = 48000
+	input := make([]float64, 4096)
+	for i := range input {
+		input[i] = .3 * math.Sin(2*math.Pi*3500*float64(i)/sampleRate)
+	}
+
+	withoutPresence := append([]float64(nil), input...)
+	if err := guitarAmplifier(withoutPresence, Object{}, sampleRate); err != nil {
+		t.Fatal(err)
+	}
+	zeroPresence := append([]float64(nil), input...)
+	if err := guitarAmplifier(zeroPresence, Object{"presence": 0.0}, sampleRate); err != nil {
+		t.Fatal(err)
+	}
+	for i := range withoutPresence {
+		if withoutPresence[i] != zeroPresence[i] {
+			t.Fatalf("zero presence changed sample %d", i)
+		}
+	}
+
+	withPresence := append([]float64(nil), input...)
+	if err := guitarAmplifier(withPresence, Object{"presence": 3.0}, sampleRate); err != nil {
+		t.Fatal(err)
+	}
+	changed := false
+	for i := range withoutPresence {
+		if withoutPresence[i] != withPresence[i] {
+			changed = true
+			break
+		}
+	}
+	if !changed {
+		t.Fatal("presence did not change the guitar amplifier output")
+	}
+	if err := guitarAmplifier(input, Object{"presence": 12.1}, sampleRate); err == nil {
+		t.Fatal("out-of-range presence was accepted")
+	}
+
+	midInput := make([]float64, 4096)
+	for i := range midInput {
+		midInput[i] = .3 * math.Sin(2*math.Pi*850*float64(i)/sampleRate)
+	}
+	flatMid := append([]float64(nil), midInput...)
+	if err := guitarAmplifier(flatMid, Object{"drive": 1.0, "mix": 1.0}, sampleRate); err != nil {
+		t.Fatal(err)
+	}
+	boostedMid := append([]float64(nil), midInput...)
+	if err := guitarAmplifier(boostedMid, Object{
+		"drive": 1.0, "mix": 1.0, "middle": 6.0, "midFrequency": 850.0,
+	}, sampleRate); err != nil {
+		t.Fatal(err)
+	}
+	changed = false
+	for i := range flatMid {
+		if flatMid[i] != boostedMid[i] {
+			changed = true
+			break
+		}
+	}
+	if !changed {
+		t.Fatal("middle EQ did not change the guitar amplifier output")
+	}
+	if err := guitarAmplifier(midInput, Object{"middle": 12.1}, sampleRate); err == nil {
+		t.Fatal("out-of-range middle gain was accepted")
+	}
+	if err := guitarAmplifier(midInput, Object{"midFrequency": 2500.1}, sampleRate); err == nil {
+		t.Fatal("out-of-range midFrequency was accepted")
+	}
+}
