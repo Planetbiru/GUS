@@ -2417,8 +2417,9 @@ final class InstrumentLibrary
         $this->melodicMasterGain = (float)$set['gain'];
         $programs = array_fill(0, 128, null);
         foreach ($set['instruments'] as $i) {
-            if (!is_array($i) || !is_int($i['program'] ?? null) || $i['program'] < 0 || $i['program'] > 127 || !is_string($i['family'] ?? null) || !is_string($i['name'] ?? null) || !is_string($i['shortName'] ?? null) || strlen($i['shortName']) > 16 || !is_string($i['description'] ?? null) || trim($i['description']) === '' || strlen($i['description']) > 60 || !is_array($i['preset'] ?? null)) throw new InvalidArgumentException('Melodic preset data is unavailable or invalid.');
+            if (!is_array($i) || !is_int($i['program'] ?? null) || $i['program'] < 0 || $i['program'] > 127 || !is_string($i['family'] ?? null) || !is_string($i['name'] ?? null) || !is_string($i['shortName'] ?? null) || strlen($i['shortName']) > 16 || !is_string($i['description'] ?? null) || trim($i['description']) === '' || !is_array($i['preset'] ?? null)) throw new InvalidArgumentException('Melodic preset data is unavailable or invalid.');
             if ($programs[$i['program']] !== null) throw new InvalidArgumentException("Duplicate melodic preset program: {$i['program']}.");
+            $i['description'] = self::truncateDescription($i['description']);
             $programs[$i['program']] = $this->withDefaultGraphicEqualizer($i);
         }
         foreach ($programs as $i) if ($i === null) throw new InvalidArgumentException('Melodic preset data must define every program from 0 to 127.');
@@ -2444,9 +2445,22 @@ final class InstrumentLibrary
             if (!is_array($i) || !is_int($i['note'] ?? null) || $i['note'] < 0 || $i['note'] > 127 || !is_string($i['name'] ?? null) || !is_string($i['shortName'] ?? null) || strlen($i['shortName']) > 16 || !is_string($i['description'] ?? null) || trim($i['description']) === '' || !is_array($i['preset'] ?? null)) throw new InvalidArgumentException('Drum preset data is unavailable or invalid.');
             if (isset($notes[$i['note']])) throw new InvalidArgumentException("Duplicate drum preset note: {$i['note']}.");
             $notes[$i['note']] = true;
+            $i['description'] = self::truncateDescription($i['description']);
             $out[] = $this->withDefaultGraphicEqualizer($i);
         }
         return $out;
+    }
+
+    private static function truncateDescription(string $description): string
+    {
+        if (function_exists('mb_substr')) {
+            return mb_substr($description, 0, 60, 'UTF-8');
+        }
+
+        $characters = preg_split('//u', $description, -1, PREG_SPLIT_NO_EMPTY);
+        return is_array($characters)
+            ? implode('', array_slice($characters, 0, 60))
+            : substr($description, 0, 60);
     }
 
     /**

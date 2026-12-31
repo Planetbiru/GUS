@@ -217,41 +217,52 @@ impl ProjectPatchGenerator {
             .and_then(Value::as_array_mut)
             .ok_or_else(|| GeneratorError(error.into()))?;
         for value in instruments {
-            let instrument = value
-                .as_object()
-                .ok_or_else(|| GeneratorError(error.into()))?;
-            let id = number(instrument.get(id_key).unwrap_or(&JSON_NULL))
-                .ok_or_else(|| GeneratorError(error.into()))?;
-            let name_ok = instrument.get("name").and_then(Value::as_str).is_some();
-            let short_name = instrument
-                .get("shortName")
-                .and_then(Value::as_str)
-                .ok_or_else(|| GeneratorError(error.into()))?;
-            let description = instrument
+            let (number, has_graphic_equalizer) = {
+                let instrument = value
+                    .as_object()
+                    .ok_or_else(|| GeneratorError(error.into()))?;
+                let id = number(instrument.get(id_key).unwrap_or(&JSON_NULL))
+                    .ok_or_else(|| GeneratorError(error.into()))?;
+                let name_ok = instrument.get("name").and_then(Value::as_str).is_some();
+                let short_name = instrument
+                    .get("shortName")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| GeneratorError(error.into()))?;
+                let description = instrument
+                    .get("description")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| GeneratorError(error.into()))?;
+                let preset = instrument
+                    .get("preset")
+                    .and_then(Value::as_object)
+                    .ok_or_else(|| GeneratorError(error.into()))?;
+                if id.fract() != 0.0
+                    || !(0.0..=127.0).contains(&id)
+                    || !name_ok
+                    || short_name.chars().count() > 16
+                    || description.is_empty()
+                {
+                    return Err(GeneratorError(error.into()));
+                }
+                (id as usize, preset.contains_key("graphicEqualizer"))
+            };
+            let description = value
                 .get("description")
                 .and_then(Value::as_str)
-                .ok_or_else(|| GeneratorError(error.into()))?;
-            let preset = instrument
-                .get("preset")
-                .and_then(Value::as_object)
-                .ok_or_else(|| GeneratorError(error.into()))?;
-            if id.fract() != 0.0
-                || !(0.0..=127.0).contains(&id)
-                || !name_ok
-                || short_name.chars().count() > 16
-                || description.is_empty()
-                || description.chars().count() > 60
-            {
-                return Err(GeneratorError(error.into()));
+                .ok_or_else(|| GeneratorError(error.into()))?
+                .chars()
+                .take(60)
+                .collect::<String>();
+            if let Some(instrument) = value.as_object_mut() {
+                instrument.insert("description".to_string(), Value::String(description));
             }
-            let number = id as usize;
             if seen[number] {
                 return Err(GeneratorError(format!(
                     "Duplicate preset identifier: {number}."
                 )));
             }
             seen[number] = true;
-            if !preset.contains_key("graphicEqualizer") {
+            if !has_graphic_equalizer {
                 let mut zeroes = Vec::with_capacity(10);
                 zeroes.resize(10, Value::from(0));
                 if let Some(preset) = value.get_mut("preset").and_then(Value::as_object_mut) {

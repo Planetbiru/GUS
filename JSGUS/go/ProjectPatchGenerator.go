@@ -184,8 +184,12 @@ func (g *ProjectPatchGenerator) prepare(set Object, isDrum bool) error {
 		preset, presetOK := get(instrument, "preset").(map[string]any)
 		if !idOK || math.Trunc(id) != id || id < 0 || id > 127 ||
 			!nameOK || !shortNameOK || len([]rune(shortName)) > 16 ||
-			!descriptionOK || description == "" || len([]rune(description)) > 60 || !presetOK {
+			!descriptionOK || description == "" || !presetOK {
 			return errors.New(message)
+		}
+		runes := []rune(description)
+		if len(runes) > 60 {
+			instrument["description"] = string(runes[:60])
 		}
 		number := int(id)
 		if seen[number] {

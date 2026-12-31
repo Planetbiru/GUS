@@ -538,7 +538,6 @@ export class WasmPatchGenerator {
         || instrument.shortName.length > 16
         || typeof instrument.description !== "string"
         || !instrument.description.trim()
-        || instrument.description.length > 60
         || !instrument.preset || typeof instrument.preset !== "object"
         || Array.isArray(instrument.preset)) {
         throw new Error("Melodic preset data is unavailable or invalid.");
@@ -547,7 +546,10 @@ export class WasmPatchGenerator {
         throw new Error(`Duplicate melodic preset program: ${instrument.program}.`);
       }
       melodicSeen.add(instrument.program);
-      melodicPrograms[instrument.program] = instrument;
+      melodicPrograms[instrument.program] = {
+        ...instrument,
+        description: Array.from(instrument.description).slice(0, 60).join("")
+      };
     }
     if (bank === 0 && melodicPrograms.some((instrument) => !instrument)) {
       throw new Error("Melodic preset data must define every program from 0 to 127.");
@@ -560,7 +562,6 @@ export class WasmPatchGenerator {
         || instrument.shortName.length > 16
         || typeof instrument.description !== "string"
         || !instrument.description.trim()
-        || instrument.description.length > 60
         || !instrument.preset || typeof instrument.preset !== "object"
         || Array.isArray(instrument.preset)) {
         throw new Error("Drum preset data is unavailable or invalid.");
@@ -577,15 +578,19 @@ export class WasmPatchGenerator {
           : "Drum preset data is unavailable or invalid.");
       }
     }
+    const drums = drum.instruments.map((instrument) => ({
+      ...instrument,
+      description: Array.from(instrument.description).slice(0, 60).join("")
+    }));
     this.bank = bank;
     this.presetSet = presetSet;
     this.library = {
       melodic: melodicPrograms,
-      drums: drum.instruments.slice(),
+      drums,
       melodicMasterGain: melodic.gain ?? 1,
       drumMasterGain: drum.gain ?? 1,
       findMelodic: (program) => melodicPrograms[program],
-      findDrum: (note) => drum.instruments.find((instrument) => instrument.note === note),
+      findDrum: (note) => drums.find((instrument) => instrument.note === note),
       drumToFreq: (note) => Math.round(440 * 2 ** ((note - 69) / 12))
     };
   }
@@ -913,8 +918,8 @@ export class WasmPatchGenerator {
     if (typeof options.description !== "string" || options.description.length === 0) {
       throw new TypeError("Description must be a non-empty string.");
     }
-    if (options.shortName.length > 16 || options.description.length > 60) {
-      throw new RangeError("Short name must be at most 16 characters and description at most 60.");
+    if (options.shortName.length > 16) {
+      throw new RangeError("Short name must be at most 16 characters.");
     }
 
     const isDrum = options.isDrum === true;
@@ -964,7 +969,7 @@ export class WasmPatchGenerator {
       preset: options.preset,
       name: options.name,
       shortName: options.shortName,
-      description: options.description,
+      description: Array.from(options.description).slice(0, 60).join(""),
       masterGain,
       isDrum,
       program,

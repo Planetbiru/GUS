@@ -1126,11 +1126,11 @@ class InstrumentLibrary:
                 or not 0<=item["program"]<128 or not isinstance(item.get("family"),str)
                 or not isinstance(item.get("name"),str) or not isinstance(item.get("shortName"),str)
                 or len(item["shortName"])>16 or not isinstance(item.get("description"),str)
-                or not item["description"].strip() or len(item["description"])>60 or not isinstance(item.get("preset"),dict)):
+                or not item["description"].strip() or not isinstance(item.get("preset"),dict)):
                 raise ValueError("Melodic preset data is unavailable or invalid.")
             i=item["program"]
             if programs[i] is not None:raise ValueError(f"Duplicate melodic preset program: {i}.")
-            programs[i]={**item,"preset":{"graphicEqualizer":[0]*10,**item["preset"]}}
+            programs[i]={**item,"description":item["description"][:60],"preset":{"graphicEqualizer":[0]*10,**item["preset"]}}
         if any(x is None for x in programs):raise ValueError("Melodic preset data must define every program from 0 to 127.")
         self.melodicMasterGain=data["gain"];return programs
 
@@ -1144,10 +1144,10 @@ class InstrumentLibrary:
                 or not 0<=item["note"]<=127 or not isinstance(item.get("name"),str)
                 or not isinstance(item.get("shortName"),str) or len(item["shortName"])>16
                 or not isinstance(item.get("description"),str) or not item["description"].strip()
-                or len(item["description"])>60 or not isinstance(item.get("preset"),dict)):
+                or not isinstance(item.get("preset"),dict)):
                 raise ValueError("Drum preset data is unavailable or invalid.")
             note=item["note"]
             if note in seen:raise ValueError(f"Duplicate drum preset note: {note}.")
-            seen.add(note);result.append({**item,"preset":{"graphicEqualizer":[0]*10,**item["preset"]}})
+            seen.add(note);result.append({**item,"description":item["description"][:60],"preset":{"graphicEqualizer":[0]*10,**item["preset"]}})
         self.drumMasterGain=data["gain"];return result
 

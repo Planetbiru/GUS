@@ -2267,6 +2267,25 @@ static int set_custom_harmonics(JVal *p, const JVal *wave,
   object_remove(p, "renderMode");
   return 1;
 }
+static size_t utf8_character_bytes(const unsigned char *text) {
+  size_t width, i;
+  if (text[0] < 0x80)
+    return 1;
+  if (text[0] >= 0xc2 && text[0] <= 0xdf)
+    width = 2;
+  else if (text[0] >= 0xe0 && text[0] <= 0xef)
+    width = 3;
+  else if (text[0] >= 0xf0 && text[0] <= 0xf4)
+    width = 4;
+  else
+    return 1;
+  for (i = 1; i < width; ++i) {
+    if (!text[i] || (text[i] & 0xc0) != 0x80)
+      return 1;
+  }
+  return width;
+}
+
 static int get_patch_bytes(const JVal *request, Bytes *out) {
   JVal *preset = (JVal *)field(request, "preset"),
        *wv = field(request, "waveform"),
@@ -2276,6 +2295,7 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
              *description = str(field(request, "description"), NULL),
              *applied = NULL;
   char *patchName = NULL;
+  char descriptionBuffer[241];
   int isDrum = boolean(field(request, "isDrum"), 0), program, pitchFrom,
       pitchTo, rate, renderRate, fullRange;
   double master, gain, root, natural, renderDuration, tuning = 0, low, high;
@@ -2284,7 +2304,7 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
   unsigned char rates[6] = {9, 0, 0, 69, 0, 0},
                 offsets[6] = {255, 255, 255, 0, 0, 0}, trem[3] = {0, 0, 0};
   int scale, hzHeader, sustain;
-  size_t i;
+  size_t i, descriptionLength, descriptionOffset = 0, descriptionCharacters = 0;
   memset(&r, 0, sizeof(r));
   memset(out, 0, sizeof(*out));
   if (!preset || preset->type != J_OBJECT) {
@@ -2295,12 +2315,24 @@ static int get_patch_bytes(const JVal *request, Bytes *out) {
     set_error("Name, shortName, and description must be strings.");
     return 0;
   }
-  if (strlen(shortName) > 16 || !strlen(description) ||
-      strlen(description) > 60) {
+  descriptionLength = strlen(description);
+  if (strlen(shortName) > 16 || !descriptionLength) {
     set_error("Patch shortName must be at most 16 bytes and description must "
-              "contain 1 to 60 bytes.");
+              "not be empty.");
     return 0;
   }
+  while (descriptionOffset < descriptionLength && descriptionCharacters < 60) {
+    size_t characterBytes = utf8_character_bytes(
+        (const unsigned char *)description + descriptionOffset);
+    if (descriptionOffset + characterBytes >= sizeof(descriptionBuffer))
+      break;
+    memcpy(descriptionBuffer + descriptionOffset, description + descriptionOffset,
+           characterBytes);
+    descriptionOffset += characterBytes;
+    ++descriptionCharacters;
+  }
+  descriptionBuffer[descriptionOffset] = '\0';
+  description = descriptionBuffer;
   if (!field(request, "isDrum") || field(request, "isDrum")->type != J_BOOL) {
     set_error("isDrum must be a boolean.");
     return 0;

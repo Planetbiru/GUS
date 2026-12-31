@@ -16,6 +16,20 @@ constexpr double kLowRegisterLayerStart = 130.81278265;
 constexpr double kLowRegisterLayerEnd = 261.6255653;
 constexpr std::array<double, 10> kEqBands{{31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000}};
 
+std::string truncateDescription(const std::string& description) {
+    std::size_t characterCount = 0;
+    std::size_t end = description.size();
+    for (std::size_t i = 0; i < description.size(); ++i) {
+        if ((static_cast<unsigned char>(description[i]) & 0xc0) == 0x80) continue;
+        if (characterCount == 60) {
+            end = i;
+            break;
+        }
+        ++characterCount;
+    }
+    return description.substr(0, end);
+}
+
 class JsonParser {
 public:
     explicit JsonParser(const std::string& text) : text_(text) {}
@@ -1759,12 +1773,13 @@ ProjectPatchGenerator::ProjectPatchGenerator(GeneratorOptions options) : options
             if (!id.isNumber() || std::floor(id.number()) != id.number() ||
                 id.number() < 0 || id.number() > 127 ||
                 !name.isString() || !shortName.isString() || shortName.text().size() > 16 ||
-                !description.isString() || description.text().empty() || description.text().size() > 60 ||
+                !description.isString() || description.text().empty() ||
                 !get(instrument, "preset").isObject()) {
                 throw std::invalid_argument(isDrum
                     ? "Drum preset data is unavailable or invalid."
                     : "Melodic preset data is unavailable or invalid.");
             }
+            instrument["description"] = Json(truncateDescription(description.text()));
             const int number = static_cast<int>(id.number());
             if (std::find(ids.begin(), ids.end(), number) != ids.end()) {
                 throw std::invalid_argument("Duplicate preset identifier: " + std::to_string(number) + ".");

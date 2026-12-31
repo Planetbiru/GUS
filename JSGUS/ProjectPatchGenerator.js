@@ -2045,7 +2045,6 @@ class InstrumentLibrary {
                 || instrument.shortName.length > 16
                 || typeof instrument.description !== 'string'
                 || !instrument.description.trim()
-                || instrument.description.length > 60
                 || !instrument.preset
                 || typeof instrument.preset !== 'object'
                 || Array.isArray(instrument.preset)
@@ -2058,7 +2057,10 @@ class InstrumentLibrary {
             if (programs[instrument.program]) {
                 throw new Error(`Duplicate melodic preset program: ${instrument.program}.`);
             }
-            programs[instrument.program] = instrument;
+            programs[instrument.program] = {
+                ...instrument,
+                description: Array.from(instrument.description).slice(0, 60).join("")
+            };
         }
         if (programs.some(instrument => !instrument)) {
             throw new Error("Melodic preset data must define every program from 0 to 127.");
@@ -2097,7 +2099,6 @@ class InstrumentLibrary {
                 || instrument.shortName.length > 16
                 || typeof instrument.description !== 'string'
                 || !instrument.description.trim()
-                || instrument.description.length > 60
                 || !instrument.preset
                 || typeof instrument.preset !== 'object'
                 || Array.isArray(instrument.preset)
@@ -2112,6 +2113,9 @@ class InstrumentLibrary {
             }
             notes.add(instrument.note);
         }
-        return presetSet.instruments.map(instrument => this.withDefaultGraphicEqualizer(instrument));
+        return presetSet.instruments.map(instrument => this.withDefaultGraphicEqualizer({
+            ...instrument,
+            description: Array.from(instrument.description).slice(0, 60).join("")
+        }));
     }
 }
