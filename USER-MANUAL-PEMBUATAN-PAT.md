@@ -3,8 +3,8 @@
 | Metadata | Nilai |
 | --- | --- |
 | Nama aplikasi/perangkat lunak | Planetbiru Instrument Generator |
-| Versi dokumen | 1.3 |
-| Tanggal | 27 Desember 2026 |
+| Versi dokumen | 1.4 |
+| Tanggal | 31 Desember 2026 |
 
 ## 1. Pendahuluan, Tujuan, dan Ruang Lingkup
 
@@ -20,10 +20,11 @@ Ruang lingkup teknis dokumen ini meliputi komponen berikut:
 
 - `JSGUS/ProjectPatchGenerator.js`, `JSGUS/python/ProjectPatchGenerator.py`,
   `JSGUS/php/ProjectPatchGenerator.php`, `JSGUS/cpp/ProjectPatchGenerator.cpp`,
-  `JSGUS/cpp/ProjectPatchGenerator.hpp`, `JSGUS/go/ProjectPatchGenerator.go`, serta
-  `JSGUS/rust/src/lib.rs`, sebagai implementasi generator dalam JavaScript,
-  Python, PHP, C++17, Go, dan Rust; serta `JSGUS/cwasm`, sebagai implementasi
-  C99 yang dikompilasi ke WebAssembly dan dijalankan melalui API JavaScript;
+  `JSGUS/cpp/ProjectPatchGenerator.hpp`, `JSGUS/go/ProjectPatchGenerator.go`,
+  `JSGUS/rust/src/lib.rs`, dan `JSGUS/kotlin`, sebagai implementasi generator
+  dalam JavaScript, Python, PHP, C++17, Go, Rust, dan Kotlin/JVM; serta
+  `JSGUS/cwasm`, sebagai implementasi C99 yang dikompilasi ke WebAssembly dan
+  dijalankan melalui API JavaScript;
 - `JSGUS/presets/preset.json` dan file data JSON yang dirujuknya, sebagai
   katalog serta sumber preset bersama bagi implementasi generator; dan
 - `JSGUS/melodic-presets.js` serta `JSGUS/drum-presets.js`, sebagai sumber
@@ -33,7 +34,7 @@ Implementasi generator menggunakan struktur data preset yang sama.
 Katalog `preset.json` merujuk file JSON melodi dan drum; masing-masing file
 memuat koleksi preset, bank, dan data instrumen dengan susunan properti yang
 dijelaskan pada bagian 4. Dengan demikian, preset yang sama dapat digunakan
-oleh generator JavaScript, Python, PHP, C++, Go, maupun Rust.
+oleh generator JavaScript, Python, PHP, C++, Go, Rust, maupun Kotlin.
 Target C/WASM juga menggunakan data preset JSON dengan struktur yang sama.
 
 Dokumen ini menguraikan implementasi teknis sebagaimana terdapat pada sumber
@@ -99,17 +100,18 @@ dengan pemutaran audio.
 | `JSGUS/cpp/ProjectPatchGenerator.hpp` dan `JSGUS/cpp/ProjectPatchGenerator.cpp` | Library C++17 tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
 | `JSGUS/go/ProjectPatchGenerator.go` dan `JSGUS/go/go.mod` | Package Go tanpa dependensi eksternal untuk membaca preset JSON, merender melodi/drum, dan mengodekan PAT. |
 | `JSGUS/rust/Cargo.toml` dan `JSGUS/rust/src/lib.rs` | Library Rust yang membaca preset JSON bersama, merender melodi/drum, serta mengodekan PAT. |
+| `JSGUS/kotlin/ProjectPatchGenerator.kt`, `ProjectPresetLoader.kt`, `AudioRenderers.kt`, `GusPatchEncoder.kt`, dan `ExportPresetCollection.kt` | Implementasi Kotlin/JVM dengan parser JSON, loader bank, renderer melodi/drum, encoder PAT, API library `jsgus`, dan eksportir koleksi multi-bank. |
 | `JSGUS/cwasm/gus_patch_generator.c` dan `JSGUS/cwasm/build.bat` | Generator C99 dan skrip Emscripten untuk membangun modul WebAssembly (`dist/gus_patch_generator.mjs` dan `dist/gus_patch_generator.wasm`). |
 | `JSGUS/cwasm/wasm-patch-generator.js` | API JavaScript untuk memuat preset, meneruskan permintaan ke modul WebAssembly, dan menggabungkan hasil zona menjadi patch instrumen multi-zona. |
 | `JSGUS/cwasm/index.html` dan `JSGUS/cwasm/app.js` | Aplikasi browser statis untuk membuat PAT, mengekspor satu set genre, serta memuat, memainkan, dan merender MIDI menggunakan generator dan TiMidityPlayer. |
 | `JSGUS/melodic-presets.js`, `JSGUS/drum-presets.js` | Menyediakan `GUS_MELODIC_PRESETS` dan `GUS_DRUM_PRESETS` untuk halaman lama serta contoh mandiri. |
 | `jszip/jszip.min.js` | Digunakan oleh versi JavaScript pada contoh HTML untuk mengemas berkas PAT ke dalam ZIP tanpa kompresi; tidak digunakan dalam proses sintesis suara. |
 
-Implementasi JavaScript, Python, PHP, C++, Go, dan Rust, serta target C/WASM,
-menggunakan susunan koleksi, bank, serta properti instrumen yang sama pada file
-preset JSON. Uraian struktur tersebut pada bagian 4 berlaku untuk implementasi
-tersebut; perbedaan bahasa dan target eksekusi tidak mengharuskan preset disalin
-ke format terpisah.
+Implementasi JavaScript, Python, PHP, C++, Go, Rust, dan Kotlin, serta target
+C/WASM, menggunakan susunan koleksi, bank, serta properti instrumen yang sama
+pada file preset JSON. Uraian struktur tersebut pada bagian 4 berlaku untuk
+implementasi tersebut; perbedaan bahasa dan target eksekusi tidak mengharuskan
+preset disalin ke format terpisah.
 
 ### Library C++17
 
@@ -1133,8 +1135,10 @@ Contoh:
 ```
 
 Pada sampel loop, renderer menyesuaikan jumlah siklus agar lapisan oktaf bawah
-tetap berulang dengan fase yang konsisten. Properti ini opsional dan tersedia
-pada generator JavaScript, Python, PHP, C++, Go, Rust, dan C/WASM.
+tetap berulang dengan fase yang konsisten. Kontrol harmonik register rendah ini
+tersedia pada generator JavaScript, Python, PHP, C++, Go, Rust, Kotlin, dan
+C/WASM. `lowRegisterDecay` tersedia pada generator JavaScript, Python, PHP,
+C++, Go, Rust, dan C/WASM; renderer Kotlin saat ini belum menerapkannya.
 
 #### Cara Kerja dan Pembuatan `lowRegisterDecay`
 
@@ -3232,3 +3236,66 @@ Berkas PAT yang dihasilkan menggunakan format patch GUS dengan header
 `GF1PATCH110` dan sampel PCM signed 16-bit little-endian. Dokumen ini
 merangkum fungsi, alur pemrosesan, format keluaran, dan batasan teknis modul
 berdasarkan implementasi sumber yang dirujuk.
+
+## 8. Implementasi Kotlin/JVM dan Ekspor Koleksi Multi-bank
+
+Direktori `JSGUS/kotlin` berisi implementasi generator Kotlin/JVM yang dapat
+digunakan sebagai library maupun program mandiri. Kode memakai JDK dan Kotlin
+standard library tanpa dependensi runtime pihak ketiga. Parser dan loader
+membaca katalog `JSGUS/presets/preset.json`, menerapkan overlay bank terhadap
+bank dasar, dan memangkas deskripsi instrumen menjadi maksimum 60 Unicode code
+points.
+
+Komponen utamanya meliputi:
+
+- `ProjectPresetLoader.kt` untuk membaca preset, memperoleh daftar bank, dan
+  menggabungkan instrumen override dengan bank dasar;
+- `AudioRenderers.kt` untuk render melodi dan drum;
+- `GusPatchEncoder.kt` untuk serialisasi header, zona, dan sampel PCM PAT;
+- `ProjectPatchGenerator.kt` sebagai API generator instrumen;
+- `ExportPresetCollection.kt` untuk membuat `timidity.cfg` dan berkas PAT
+  seluruh instrumen yang didefinisikan pada tiap bank; dan
+- `Main.kt` serta `export-presets.bat` sebagai antarmuka CLI dan perintah
+  Windows.
+
+Batch file membangun JAR sementara, lalu mengekspor satu preset set beserta
+semua bank-nya. Jalankan dari root repositori; Java dan `kotlinc` harus tersedia
+di `PATH`:
+
+```bat
+JSGUS\kotlin\export-presets.bat gm
+```
+
+Hasil bawaan disimpan di
+`JSGUS/kotlin/exports/gm-gus-patches`. Untuk preset set lain atau direktori
+tujuan khusus:
+
+```bat
+JSGUS\kotlin\export-presets.bat rock D:\exports\rock-gus-patches
+```
+
+Koleksi berisi satu `timidity.cfg` dengan path relatif serta berkas PAT pada
+struktur `<bank>/tone/` dan `<bank>/drum/`. PAT melodi dapat berisi beberapa
+sampel zona nada dalam satu instrumen; PAT drum berisi satu sampel per note.
+Jika direktori keluaran sudah ada, eksportir menolak menimpa file kecuali
+`--overwrite` diberikan. Saat diaktifkan, hanya file hasil generator yang
+diganti; file lain dalam direktori tetap dipertahankan.
+
+API yang sama dapat dipanggil langsung dari aplikasi Kotlin/JVM lain:
+
+```kotlin
+import java.nio.file.Path
+import jsgus.ProjectPresetCollectionExporter
+
+val result = ProjectPresetCollectionExporter().export(
+    presetSetId = "gm",
+    outputDirectory = Path.of("JSGUS/kotlin/exports/gm-gus-patches")
+)
+println("PAT: ${result.patchCount}; bank: ${result.bankCount}")
+```
+
+Untuk menghasilkan satu PAT, aplikasi dapat memanggil
+`ProjectPatchGenerator.generatePat(GenerateOptions(program = 30))`. Kotlin
+memproses `lowRegisterLayer` dan `lowRegisterHarmonics`, tetapi belum
+menerapkan `lowRegisterDecay`. Renderer Kotlin merupakan implementasi mandiri
+dan belum menjamin PCM bit-identik dengan generator PHP atau C/WASM.

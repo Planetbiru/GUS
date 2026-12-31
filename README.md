@@ -276,6 +276,16 @@ php -S localhost:8000
 
 Then open **http://localhost:8000** in your browser.
 
+### Preset Generator Implementations
+
+Preset loading, synthesis, and PAT generation are implemented in eight
+languages: JavaScript (`JSGUS/ProjectPatchGenerator.js`), Python
+(`JSGUS/python`), PHP (`JSGUS/php`), C++17 (`JSGUS/cpp`), Go (`JSGUS/go`),
+Rust (`JSGUS/rust`), Kotlin/JVM (`JSGUS/kotlin`), and C99
+(`JSGUS/cwasm`, compiled to WebAssembly). These implementations use the shared
+JSON preset catalog and data. Kotlin also provides a reusable API for exporting
+multi-bank PAT collections with `timidity.cfg`.
+
 ### Standalone Rust PAT Generator
 
 The Rust library in `JSGUS/rust` can load the shared preset files and generate
@@ -292,6 +302,33 @@ Add `jsgus-patch-generator` as a path dependency to a Rust program. Create a
 the result to `encode_result()` and write the returned bytes as a `.pat` file.
 The default preset path points to the repository's `JSGUS/presets` directory;
 set `GeneratorOptions::preset_root` to use another preset directory.
+
+### Standalone Kotlin/JVM PAT Collection Exporter
+
+The dependency-light Kotlin/JVM implementation in `JSGUS/kotlin` exposes
+reusable generator and collection-export APIs in the `jsgus` package. It can
+create a TiMidity collection containing PAT files for every melodic and drum
+bank in a preset set. With Java and `kotlinc` available on `PATH`, run from the
+repository root:
+
+```bat
+JSGUS\kotlin\export-presets.bat gm
+```
+
+The default output is `JSGUS/kotlin/exports/gm-gus-patches`, containing
+`timidity.cfg` and bank-specific `tone` and `drum` PAT files. Pass another
+preset ID and output directory to export a different set:
+
+```bat
+JSGUS\kotlin\export-presets.bat rock D:\exports\rock-gus-patches
+```
+
+For application integration, compile the Kotlin sources into a JAR and call
+`ProjectPatchGenerator.generatePat()` for a single patch or
+`ProjectPresetCollectionExporter.export()` for a multi-bank collection. The
+collection API accepts a custom preset root and preserves unrelated output
+files when `overwrite` is enabled. Kotlin supports the low-register harmonic
+controls, but does not currently apply `lowRegisterDecay`.
 
 ### First Run
 
@@ -675,8 +712,10 @@ The renderer uses it at or below C3 (`130.81 Hz`), then smoothly interpolates to
 and non-negative. Omitting it preserves the existing envelope; it does not
 change attack, sustain level, or release. Looped presets ignore it because their
 playback envelope comes from the GUS patch envelope. The low-register harmonic
-and decay settings are supported by the JavaScript, Python, PHP, C++, Go, Rust,
-and C/WASM generators.
+controls are supported by the JavaScript, Python, PHP, C++, Go, Rust, Kotlin,
+and C99/WebAssembly generators. `lowRegisterDecay` is supported by the
+JavaScript, Python, PHP, C++, Go, Rust, and C99/WebAssembly generators; the
+Kotlin renderer currently ignores that property.
 
 ```json
 {
