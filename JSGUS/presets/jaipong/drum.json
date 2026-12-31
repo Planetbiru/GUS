@@ -690,7 +690,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Tight low kendang stroke for a clipped Jaipong dut accent.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.299013,
             "envelope": {
@@ -770,7 +770,7 @@
           "gmName": "Bass Drum 1",
           "description": "Resonant low kendang stroke with a firm Jaipong dang attack.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.319334,
             "envelope": {

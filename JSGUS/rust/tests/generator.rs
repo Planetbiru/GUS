@@ -109,7 +109,7 @@ fn drum_envelope_attack_matches_configured_time() {
 fn drum_onset_delay_preserves_rendered_tail() {
     let preset = json!({
         "duration": 0.02,
-        "onsetDelay": 0.002,
+        "onsetDelay": 0.001,
         "tones": [{
             "startFrequency": 300,
             "endFrequency": 300,

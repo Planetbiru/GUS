@@ -690,7 +690,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Tight low kendang thump for short Campursari accents.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.343865,
             "envelope": {
@@ -770,7 +770,7 @@
           "gmName": "Bass Drum 1",
           "description": "Rounder low kendang pulse with a restrained resonant tail.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.319334,
             "envelope": {

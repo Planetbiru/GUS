@@ -694,7 +694,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Deep kick thump with a short beater click.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.257088,
             "envelope": {
@@ -774,7 +774,7 @@
           "gmName": "Bass Drum 1",
           "description": "Light, rounded kick with a controlled low-end pulse.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.23904,
             "envelope": {
@@ -4361,7 +4361,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Deep kick thump with a short beater click.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.246686,
             "envelope": {
@@ -4465,7 +4465,7 @@
           "gmName": "Bass Drum 1",
           "description": "Punchy kick with a focused low end.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.254016,
             "envelope": {
@@ -9282,7 +9282,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Deep power kick with an extended low-end body.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.246686,
             "envelope": {
@@ -9362,7 +9362,7 @@
           "gmName": "Bass Drum 1",
           "description": "Punchy power kick with deeper, longer resonance.",
           "preset": {
-            "onsetDelay": 0.002,
+            "onsetDelay": 0.001,
             "mute": false,
             "gain": 0.254016,
             "envelope": {

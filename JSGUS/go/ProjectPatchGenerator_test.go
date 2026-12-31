@@ -112,7 +112,7 @@ func TestDrumEnvelopeAttack(t *testing.T) {
 func TestDrumOnsetDelayPreservesRenderedTail(t *testing.T) {
 	preset := Object{
 		"duration":   0.02,
-		"onsetDelay": 0.002,
+		"onsetDelay": 0.001,
 		"tones": []any{Object{
 			"startFrequency": 300.0,
 			"endFrequency":   300.0,
