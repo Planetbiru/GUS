@@ -1981,7 +1981,7 @@
           "name": "Accordion",
           "shortName": "Accordion",
           "gmName": "Accordion",
-          "description": "A steady tone with layered harmonics.",
+          "description": "A bright reed tone with added upper harmonics.",
           "preset": {
             "zones": [
               12,
@@ -2000,12 +2000,12 @@
               0,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              0.2,
+              0.5,
+              1,
+              1.8,
+              2.4,
+              2
             ],
             "mute": false,
             "defaultWaveform": "reed",
@@ -2020,12 +2020,17 @@
             },
             "harmonics": [
               1,
-              0.5,
-              0.3,
-              0.2,
+              0.62,
+              0.48,
+              0.38,
+              0.32,
+              0.26,
+              0.22,
+              0.18,
               0.15,
-              0.1,
-              0.08
+              0.12,
+              0.09,
+              0.06
             ],
             "vibratoOnset": 0.2,
             "vibrato": {
@@ -2138,7 +2143,7 @@
           "name": "Tango Accordion",
           "shortName": "Tango Accordion",
           "gmName": "Tango Accordion",
-          "description": "A steady tone with layered harmonics.",
+          "description": "A bright reed tone with added upper harmonics.",
           "preset": {
             "zones": [
               12,
@@ -2157,12 +2162,12 @@
               0,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              0.2,
+              0.5,
+              1,
+              1.8,
+              2.4,
+              2
             ],
             "mute": false,
             "defaultWaveform": "reed",
@@ -2177,13 +2182,17 @@
             },
             "harmonics": [
               1,
-              0.72,
-              0.58,
-              0.4,
-              0.28,
-              0.18,
-              0.1,
-              0.05
+              0.78,
+              0.68,
+              0.52,
+              0.42,
+              0.34,
+              0.26,
+              0.2,
+              0.16,
+              0.12,
+              0.09,
+              0.06
             ],
             "vibratoOnset": 0.2,
             "vibrato": {
@@ -7567,7 +7576,7 @@
           "name": "Flute",
           "shortName": "Flute",
           "gmName": "Flute",
-          "description": "Clear, steady flute for easy-to-follow melodies.",
+          "description": "A bright breath-driven flute with added upper harmonics.",
           "preset": {
             "zones": [
               25,
@@ -7589,11 +7598,11 @@
               0,
               0,
               0,
-              0,
-              0,
-              0,
-              0,
-              0
+              0.2,
+              0.6,
+              1.2,
+              1.8,
+              1.6
             ],
             "mute": false,
             "defaultWaveform": "flute",
@@ -7615,12 +7624,15 @@
             },
             "harmonics": [
               1,
-              0.28,
-              0.1,
+              0.32,
+              0.16,
+              0.08,
               0.04,
-              0.018,
-              0.008,
-              0.003
+              0.024,
+              0.012,
+              0.006,
+              0.004,
+              0.002
             ],
             "noise": 0,
             "attackNoise": {
@@ -7638,8 +7650,8 @@
               "sweep": 20
             },
             "brightness": {
-              "start": 9000,
-              "end": 5200
+              "start": 9500,
+              "end": 6000
             },
             "antiAlias": true
           }
