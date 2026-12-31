@@ -690,7 +690,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Short, muted low kick for the clipped dut stroke.",
           "preset": {
-            "onsetDelay": 0.005,
+            "onsetDelay": 0.002,
             "mute": false,
             "gain": 0.313964,
             "envelope": {
@@ -770,7 +770,7 @@
           "gmName": "Bass Drum 1",
           "description": "Open low kick with a resonant body for the dang stroke.",
           "preset": {
-            "onsetDelay": 0.005,
+            "onsetDelay": 0.002,
             "mute": false,
             "gain": 0.304819,
             "envelope": {

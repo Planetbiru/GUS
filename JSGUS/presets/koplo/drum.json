@@ -690,7 +690,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Tight low Koplo kick with a clipped Dut attack.",
           "preset": {
-            "onsetDelay": 0.005,
+            "onsetDelay": 0.002,
             "mute": false,
             "gain": 0.313964,
             "envelope": {
@@ -770,7 +770,7 @@
           "gmName": "Bass Drum 1",
           "description": "Punchy low Koplo kick with a short Dang body.",
           "preset": {
-            "onsetDelay": 0.005,
+            "onsetDelay": 0.002,
             "mute": false,
             "gain": 0.304819,
             "envelope": {
