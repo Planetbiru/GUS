@@ -1937,6 +1937,21 @@ Pendekatan modul `ProjectPatchGenerator` yang menghasilkan sampel secara matemat
 
 Melalui pendekatan sintesis parametrik ini, `ProjectPatchGenerator` tidak hanya berfungsi sebagai konverter data, tetapi juga sebagai *sound design engine* yang mampu menghasilkan *bank* instrumen berkualitas tinggi dengan jejak penyimpanan yang minimal.
 
+#### Penerapan pada Planetbiru Composer
+
+Generator ini juga diimplementasikan pada Planetbiru Composer, platform
+produksi musik berbasis web. Browser dapat membangkitkan suara jernih dari
+preset tanpa harus mengunduh satu berkas SoundFont utuh yang ukurannya dapat
+mencapai ratusan megabita. Data preset yang perlu diunduh hanya berukuran
+ratusan kilobita; sampel `.pat` kemudian dibuat dari preset tersebut.
+
+Patch `.pat` hasil generasi disimpan dalam cache lokal browser menggunakan
+IndexedDB. Saat lagu dimuat kembali, patch yang sama dapat digunakan langsung
+selama presetnya belum berubah, sehingga browser tidak perlu membangkitkannya
+ulang dan proses pemuatan menjadi lebih cepat. Pengguna juga dapat memilih
+beberapa preset sesuai genre lagu, lalu memodifikasi karakter suaranya melalui
+parameter preset.
+
 #### Instrumen General MIDI yang Sulit Direplikasi melalui Sintesis Parametrik
 
 Sejumlah instrumen General MIDI memiliki karakter bunyi yang terbentuk dari
