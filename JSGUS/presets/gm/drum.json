@@ -697,7 +697,7 @@
             "mute": false,
             "gain": 0.257088,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.600,
             "fadeOut": 0.05,
@@ -776,7 +776,7 @@
             "mute": false,
             "gain": 0.2656,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.600,
             "fadeOut": 0.05,
@@ -4362,7 +4362,7 @@
             "mute": false,
             "gain": 0.246686,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.600,
             "fadeOut": 0.05,
@@ -4465,7 +4465,7 @@
             "mute": false,
             "gain": 0.254016,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.600,
             "fadeOut": 0.05,
@@ -9281,7 +9281,7 @@
             "mute": false,
             "gain": 0.246686,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.700,
             "fadeOut": 0.05,
@@ -9360,7 +9360,7 @@
             "mute": false,
             "gain": 0.254016,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.680,
             "fadeOut": 0.05,

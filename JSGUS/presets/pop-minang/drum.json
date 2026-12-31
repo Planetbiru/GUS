@@ -697,7 +697,7 @@
             "mute": false,
             "gain": 0.254161,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.530,
             "fadeOut": 0.05,
@@ -776,7 +776,7 @@
             "mute": false,
             "gain": 0.275789,
             "envelope": {
-              "attack": 0.040
+              "attack": 0.005
             },
             "duration": 0.550,
             "fadeOut": 0.05,
