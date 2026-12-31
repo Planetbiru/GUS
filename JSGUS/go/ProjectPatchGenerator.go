@@ -1202,6 +1202,14 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 			}
 		}
 	}
+	onsetDelay := 0.0
+	if value, exists := preset["onsetDelay"]; exists {
+		var ok bool
+		onsetDelay, ok = numberValue(value)
+		if !ok || math.IsNaN(onsetDelay) || math.IsInf(onsetDelay, 0) || onsetDelay < 0 {
+			return RenderedSample{}, errors.New("Drum onset delay must be a finite non-negative number.")
+		}
+	}
 	duration := fieldNumber(preset, "duration", .5)
 	if duration == 0 {
 		duration = .5
@@ -1210,6 +1218,11 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	if err != nil || length == 0 || length > 20_000_000 {
 		return RenderedSample{}, errors.New("Rendered sample length is invalid or too large.")
 	}
+	onsetDelaySamples, err := roundedSize(math.Floor(float64(sampleRate)*onsetDelay + .5))
+	if err != nil || onsetDelaySamples > 20_000_000-length {
+		return RenderedSample{}, errors.New("Rendered sample length is invalid or too large.")
+	}
+	renderedLength := length + onsetDelaySamples
 	output := make([]float64, length)
 
 	tones := make([]toneState, 0)
@@ -1513,7 +1526,12 @@ func RenderDrum(preset Object, sampleRate int) (RenderedSample, error) {
 	}
 	fadeOut(output, minInt(length, fadeLength))
 	normalize(output, .9)
-	return RenderedSample{PCM: output, Length: length, SampleRate: sampleRate}, nil
+	if onsetDelaySamples > 0 {
+		delayed := make([]float64, renderedLength)
+		copy(delayed[onsetDelaySamples:], output)
+		output = delayed
+	}
+	return RenderedSample{PCM: output, Length: renderedLength, SampleRate: sampleRate}, nil
 }
 
 func numericArray(value any, fallback []float64) []float64 {

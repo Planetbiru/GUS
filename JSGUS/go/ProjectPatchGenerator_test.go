@@ -109,6 +109,45 @@ func TestDrumEnvelopeAttack(t *testing.T) {
 	}
 }
 
+func TestDrumOnsetDelayPreservesRenderedTail(t *testing.T) {
+	preset := Object{
+		"duration":   0.02,
+		"onsetDelay": 0.005,
+		"tones": []any{Object{
+			"startFrequency": 300.0,
+			"endFrequency":   300.0,
+			"pitchDecay":     0.02,
+			"amplitude":      1.0,
+			"decay":          1.0,
+		}},
+	}
+	delayed, err := RenderDrum(preset, 48000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(preset, "onsetDelay")
+	original, err := RenderDrum(preset, 48000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if delayed.Length != original.Length+240 {
+		t.Fatalf("delayed length = %d, want %d", delayed.Length, original.Length+240)
+	}
+	for i := 0; i < 240; i++ {
+		if delayed.PCM[i] != 0 {
+			t.Fatalf("sample %d before onset is %v, want zero", i, delayed.PCM[i])
+		}
+	}
+	for i, sample := range original.PCM {
+		if delayed.PCM[i+240] != sample {
+			t.Fatalf("sample %d after onset differs from undelayed render", i)
+		}
+	}
+	if _, err := RenderDrum(Object{"duration": 0.02, "onsetDelay": -0.001}, 48000); err == nil {
+		t.Fatal("negative onset delay was accepted")
+	}
+}
+
 func TestLowRegisterLayerFadesAcrossPitchRange(t *testing.T) {
 	preset := Object{
 		"frequency":        110.0,

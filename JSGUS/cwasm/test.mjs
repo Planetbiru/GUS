@@ -76,6 +76,24 @@ assert.ok(timidityCfg.includes("drumset 0\n"));
 
 const generator = await createWasmPatchGenerator();
 generator.setPresetSet({ melodic, drum });
+const acousticBassDrum = drum.banks[0].instruments.find(({ note }) => note === 35);
+assert.equal(acousticBassDrum.preset.onsetDelay, 0.005);
+const delayedKickPatch = generator.generateFromPresetSet({
+  presetSet: { melodic, drum },
+  isDrum: true,
+  program: 35,
+  sampleRate: 22050,
+  seed: 1
+});
+const delayedKickHeader = new DataView(
+  delayedKickPatch.bytes.buffer,
+  delayedKickPatch.bytes.byteOffset,
+  delayedKickPatch.bytes.byteLength
+);
+assert.equal(
+  delayedKickHeader.getUint32(247, true),
+  (Math.round(acousticBassDrum.preset.duration * 22050) + Math.floor(0.005 * 22050 + 0.5)) * 2
+);
 for (const name of ["getPrograms", "generate", "slugify"]) {
   assert.equal(typeof generator[name], "function");
 }

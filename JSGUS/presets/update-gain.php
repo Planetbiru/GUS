@@ -7,10 +7,10 @@ $masterGainFactor = 1;
 $instrumentGainFactor = 1;
 
 $masterGainFactor = 1;
-$instrumentGainFactor = 1.02;
+$instrumentGainFactor = 0.7;
 
 //$masterGainFactor = 1;
-//$instrumentGainFactor = 0.95;
+//$instrumentGainFactor = 1.7;
 //$instruments = [48, 49];
 
 $gainPrecision = 6;
@@ -58,7 +58,7 @@ function writePresetFile($file, $data)
 
 foreach ($genres['presets'] as $data) {
 
-    /*
+    
     // Update the gain for melodic presets
     if (isset($data['melodic'])) {
         $melodicFile = __DIR__ . '/' . $data['melodic'];
@@ -73,6 +73,7 @@ foreach ($genres['presets'] as $data) {
                     if (isset($bank['instruments'])) {
                         foreach ($bank['instruments'] as &$instrument) {
                             if (isset($instrument['preset']['gain'])
+                                && ($instrument['program'] == 62 || $instrument['program'] == 63)
                                 // && in_array($instrument['program'], $instruments) 
                             ) {
                                 $instrument['preset']['gain'] *= $instrumentGainFactor;
@@ -87,7 +88,8 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-    */
+   
+    /*
 
 
 
@@ -115,5 +117,5 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-
+    */
 }

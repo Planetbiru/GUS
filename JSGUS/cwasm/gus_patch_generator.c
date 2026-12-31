@@ -1062,7 +1062,8 @@ static Rendered render_drum(const JVal *p, int sr, double frequency_scale,
                             double duration_override, int use_override) {
   Rendered r;
   size_t i, j, n;
-  double duration, attack = 0;
+  double duration, attack = 0, onsetDelay = 0;
+  size_t onsetDelaySamples, renderedLength;
   JVal *env = field(p, "envelope"), *tv = field(p, "tones"),
        *mv = field(p, "membrane"), *metal = field(p, "metallic");
   Tone *tones = NULL;
@@ -1093,6 +1094,13 @@ static Rendered render_drum(const JVal *p, int sr, double frequency_scale,
       return r;
     }
   }
+  if (field(p, "onsetDelay") && field(p, "onsetDelay")->type != J_NULL) {
+    onsetDelay = num(field(p, "onsetDelay"), NAN);
+    if (!isfinite(onsetDelay) || onsetDelay < 0) {
+      set_error("Drum onset delay must be a finite non-negative number.");
+      return r;
+    }
+  }
   duration = use_override ? duration_override : fn(p, "duration", .5);
   if (duration == 0)
     duration = .5;
@@ -1100,6 +1108,14 @@ static Rendered render_drum(const JVal *p, int sr, double frequency_scale,
       !check_length(round_size(sr * duration)))
     return r;
   n = round_size(sr * duration);
+  onsetDelaySamples = round_size(sr * onsetDelay);
+  if (last_error[0])
+    return r;
+  if (onsetDelaySamples > 20000000 - n) {
+    set_error("Rendered sample length is invalid or too large.");
+    return r;
+  }
+  renderedLength = n + onsetDelaySamples;
   r.pcm = audio_new(n);
   if (!r.pcm.v)
     return r;
@@ -1388,6 +1404,14 @@ static Rendered render_drum(const JVal *p, int sr, double frequency_scale,
   if (last_error[0])
     goto fail;
   normalize(&r.pcm, .9);
+  if (onsetDelaySamples > 0) {
+    Audio delayed = audio_new(renderedLength);
+    if (!delayed.v)
+      goto fail;
+    memcpy(delayed.v + onsetDelaySamples, r.pcm.v, n * sizeof(double));
+    audio_free(&r.pcm);
+    r.pcm = delayed;
+  }
   r.loop = 0;
   r.loopStart = 0;
   r.loopEnd = 0;

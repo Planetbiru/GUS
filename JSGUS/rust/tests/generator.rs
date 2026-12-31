@@ -106,6 +106,32 @@ fn drum_envelope_attack_matches_configured_time() {
 }
 
 #[test]
+fn drum_onset_delay_preserves_rendered_tail() {
+    let preset = json!({
+        "duration": 0.02,
+        "onsetDelay": 0.005,
+        "tones": [{
+            "startFrequency": 300,
+            "endFrequency": 300,
+            "pitchDecay": 0.02,
+            "amplitude": 1,
+            "decay": 1
+        }]
+    });
+    let mut undelayed_preset = preset.clone();
+    undelayed_preset
+        .as_object_mut()
+        .unwrap()
+        .remove("onsetDelay");
+    let delayed = render_drum(&preset, 48_000).unwrap();
+    let undelayed = render_drum(&undelayed_preset, 48_000).unwrap();
+    assert_eq!(delayed.length, undelayed.length + 240);
+    assert!(delayed.pcm[..240].iter().all(|sample| *sample == 0.0));
+    assert_eq!(&delayed.pcm[240..], undelayed.pcm.as_slice());
+    assert!(render_drum(&json!({"duration": 0.02, "onsetDelay": -0.001}), 48_000).is_err());
+}
+
+#[test]
 fn low_register_layer_fades_across_pitch_range() {
     let preset = json!({
         "frequency": 110,

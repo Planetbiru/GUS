@@ -796,11 +796,25 @@ RenderedSample DrumRenderer::render() const {
         }
         attackSeconds = attackValue.number();
     }
+    const Json& onsetDelayValue = get(p, "onsetDelay");
+    double onsetDelaySeconds = 0;
+    if (!onsetDelayValue.isNull()) {
+        if (!onsetDelayValue.isNumber() || !std::isfinite(onsetDelayValue.number()) ||
+            onsetDelayValue.number() < 0) {
+            throw std::invalid_argument("Drum onset delay must be a finite non-negative number.");
+        }
+        onsetDelaySeconds = onsetDelayValue.number();
+    }
     const double duration = fieldNumber(p, "duration", .5);
     const std::size_t length = roundedSize(sr * (duration == 0 ? .5 : duration));
     if (length == 0 || length > 20'000'000) {
         throw std::invalid_argument("Rendered sample length is invalid or too large.");
     }
+    const std::size_t onsetDelaySamples = roundedSize(std::floor(sr * onsetDelaySeconds + .5));
+    if (onsetDelaySamples > 20'000'000 - length) {
+        throw std::invalid_argument("Rendered sample length is invalid or too large.");
+    }
+    const std::size_t renderedLength = length + onsetDelaySamples;
     std::vector<double> output(length, 0);
 
     struct ToneState { Json config; double phase = 0; double modPhase = 0; };
@@ -1087,7 +1101,12 @@ RenderedSample DrumRenderer::render() const {
         : std::min<std::size_t>(96, static_cast<std::size_t>(std::floor(length * .05)));
     GUSPatchGenerator::fadeOut(output, std::min(length, fadeLength));
     GUSPatchGenerator::normalize(output, .9);
-    return {std::move(output), length, false, 0, 0, sr, 0};
+    if (onsetDelaySamples > 0) {
+        std::vector<double> delayed(renderedLength, 0);
+        std::move(output.begin(), output.end(), delayed.begin() + onsetDelaySamples);
+        output = std::move(delayed);
+    }
+    return {std::move(output), renderedLength, false, 0, 0, sr, 0};
 }
 
 MelodicRenderer::MelodicRenderer(Json preset, Json overrides)

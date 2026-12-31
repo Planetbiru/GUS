@@ -1636,6 +1636,17 @@ class DrumRenderer {
             || attackSeconds < 0) {
             throw new Error('Drum envelope attack must be a finite non-negative number.');
         }
+        const onsetDelaySeconds = p.onsetDelay === undefined ? 0 : p.onsetDelay;
+        if (typeof onsetDelaySeconds !== 'number'
+            || !Number.isFinite(onsetDelaySeconds)
+            || onsetDelaySeconds < 0) {
+            throw new Error('Drum onset delay must be a finite non-negative number.');
+        }
+        const onsetDelaySamples = Math.round(SR * onsetDelaySeconds);
+        const renderedLength = length + onsetDelaySamples;
+        if (!Number.isSafeInteger(renderedLength) || renderedLength > 20000000) {
+            throw new Error('Rendered sample length is invalid or too large.');
+        }
         const out = new Float32Array(length);
         const tones     = (p.tones    || []).map(t => ({ ...t, phase: 0, modPhase: 0 }));
         const membrane  = p.membrane  ? this._setupMembrane(p.membrane, SR) : null;
@@ -1691,7 +1702,12 @@ class DrumRenderer {
             : Math.min(96, Math.floor(length * 0.05));
         GUSPatchGenerator.fadeOut(out, Math.min(length, fadeOutSamples));
         GUSPatchGenerator.normalize(out, 0.9);
-        return { pcm: out, length, loop: false, loopStart: 0, loopEnd: 0, SR };
+        if (onsetDelaySamples === 0) {
+            return { pcm: out, length, loop: false, loopStart: 0, loopEnd: 0, SR };
+        }
+        const pcm = new Float32Array(renderedLength);
+        pcm.set(out, onsetDelaySamples);
+        return { pcm, length: renderedLength, loop: false, loopStart: 0, loopEnd: 0, SR };
     }
 
     _tones(t, tones) {

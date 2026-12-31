@@ -23,6 +23,23 @@ int main() {
         const double expectedAttackGain = 1 - std::exp(-attackTime / (.005 / 3));
         assert(std::abs(attackGain - expectedAttackGain) < .002);
 
+        const auto drumWithDelayPreset = jsgus::Json::parse(
+            R"({"duration":0.02,"onsetDelay":0.005,"tones":[{"startFrequency":300,"endFrequency":300,"pitchDecay":0.02,"amplitude":1,"decay":1}]})");
+        const auto drumWithDelay = jsgus::DrumRenderer(drumWithDelayPreset, 48000).render();
+        assert(drumWithDelay.length == drumWithoutAttack.length + 240);
+        for (std::size_t i = 0; i < 240; ++i) assert(drumWithDelay.pcm[i] == 0);
+        for (std::size_t i = 0; i < drumWithoutAttack.length; ++i) {
+            assert(drumWithDelay.pcm[i + 240] == drumWithoutAttack.pcm[i]);
+        }
+        bool invalidDrumDelayRejected = false;
+        try {
+            jsgus::DrumRenderer(jsgus::Json::parse(
+                R"({"duration":0.02,"onsetDelay":-0.001})"), 48000).render();
+        } catch (const std::invalid_argument&) {
+            invalidDrumDelayRejected = true;
+        }
+        assert(invalidDrumDelayRejected);
+
         const auto baseGuitarPreset = jsgus::Json::parse(
             R"({"length":44100,"harmonics":[1],"envelope":{"attack":0.001,"decay":0.2,"sustain":0,"release":0}})");
         auto lowDecayGuitarPreset = baseGuitarPreset;

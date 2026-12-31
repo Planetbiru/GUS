@@ -1317,6 +1317,15 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     } else {
         0.0
     };
+    let onset_delay = if let Some(value) = preset.get("onsetDelay") {
+        number(value)
+            .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
+            .ok_or_else(|| {
+                GeneratorError("Drum onset delay must be a finite non-negative number.".into())
+            })?
+    } else {
+        0.0
+    };
     let mut duration = field_number(preset, "duration", 0.5);
     if duration == 0.0 {
         duration = 0.5;
@@ -1327,6 +1336,13 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
             "Rendered sample length is invalid or too large.".into(),
         ));
     }
+    let onset_delay_samples = rounded_size((sample_rate as f64 * onset_delay + 0.5).floor())?;
+    let rendered_length = length
+        .checked_add(onset_delay_samples)
+        .filter(|value| *value <= MAX_RENDERED_SAMPLES)
+        .ok_or_else(|| {
+            GeneratorError("Rendered sample length is invalid or too large.".into())
+        })?;
     let mut output = vec![0.0; length];
 
     let mut tones: Vec<ToneState> = array(field(preset, "tones"))
@@ -1665,9 +1681,14 @@ pub fn render_drum(preset: &Value, sample_rate: i32) -> Result<RenderedSample> {
     }
     fade_out(&mut output, length.min(fade_length));
     normalize(&mut output, 0.9);
+    if onset_delay_samples > 0 {
+        let mut delayed = vec![0.0; rendered_length];
+        delayed[onset_delay_samples..].copy_from_slice(&output);
+        output = delayed;
+    }
     Ok(RenderedSample {
         pcm: output,
-        length,
+        length: rendered_length,
         looped: false,
         loop_start: 0,
         loop_end: 0,

@@ -819,6 +819,7 @@ Drum `preset` properties are combined by `DrumRenderer`:
 | `mute` | Set to `true` to set the patch output gain to zero. |
 | `gain` | Non-negative output multiplier, multiplied by the drum master `gain`; high levels can saturate during 16-bit patch encoding. |
 | `duration` | Render length in seconds. |
+| `onsetDelay` | Optional finite, non-negative delay in seconds before the complete drum signal; the added samples extend the output and preserve its full tail without moving the MIDI event or changing the attack. |
 | `envelope.attack` | Optional attack time in seconds applied to the complete drum signal. Uses the same exponential attack shape as melodic presets; omitted or `0` means immediate onset. |
 | `sampleRate` | Optional positive integer minimum render sample rate in hertz; the effective rate is at least the generator's requested rate. |
 | `tones` | Array of sine tones. Each supports `startFrequency`/`endFrequency` in hertz, optional `peakFrequency`/`riseTime`/`fallTime` for a shaped pitch bend, `pitchDecay` for an exponential pitch slide, `decay` in seconds, `amplitude`, and optional `frequencyModulation: { ratio, index }`. |

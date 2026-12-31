@@ -1944,6 +1944,19 @@ final class DrumRenderer
             throw new InvalidArgumentException('Drum envelope attack must be a finite non-negative number.');
         }
         $attackSeconds = (float)$attackSeconds;
+        $onsetDelay = $p['onsetDelay'] ?? 0;
+        if (!is_numeric($onsetDelay) || !is_finite((float)$onsetDelay) || (float)$onsetDelay < 0) {
+            throw new InvalidArgumentException('Drum onset delay must be a finite non-negative number.');
+        }
+        $delaySamplePosition = $SR * (float)$onsetDelay;
+        if (!is_finite($delaySamplePosition) || $delaySamplePosition > 20000000) {
+            throw new InvalidArgumentException('Rendered sample length is invalid or too large.');
+        }
+        $onsetDelaySamples = (int)round($delaySamplePosition);
+        $renderedLength = $length + $onsetDelaySamples;
+        if ($renderedLength > 20000000) {
+            throw new InvalidArgumentException('Rendered sample length is invalid or too large.');
+        }
         $out = array_fill(0, $length, 0.0);
         $tones = [];
         foreach ($p['tones'] ?? [] as $tone) {
@@ -1985,7 +1998,10 @@ final class DrumRenderer
             ? (int)round($SR * (float)$p['fadeOut']) : min(96, (int)floor($length * 0.05));
         GUSPatchGenerator::fadeOut($out, min($length, $fadeOutSamples));
         GUSPatchGenerator::normalize($out, 0.9);
-        return ['pcm' => $out, 'length' => $length, 'loop' => false, 'loopStart' => 0, 'loopEnd' => 0, 'SR' => $SR];
+        if ($onsetDelaySamples > 0) {
+            $out = array_merge(array_fill(0, $onsetDelaySamples, 0.0), $out);
+        }
+        return ['pcm' => $out, 'length' => $renderedLength, 'loop' => false, 'loopStart' => 0, 'loopEnd' => 0, 'SR' => $SR];
     }
 
     /**

@@ -694,6 +694,7 @@
           "gmName": "Acoustic Bass Drum",
           "description": "Quiet low pulse beneath the darbuka and melodic voices.",
           "preset": {
+            "onsetDelay": 0.005,
             "mute": false,
             "gain": 0.201834,
             "envelope": {
@@ -773,6 +774,7 @@
           "gmName": "Bass Drum 1",
           "description": "Soft focused kick for a simple modern accompaniment.",
           "preset": {
+            "onsetDelay": 0.005,
             "mute": false,
             "gain": 0.21047,
             "envelope": {

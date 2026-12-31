@@ -923,6 +923,16 @@ class DrumRenderer:
         if isinstance(attack,bool) or not isinstance(attack,(int,float)) or not math.isfinite(attack) or attack<0:
             raise ValueError("Drum envelope attack must be a finite non-negative number.")
         attack=float(attack)
+        onset_delay=p.get("onsetDelay",0)
+        if isinstance(onset_delay,bool) or not isinstance(onset_delay,(int,float)) or not math.isfinite(onset_delay) or onset_delay<0:
+            raise ValueError("Drum onset delay must be a finite non-negative number.")
+        delay_sample_position=sr*onset_delay
+        if not math.isfinite(delay_sample_position) or delay_sample_position>20_000_000:
+            raise ValueError("Rendered sample length is invalid or too large.")
+        onset_delay_samples=math.floor(delay_sample_position+0.5)
+        rendered_length=length+onset_delay_samples
+        if rendered_length>20_000_000:
+            raise ValueError("Rendered sample length is invalid or too large.")
         tones=[{**x,"phase":0.0,"modPhase":0.0} for x in p.get("tones",[])]
         membrane=self._setupMembrane(p["membrane"],sr) if p.get("membrane") else None
         metallic=self._setupMetallic(p["metallic"]) if p.get("metallic") else None
@@ -952,7 +962,9 @@ class DrumRenderer:
         GUSPatchGenerator.fadeIn(out,min(64,math.floor(length*.01)))
         fade=round(sr*p["fadeOut"]) if isinstance(p.get("fadeOut"),(int,float)) and p["fadeOut"]>0 else min(96,math.floor(length*.05))
         GUSPatchGenerator.fadeOut(out,min(length,fade));GUSPatchGenerator.normalize(out,.9)
-        return {"pcm":out,"length":length,"loop":False,"loopStart":0,"loopEnd":0,"SR":sr}
+        if onset_delay_samples:
+            out=[0.0]*onset_delay_samples+out
+        return {"pcm":out,"length":rendered_length,"loop":False,"loopStart":0,"loopEnd":0,"SR":sr}
 
     def _tones(self,t,tones):
         total=0
