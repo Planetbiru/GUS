@@ -62,6 +62,42 @@
         "melodic": "rnb/melodic.json",
         "drum": "rnb/drum.json",
         "default": false
+    }, {
+       "presetId": "lofi-hip-hop",
+       "name": "Lo-Fi Hip-Hop",
+       "description": "Dusty piano and Rhodes, mellow bass, muted guitar, and laid-back drums.",
+       "version": "1.0",
+       "lastModified": "2027-01-01T10:27:00Z",
+       "melodic": "lofi-hip-hop/melodic.json",
+       "drum": "lofi-hip-hop/drum.json",
+       "default": false
+    }, {
+       "presetId": "jazz",
+       "name": "Jazz",
+       "description": "Expressive piano, vibraphone, jazz guitar, acoustic bass, horns, and a ride-led kit.",
+       "version": "1.0",
+       "lastModified": "2027-01-01T10:33:00Z",
+       "melodic": "jazz/melodic.json",
+       "drum": "jazz/drum.json",
+       "default": false
+    }, {
+       "presetId": "ska",
+       "name": "Ska",
+       "description": "Bright upstroke guitars, punchy organ, bass, brass, and lively drums.",
+       "version": "1.0",
+       "lastModified": "2027-01-01T10:40:00Z",
+       "melodic": "ska/melodic.json",
+       "drum": "ska/drum.json",
+       "default": false
+    }, {
+       "presetId": "reggae",
+       "name": "Reggae",
+       "description": "Warm offbeat organ and guitar, deep bass, mellow horns, and laid-back drums.",
+       "version": "1.0",
+       "lastModified": "2027-01-01T10:40:00Z",
+       "melodic": "reggae/melodic.json",
+       "drum": "reggae/drum.json",
+       "default": false
      }, {
         "presetId": "lagu-anak",
         "name": "Lagu Anak-anak",
