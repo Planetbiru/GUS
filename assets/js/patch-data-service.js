@@ -657,6 +657,10 @@ class PatchDataService {
           loopEndSmp = sh.dwEndloop - sh.dwStart;
         }
         const frameCount = pcm.length / 2;
+        if (compressedSample) {
+          // Ogg decoding may trim codec padding from the tail of looped samples.
+          loopEndSmp = Math.min(loopEndSmp, frameCount);
+        }
         const hasLoop = loopFromZone === true
           && loopEndSmp > loopStartSmp
           && loopStartSmp >= 0

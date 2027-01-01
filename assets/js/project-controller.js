@@ -1408,6 +1408,7 @@ class ProjectController {
       $("btnExportProject").disabled = true;
       $("btnExportProjectSfz").disabled = true;
       $("btnExportProjectSf2").disabled = true;
+      $("btnExportProjectSf3").disabled = true;
       return;
     }
     state.projects.forEach(proj => {
@@ -1465,6 +1466,7 @@ class ProjectController {
     $("btnExportProject").disabled = !hasActive;
     $("btnExportProjectSfz").disabled = !hasActive;
     $("btnExportProjectSf2").disabled = !hasActive;
+    $("btnExportProjectSf3").disabled = !hasActive;
   }
 
   static render(save=true){

@@ -252,6 +252,10 @@
               <svg class="icon"><use href="#i-download"></use>
             </svg> {{export_sf2_format}}
           </button>
+          <button class="btn small" id="btnExportProjectSf3" style="flex:1" title="{{export_sf3}}"
+              data-i18n-title="export_sf3">
+              <svg class="icon"><use href="#i-download"></use></svg> {{export_sf3_format}}
+          </button>
           <button class="btn small" id="btnExportProjectSfz" style="flex:1"
               title="{{export_sfz_zip}}" data-i18n-title="export_sfz_zip">
               <svg class="icon"><use href="#i-download"></use></svg> {{export_sfz_zip_format}}
@@ -1574,6 +1578,11 @@
   <script src="jszip/jszip.min.js"></script>
   <script src="Flac/libflac.min.js"></script>
   <script src="JSGUS/ProjectPatchGenerator.js"></script>
+  <script>
+    window.OggVorbisEncoderConfig = { memoryInitializerPrefixURL: "OggVorbisEncoder/" };
+  </script>
+  <script src="OggVorbisEncoder/OggVorbisEncoder.min.js"></script>
+  <script src="JSGUS/sf2-exporter.js"></script>
   <script src="assets/js/shared-controls.js"></script>
   <script src="assets/js/application-controller.js"></script>
   <script src="assets/js/patch-data-service.js"></script>

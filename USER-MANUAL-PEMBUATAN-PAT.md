@@ -87,6 +87,11 @@ parameter khusus bergantung pada format tujuan dan perangkat lunak konverter.
 Karena itu, hasil konversi perlu diperiksa secara teknis dan dievaluasi kembali
 dengan pemutaran audio.
 
+Instrument Creator dan Instrument Generator menyediakan ekspor SoundFont SF2
+dan SF3 serta paket SFZ ZIP. Ekspor SFZ ZIP berisi berkas definisi `.sfz` dan
+sampel WAV yang dirujuknya; ekstrak arsip dengan struktur folder tetap utuh
+sebelum membuka instrumen di pemutar SFZ.
+
 ## 2. Komponen Perangkat Lunak
 
 | Berkas | Fungsi |
@@ -2507,6 +2512,15 @@ Manfaat praktisnya meliputi:
   memperluas identitas sonik. Nama atau nomor MIDI tetap menjadi identitas
   pemutar, sedangkan parameter preset menentukan warna, pitch, decay, attack,
   texture, dan gain yang mendeskripsikan ciri genre.
+- **Keyboard elektronik dan synthesizer dengan editor preset:** pengguna
+  dapat memilih preset melalui antarmuka instrumen atau aplikasi kontrolnya,
+  lalu mengubah parameter seperti harmonik, envelope, filter, dan gain untuk
+  membentuk karakter suara sesuai kebutuhan. Synthesizer menghasilkan suara
+  dari parameter tersebut, sehingga pengguna dapat membuat dan menyimpan
+  karakter baru tanpa merekam ulang instrumen. Jika perangkat tidak dapat
+  memproses parameter preset secara langsung, preset dapat dirender ke format
+  patch atau soundbank yang didukung perangkat, lalu dimuat apabila fitur
+  impor tersedia.
 - **Plugin parametrik pada DAW menggunakan PAT, SF2, dan SF3:** preset dapat
   dirancang di proyek ini dan digunakan sebagai dasar pembentukan paket suara
   untuk modul atau plugin sampler yang dijalankan dalam *Digital Audio
@@ -2536,11 +2550,13 @@ Manfaat praktisnya meliputi:
   parameter preset dengan hasil suara serta tahapan dari sintesis PCM hingga
   pengodean patch.
 
-Penerapan tersebut memerlukan pemutar atau perangkat yang mendukung PAT/GUS.
-Modul ini menghasilkan patch instrumen, bukan sequencer MIDI atau engine gim;
-integrasi dan pemeriksaan hasil pemutaran dilakukan pada aplikasi tujuan.
-Contoh penggunaan juga menghasilkan satu PAT per instrumen atau identitas
-drum, sehingga penyusunan bank lengkap merupakan langkah integrasi tersendiri.
+Penerapan tersebut tidak terbatas pada format GUS. Modul ini menghasilkan
+patch instrumen dalam format PAT, yang dapat dikonversi dengan alat konversi
+yang sesuai ke format lain yang didukung oleh player. Modul ini menghasilkan
+patch instrumen, bukan sequencer MIDI atau engine gim; integrasi dan pemeriksaan
+hasil pemutaran dilakukan pada aplikasi tujuan. Contoh penggunaan menghasilkan
+satu PAT per instrumen atau identitas drum, sehingga penyusunan bank lengkap
+dan konversi ke format tujuan merupakan langkah integrasi tersendiri.
 
 ## 5. Tahapan Pembentukan Berkas
 

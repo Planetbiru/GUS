@@ -1494,7 +1494,9 @@ class GusPatchApp {
         this.$('btnWaveZoomReset').onclick = () => this.setWaveformVerticalZoom(1);
         this.$('btnDownload').onclick = () => this.downloadCurrent();
         this.$('btnZip').onclick = () => this.downloadAllZip();
-        this.$('btnSoundFont').onclick = () => this.downloadSoundFont();
+        this.$('btnSfzZip').onclick = () => this.downloadSfzZip();
+        this.$('btnSoundFont').onclick = () => this.downloadSoundFont('sf2');
+        this.$('btnSoundFontSf3').onclick = () => this.downloadSoundFont('sf3');
         this.$('btnExportMelodicPresets').onclick = () => this.exportPresetSet('melodic');
         this.$('btnExportDrumPresets').onclick = () => this.exportPresetSet('drum');
         this.$('btnImportMelodicPresets').onclick = () => this.$('melodicPresetFile').click();
@@ -8317,6 +8319,154 @@ class GusPatchApp {
         await new Promise(resolve => setTimeout(resolve, 32));
     }
 
+    groupSoundFontPresetZones(encoded, presets, sourceInstruments, sampleCount) {
+        const presetHeaders = [];
+        const presetBags = [];
+        const presetGenerators = [];
+        const instrumentHeaders = [];
+        const instrumentBags = [];
+        const instrumentGenerators = [];
+        let totalZones = 0;
+
+        if (!Array.isArray(presets) || !Array.isArray(sourceInstruments)) {
+            throw new Error('SoundFont preset zone data is unavailable.');
+        }
+        for (const preset of presets) {
+            if (!Array.isArray(preset.zones) || preset.zones.length === 0) {
+                throw new Error('A SoundFont preset has no sample zones.');
+            }
+            totalZones += preset.zones.length;
+            for (const zone of preset.zones) {
+                const instrument = sourceInstruments[zone.instrumentIndex];
+                if (!instrument || !Number.isInteger(instrument.sampleIndex)
+                    || instrument.sampleIndex < 0 || instrument.sampleIndex >= sampleCount
+                    || !Number.isInteger(instrument.rootKey)
+                    || instrument.rootKey < 0 || instrument.rootKey > 127) {
+                    throw new Error('A SoundFont sample zone has invalid instrument data.');
+                }
+                if (zone.keyRange && (
+                    !Array.isArray(zone.keyRange)
+                    || zone.keyRange.length !== 2
+                    || !Number.isInteger(zone.keyRange[0])
+                    || !Number.isInteger(zone.keyRange[1])
+                    || zone.keyRange[0] < 0
+                    || zone.keyRange[1] > 127
+                    || zone.keyRange[0] > zone.keyRange[1]
+                )) {
+                    throw new Error('A SoundFont sample zone has an invalid key range.');
+                }
+            }
+        }
+        if (presets.length > 0xFFFF || totalZones > 0xFFFF) {
+            throw new RangeError('The SoundFont contains too many preset or sample zones.');
+        }
+
+        presets.forEach((preset, presetIndex) => {
+            presetHeaders.push(SF2Exporter.presetHeader(preset, presetBags.length));
+            presetBags.push(SF2Exporter.bag(presetGenerators.length));
+            presetGenerators.push(SF2Exporter.generator(41, presetIndex));
+
+            instrumentHeaders.push(SF2Exporter.instrumentHeader(preset.name, instrumentBags.length));
+            for (const zone of preset.zones) {
+                const instrument = sourceInstruments[zone.instrumentIndex];
+                instrumentBags.push(SF2Exporter.bag(instrumentGenerators.length));
+                const pan = SF2Exporter.panGeneratorAmount(zone.pan);
+                if (pan !== null) {
+                    instrumentGenerators.push(SF2Exporter.generator(17, pan));
+                }
+                if (zone.keyRange) {
+                    const [low, high] = zone.keyRange;
+                    instrumentGenerators.push(SF2Exporter.generator(43, low | (high << 8)));
+                }
+                instrumentGenerators.push(SF2Exporter.generator(54, instrument.loop ? 1 : 0));
+                instrumentGenerators.push(SF2Exporter.generator(58, instrument.rootKey));
+                instrumentGenerators.push(SF2Exporter.generator(53, instrument.sampleIndex));
+            }
+        });
+
+        presetBags.push(SF2Exporter.bag(presetGenerators.length));
+        presetHeaders.push(SF2Exporter.presetHeader(
+            {name: 'EOP', program: 0, bank: 0},
+            presetBags.length - 1
+        ));
+        instrumentBags.push(SF2Exporter.bag(instrumentGenerators.length));
+        instrumentHeaders.push(SF2Exporter.instrumentHeader('EOI', instrumentBags.length - 1));
+
+        if (presetGenerators.length > 0xFFFF || instrumentGenerators.length > 0xFFFF) {
+            throw new RangeError('The SoundFont contains too many zone generators.');
+        }
+
+        const bytes = new Uint8Array(encoded);
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const readFourCC = offset => String.fromCharCode(
+            bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]
+        );
+        if (readFourCC(0) !== 'RIFF' || readFourCC(8) !== 'sfbk'
+            || view.getUint32(4, true) !== bytes.length - 8) {
+            throw new Error('The SoundFont encoder returned an invalid RIFF file.');
+        }
+
+        let pdtaOffset = -1;
+        let pdtaLength = 0;
+        for (let offset = 12; offset + 8 <= bytes.length;) {
+            const chunkId = readFourCC(offset);
+            const chunkSize = view.getUint32(offset + 4, true);
+            const dataOffset = offset + 8;
+            const chunkEnd = dataOffset + chunkSize + (chunkSize & 1);
+            if (chunkEnd > bytes.length) {
+                throw new Error('The SoundFont encoder returned an invalid chunk size.');
+            }
+            if (chunkId === 'LIST' && readFourCC(dataOffset) === 'pdta') {
+                pdtaOffset = offset;
+                pdtaLength = chunkEnd - offset;
+                break;
+            }
+            offset = chunkEnd;
+        }
+        if (pdtaOffset < 0 || pdtaOffset + pdtaLength !== bytes.length) {
+            throw new Error('The SoundFont preset tables are unavailable.');
+        }
+
+        let sampleHeaders = null;
+        const pdtaContentEnd = pdtaOffset + 8 + view.getUint32(pdtaOffset + 4, true);
+        for (let offset = pdtaOffset + 12; offset + 8 <= pdtaContentEnd;) {
+            const chunkSize = view.getUint32(offset + 4, true);
+            const chunkEnd = offset + 8 + chunkSize + (chunkSize & 1);
+            if (chunkEnd > pdtaContentEnd) {
+                throw new Error('The SoundFont encoder returned an invalid preset table.');
+            }
+            if (readFourCC(offset) === 'shdr') {
+                sampleHeaders = bytes.slice(offset, chunkEnd);
+                break;
+            }
+            offset = chunkEnd;
+        }
+        if (!sampleHeaders) {
+            throw new Error('The SoundFont sample headers are unavailable.');
+        }
+
+        const pdta = SF2Exporter.list('pdta', [
+            SF2Exporter.chunk('phdr', SF2Exporter.join(presetHeaders)),
+            SF2Exporter.chunk('pbag', SF2Exporter.join(presetBags)),
+            SF2Exporter.chunk('pmod', new Uint8Array(10)),
+            SF2Exporter.chunk('pgen', SF2Exporter.join(presetGenerators)),
+            SF2Exporter.chunk('inst', SF2Exporter.join(instrumentHeaders)),
+            SF2Exporter.chunk('ibag', SF2Exporter.join(instrumentBags)),
+            SF2Exporter.chunk('imod', new Uint8Array(10)),
+            SF2Exporter.chunk('igen', SF2Exporter.join(instrumentGenerators)),
+            sampleHeaders,
+        ]);
+        if (pdta.length > pdtaLength) {
+            throw new RangeError('The grouped SoundFont preset tables exceed their available space.');
+        }
+
+        bytes.set(pdta, pdtaOffset);
+        const outputLength = pdtaOffset + pdta.length;
+        new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+            .setUint32(4, outputLength - 8, true);
+        return bytes.subarray(0, outputLength);
+    }
+
     finishExportProgress() {
         this.$('progressWrap').classList.remove('show');
         this.$('progressBar').style.width = '0%';
@@ -8326,27 +8476,40 @@ class GusPatchApp {
         this.exportProgressValue = 0;
     }
 
-    async downloadSoundFont() {
+    async downloadSoundFont(format = 'sf2') {
         this.saveCurrentGeneratorState();
-        const button = this.$('btnSoundFont');
+        const isSf3 = format === 'sf3';
+        const sf2Button = this.$('btnSoundFont');
+        const sf3Button = this.$('btnSoundFontSf3');
         const samples = [];
         const instruments = [];
         const presets = [];
         let bankGroups = [];
         let totalZones = 0;
         let completedZones = 0;
-        button.disabled = true;
-        this.beginExportProgress('Preparing SoundFont export...');
+        sf2Button.disabled = true;
+        sf3Button.disabled = true;
+        this.beginExportProgress(`Preparing ${format.toUpperCase()} export...`);
 
         try {
+            if (format !== 'sf2' && format !== 'sf3') {
+                throw new Error(`Unsupported SoundFont format: ${format}`);
+            }
+            if (typeof SF2Exporter === 'undefined') {
+                throw new Error('The SF2/SF3 exporter is unavailable.');
+            }
             bankGroups = this.getExportBankGroups();
             if (!bankGroups.length) throw new Error('No instruments are available to export.');
             if (bankGroups.some(bank =>
-                (bank.melodic.length && bank.bankNumber > 16383)
-                || (bank.drum.length && bank.bankNumber > 16255)
+                bank.melodic.length && bank.bankNumber > 16383
             )) {
                 throw new Error('A project bank number is too large for a SoundFont bank.');
             }
+            const drumBanks = bankGroups.filter(bank => bank.drum.length);
+            if (drumBanks.length > 128) {
+                throw new Error('A SoundFont can contain at most 128 drum kits.');
+            }
+            const drumKitIds = new Map(drumBanks.map((bank, index) => [bank.bankNumber, index]));
             totalZones = this.exportZoneCount(bankGroups);
             if (totalZones === 0) throw new Error('No instrument zones are available to export.');
             await this.yieldForExportPaint();
@@ -8369,7 +8532,7 @@ class GusPatchApp {
                                 const sampleIndex = samples.length;
                                 samples.push({
                                     name: sample.name,
-                                    pcm: SoundFontExporter.toInt16(sample.pcm),
+                                    pcm: SF2Exporter.toInt16(sample.pcm),
                                     sampleRate: sample.sampleRate,
                                     rootKey,
                                     loop: sample.isLoop,
@@ -8419,7 +8582,7 @@ class GusPatchApp {
                                 const sampleIndex = samples.length;
                                 samples.push({
                                     name: sample.name,
-                                    pcm: SoundFontExporter.toInt16(sample.pcm),
+                                    pcm: SF2Exporter.toInt16(sample.pcm),
                                     sampleRate: sample.sampleRate,
                                     rootKey,
                                     loop: sample.isLoop,
@@ -8445,8 +8608,8 @@ class GusPatchApp {
                 }
                 presets.push({
                     name: bank.bankNumber === 0 ? 'GM Drums' : this.getProjectBankName('drum', bank.bankNumber),
-                    program: 0,
-                    bank: 128 + bank.bankNumber,
+                    program: drumKitIds.get(bank.bankNumber),
+                    bank: 128,
                     zones: drumZones,
                 });
             }
@@ -8454,21 +8617,238 @@ class GusPatchApp {
             const projectName = this.projects.find(project => project.id === this.currentProjectId)?.name || 'GUS Project';
             this.updateExportProgress(70, 'Packing SoundFont sample data...');
             await this.yieldForExportPaint();
-            const soundFont = await SoundFontExporter.encodeAsync(
+            const encodedSoundFont = await SF2Exporter.encodeAsync(
                 {name: projectName, samples, instruments, presets},
                 percent => this.updateExportProgress(
-                    70 + percent * 0.29,
+                    70 + percent * (isSf3 ? 0.15 : 0.29),
                     `Packing SoundFont data — ${Math.round(percent)}%`
                 )
             );
-            const filename = `${this.getProjectZipFilename().replace(/\.zip$/i, '')}.sf2`;
+            const sf2 = this.groupSoundFontPresetZones(
+                encodedSoundFont,
+                presets,
+                instruments,
+                samples.length
+            );
+            let soundFont = sf2;
+            if (isSf3) {
+                this.updateExportProgress(85, 'Compressing SoundFont samples to SF3...');
+                await this.yieldForExportPaint();
+                soundFont = await SF2Exporter.encodeSF3Async(sf2, {
+                    quality: 0.5,
+                    onProgress: progress => this.updateExportProgress(
+                        85 + progress.percent * 0.14,
+                        `Compressing SoundFont samples to SF3 — ${progress.percent}%`
+                    )
+                });
+            }
+            const filename = `${this.getProjectZipFilename().replace(/\.zip$/i, '')}.${format}`;
             FileDownloader.download(new Blob([soundFont], {type: 'application/octet-stream'}), filename);
-            this.updateExportProgress(100, `SoundFont downloaded: ${filename}`);
-            this.log(`SoundFont exported: ${filename} (${(soundFont.byteLength / 1024 / 1024).toFixed(1)} MB).`, 'ok');
+            this.updateExportProgress(100, `${format.toUpperCase()} downloaded: ${filename}`);
+            this.log(`${format.toUpperCase()} exported: ${filename} (${(soundFont.byteLength / 1024 / 1024).toFixed(1)} MB).`, 'ok');
             await this.yieldForExportPaint();
         } catch (error) {
-            this.updateExportProgress(this.exportProgressValue, `SoundFont export failed: ${error.message}`);
-            this.log(`SoundFont export failed: ${error.message}`, 'err');
+            this.updateExportProgress(this.exportProgressValue, `${format.toUpperCase()} export failed: ${error.message}`);
+            this.log(`${format.toUpperCase()} export failed: ${error.message}`, 'err');
+        } finally {
+            this.finishExportProgress();
+            sf2Button.disabled = false;
+            sf3Button.disabled = false;
+        }
+    }
+
+    encodeSfzWav(sample) {
+        const pcm = sample && sample.pcm;
+        const sampleRate = Number(sample && sample.sampleRate);
+        if (!pcm || !Number.isInteger(pcm.length) || pcm.length === 0) {
+            throw new Error('SFZ export encountered an empty sample.');
+        }
+        if (!Number.isInteger(sampleRate) || sampleRate < 1 || sampleRate > 192000) {
+            throw new Error('SFZ export encountered an invalid sample rate.');
+        }
+
+        const dataBytes = pcm.length * 2;
+        if (!Number.isSafeInteger(dataBytes) || dataBytes + 36 > 0xFFFFFFFF) {
+            throw new Error('SFZ sample is too large for a WAV file.');
+        }
+        const buffer = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(buffer);
+        const writeTag = (offset, tag) => {
+            for (let index = 0; index < tag.length; index++) {
+                view.setUint8(offset + index, tag.charCodeAt(index));
+            }
+        };
+        writeTag(0, 'RIFF');
+        view.setUint32(4, buffer.byteLength - 8, true);
+        writeTag(8, 'WAVE');
+        writeTag(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeTag(36, 'data');
+        view.setUint32(40, dataBytes, true);
+        for (let index = 0; index < pcm.length; index++) {
+            const value = Number(pcm[index]);
+            if (!Number.isFinite(value)) {
+                throw new Error('SFZ sample contains a non-finite PCM value.');
+            }
+            view.setInt16(
+                44 + index * 2,
+                Math.round(Math.max(-1, Math.min(1, value)) * 32767),
+                true
+            );
+        }
+        return buffer;
+    }
+
+    async downloadSfzZip() {
+        if (typeof JSZip === 'undefined') {
+            this.log('JSZip is unavailable.', 'err');
+            return;
+        }
+        this.saveCurrentGeneratorState();
+        const button = this.$('btnSfzZip');
+        const zip = new JSZip();
+        let bankGroups = [];
+        const manifest = [];
+        let totalZones = 0;
+        let completedZones = 0;
+        button.disabled = true;
+        this.beginExportProgress('Preparing SFZ ZIP export...');
+
+        try {
+            bankGroups = this.getExportBankGroups();
+            if (!bankGroups.length) throw new Error('No instruments are available to export.');
+            totalZones = this.exportZoneCount(bankGroups);
+            if (totalZones === 0) throw new Error('No instrument zones are available to export.');
+            await this.yieldForExportPaint();
+
+            for (const bank of bankGroups) {
+                for (const type of ['melodic', 'drum']) {
+                    const isDrum = type === 'drum';
+                    const instruments = isDrum ? bank.drum : bank.melodic;
+                    for (const instrument of instruments) {
+                        const midi = Number(isDrum ? instrument.note : instrument.program);
+                        const state = this.getInstrumentGeneratorState(type, midi, bank.bankNumber);
+                        const preset = this.getInstrumentPreset(type, midi, bank.bankNumber);
+                        const patchData = await this.buildMidiPatchDataInChunks(
+                            isDrum,
+                            midi,
+                            preset,
+                            state,
+                            () => false,
+                            (_zoneData, zoneIndex, zoneCount) => {
+                                completedZones++;
+                                this.updateExportProgress(
+                                    completedZones / totalZones * 75,
+                                    `Rendering bank ${bank.bankNumber} ${type} ${String(midi).padStart(3, '0')} — ${instrument.name}, zone ${zoneIndex + 1}/${zoneCount}`
+                                );
+                            }
+                        );
+                        if (!patchData.zones.length) {
+                            throw new Error(`Instrument "${instrument.name}" produced no sample zones.`);
+                        }
+
+                        const stem = `${String(bank.bankNumber).padStart(3, '0')}_${type}_${String(midi).padStart(3, '0')}_${this.slugify(instrument.name) || 'instrument'}`;
+                        const regions = [];
+                        const pan = this.getPresetPanValue(preset);
+                        const sfzPan = pan === null
+                            ? null
+                            : Math.round((pan - 64) * (pan < 64 ? 100 / 64 : 100 / 63));
+                        for (let zoneIndex = 0; zoneIndex < patchData.zones.length; zoneIndex++) {
+                            const zone = patchData.zones[zoneIndex];
+                            const sample = zone.sample;
+                            const samplePath = `samples/${stem}/sample_${String(zoneIndex + 1).padStart(3, '0')}.wav`;
+                            zip.file(samplePath, this.encodeSfzWav(sample));
+
+                            if (!Array.isArray(zone.keyRange) || zone.keyRange.length !== 2
+                                || !zone.keyRange.every(key => Number.isInteger(key) && key >= 0 && key <= 127)
+                                || zone.keyRange[0] > zone.keyRange[1]
+                                || !Number.isInteger(zone.rootKey) || zone.rootKey < 0 || zone.rootKey > 127) {
+                                throw new Error(`Instrument "${instrument.name}" has an invalid key zone.`);
+                            }
+                            const [lowKey, highKey] = zone.keyRange;
+                            const opcodes = [
+                                `sample=../${samplePath}`,
+                                `lokey=${lowKey}`,
+                                `hikey=${highKey}`,
+                                `pitch_keycenter=${zone.rootKey}`
+                            ];
+                            if (sfzPan !== null && sfzPan !== 0) opcodes.push(`pan=${sfzPan}`);
+                            if (isDrum) opcodes.push(`key=${midi}`);
+                            if (sample.isLoop && sample.loopEnd > sample.loopStart) {
+                                opcodes.push(
+                                    'loop_mode=loop_continuous',
+                                    `loop_start=${Math.floor(sample.loopStart)}`,
+                                    `loop_end=${Math.floor(sample.loopEnd)}`
+                                );
+                            }
+                            regions.push(`<region> ${opcodes.join(' ')}`);
+                        }
+
+                        const description = String(instrument.name || 'Instrument')
+                            .replace(/[\r\n"]/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .trim()
+                            .slice(0, 120) || 'Instrument';
+                        const sfzPath = `sfz/${stem}.sfz`;
+                        zip.file(sfzPath, [
+                            '<control>',
+                            `description="${description}"`,
+                            '',
+                            ...regions,
+                            ''
+                        ].join('\n'));
+                        manifest.push({
+                            sfz: sfzPath,
+                            name: instrument.name,
+                            bank: bank.bankNumber,
+                            type: isDrum ? 'drum' : 'melodic',
+                            instrument: midi,
+                            sampleCount: patchData.zones.length
+                        });
+                    }
+                }
+            }
+
+            zip.file('manifest.json', JSON.stringify({
+                project: this.projects.find(project => project.id === this.currentProjectId)?.name || 'GUS Project',
+                instruments: manifest
+            }, null, 2));
+            zip.file('README.txt', [
+                'GUS Patch Generator — SFZ ZIP Export',
+                '======================================',
+                '',
+                'Each SFZ file describes one generated instrument or drum.',
+                'Extract the archive without changing its folder structure, then load',
+                'an SFZ file in an SFZ-compatible player.',
+                'Sample paths are relative to each SFZ file.',
+                '',
+                `SFZ files: ${manifest.length}`,
+                `WAV samples: ${manifest.reduce((total, item) => total + item.sampleCount, 0)}`,
+                ''
+            ].join('\n'));
+
+            this.updateExportProgress(85, 'Compressing SFZ ZIP archive...');
+            const blob = await zip.generateAsync(
+                {type: 'blob', compression: 'DEFLATE', compressionOptions: {level: 9}},
+                metadata => this.updateExportProgress(
+                    85 + metadata.percent * 0.14,
+                    `Compressing SFZ ZIP archive — ${Math.round(metadata.percent)}%`
+                )
+            );
+            const filename = `${this.getProjectZipFilename().replace(/\.zip$/i, '')}_sfz.zip`;
+            FileDownloader.download(blob, filename);
+            this.updateExportProgress(100, `SFZ ZIP downloaded: ${filename}`);
+            this.log(`SFZ ZIP exported: ${filename} (${(blob.size / 1024 / 1024).toFixed(1)} MB).`, 'ok');
+            await this.yieldForExportPaint();
+        } catch (error) {
+            this.updateExportProgress(this.exportProgressValue, `SFZ ZIP export failed: ${error.message}`);
+            this.log(`SFZ ZIP export failed: ${error.message}`, 'err');
         } finally {
             this.finishExportProgress();
             button.disabled = false;

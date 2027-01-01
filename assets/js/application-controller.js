@@ -1171,6 +1171,19 @@ class ApplicationController {
       await exportProjectToSF2(project, patches);
     });
 
+    $("btnExportProjectSf3").addEventListener("click", async () => {
+      const project = state.projects.find(p => p.id === state.currentProjectId);
+      if (!project) return;
+
+      const patches = getProjectPatchEntries();
+      if (patches.length === 0) {
+        showStatus(t("empty_project"), "bad");
+        return;
+      }
+
+      await exportProjectToSF2(project, patches, "sf3");
+    });
+
     $("btnExportProjectSfz").addEventListener("click", async () => {
       const project = state.projects.find(p => p.id === state.currentProjectId);
       if (!project) return;

@@ -118,9 +118,18 @@ class MidiController {
     return value <= 7 ? (value - 7) / 7 : (value - 7) / 8;
   }
 
-  static async exportProjectToSF2(project, patches) {
+  static async exportProjectToSF2(project, patches, format = "sf2") {
     try {
-      showStatus(t("export_sf2_processing") || "Menyiapkan SF2...", "ok");
+      if (format !== "sf2" && format !== "sf3") {
+        throw new Error(`Unsupported SoundFont format: ${format}`);
+      }
+      if (format === "sf3" && typeof SF2Exporter === "undefined") {
+        throw new Error("The SF2/SF3 exporter is unavailable.");
+      }
+      showStatus(
+        t(format === "sf3" ? "export_sf3_processing" : "export_sf2_processing") || "Menyiapkan SoundFont...",
+        "ok"
+      );
   
       const sampleData = [];
       const shdr = [];
@@ -487,18 +496,37 @@ class MidiController {
       result.set(sdtaList, offset); offset += sdtaList.length;
       result.set(pdtaList, offset);
   
-      const blob = new Blob([result], { type: "audio/x-soundfont" });
+      let exportedBytes = result;
+      if (format === "sf3") {
+        exportedBytes = await SF2Exporter.encodeSF3Async(result, {
+          quality: 0.5,
+          onProgress: progress => {
+            showStatus(
+              t("export_sf3_progress", {
+                current: progress.completed,
+                total: progress.total
+              }),
+              "ok"
+            );
+          }
+        });
+      }
+
+      const blob = new Blob([exportedBytes], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${project.name.replace(/[^\w\-]+/g, "_")}.sf2`;
+      a.download = `${project.name.replace(/[^\w\-]+/g, "_")}.${format}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
   
-      showStatus(t("export_sf2_done") || "SF2 berhasil diekspor", "ok");
+      showStatus(t(format === "sf3" ? "export_sf3_done" : "export_sf2_done") || "SoundFont berhasil diekspor", "ok");
     } catch (err) {
-      console.error("SF2 export error:", err);
-      showStatus(t("export_sf2_failed") || "Gagal ekspor SF2", "bad");
+      console.error("SoundFont export error:", err);
+      showStatus(
+        t(format === "sf3" ? "export_sf3_failed" : "export_sf2_failed") || "Gagal mengekspor SoundFont",
+        "bad"
+      );
     }
   }
 

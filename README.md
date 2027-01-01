@@ -29,9 +29,9 @@ Built with vanilla JavaScript and no build step. Runs entirely in the browser. A
 
 ### Instrument & Patch Editing
 - **Full GUS `.PAT` support** — parse, inspect, edit, and export Gravis Ultrasound patches
-- **SoundFont (`.sf2` / `.sf3`) support** — import presets into editable patches, including Ogg Vorbis-compressed SF3 samples, and export projects to standard SF2
+- **SoundFont (`.sf2` / `.sf3`) support** — import presets into editable patches, including Ogg Vorbis-compressed SF3 samples, and export projects as SF2 or SF3
 - **Surge VST2 `.fxp` import** — converts embedded Surge wavetable/sample data into an approximate playable GUS patch
-- **SFZ package support** — import `.sfz` instruments and their audio samples from `.zip` archives, and export project patches as SFZ ZIP packages
+- **SFZ package support** — import `.sfz` instruments and their audio samples from `.zip` archives, and export project patches or generated banks as SFZ ZIP packages
 - **Patch properties** — description, voice count, channel count, master volume, data size, GM program/bank mapping
 - **Instrument management** — add, rename, reorder, and export individual instruments
 - **Sample bank management** — per-sample rate, root frequency, low/high frequency range, tune, balance, scale factor, envelope rates/offsets, tremolo/vibrato, and 8 sample mode flags
@@ -95,10 +95,10 @@ Built with vanilla JavaScript and no build step. Runs entirely in the browser. A
 - **Compact banks** — collapse sparse target banks to sequential 0, 1, 2, …
 - **Bank health check** — flags broken or zero-byte patches before exporting
 
-### Bidirectional PAT ⇄ SF2 Roundtrip
-- **Export any project to SF2** — melodic presets and drum kits are consolidated into a standard SoundFont 2 file
-- **Export any project to SFZ ZIP** — creates one SFZ instrument per patch with WAV samples, key/root mapping, and loop points
-- **Import SF2 back** — each preset becomes a GUS patch; drum kits are split per MIDI note
+### SoundFont and SFZ Export
+- **Export any project to SF2 or SF3** — melodic presets and drum kits are consolidated into a SoundFont; SF3 compresses samples with Ogg Vorbis
+- **Export projects or generated banks to SFZ ZIP** — creates one SFZ instrument per patch with WAV samples, key/root mapping, and loop points
+- **Import SF2/SF3 back** — each preset becomes a GUS patch; drum kits are split per MIDI note
 - **Lossless roundtrip** — PCM data, root frequency, loop points, key ranges, and sample rates survive any number of `PAT → SF2 → PAT → SF2 → …` conversions
 - **Sub-cent pitch accuracy** — root frequency is encoded as `originalPitch` (MIDI note) + `chPitchCorrection` (signed cents), verified to stay within ±0.5 cent across conversions
 - **Round-trip tested** — chain conversions are bit-exact for PCM and loop points, and pitch-stable to < 1 cent for root frequency
@@ -109,6 +109,8 @@ Built with vanilla JavaScript and no build step. Runs entirely in the browser. A
 - **Whole library** export to ZIP with `manifest.json` and `timidity.cfg`
 - **Selected banks** export with configurable target banks
 - **Whole project** export to `.sf2` SoundFont
+- **Whole project** export to `.sf3` SoundFont
+- **Project or generated bank** export to SFZ ZIP with WAV samples
 - **Rendered MIDI** export to `.wav`
 
 ### Localization
@@ -421,7 +423,8 @@ For melodic samples, set **Pitch From** and **Pitch To** to MIDI note numbers fr
 | **Export This Instrument** | Only the selected instrument |
 | **Export ZIP** (library) | All patches in the current library view |
 | **Export Selected** (bank manager) | Patches checked in the bank table |
-| **Export Project → SF2** (project toolbar) | Current project as a single `.sf2` SoundFont |
+| **Export Project → SF2 / SF3** (project toolbar) | Current project as a single `.sf2` or `.sf3` SoundFont |
+| **SFZ ZIP export** (project toolbar or generator) | SFZ instruments and referenced WAV samples in a ZIP archive |
 | **Render WAV** (MIDI preview) | Offline-rendered mixdown |
 | **Download WAV** (sample editor) | Current sample as a `.wav` file |
 | **Export JSON** (sample editor) | Sample with PCM as base64 JSON |
