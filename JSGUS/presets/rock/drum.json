@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "2.0",
   "lastModified": "2026-12-26T12:49:27Z",
-  "gain": 0.892003,
+  "gain": 0.92917,
   "banks": [
     {
       "bank": 0,
@@ -700,7 +700,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.600,
+            "duration": 0.6,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 51.63,
@@ -780,7 +780,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.530,
+            "duration": 0.53,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 58.37,
@@ -789,7 +789,7 @@
               "modes": [
                 {
                   "ratio": 1,
-                  "startRatio": 2.380,
+                  "startRatio": 2.38,
                   "amplitude": 1,
                   "decay": 1
                 },
@@ -4367,7 +4367,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.600,
+            "duration": 0.6,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 51.63,
@@ -4471,7 +4471,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.600,
+            "duration": 0.6,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 58.37,
@@ -4480,7 +4480,7 @@
               "modes": [
                 {
                   "ratio": 1,
-                  "startRatio": 2.380,
+                  "startRatio": 2.38,
                   "amplitude": 1,
                   "decay": 1
                 },
@@ -9288,10 +9288,10 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.700,
+            "duration": 0.7,
             "fadeOut": 0.05,
             "membrane": {
-              "frequency": 44.90,
+              "frequency": 44.9,
               "pitchDecay": 0.045,
               "decay": 0.32,
               "modes": [
@@ -9368,7 +9368,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.680,
+            "duration": 0.68,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 50.51,
@@ -9377,7 +9377,7 @@
               "modes": [
                 {
                   "ratio": 1,
-                  "startRatio": 2.380,
+                  "startRatio": 2.38,
                   "amplitude": 1.1,
                   "decay": 1
                 },

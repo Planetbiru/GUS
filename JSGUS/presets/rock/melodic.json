@@ -3,7 +3,7 @@
   "type": "melodic",
   "version": "2.0",
   "lastModified": "2026-12-26T12:49:27Z",
-  "gain": 0.875837,
+  "gain": 0.91233,
   "banks": [
     {
       "bank": 0,
@@ -2874,7 +2874,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 20000
             },
             "brightness": {
@@ -3087,7 +3087,7 @@
               0.46,
               0.39,
               0.34,
-              0.30,
+              0.3,
               0.27,
               0.24,
               0.21,
@@ -3097,7 +3097,7 @@
               0.13,
               0.12,
               0.11,
-              0.10,
+              0.1,
               0.09,
               0.08,
               0.07,
@@ -3178,10 +3178,10 @@
               0.52,
               0.48,
               0.44,
-              0.40,
+              0.4,
               0.36,
               0.33,
-              0.30,
+              0.3,
               0.27,
               0.25,
               0.23,
@@ -3193,7 +3193,7 @@
               0.13,
               0.12,
               0.11,
-              0.10,
+              0.1,
               0.09,
               0.08,
               0.075,
@@ -3274,7 +3274,7 @@
               0.68,
               0.62,
               0.56,
-              0.50,
+              0.5,
               0.46,
               0.42,
               0.38,
@@ -3290,7 +3290,7 @@
               0.13,
               0.12,
               0.11,
-              0.10,
+              0.1,
               0.09,
               0.08,
               0.075,
@@ -11840,7 +11840,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 6500
             },
             "formants": [
@@ -12028,7 +12028,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 7000
             },
             "formants": [
@@ -12216,7 +12216,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 8000
             },
             "formants": [
@@ -12346,7 +12346,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 5800
             },
             "formants": [

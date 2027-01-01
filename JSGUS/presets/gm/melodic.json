@@ -3,7 +3,7 @@
   "type": "melodic",
   "version": "2.0",
   "lastModified": "2026-11-21T12:00:00Z",
-  "gain": 0.875837,
+  "gain": 0.91233,
   "banks": [
     {
       "bank": 0,
@@ -2874,7 +2874,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 20000
             },
             "brightness": {
@@ -3361,7 +3361,7 @@
               "middle": 1.5,
               "midFrequency": 1200,
               "treble": 2,
-              "presence": 3.0,
+              "presence": 3,
               "cabinetCutoff": 9000
             },
             "formants": [
@@ -11888,7 +11888,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 6500
             },
             "formants": [
@@ -12076,7 +12076,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 7000
             },
             "formants": [
@@ -12264,7 +12264,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 8000
             },
             "formants": [
@@ -12394,7 +12394,7 @@
               "middle": 0,
               "midFrequency": 850,
               "treble": 0,
-              "presence": 1.0,
+              "presence": 1,
               "cabinetCutoff": 5800
             },
             "formants": [

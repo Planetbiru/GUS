@@ -3,11 +3,11 @@
 
 // Read all presets
 
-$masterGainFactor = 1;
+$masterGainFactor = 0.96;
 $instrumentGainFactor = 1;
 
-$masterGainFactor = 1;
-$instrumentGainFactor = 0.7;
+//$masterGainFactor = 1;
+//$instrumentGainFactor = 0.7;
 
 //$masterGainFactor = 1;
 //$instrumentGainFactor = 1.7;
@@ -73,7 +73,7 @@ foreach ($genres['presets'] as $data) {
                     if (isset($bank['instruments'])) {
                         foreach ($bank['instruments'] as &$instrument) {
                             if (isset($instrument['preset']['gain'])
-                                && ($instrument['program'] == 62 || $instrument['program'] == 63)
+                                // && ($instrument['program'] == 62 || $instrument['program'] == 63)
                                 // && in_array($instrument['program'], $instruments) 
                             ) {
                                 $instrument['preset']['gain'] *= $instrumentGainFactor;
@@ -88,8 +88,6 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-   
-    /*
 
 
 
@@ -117,5 +115,5 @@ foreach ($genres['presets'] as $data) {
             }
         }
     }
-    */
+    
 }

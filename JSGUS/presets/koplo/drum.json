@@ -3,7 +3,7 @@
   "type": "drum",
   "version": "1.0",
   "lastModified": "2026-12-06T09:55:00Z",
-  "gain": 0.892003,
+  "gain": 0.92917,
   "banks": [
     {
       "bank": 0,
@@ -696,7 +696,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.300,
+            "duration": 0.3,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 51.63,
@@ -776,7 +776,7 @@
             "envelope": {
               "attack": 0.005
             },
-            "duration": 0.450,
+            "duration": 0.45,
             "fadeOut": 0.05,
             "membrane": {
               "frequency": 60.61,
@@ -809,7 +809,7 @@
             },
             "click": {
               "duration": 0.002,
-              "amplitude": 0.030
+              "amplitude": 0.03
             },
             "noise": {
               "amplitude": 0.04,
