@@ -854,7 +854,7 @@
           "gmName": "Side Stick",
           "description": "Dry rim click with a woody snap.",
           "preset": {
-            "pan": 58,
+            "pan": 56,
             "mute": false,
             "gain": 0.326592,
             "duration": 0.11,
@@ -927,7 +927,7 @@
                 }
               }
             ],
-            "pan": 60,
+            "pan": 59,
             "mute": false,
             "gain": 0.664216,
             "duration": 0.3,
@@ -988,7 +988,7 @@
           "gmName": "Hand Clap",
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
-            "pan": 70,
+            "pan": 72,
             "mute": false,
             "gain": 0.413683,
             "duration": 0.3,
@@ -1042,7 +1042,7 @@
                 }
               }
             ],
-            "pan": 68,
+            "pan": 69,
             "mute": false,
             "gain": 0.638669,
             "duration": 0.28,
@@ -1162,7 +1162,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -1228,7 +1228,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 80
+            "pan": 86
           }
         },
         {
@@ -1297,7 +1297,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 80
+            "pan": 86
           }
         },
         {
@@ -1359,7 +1359,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -1428,7 +1428,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 72
+            "pan": 75
           }
         },
         {
@@ -1477,7 +1477,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 96
+            "pan": 107
           }
         },
         {
@@ -1546,7 +1546,7 @@
             ],
             "lowpass": 6000,
             "fadeOut": 0.05,
-            "pan": 52
+            "pan": 48
           }
         },
         {
@@ -1615,7 +1615,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 44
+            "pan": 37
           }
         },
         {
@@ -1710,7 +1710,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 36
+            "pan": 26
           }
         },
         {
@@ -1779,7 +1779,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 36
+            "pan": 26
           }
         },
         {
@@ -1974,7 +1974,7 @@
               "amplitude": 0.018
             },
             "lowpass": 16000,
-            "pan": 96
+            "pan": 107
           }
         },
         {
@@ -2049,7 +2049,7 @@
               0,
               0
             ],
-            "pan": 80
+            "pan": 86
           }
         },
         {
@@ -2137,7 +2137,7 @@
               0
             ],
             "lowpass": 11000,
-            "pan": 104
+            "pan": 118
           }
         },
         {
@@ -2147,7 +2147,7 @@
           "gmName": "Tambourine",
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
-            "pan": 72,
+            "pan": 75,
             "mute": false,
             "gain": 0.2008,
             "sampleRate": 48000,
@@ -2320,7 +2320,7 @@
               1.48,
               0
             ],
-            "pan": 44
+            "pan": 37
           }
         },
         {
@@ -2330,7 +2330,7 @@
           "gmName": "Cowbell",
           "description": "Short, muted metallic strike with a quick, damped decay.",
           "preset": {
-            "pan": 56,
+            "pan": 53,
             "mute": false,
             "gain": 0.2248,
             "duration": 0.063,
@@ -2505,7 +2505,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 92
+            "pan": 102
           }
         },
         {
@@ -2760,7 +2760,7 @@
             },
             "highpass": 120,
             "lowpass": 13000,
-            "pan": 108
+            "pan": 123
           }
         },
         {
@@ -3407,7 +3407,7 @@
               0,
               0
             ],
-            "pan": 76
+            "pan": 80
           }
         },
         {
@@ -4053,7 +4053,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -4569,7 +4569,7 @@
           "gmName": "Side Stick",
           "description": "Dry rim click with a woody snap.",
           "preset": {
-            "pan": 58,
+            "pan": 56,
             "mute": false,
             "gain": 0.326592,
             "duration": 0.15,
@@ -4666,7 +4666,7 @@
                 }
               }
             ],
-            "pan": 60,
+            "pan": 59,
             "mute": false,
             "gain": 0.638669,
             "duration": 0.4,
@@ -4751,7 +4751,7 @@
           "gmName": "Hand Clap",
           "description": "Layered clap with a sharp, brief transient.",
           "preset": {
-            "pan": 70,
+            "pan": 72,
             "mute": false,
             "gain": 0.413683,
             "duration": 0.3,
@@ -4829,7 +4829,7 @@
                 }
               }
             ],
-            "pan": 68,
+            "pan": 69,
             "mute": false,
             "gain": 0.638669,
             "duration": 0.4,
@@ -4973,7 +4973,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 88,
+            "pan": 96,
             "impacts": [
               {
                 "delay": 0.02,
@@ -5063,7 +5063,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 80,
+            "pan": 86,
             "impacts": [
               {
                 "delay": 0.018,
@@ -5156,7 +5156,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 80,
+            "pan": 86,
             "impacts": [
               {
                 "delay": 0.02,
@@ -5242,7 +5242,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 88,
+            "pan": 96,
             "impacts": [
               {
                 "delay": 0.018,
@@ -5335,7 +5335,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 72,
+            "pan": 75,
             "impacts": [
               {
                 "delay": 0.02,
@@ -5408,7 +5408,7 @@
               6
             ],
             "lowpass": 22000,
-            "pan": 96,
+            "pan": 107,
             "impacts": [
               {
                 "delay": 0.018,
@@ -5501,7 +5501,7 @@
             ],
             "lowpass": 6000,
             "fadeOut": 0.05,
-            "pan": 52,
+            "pan": 48,
             "impacts": [
               {
                 "delay": 0.02,
@@ -5594,7 +5594,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 44,
+            "pan": 37,
             "impacts": [
               {
                 "delay": 0.02,
@@ -5703,7 +5703,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 36,
+            "pan": 26,
             "impacts": [
               {
                 "amplitude": 0.45,
@@ -5806,7 +5806,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 36,
+            "pan": 26,
             "impacts": [
               {
                 "delay": 0.02,
@@ -6025,7 +6025,7 @@
               "amplitude": 0.018
             },
             "lowpass": 16000,
-            "pan": 96,
+            "pan": 107,
             "impacts": [
               {
                 "delay": 0.02,
@@ -6124,7 +6124,7 @@
               0,
               0
             ],
-            "pan": 80,
+            "pan": 86,
             "impacts": [
               {
                 "delay": 0.02,
@@ -6236,7 +6236,7 @@
               0
             ],
             "lowpass": 11000,
-            "pan": 104,
+            "pan": 118,
             "impacts": [
               {
                 "delay": 0.02,
@@ -6270,7 +6270,7 @@
           "gmName": "Tambourine",
           "description": "Bright tambourine jingle with a rattling tail.",
           "preset": {
-            "pan": 72,
+            "pan": 75,
             "mute": false,
             "gain": 0.166925,
             "sampleRate": 48000,
@@ -6467,7 +6467,7 @@
               1.48,
               0
             ],
-            "pan": 44,
+            "pan": 37,
             "impacts": [
               {
                 "delay": 0.02,
@@ -6501,7 +6501,7 @@
           "gmName": "Cowbell",
           "description": "Short, muted metallic strike with a quick, damped decay.",
           "preset": {
-            "pan": 56,
+            "pan": 53,
             "mute": false,
             "gain": 0.2088,
             "duration": 0.063,
@@ -6678,7 +6678,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 92,
+            "pan": 102,
             "impacts": [
               {
                 "amplitude": 0.42,
@@ -6981,7 +6981,7 @@
             ],
             "highpass": 120,
             "lowpass": 13000,
-            "pan": 108,
+            "pan": 123,
             "impacts": [
               {
                 "amplitude": 0.05,
@@ -7902,7 +7902,7 @@
               0,
               0
             ],
-            "pan": 76,
+            "pan": 80,
             "impacts": [
               {
                 "delay": 0.018,
@@ -8832,7 +8832,7 @@
               0
             ],
             "lowpass": 22000,
-            "pan": 88,
+            "pan": 96,
             "impacts": [
               {
                 "delay": 0.018,
@@ -9455,7 +9455,7 @@
                 }
               }
             ],
-            "pan": 60,
+            "pan": 59,
             "mute": false,
             "gain": 0.638669,
             "duration": 0.34,
@@ -9529,7 +9529,7 @@
                 }
               }
             ],
-            "pan": 68,
+            "pan": 69,
             "mute": false,
             "gain": 0.638669,
             "duration": 0.34,
@@ -9649,7 +9649,7 @@
             ],
             "lowpass": 5500,
             "fadeOut": 0.06,
-            "pan": 88
+            "pan": 96
           }
         },
         {
@@ -9718,7 +9718,7 @@
             ],
             "lowpass": 5000,
             "fadeOut": 0.05,
-            "pan": 80
+            "pan": 86
           }
         },
         {
@@ -9787,7 +9787,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 72
+            "pan": 75
           }
         },
         {
@@ -9856,7 +9856,7 @@
             ],
             "lowpass": 6000,
             "fadeOut": 0.05,
-            "pan": 52
+            "pan": 48
           }
         },
         {
@@ -9925,7 +9925,7 @@
             ],
             "lowpass": 6500,
             "fadeOut": 0.05,
-            "pan": 44
+            "pan": 37
           }
         },
         {
@@ -9994,7 +9994,7 @@
             ],
             "lowpass": 7000,
             "fadeOut": 0.05,
-            "pan": 36
+            "pan": 26
           }
         }
       ]

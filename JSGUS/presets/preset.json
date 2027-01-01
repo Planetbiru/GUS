@@ -2,25 +2,16 @@
     "presets": [{
         "presetId": "gm",
         "name": "General MIDI",
-        "description": "Pemetaan General MIDI standar dengan karakter instrumen asli.",
+        "description": "Standard GM mapping with authentic instrument character.",
         "version": "1.0",
         "lastModified": "2026-11-21T12:00:00Z",
         "melodic": "gm/melodic.json",
         "drum": "gm/drum.json",
         "default": true
     }, {
-        "presetId": "lagu-anak",
-        "name": "Lagu Anak-anak",
-        "description": "Suara ceria dan lembut untuk lagu anak, termasuk pop anak.",
-        "version": "1.2",
-        "lastModified": "2026-12-27T07:52:00Z",
-        "melodic": "lagu-anak/melodic.json",
-        "drum": "lagu-anak/drum.json",
-        "default": false
-    }, {
         "presetId": "rock",
         "name": "Rock",
-        "description": "Karakter instrumen General MIDI yang disesuaikan untuk aransemen rock.",
+        "description": "General MIDI sounds tailored for rock arrangements.",
         "version": "1.0",
         "lastModified": "2026-12-26T12:49:27Z",
         "melodic": "rock/melodic.json",
@@ -29,34 +20,25 @@
     }, {
         "presetId": "dangdut",
         "name": "Dangdut",
-        "description": "Warna instrumen dan perkusi yang mendukung irama dangdut.",
+        "description": "Instrument colors and percussion suited to dangdut rhythms.",
         "version": "1.0",
         "lastModified": "2026-11-21T12:00:00Z",
         "melodic": "dangdut/melodic.json",
         "drum": "dangdut/drum.json",
         "default": false
     }, {
-        "presetId": "campursari",
-        "name": "Campursari",
-        "description": "Perpaduan warna gamelan Jawa dengan instrumen band modern.",
-        "version": "1.1",
-        "lastModified": "2026-12-09T05:10:00Z",
-        "melodic": "campursari/melodic.json",
-        "drum": "campursari/drum.json",
-        "default": false
-    }, {
-        "presetId": "keroncong",
-        "name": "Keroncong Modern",
-        "description": "Karakter instrumen yang lembut untuk aransemen keroncong modern.",
+        "presetId": "pop-balada",
+        "name": "Pop Balad",
+        "description": "Warm piano, guitar, strings, choir, and soft drums.",
         "version": "1.0",
-        "lastModified": "2026-12-09T04:46:41Z",
-        "melodic": "keroncong/melodic.json",
-        "drum": "keroncong/drum.json",
+        "lastModified": "2027-01-01T02:10:00Z",
+        "melodic": "pop-balada/melodic.json",
+        "drum": "pop-balada/drum.json",
         "default": false
     }, {
         "presetId": "pop-minang",
         "name": "Pop Minang",
-        "description": "Warna instrumen pop untuk mendukung melodi dan irama Minang.",
+        "description": "Pop colors for Minang melodies and rhythms.",
         "version": "1.0",
         "lastModified": "2026-12-09T04:50:28Z",
         "melodic": "pop-minang/melodic.json",
@@ -65,16 +47,52 @@
     }, {
         "presetId": "gambus",
         "name": "Gambus",
-        "description": "Karakter instrumen bernuansa gambus untuk aransemen melodis.",
+        "description": "Gambus-inspired instrument tones for melodic arrangements.",
         "version": "1.0",
         "lastModified": "2026-12-09T04:53:22Z",
         "melodic": "gambus/melodic.json",
         "drum": "gambus/drum.json",
         "default": false
+     }, {
+        "presetId": "lagu-anak",
+        "name": "Lagu Anak-anak",
+        "description": "Cheerful, gentle sounds for children's and pop songs.",
+        "version": "1.2",
+        "lastModified": "2026-12-27T07:52:00Z",
+        "melodic": "lagu-anak/melodic.json",
+        "drum": "lagu-anak/drum.json",
+        "default": false
     }, {
+        "presetId": "edm",
+        "name": "EDM",
+        "description": "Synth bass, leads, atmospheric pads, and electronic drums.",
+        "version": "1.0",
+        "lastModified": "2027-01-01T00:00:00Z",
+        "melodic": "edm/melodic.json",
+        "drum": "edm/drum.json",
+        "default": false
+    }, {
+        "presetId": "campursari",
+        "name": "Campursari",
+        "description": "A blend of Javanese gamelan and modern band instruments.",
+        "version": "1.1",
+        "lastModified": "2026-12-09T05:10:00Z",
+        "melodic": "campursari/melodic.json",
+        "drum": "campursari/drum.json",
+        "default": false
+    }, {
+        "presetId": "keroncong",
+        "name": "Keroncong Modern",
+        "description": "Soft instrument tones for modern keroncong arrangements.",
+        "version": "1.0",
+        "lastModified": "2026-12-09T04:46:41Z",
+        "melodic": "keroncong/melodic.json",
+        "drum": "keroncong/drum.json",
+        "default": false
+   }, {
         "presetId": "jaipong",
         "name": "Jaipong",
-        "description": "Warna kendang, keprak, dan gong untuk irama jaipong.",
+        "description": "Kendang, keprak, and gong colors for jaipong rhythms.",
         "version": "1.1",
         "lastModified": "2026-12-09T04:32:54Z",
         "melodic": "jaipong/melodic.json",
@@ -83,7 +101,7 @@
     }, {
         "presetId": "koplo",
         "name": "Koplo",
-        "description": "Perkusi dan instrumen bertenaga untuk aransemen koplo.",
+        "description": "Energetic percussion and instruments for koplo arrangements.",
         "version": "1.0",
         "lastModified": "2026-12-06T09:55:00Z",
         "melodic": "koplo/melodic.json",
