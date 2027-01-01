@@ -18,13 +18,13 @@
         "drum": "rock/drum.json",
         "default": false
     }, {
-        "presetId": "dangdut",
-        "name": "Dangdut",
-        "description": "Instrument colors and percussion suited to dangdut rhythms.",
+        "presetId": "pop",
+        "name": "Pop",
+        "description": "Bright keys, guitars, bass, strings, and punchy drums.",
         "version": "1.0",
-        "lastModified": "2026-11-21T12:00:00Z",
-        "melodic": "dangdut/melodic.json",
-        "drum": "dangdut/drum.json",
+        "lastModified": "2027-01-01T03:11:00Z",
+        "melodic": "pop/melodic.json",
+        "drum": "pop/drum.json",
         "default": false
     }, {
         "presetId": "pop-balada",
@@ -70,6 +70,15 @@
         "lastModified": "2027-01-01T00:00:00Z",
         "melodic": "edm/melodic.json",
         "drum": "edm/drum.json",
+        "default": false
+    }, {
+        "presetId": "dangdut",
+        "name": "Dangdut",
+        "description": "Instrument colors and percussion suited to dangdut rhythms.",
+        "version": "1.0",
+        "lastModified": "2026-11-21T12:00:00Z",
+        "melodic": "dangdut/melodic.json",
+        "drum": "dangdut/drum.json",
         "default": false
     }, {
         "presetId": "campursari",
