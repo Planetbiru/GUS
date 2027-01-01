@@ -53,6 +53,15 @@
         "melodic": "gambus/melodic.json",
         "drum": "gambus/drum.json",
         "default": false
+    }, {
+        "presetId": "rnb",
+        "name": "R&B",
+        "description": "Smooth keys, bass, choir, pads, and relaxed grooves.",
+        "version": "1.0",
+        "lastModified": "2027-01-01T08:00:00Z",
+        "melodic": "rnb/melodic.json",
+        "drum": "rnb/drum.json",
+        "default": false
      }, {
         "presetId": "lagu-anak",
         "name": "Lagu Anak-anak",
