@@ -701,7 +701,6 @@
             },
             "duration": 0.48,
             "fadeOut": 0.04,
-            "description": "Deep pop kick with a solid low end and tight click.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -791,7 +790,6 @@
             },
             "duration": 0.46,
             "fadeOut": 0.04,
-            "description": "Punchy pop kick with a firm, controlled transient.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -879,7 +877,6 @@
             "gain": 0.24,
             "duration": 0.09,
             "fadeOut": 0.018,
-            "description": "Crisp rim click for a tight pop backbeat.",
             "highpass": 850,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -933,7 +930,6 @@
             "gain": 0.48,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Punchy acoustic snare with a clear, bright snap.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -1018,7 +1014,6 @@
             "gain": 0.3,
             "duration": 0.22,
             "fadeOut": 0.04,
-            "description": "Layered pop clap for a wide, rhythmic accent.",
             "highpass": 500,
             "lowpass": 12500,
             "graphicEqualizer": [
@@ -1087,7 +1082,6 @@
             "gain": 0.45,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Bright electric snare with a compact, cutting attack.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -1172,7 +1166,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1233,7 +1226,6 @@
             "duration": 0.12,
             "pan": 80,
             "fadeOut": 0.035,
-            "description": "Tight pop hi-hat with a crisp, short attack.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -1286,7 +1278,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1347,7 +1338,6 @@
             "duration": 0.15,
             "pan": 88,
             "fadeOut": 0.035,
-            "description": "Tight pop hi-hat with a crisp, short attack.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -1400,7 +1390,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1461,7 +1450,6 @@
             "duration": 0.68,
             "pan": 96,
             "fadeOut": 0.035,
-            "description": "Open pop hi-hat with a bright, controlled shimmer.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -1514,7 +1502,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1574,7 +1561,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1635,7 +1621,6 @@
             "duration": 1.12,
             "pan": 36,
             "fadeOut": 0.07,
-            "description": "Bright crash cymbal for pop chorus accents.",
             "highpass": 2800,
             "lowpass": 17000,
             "graphicEqualizer": [
@@ -1721,7 +1706,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -1782,7 +1766,6 @@
             "duration": 0.82,
             "pan": 96,
             "fadeOut": 0.07,
-            "description": "Clear ride cymbal with a focused rhythmic ping.",
             "highpass": 2800,
             "lowpass": 17000,
             "graphicEqualizer": [
@@ -2032,7 +2015,6 @@
             "sampleRate": 48000,
             "duration": 0.34,
             "fadeOut": 0.055,
-            "description": "Bright tambourine for lively pop chorus accents.",
             "highpass": 3400,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -4207,7 +4189,6 @@
             },
             "duration": 0.48,
             "fadeOut": 0.04,
-            "description": "Deep pop kick with a solid low end and tight click.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -4297,7 +4278,6 @@
             },
             "duration": 0.46,
             "fadeOut": 0.04,
-            "description": "Punchy pop kick with a firm, controlled transient.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -4385,7 +4365,6 @@
             "gain": 0.24,
             "duration": 0.09,
             "fadeOut": 0.018,
-            "description": "Crisp rim click for a tight pop backbeat.",
             "highpass": 850,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -4439,7 +4418,6 @@
             "gain": 0.48,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Punchy acoustic snare with a clear, bright snap.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -4524,7 +4502,6 @@
             "gain": 0.3,
             "duration": 0.22,
             "fadeOut": 0.04,
-            "description": "Layered pop clap for a wide, rhythmic accent.",
             "highpass": 500,
             "lowpass": 12500,
             "graphicEqualizer": [
@@ -4593,7 +4570,6 @@
             "gain": 0.45,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Bright electric snare with a compact, cutting attack.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -4678,7 +4654,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -4739,7 +4714,6 @@
             "duration": 0.12,
             "pan": 80,
             "fadeOut": 0.035,
-            "description": "Tight pop hi-hat with a crisp, short attack.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -4792,7 +4766,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -4853,7 +4826,6 @@
             "duration": 0.15,
             "pan": 88,
             "fadeOut": 0.035,
-            "description": "Tight pop hi-hat with a crisp, short attack.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -4906,7 +4878,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -4967,7 +4938,6 @@
             "duration": 0.68,
             "pan": 96,
             "fadeOut": 0.035,
-            "description": "Open pop hi-hat with a bright, controlled shimmer.",
             "highpass": 6200,
             "lowpass": 18000,
             "graphicEqualizer": [
@@ -5020,7 +4990,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -5080,7 +5049,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -5141,7 +5109,6 @@
             "duration": 1.12,
             "pan": 36,
             "fadeOut": 0.07,
-            "description": "Bright crash cymbal for pop chorus accents.",
             "highpass": 2800,
             "lowpass": 17000,
             "graphicEqualizer": [
@@ -5227,7 +5194,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -5288,7 +5254,6 @@
             "duration": 0.82,
             "pan": 96,
             "fadeOut": 0.07,
-            "description": "Clear ride cymbal with a focused rhythmic ping.",
             "highpass": 2800,
             "lowpass": 17000,
             "graphicEqualizer": [
@@ -5586,7 +5551,6 @@
             "sampleRate": 48000,
             "duration": 0.34,
             "fadeOut": 0.055,
-            "description": "Bright tambourine for lively pop chorus accents.",
             "highpass": 3400,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -8535,7 +8499,6 @@
             },
             "duration": 0.48,
             "fadeOut": 0.04,
-            "description": "Deep pop kick with a solid low end and tight click.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -8625,7 +8588,6 @@
             },
             "duration": 0.46,
             "fadeOut": 0.04,
-            "description": "Punchy pop kick with a firm, controlled transient.",
             "highpass": 25,
             "lowpass": 5200,
             "graphicEqualizer": [
@@ -8714,7 +8676,6 @@
             "gain": 0.48,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Punchy acoustic snare with a clear, bright snap.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -8800,7 +8761,6 @@
             "gain": 0.45,
             "duration": 0.28,
             "fadeOut": 0.04,
-            "description": "Bright electric snare with a compact, cutting attack.",
             "highpass": 110,
             "lowpass": 12000,
             "graphicEqualizer": [
@@ -8885,7 +8845,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -8945,7 +8904,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -9005,7 +8963,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -9065,7 +9022,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -9125,7 +9081,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,
@@ -9185,7 +9140,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Tuned tom with a punchy attack for pop fills.",
             "lowpass": 6200,
             "graphicEqualizer": [
               0,

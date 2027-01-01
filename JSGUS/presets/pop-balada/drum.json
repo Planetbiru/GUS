@@ -701,7 +701,6 @@
             },
             "duration": 0.52,
             "fadeOut": 0.045,
-            "description": "Soft sub kick with a rounded low-end pulse.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -784,7 +783,6 @@
             },
             "duration": 0.5,
             "fadeOut": 0.045,
-            "description": "Warm pop kick with a gentle beater and focused bass.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -865,7 +863,6 @@
             "gain": 0.2,
             "duration": 0.085,
             "fadeOut": 0.018,
-            "description": "Quiet rim click for a delicate ballad backbeat.",
             "highpass": 900,
             "lowpass": 9000,
             "graphicEqualizer": [
@@ -919,7 +916,6 @@
             "gain": 0.42,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Warm acoustic snare with a restrained, soft crack.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -1004,7 +1000,6 @@
             "gain": 0.2,
             "duration": 0.2,
             "fadeOut": 0.04,
-            "description": "Soft hand clap for a light pop-ballad accent.",
             "highpass": 600,
             "lowpass": 9000,
             "graphicEqualizer": [
@@ -1059,7 +1054,6 @@
             "gain": 0.39,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Smooth electric snare with a short, gentle snap.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -1144,7 +1138,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1205,7 +1198,6 @@
             "duration": 0.12,
             "pan": 80,
             "fadeOut": 0.035,
-            "description": "Light closed hi-hat with a short, delicate tick.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -1258,7 +1250,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1319,7 +1310,6 @@
             "duration": 0.15,
             "pan": 88,
             "fadeOut": 0.035,
-            "description": "Light closed hi-hat with a short, delicate tick.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -1372,7 +1362,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1433,7 +1422,6 @@
             "duration": 0.62,
             "pan": 96,
             "fadeOut": 0.035,
-            "description": "Soft open hi-hat with a gentle, airy decay.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -1486,7 +1474,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1546,7 +1533,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1607,7 +1593,6 @@
             "duration": 1.05,
             "pan": 36,
             "fadeOut": 0.07,
-            "description": "Gentle crash with a soft, controlled shimmer.",
             "highpass": 3300,
             "lowpass": 15000,
             "graphicEqualizer": [
@@ -1693,7 +1678,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -1754,7 +1738,6 @@
             "duration": 0.78,
             "pan": 96,
             "fadeOut": 0.07,
-            "description": "Light ride with a restrained ping and smooth tail.",
             "highpass": 3300,
             "lowpass": 15000,
             "graphicEqualizer": [
@@ -2004,7 +1987,6 @@
             "sampleRate": 48000,
             "duration": 0.36,
             "fadeOut": 0.06,
-            "description": "Subtle tambourine jingle for chorus accents.",
             "highpass": 3600,
             "lowpass": 15500,
             "graphicEqualizer": [
@@ -4179,7 +4161,6 @@
             },
             "duration": 0.52,
             "fadeOut": 0.045,
-            "description": "Soft sub kick with a rounded low-end pulse.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -4262,7 +4243,6 @@
             },
             "duration": 0.5,
             "fadeOut": 0.045,
-            "description": "Warm pop kick with a gentle beater and focused bass.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -4343,7 +4323,6 @@
             "gain": 0.2,
             "duration": 0.085,
             "fadeOut": 0.018,
-            "description": "Quiet rim click for a delicate ballad backbeat.",
             "highpass": 900,
             "lowpass": 9000,
             "graphicEqualizer": [
@@ -4397,7 +4376,6 @@
             "gain": 0.42,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Warm acoustic snare with a restrained, soft crack.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -4482,7 +4460,6 @@
             "gain": 0.2,
             "duration": 0.2,
             "fadeOut": 0.04,
-            "description": "Soft hand clap for a light pop-ballad accent.",
             "highpass": 600,
             "lowpass": 9000,
             "graphicEqualizer": [
@@ -4537,7 +4514,6 @@
             "gain": 0.39,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Smooth electric snare with a short, gentle snap.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -4622,7 +4598,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -4683,7 +4658,6 @@
             "duration": 0.12,
             "pan": 80,
             "fadeOut": 0.035,
-            "description": "Light closed hi-hat with a short, delicate tick.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -4736,7 +4710,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -4797,7 +4770,6 @@
             "duration": 0.15,
             "pan": 88,
             "fadeOut": 0.035,
-            "description": "Light closed hi-hat with a short, delicate tick.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -4850,7 +4822,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -4911,7 +4882,6 @@
             "duration": 0.62,
             "pan": 96,
             "fadeOut": 0.035,
-            "description": "Soft open hi-hat with a gentle, airy decay.",
             "highpass": 6500,
             "lowpass": 16500,
             "graphicEqualizer": [
@@ -4964,7 +4934,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -5024,7 +4993,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -5085,7 +5053,6 @@
             "duration": 1.05,
             "pan": 36,
             "fadeOut": 0.07,
-            "description": "Gentle crash with a soft, controlled shimmer.",
             "highpass": 3300,
             "lowpass": 15000,
             "graphicEqualizer": [
@@ -5171,7 +5138,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -5232,7 +5198,6 @@
             "duration": 0.78,
             "pan": 96,
             "fadeOut": 0.07,
-            "description": "Light ride with a restrained ping and smooth tail.",
             "highpass": 3300,
             "lowpass": 15000,
             "graphicEqualizer": [
@@ -5530,7 +5495,6 @@
             "sampleRate": 48000,
             "duration": 0.36,
             "fadeOut": 0.06,
-            "description": "Subtle tambourine jingle for chorus accents.",
             "highpass": 3600,
             "lowpass": 15500,
             "graphicEqualizer": [
@@ -8479,7 +8443,6 @@
             },
             "duration": 0.52,
             "fadeOut": 0.045,
-            "description": "Soft sub kick with a rounded low-end pulse.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -8562,7 +8525,6 @@
             },
             "duration": 0.5,
             "fadeOut": 0.045,
-            "description": "Warm pop kick with a gentle beater and focused bass.",
             "highpass": 24,
             "lowpass": 4400,
             "graphicEqualizer": [
@@ -8644,7 +8606,6 @@
             "gain": 0.42,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Warm acoustic snare with a restrained, soft crack.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -8730,7 +8691,6 @@
             "gain": 0.39,
             "duration": 0.29,
             "fadeOut": 0.045,
-            "description": "Smooth electric snare with a short, gentle snap.",
             "highpass": 120,
             "lowpass": 10500,
             "graphicEqualizer": [
@@ -8815,7 +8775,6 @@
             "duration": 0.34,
             "pan": 88,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -8875,7 +8834,6 @@
             "duration": 0.34,
             "pan": 80,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -8935,7 +8893,6 @@
             "duration": 0.34,
             "pan": 72,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -8995,7 +8952,6 @@
             "duration": 0.34,
             "pan": 52,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -9055,7 +9011,6 @@
             "duration": 0.34,
             "pan": 44,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
@@ -9115,7 +9070,6 @@
             "duration": 0.34,
             "pan": 36,
             "fadeOut": 0.04,
-            "description": "Soft tuned tom with a rounded pitch drop for gentle fills.",
             "lowpass": 5200,
             "graphicEqualizer": [
               0,
