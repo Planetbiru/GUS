@@ -993,7 +993,7 @@ class ProjectController {
   }
 
   static populateGeneratedProgramOptions() {
-    if (!projectPatchGenerator) projectPatchGenerator = new ProjectPatchGenerator();
+    if (!projectPatchGenerator) throw new Error("WASM patch generator is not initialized.");
     const isDrum = $("patchGeneratorType").value === "drum";
     $("patchGeneratorPitchRange").hidden = isDrum;
     $("patchGeneratorPitchHint").hidden = isDrum;
@@ -1038,7 +1038,7 @@ class ProjectController {
     generateButton.disabled = true;
     $("addPatchError").textContent = "";
     try {
-      if (!projectPatchGenerator) projectPatchGenerator = new ProjectPatchGenerator();
+      if (!projectPatchGenerator) throw new Error("WASM patch generator is not initialized.");
       const isDrum = $("patchGeneratorType").value === "drum";
       const pitchFromInput = $("patchGeneratorPitchFrom").value.trim();
       const pitchToInput = $("patchGeneratorPitchTo").value.trim();

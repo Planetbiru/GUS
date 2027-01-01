@@ -106,24 +106,26 @@ Complete instrument patches write the sample rate as Hz in the GUS sample header
 
 ### Browser generation speed benchmark
 
-Compared the current single-instrument export flows for General MIDI bank 0, melodic program 0 (Acoustic Grand Piano, 12 zones). The browser apps and presets were loaded before timing. Each implementation had one warm-up followed by five measured runs. Browser timing covered patch generation and encoding, ending immediately before download handling; file transfer was excluded. PHP timing covered in-memory generation and encoding in PHP 8.2.12 CLI; preset loading and process startup were outside the timed region. All three produced a 890,447-byte patch.
+The following comparison is historical: it was measured before `instrument-generator.html` and `instrument-creator.html` switched their synthesis paths to C/WASM. Those pages now use this WASM generator for sample generation; the JavaScript row describes the legacy implementation, not the current UI.
+
+At the time, this compared the standalone `JSGUS/cwasm` flow, the legacy JavaScript export in `instrument-generator.html`, and PHP for General MIDI bank 0, melodic program 0 (Acoustic Grand Piano, 12 zones). The browser apps and presets were loaded before timing. Each implementation had one warm-up followed by five measured runs. Browser timing covered patch generation and encoding, ending immediately before download handling; file transfer was excluded. PHP timing covered in-memory generation and encoding in PHP 8.2.12 CLI; preset loading and process startup were outside the timed region. All three produced a 890,447-byte patch.
 
 | Generator | Warm-up | Five measured runs | Median |
 | --- | ---: | ---: | ---: |
-| C/WASM (current UI path) | 930 ms | 1,166 / 1,227 / 942 / 1,609 / 1,325 ms | 1,227 ms |
-| JavaScript (`instrument-generator.html`) | 2,194 ms | 1,640 / 1,866 / 1,530 / 1,501 / 1,489 ms | 1,530 ms |
+| C/WASM (standalone app path) | 930 ms | 1,166 / 1,227 / 942 / 1,609 / 1,325 ms | 1,227 ms |
+| JavaScript (legacy `instrument-generator.html` path) | 2,194 ms | 1,640 / 1,866 / 1,530 / 1,501 / 1,489 ms | 1,530 ms |
 | PHP (`ProjectPatchGenerator.php`, CLI) | 9,192 ms | 8,541 / 9,203 / 9,310 / 9,485 / 10,142 ms | 9,310 ms |
 
 In this run, C/WASM was about 1.25× faster than JavaScript. PHP was about 6.09× slower than JavaScript and 7.59× slower than C/WASM. These are machine-, runtime-, and workload-dependent measurements, not a universal performance guarantee.
 
-The C/WASM measurement uses the current UI path: call the compatible `generate()` API for each zone, decode its patch metadata, then combine the zone bytes with `mergeGusPatchZones()`. The JavaScript measurement uses `buildMidiPatch()` and `GusPatchEncoder.encode()` for the full patch. The PHP run renders each zone with `ProjectPatchGenerator::generate()` and encodes the combined samples with `GusPatchEncoder::encode()`. The table therefore compares the current application-level generation paths rather than the C renderer alone.
+The C/WASM measurement used the then-current standalone UI path: call the compatible `generate()` API for each zone, decode its patch metadata, then combine the zone bytes with `mergeGusPatchZones()`. The JavaScript measurement used `buildMidiPatch()` and `GusPatchEncoder.encode()` for the full patch. The PHP run rendered each zone with `ProjectPatchGenerator::generate()` and encoded the combined samples with `GusPatchEncoder::encode()`. The table therefore compares the application-level generation paths as they existed at measurement time, rather than the C renderer alone.
 
 #### What contributes to the measured timings
 
 The results reflect the implementations' call paths and data handling, not an inherent speed ranking between JavaScript, C, and PHP:
 
 - The JavaScript export calls `buildMidiPatchData()` for the zones in-process, then `buildMidiPatch()` calls `GusPatchEncoder.encode()` once for the complete patch. Rendering uses `Float32Array`; the encoder allocates the final `ArrayBuffer` once and writes sample data directly into it.
-- Each C/WASM zone call serializes a request to JSON, copies it into WASM memory, invokes C, copies the generated patch back to JavaScript, and frees the temporary memory. The current compatible `generate()` method also decodes the patch metadata before the UI merges the zone bytes. The renderer caches preset parameters outside its per-sample/per-partial loop; the measurement includes the per-zone API and merge overhead.
+- Each C/WASM zone call serializes a request to JSON, copies it into WASM memory, invokes C, copies the generated patch back to JavaScript, and frees the temporary memory. The compatible `generate()` method also decodes the patch metadata before the UI merges the zone bytes. The renderer caches preset parameters outside its per-sample/per-partial loop; the measurement includes the per-zone API and merge overhead.
 - The PHP `ProjectPatchGenerator::generate()` and `MelodicRenderer` use PHP-level loops and regular arrays for rendered samples. PCM values are packed in blocks before appending to the binary string; rendering remains the dominant cost in this benchmark.
 
 No profiler was used to attribute exact time to individual steps. These timings were measured on the same machine, but browser JavaScript/WASM and PHP CLI have different runtimes. They are a practical comparison for this workload, not a general ranking of the languages.
@@ -132,7 +134,7 @@ This compares PAT generation and encoding only. It does not measure MIDI playbac
 
 #### Follow-up C/WASM renderer optimization
 
-An earlier, separate Node benchmark of `generateInstrumentPatch()` for the same GM Acoustic Grand Piano (12 zones, fixed seed) measured C/WASM at 4,740.9 ms median before the renderer optimization and 1,128.6 ms median after one warm-up and three measured runs (about 4.2× faster). The output remained 890,447 bytes and had the same SHA-256 hash before and after. This historical before/after check isolates the C/WASM path and is not directly comparable with the current application-level table above.
+An earlier, separate Node benchmark of `generateInstrumentPatch()` for the same GM Acoustic Grand Piano (12 zones, fixed seed) measured C/WASM at 4,740.9 ms median before the renderer optimization and 1,128.6 ms median after one warm-up and three measured runs (about 4.2× faster). The output remained 890,447 bytes and had the same SHA-256 hash before and after. This historical before/after check isolates the C/WASM path and is not directly comparable with the application-level benchmark table above.
 
 #### Follow-up PHP renderer optimization
 
@@ -140,7 +142,7 @@ The PHP generator now packs PCM in 2,048-sample blocks, precomputes harmonic amp
 
 ### Recommendation
 
-- In the latest run, C/WASM's median was about 1.25× faster than JavaScript's; PHP CLI was about 6.09× slower than JavaScript and 7.59× slower than C/WASM. Treat this as a result for this machine, browser, preset, and measurement method—not a universal guarantee.
+- In the benchmark run, C/WASM's median was about 1.25× faster than JavaScript's; PHP CLI was about 6.09× slower than JavaScript and 7.59× slower than C/WASM. Treat this as a result for this machine, browser, preset, and measurement method—not a universal guarantee.
 - The resulting `.pat` files were the same size. This benchmark did not measure RAM use, total page download size, or WASM startup time, so it does not establish which implementation is lighter overall. The timings were taken after both pages and generators had initialized.
 - C/WASM is a reasonable choice when sharing the C generator with native or other non-browser targets, or when keeping a single C implementation is more important than single-patch latency. For large batch workloads, benchmark the actual workload before choosing an implementation.
 

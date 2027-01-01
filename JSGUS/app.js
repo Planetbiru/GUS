@@ -208,8 +208,10 @@ class PresetCatalog {
 }
 
 class GusPatchApp {
-    constructor(presetCatalog) {
+    constructor(presetCatalog, wasmGeneratorModule) {
         this.presetCatalog = presetCatalog;
+        this.wasmGeneratorModule = wasmGeneratorModule;
+        this.wasmGenerator = null;
         this.defaultPresetId = presetCatalog.defaultPresetId;
         this.activePresetSetId = this.defaultPresetId;
         this.lib = this.createInstrumentLibrary(this.activePresetSetId);
@@ -900,6 +902,11 @@ class GusPatchApp {
     // ---- Inisialisasi ----
     async init() {
         this.logEl = this.$('log');
+        if (!this.wasmGeneratorModule
+            || typeof this.wasmGeneratorModule.createWasmPatchGenerator !== 'function') {
+            throw new Error('The WASM patch generator is unavailable.');
+        }
+        this.wasmGenerator = await this.wasmGeneratorModule.createWasmPatchGenerator();
         this.patchCacheEnabled = this.loadPatchCachePreference();
         this.restoreMidiVolumePreference();
         this.restoreWaveformVerticalZoom();
@@ -3020,7 +3027,9 @@ class GusPatchApp {
                     midi,
                     parsedPreset,
                     generatorState,
-                    () => !isCurrentApply()
+                    () => !isCurrentApply(),
+                    null,
+                    bankNumber
                 );
                 if (!isCurrentApply()) return false;
                 if (!patchData.preview) throw new Error('The preview sample could not be generated.');
@@ -5187,7 +5196,8 @@ class GusPatchApp {
             program,
             presetOverride,
             null,
-            state
+            state,
+            selectedBank
         );
         return GusPatchEncoder.encode({
             name,
@@ -5204,19 +5214,127 @@ class GusPatchApp {
         return ProjectPatchGenerator.midiPitchToFrequency(rootNote) * tuningRatio;
     }
 
+    generateWasmSampleData({
+        isDrum,
+        program,
+        preset,
+        pitchFrom,
+        pitchTo,
+        rootFrequency,
+        sampleRate,
+        duration,
+        bankNumber = 0,
+    }) {
+        if (!this.wasmGenerator || !this.wasmGeneratorModule) {
+            throw new Error('The WASM patch generator is not initialized.');
+        }
+        const type = isDrum ? 'drum' : 'melodic';
+        const instrument = this.getFactoryInstrument(type, program, bankNumber)
+            || (isDrum ? this.lib.findDrum(program) : this.lib.melodic[program]);
+        if (!instrument) {
+            throw new Error(`Unknown ${type} instrument ${program} in bank ${bankNumber}.`);
+        }
+        const name = instrument.name;
+        const shortName = (instrument.shortName || name).slice(0, 16);
+        const description = instrument.description || name;
+        const presetCollection = this.getFactoryPresetCollection(type);
+        const masterGain = presetCollection && Number.isFinite(presetCollection.gain)
+            ? presetCollection.gain
+            : isDrum ? this.lib.drumMasterGain : this.lib.melodicMasterGain;
+        const output = this.wasmGenerator.generatePatch({
+            preset,
+            name,
+            shortName,
+            description,
+            masterGain,
+            isDrum,
+            program,
+            pitchFrom,
+            pitchTo,
+            rootFrequency,
+            sampleRate,
+            duration,
+            usePresetDuration: false,
+            sampleRateHzInHeader: true,
+        });
+        const patch = this.wasmGeneratorModule.decodeGeneratedPatch(output.bytes, {
+            description,
+            shortName,
+        });
+        const decodedSample = patch.instruments[0].layers[0].samples[0];
+        const generator = this.wasmGeneratorModule.WasmPatchGenerator;
+        const bytesPerSample = 2;
+        if (!(decodedSample.modes & generator.MODE_16BIT)
+            || decodedSample.pcm.length % bytesPerSample !== 0) {
+            throw new Error('The WASM generator returned an unsupported sample format.');
+        }
+        const sampleView = new DataView(
+            decodedSample.pcm.buffer,
+            decodedSample.pcm.byteOffset,
+            decodedSample.pcm.byteLength
+        );
+        const pcm16 = new Int16Array(decodedSample.pcm.length / bytesPerSample);
+        const pcm = new Float32Array(pcm16.length);
+        const isUnsigned = Boolean(decodedSample.modes & generator.MODE_UNSIGNED_PCM);
+        for (let index = 0; index < pcm16.length; index++) {
+            const value = isUnsigned
+                ? sampleView.getUint16(index * bytesPerSample, true) - 0x8000
+                : sampleView.getInt16(index * bytesPerSample, true);
+            pcm16[index] = value;
+            pcm[index] = value / 0x8000;
+        }
+        if (decodedSample.loopStart % bytesPerSample !== 0
+            || decodedSample.loopEnd % bytesPerSample !== 0) {
+            throw new Error('The WASM generator returned misaligned sample loop points.');
+        }
+        const loopStart = decodedSample.loopStart / bytesPerSample;
+        const loopEnd = decodedSample.loopEnd / bytesPerSample;
+        const loop = Boolean(decodedSample.modes & generator.MODE_LOOP);
+        const rendered = {
+            pcm,
+            length: pcm.length,
+            loopStart,
+            loopEnd,
+            loop,
+            SR: decodedSample.sampleRate,
+            naturalFreq: decodedSample.rootFreq / 1000
+                * 2 ** ((isDrum ? 0 : (preset.tuningOffsetCents ?? 0)) / 1200),
+        };
+        const sample = {
+            ...decodedSample,
+            name: this.slugify(name).slice(0, 7) || 'PATCH',
+            pcm,
+            pcm16,
+            loopStart,
+            loopEnd,
+            isLoop: loop,
+            sustainLoop: preset.sustainLoop !== false,
+            sampleRateHzInHeader: true,
+        };
+        return {sample, rendered};
+    }
+
     buildMidiPatchData(
         isDrum,
         program,
         presetOverride = this.getInstrumentPreset(isDrum ? 'drum' : 'melodic', program),
         zoneIndex = null,
-        stateOverride = null
+        stateOverride = null,
+        bankNumber = null
     ) {
+        const type = isDrum ? 'drum' : 'melodic';
+        const selectedBank = bankNumber == null
+            ? type === this.currentType && Number(program) === Number(this.currentMidi)
+                ? this.currentBank
+                : 0
+            : bankNumber;
         const state = stateOverride
-            || this.getInstrumentGeneratorState(isDrum ? 'drum' : 'melodic', program);
+            || this.getInstrumentGeneratorState(type, program, selectedBank);
         const sampleRate = state.sampleRate;
 
         if (isDrum) {
-            const drum = this.lib.findDrum(program);
+            const drum = this.getFactoryInstrument('drum', program, selectedBank)
+                || this.lib.findDrum(program);
             if (!drum) throw new Error(`Unknown drum note ${program}.`);
             const {note, name} = drum;
             const [{pitchFrom, pitchTo}] = ProjectPatchGenerator.getPitchRanges(true, note);
@@ -5229,34 +5347,39 @@ class GusPatchApp {
                 : Math.min(3, Math.max(0.05, presetDuration));
             const preset = {...basePreset, duration};
             const renderSampleRate = this.getDrumRenderSampleRate(preset, sampleRate);
-            const rendered = this.applyOutputGain(
-                new DrumRenderer(preset, renderSampleRate).render(),
+            const generated = this.generateWasmSampleData({
+                isDrum: true,
+                program: note,
                 preset,
-                this.lib.drumMasterGain
-            );
+                pitchFrom: 0,
+                pitchTo: 127,
+                rootFrequency: state.root,
+                sampleRate: renderSampleRate,
+                duration,
+                bankNumber: selectedBank,
+            });
             return {
                 name: this.slugify(name).slice(0, 15) || `drum${note}`,
                 zones: [{
                     keyRange: [note, note],
                     rootKey: note,
                     sample: {
-                        pcm: rendered.pcm,
-                        loopStart: 0,
-                        loopEnd: 0,
-                        isLoop: false,
+                        ...generated.sample,
+                        name: this.slugify(name).slice(0, 7) || 'PATCH',
                         rootFreq: Math.round(state.root * 1000),
                         scaleFreq: note,
-                        sampleRate: rendered.SR,
+                        sampleRate: generated.rendered.SR,
                         lowFreq,
                         highFreq,
                         sampleRateHzInHeader: true,
                     },
                 }],
-                preview: rendered,
+                preview: generated.rendered,
             };
         }
 
-        const instrument = this.lib.melodic[program];
+        const instrument = this.getFactoryInstrument('melodic', program, selectedBank)
+            || this.lib.melodic[program];
         if (!instrument) throw new Error(`Unknown melodic program ${program}.`);
         const {name} = instrument;
         const preset = this.presetWithWaveform(presetOverride, state.wave);
@@ -5277,41 +5400,27 @@ class GusPatchApp {
                 sampleRate,
                 rootFrequency
             );
-            const rendered = this.applyOutputGain(
-                new MelodicRenderer(preset, {
-                    sampleRate: zoneSampleRate,
-                    frequency: rootFrequency,
-                    duration: state.duration,
-                }).render(),
+            const generated = this.generateWasmSampleData({
+                isDrum: false,
+                program,
                 preset,
-                this.lib.melodicMasterGain
-            );
+                pitchFrom: range.pitchFrom,
+                pitchTo: range.pitchTo,
+                rootFrequency,
+                sampleRate: zoneSampleRate,
+                duration: state.duration,
+                bankNumber: selectedBank,
+            });
+            const {sample, rendered} = generated;
             if (index === previewIndex) preview = rendered;
-            const naturalFrequency = rendered.naturalFreq || rootFrequency;
-            const tuningOffsetCents = preset.tuningOffsetCents ?? 0;
-            if (typeof tuningOffsetCents !== 'number'
-                || !Number.isFinite(tuningOffsetCents)
-                || Math.abs(tuningOffsetCents) > 100) {
-                throw new Error(`Invalid tuning offset for instrument: ${name}.`);
-            }
-            const tuningRatio = 2 ** (tuningOffsetCents / 1200);
-            const rootKey = Math.max(0, Math.min(127,
-                Math.round(69 + 12 * Math.log2(naturalFrequency / 440))));
             return {
                 keyRange: [range.pitchFrom, range.pitchTo],
-                rootKey,
+                rootKey: sample.scaleFreq,
                 sample: {
+                    ...sample,
                     name: `${sampleName}${String(index + 1).padStart(2, '0')}`,
-                    pcm: rendered.pcm,
-                    loopStart: rendered.loopStart,
-                    loopEnd: rendered.loopEnd,
-                    isLoop: rendered.loop,
-                    rootFreq: Math.round(naturalFrequency * 1000 / tuningRatio),
-                    scaleFreq: rootNote,
                     sampleRate: zoneSampleRate,
                     sustainLoop: preset.sustainLoop !== false,
-                    envRates: preset.patchEnvelope && preset.patchEnvelope.rates,
-                    envOffsets: preset.patchEnvelope && preset.patchEnvelope.offsets,
                     lowFreq: Math.floor(ProjectPatchGenerator.midiPitchToFrequency(range.pitchFrom) * 1000),
                     highFreq: Math.ceil(ProjectPatchGenerator.midiPitchToFrequency(range.pitchTo) * 1000),
                     sampleRateHzInHeader: true,
@@ -5331,8 +5440,15 @@ class GusPatchApp {
         preset,
         state,
         shouldCancel = () => false,
-        onZoneRendered = null
+        onZoneRendered = null,
+        bankNumber = null
     ) {
+        const type = isDrum ? 'drum' : 'melodic';
+        const selectedBank = bankNumber == null
+            ? type === this.currentType && Number(program) === Number(this.currentMidi)
+                ? this.currentBank
+                : 0
+            : bankNumber;
         const ranges = isDrum
             ? [null]
             : ProjectPatchGenerator.getPitchRanges(false, program, preset);
@@ -5344,7 +5460,8 @@ class GusPatchApp {
                 program,
                 preset,
                 isDrum ? null : index,
-                state
+                state,
+                selectedBank
             );
             result.name = zoneData.name;
             result.zones.push(...zoneData.zones);
@@ -7342,11 +7459,17 @@ class GusPatchApp {
             const basePreset = this.getInstrumentPreset('drum', this.currentMidi);
             const p = {...basePreset, duration: dur};
             const renderSampleRate = this.getDrumRenderSampleRate(p, SR);
-            return this.applyOutputGain(
-                new DrumRenderer(p, renderSampleRate).render(),
-                p,
-                this.lib.drumMasterGain
-            );
+            return this.generateWasmSampleData({
+                isDrum: true,
+                program: this.currentMidi,
+                preset: p,
+                pitchFrom: 0,
+                pitchTo: 127,
+                rootFrequency: freq,
+                sampleRate: renderSampleRate,
+                duration: dur,
+                bankNumber: this.currentBank,
+            }).rendered;
         }
 
         const basePreset = this.getInstrumentPreset('melodic', this.currentMidi);
@@ -7363,15 +7486,17 @@ class GusPatchApp {
                 return distance < closestDistance ? range : closest;
             }, ranges[0]);
         const rootNote = Math.round((previewRange.pitchFrom + previewRange.pitchTo) / 2);
-        return this.applyOutputGain(
-            new MelodicRenderer(p2, {
-                sampleRate: SR,
-                frequency: freq * Math.pow(2, (rootNote - 60) / 12),
-                duration: dur,
-            }).render(),
-            p2,
-            this.lib.melodicMasterGain
-        );
+        return this.generateWasmSampleData({
+            isDrum: false,
+            program: this.currentMidi,
+            preset: p2,
+            pitchFrom: previewRange.pitchFrom,
+            pitchTo: previewRange.pitchTo,
+            rootFrequency: freq * Math.pow(2, (rootNote - 60) / 12),
+            sampleRate: SR,
+            duration: dur,
+            bankNumber: this.currentBank,
+        }).rendered;
     }
 
     // ---- Gambar waveform ----
@@ -8189,7 +8314,7 @@ class GusPatchApp {
                     : Math.min(3, Math.max(0.05, presetDuration));
                 const preset = {...basePreset, duration};
                 const renderSampleRate = this.getDrumRenderSampleRate(preset, state.sampleRate);
-                sampleLengths = [new DrumRenderer(preset, renderSampleRate).length];
+                sampleLengths = [Math.round(renderSampleRate * (preset.duration || 0.5))];
             } else if (type === 'melodic') {
                 const preset = this.presetWithWaveform(
                     this.getInstrumentPreset(type, program),
@@ -8532,7 +8657,7 @@ class GusPatchApp {
                                 const sampleIndex = samples.length;
                                 samples.push({
                                     name: sample.name,
-                                    pcm: SF2Exporter.toInt16(sample.pcm),
+                                    pcm: sample.pcm16 || SF2Exporter.toInt16(sample.pcm),
                                     sampleRate: sample.sampleRate,
                                     rootKey,
                                     loop: sample.isLoop,
@@ -8553,7 +8678,8 @@ class GusPatchApp {
                                 completedZones / totalZones * 70,
                                 `Rendering bank ${bank.bankNumber} melodic ${String(program + 1).padStart(3, '0')} — ${instrument.name}, zone ${zoneIndex + 1}/${zoneCount}`
                             );
-                        }
+                        },
+                        bank.bankNumber
                     );
                     presets.push({
                         name: instrument.name,
@@ -8582,7 +8708,7 @@ class GusPatchApp {
                                 const sampleIndex = samples.length;
                                 samples.push({
                                     name: sample.name,
-                                    pcm: SF2Exporter.toInt16(sample.pcm),
+                                    pcm: sample.pcm16 || SF2Exporter.toInt16(sample.pcm),
                                     sampleRate: sample.sampleRate,
                                     rootKey,
                                     loop: sample.isLoop,
@@ -8603,7 +8729,8 @@ class GusPatchApp {
                                 completedZones / totalZones * 70,
                                 `Rendering bank ${bank.bankNumber} drum ${String(note).padStart(3, '0')} — ${drum.name}`
                             );
-                        }
+                        },
+                        bank.bankNumber
                     );
                 }
                 presets.push({
@@ -8747,7 +8874,8 @@ class GusPatchApp {
                                     completedZones / totalZones * 75,
                                     `Rendering bank ${bank.bankNumber} ${type} ${String(midi).padStart(3, '0')} — ${instrument.name}, zone ${zoneIndex + 1}/${zoneCount}`
                                 );
-                            }
+                            },
+                            bank.bankNumber
                         );
                         if (!patchData.zones.length) {
                             throw new Error(`Instrument "${instrument.name}" produced no sample zones.`);
@@ -8902,7 +9030,8 @@ class GusPatchApp {
                                     completedZones / totalZones * 85,
                                     `Building bank ${bank.bankNumber} ${folderType} ${String(midi).padStart(3, '0')} — ${name}, zone ${zoneIndex + 1}/${zoneCount}`
                                 );
-                            }
+                            },
+                            bank.bankNumber
                         );
                         const buffer = GusPatchEncoder.encode({
                             name: patchData.name,

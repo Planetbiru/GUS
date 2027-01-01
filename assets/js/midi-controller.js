@@ -3506,7 +3506,13 @@ class MidiController {
             ...(drumBank || {}),
             instruments:Array.from(drumInstruments.values())
           };
-          const generator=new ProjectPatchGenerator({melodicPresets,drumPresets});
+          if(!projectPatchGenerator || !window.WasmPatchGeneratorModule){
+            throw new Error("WASM patch generator is not initialized.");
+          }
+          const generator=new window.WasmPatchGeneratorModule.WasmPatchGenerator(
+            projectPatchGenerator.module,
+            {melodicPresets,drumPresets}
+          );
           for(const instrument of melodicBank?.instruments || []){
             tasks.push({
               instrument:{id:Number(instrument.program),name:instrument.name},
@@ -3527,7 +3533,7 @@ class MidiController {
           }
         }
       }else{
-        if(!projectPatchGenerator)projectPatchGenerator=new ProjectPatchGenerator();
+        if(!projectPatchGenerator)throw new Error("WASM patch generator is not initialized.");
         const melodic=projectPatchGenerator.getPrograms(false);
         const drums=projectPatchGenerator.getPrograms(true);
         if(melodic.length!==128 || drums.length===0){

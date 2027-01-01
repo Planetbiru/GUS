@@ -135,6 +135,7 @@ let pendingConfirmationAction = null;
 let activeAlert = null;
 const queuedAlerts = [];
 let projectPatchGenerator = null;
+let wasmPatchGeneratorModule = null;
 let addSampleTarget = null;
 let pendingSampleDraft = null;
 let sampleRecording = null;
@@ -471,7 +472,14 @@ async function loadDefaultProjectPatchGenerator() {
     melodicResponse.json(),
     drumResponse.json()
   ]);
-  projectPatchGenerator = new ProjectPatchGenerator({melodicPresets, drumPresets});
+  wasmPatchGeneratorModule = await import(
+    new URL("JSGUS/cwasm/wasm-patch-generator.js", document.baseURI)
+  );
+  window.WasmPatchGeneratorModule = wasmPatchGeneratorModule;
+  projectPatchGenerator = await wasmPatchGeneratorModule.createWasmPatchGenerator({
+    melodicPresets,
+    drumPresets
+  });
 }
 
 /* ---------- Init ---------- */
